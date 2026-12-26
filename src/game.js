@@ -17,6 +17,7 @@ import {
 import { icons, heart } from './icons.js'
 import { swordDesign, swordPreview } from './sword.js'
 import { makeView } from './view.js'
+import { canOpenGate } from './gate.js'
 import { startBattle, dist } from './battle.js'
 import { fx, unlock, sound } from './audio.js'
 const $ = (s) => document.querySelector(s)
@@ -483,11 +484,11 @@ function interactWith(o) {
     }
   } else if (t === 'gate') {
     const branch = zones[i]
+    if (!canOpenGate(p)) {
+      toast(progress(p)[1])
+      return
+    }
     if (branch.from !== undefined) {
-      if (progress(p)[2] !== 'gate') {
-        toast(progress(p)[1])
-        return
-      }
       const back = () => travel(branch.from, zones[branch.from].points.find((a) => a[0] === 'fork')[2])
       if (f[branch.relic]) {
         back()
@@ -505,11 +506,7 @@ function interactWith(o) {
       save()
       return
     }
-    if (progress(p)[2] === 'gate' || p.unlocked > i) {
-      travel(i + 1)
-      return
-    }
-    toast(progress(p)[1])
+    travel(i + 1)
     return
   }
   world.spark(o.x, o.s)
@@ -579,6 +576,7 @@ function refresh() {
   verbs.ember = 'Gather ember'
   if (zones[i].from !== undefined)
     verbs.gate = p.flags[zones[i].relic] ? 'Return to main road' : 'Claim relic'
+  if (!canOpenGate(p, type)) verbs.gate = 'Check locked gate'
   near = world.items
     .filter(
       (o) =>

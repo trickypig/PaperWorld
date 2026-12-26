@@ -1,5 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import { canOpenGate, gateProgress, constrainAtGate } from '../src/gate.js'
 import {
   zones,
   initial,
@@ -44,6 +45,42 @@ test('Ember Hollow counts each pickup once and opens the arch after all three', 
   }
   assert.equal(progress(p)[2], 'gate')
 })
+test('gates wait for the quest and approach, then stay open for the visit', () => {
+  const p = { ...initial(), zone: 9, marks: { 9: true }, unlocked: 8 }
+  const gate = { ...points(9).find((o) => o.type === 'gate'), open: 0, halfWidth: 3.9 }
+  p.x = gate.x
+  p.s = gate.s - 4
+  assert.equal(gateProgress(gate, p, 2, false), 0)
+  assert.equal(gateProgress(gate, p, 2, true), 0)
+  function approach(x) {
+    const actor = { x, s: gate.s }
+    constrainAtGate(gate, actor, gate.s - 2)
+    return actor.s
+  }
+  assert.ok(approach(p.x) < gate.s)
+  for (const o of points(9).filter((o) => o.type === 'ember')) p.flags[o.id] = true
+  p.s = gate.s - 20
+  assert.equal(gateProgress(gate, p, 1, false), 0)
+  p.s = gate.s - 8
+  assert.equal(gateProgress(gate, p, 0.03, true), 1)
+  gate.open = gateProgress(gate, p, 0.5, false)
+  assert.ok(gate.open > 0 && gate.open < 1)
+  assert.ok(approach(p.x) < gate.s)
+  gate.open = gateProgress(gate, p, 0.6, false)
+  assert.equal(gate.open, 1)
+  assert.equal(approach(p.x), gate.s)
+  assert.ok(approach(p.x + gate.halfWidth) < gate.s)
+  p.s = 0
+  assert.equal(gateProgress(gate, p, 0.1, false), 1)
+})
+test('unlocked roads stay passable when the journal points home or to optional pages', () => {
+  const p = { ...initial(), unlocked: 8, flags: { '8heron': true } }
+  for (const finished of [false, true]) {
+    p.finished = finished
+    for (p.zone = 0; p.zone < 8; p.zone++) assert.ok(canOpenGate(p))
+    assert.equal(canOpenGate(p), false)
+  }
+})
 test('the nine main regions lead back to Bram and end with the page quest', () => {
   const p = initial()
   assert.equal(progress(p)[2], 'bram')
@@ -52,6 +89,7 @@ test('the nine main regions lead back to Bram and end with the page quest', () =
   p.flags.bell = true
   for (let i = 0; i <= 8; i++) {
     p.zone = i
+    assert.equal(canOpenGate(p), i === 0)
     if (i) assert.notEqual(progress(p)[2], 'gate')
     p.flags[i + 'page'] = true
     const goal = progress(p)[2]
@@ -64,6 +102,7 @@ test('the nine main regions lead back to Bram and end with the page quest', () =
     for (const f of foes(i)) p.cleared[f.id] = true
     if (zones[i].boss) p.flags[i + zones[i].boss] = true
     assert.equal(progress(p)[2], i === 8 ? 'bram' : 'gate', zones[i].name)
+    assert.equal(canOpenGate(p), i !== 8)
   }
   p.finished = true
   assert.equal(pages(p), 9)
@@ -80,11 +119,13 @@ test('discovering a side trail cannot skip main regions', () => {
     assert.ok(accessible(p, i))
     assert.equal(accessible(p, 8), false)
     const t = progress(p)[2]
+    assert.equal(canOpenGate(p), false)
     assert.notEqual(t, 'gate')
     if (t === 'enemy') for (const f of foes(i)) p.cleared[f.id] = true
     else for (let j = 0; j < 3; j++) p.flags[i + t + j] = true
     assert.equal(progress(p)[2], 'gate')
     p.flags[z.relic] = true
+    assert.ok(canOpenGate(p))
     assert.match(progress(p)[1], /Return/)
   }
   assert.equal(relics(p).length, 3)

@@ -4,6 +4,7 @@ import { zones, points, foes, center } from './story.js'
 import { prop, sky, scenery } from './world.js'
 import { knight, beast } from './actors.js'
 import { swordDesign } from './sword.js'
+import { gateProgress } from './gate.js'
 import { icons } from './icons.js'
 const canvas = document.querySelector('#scene')
 if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })) {
@@ -244,6 +245,16 @@ export function makeView(p) {
       if (o.s < p.s - 1 && Math.abs(o.x - p.x) < 1.45 && ['well', 'bell', 'lamp', 'chime'].includes(o.type))
         model.visible = false
       if (!model.visible) continue
+      if (o.type === 'gate') {
+        const open = gateProgress(o, p, dt, reduce)
+        if (open !== o.open) {
+          if (o.open < 0.18 && open >= 0.18) spark(o.x, o.s - 0.5, 2.28, 24)
+          o.open = open
+          o.animateGate(open)
+        }
+        if (o === target) project(pin, o.x, 3.6 - 1.7 * open, o.s)
+        continue
+      }
       if (['letter', 'page', 'coin'].includes(o.type)) {
         model.position.y = 0.94 + Math.sin(t * 3 + o.s) * 0.105
         model.rotation.y = o.type === 'coin' ? t * 2 + o.s : Math.sin(t) * 0.5
@@ -260,13 +271,7 @@ export function makeView(p) {
         project(
           pin,
           o.x,
-          o.type === 'gate'
-            ? 1.9
-            : o.type === 'bram' || o.type === 'ember'
-              ? 2.1
-              : o.type === 'letter'
-                ? 1.68
-                : 2.94,
+          o.type === 'bram' || o.type === 'ember' ? 2.1 : o.type === 'letter' ? 1.68 : 2.94,
           o.s,
         )
     }
@@ -314,6 +319,7 @@ export function makeView(p) {
   }
   return {
     items,
+    gate: items.find((o) => o.type === 'gate'),
     enemies,
     draw,
     spark,

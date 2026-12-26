@@ -1,12 +1,15 @@
 import { zones, center, power } from './story.js'
 import { clamp, TAU } from './paper.js'
 import { fx } from './audio.js'
+import { constrainAtGate } from './gate.js'
 
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.s - b.s)
 export function startBattle(p, world, onWin, onDown) {
   const projectiles = []
   const hero = { angle: 1.015, attack: 0, dodge: 0, safe: 0, run: 0, pace: 0, combat: 0 }
   const z = zones[p.zone]
+  const gate = world.gate
+  if (gate) constrainAtGate(gate, p, p.s)
   let swing = 0,
     roll = 0,
     cool = 0,
@@ -14,10 +17,12 @@ export function startBattle(p, world, onWin, onDown) {
     rollS,
     step = 0
   function move(o, x, s) {
+    const previousS = o.s
     o.s = clamp(s, 0, z.length + 0.8)
     const c = center(p.zone, o.s),
       limit = z.width - 0.73
     o.x = clamp(x, c - limit, c + limit)
+    if (gate) constrainAtGate(gate, o, previousS)
     if (o === p) {
       for (const a of world.items) {
         if (!['well', 'bram', 'pip', 'bell', 'chime', 'lamp'].includes(a.type)) continue
