@@ -1,0 +1,171 @@
+import { chromium } from 'playwright'
+import { preview } from 'vite'
+import assert from 'node:assert/strict'
+import { zones, points, initial, center } from '../src/story.js'
+
+const server = await preview({ preview: { host: '127.0.0.1', port: 4199 } })
+const browser = await chromium.launch({
+  channel: process.env.BROWSER_CHANNEL || 'chrome',
+  args: ['--enable-unsafe-swiftshader'],
+})
+try {
+  const errors = []
+  const page = await browser.newPage({ viewport: { width: 720, height: 425 } })
+  page.setDefaultTimeout(60000)
+  page.on('pageerror', (e) => errors.push(e.message))
+  await page.addInitScript(() => {
+    const data = sessionStorage.getItem('seed')
+    if (data) localStorage.setItem('paperworld-1', data)
+  })
+  const press = (key) => page.keyboard.press(key)
+  const read = (selector) => page.locator(selector).innerText()
+  const saved = () => page.evaluate(() => JSON.parse(localStorage.getItem('paperworld-1')))
+  async function walkToBram() {
+    // Release the movement key in the same frame that the conversation becomes available.
+    // On software WebGL the next browser automation command can arrive several frames later.
+    await page.evaluate(() => {
+      const prompt = document.querySelector('#interact')
+      const observer = new MutationObserver(() => {
+        if (prompt.hidden || !prompt.textContent.includes('Bram')) return
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' }))
+        observer.disconnect()
+      })
+      observer.observe(prompt, { attributes: true, childList: true })
+    })
+    await page.keyboard.down('w')
+    await page.waitForSelector('#interact')
+    await page.keyboard.up('w')
+    assert.match(await read('#interact'), /Bram/)
+    await press('e')
+  }
+  async function load(zone, s, options = {}) {
+    const state = { ...initial(), zone, s, x: center(zone, s), unlocked: Math.min(zone, 8), ...options }
+    await page.evaluate((data) => sessionStorage.setItem('seed', JSON.stringify(data)), state)
+    await page.reload()
+    await page.waitForSelector('#loading', { state: 'hidden' })
+    assert.equal(await read('h1'), zones[zone].name)
+  }
+  await page.goto(server.resolvedUrls.local[0])
+  await page.waitForSelector('#loading', { state: 'hidden' })
+  await walkToBram()
+  assert.match(await read('#caption'), /Bram/)
+  await press('e')
+  await press('i')
+  assert.match(await read('#panel'), /Sun tonics/)
+  await press('Escape')
+  await page.reload()
+  await page.waitForSelector('#loading', { state: 'hidden' })
+  assert.equal(await read('#coins'), '8')
+  assert.match(await read('#quest'), /Ring/)
+  console.log('Walking, dialogue, satchel and save recovery passed')
+  await load(0, 0, { coins: 120 })
+  await press('i')
+  const bladePreview = page.locator('.sword-preview svg')
+  const sharpen = page.getByRole('button', { name: /Sharpen blade/ })
+  assert.match(await read('#panel'), /Papersteel/)
+  const designs = new Set([await bladePreview.innerHTML()])
+  for (const name of ['Frostbite', 'Briar', 'Nightfall', 'Sunfire']) {
+    await sharpen.click()
+    assert.ok((await read('#panel')).includes(name))
+    designs.add(await bladePreview.innerHTML())
+  }
+  assert.equal(await sharpen.count(), 0)
+  assert.equal((await saved()).coins, 0)
+  await page.evaluate(() => sessionStorage.removeItem('seed'))
+  await page.reload()
+  await page.waitForSelector('#loading', { state: 'hidden' })
+  await press('i')
+  assert.match(await read('#panel'), /Sunfire/)
+  const pip = points(0).find((o) => o.type === 'pip')
+  const pages = Object.fromEntries(Array.from({ length: 9 }, (_, i) => [i + 'page', true]))
+  await load(0, pip.s, { x: pip.x, flags: pages, damage: 5 })
+  await press('e')
+  assert.equal((await saved()).damage, 6)
+  await press('e')
+  await press('i')
+  assert.match(await read('#panel'), /Dawnstar/)
+  designs.add(await bladePreview.innerHTML())
+  assert.equal(designs.size, 6)
+  console.log('Sword upgrades, previews, save recovery and Pip’s reward passed')
+  const bell = points(0).find((o) => o.type === 'bell')
+  await load(0, bell.s - 1, { flags: { bram: true } })
+  await press('e')
+  assert.ok((await saved()).flags.bell)
+  await load(0, 67, { flags: { bram: true, bell: true } })
+  await press('e')
+  assert.equal(await read('h1'), zones[1].name)
+  console.log('Gate transition passed')
+  for (const i of [1, 6]) {
+    const lamp = points(i).find((o) => o.type === 'lamp')
+    const cleared = Object.fromEntries(zones[i].enemies.map((_, n) => [i + '-' + n, true]))
+    await load(i, lamp.s - 1.5, { x: lamp.x + (i === 1 ? 1.5 : -1.5), cleared })
+    assert.match(await read('#interact'), i === 1 ? /Light lantern/ : /Silence lantern/)
+    await press('e')
+    assert.ok((await saved()).flags[lamp.id])
+    await page.evaluate(() => sessionStorage.removeItem('seed'))
+    await page.reload()
+    await page.waitForSelector('#loading', { state: 'hidden' })
+    assert.match(await read('#quest'), /1 \/ 3/)
+    assert.ok(await page.locator('#interact').isHidden())
+  }
+  console.log('Lighting, silencing and saving quest lanterns passed')
+  for (const i of [2, 3, 5, 7]) {
+    await load(i, 0)
+    assert.ok((await read('#quest')).includes(zones[i].title))
+  }
+  console.log('Mill, bridge, garden and nave loaded')
+  for (const i of [9, 10, 11]) {
+    const z = zones[i],
+      fork = points(z.from).find((o) => o.type === 'fork')
+    await load(z.from, fork.s, { x: fork.x + 0.4 })
+    await press('e')
+    assert.equal(await read('#caption'), z.name)
+    await press('e')
+    assert.equal(await read('h1'), z.name)
+    const fromFork = await saved()
+    assert.ok(fromFork.marks[i])
+    assert.equal(fromFork.unlocked, z.from)
+    const cleared = Object.fromEntries(z.enemies.map((_, n) => [i + '-' + n, true]))
+    let flags = { '10chime0': true, '10chime1': true, '10chime2': true }
+    if (i === 9) {
+      const embers = points(i).filter((o) => o.type === 'ember')
+      flags = {}
+      for (const [j, ember] of embers.entries()) {
+        // Reproduce the old save on the second stop, then continue with the actual saved flags.
+        if (j === 1) flags = { '9ember': true }
+        await load(i, ember.s, { x: ember.x, cleared, flags })
+        assert.ok((await read('#quest')).includes(j + ' / 3'))
+        assert.match(await read('#interact'), /Gather ember/)
+        await press('e')
+        flags = (await saved()).flags
+        assert.equal(flags['9ember'], undefined)
+        assert.ok(flags[ember.id])
+        assert.equal(await page.locator('#interact').isVisible(), false)
+      }
+      assert.match(await read('#quest'), /Claim the Ember brooch/)
+    }
+    await load(i, z.length - 1, { marks: { [i]: true }, cleared, flags, unlocked: z.from })
+    await press('e')
+    assert.equal(await read('#caption'), z.relic)
+    await press('e')
+    assert.equal(await read('h1'), zones[z.from].name)
+    assert.ok((await saved()).flags[z.relic])
+    console.log(z.name, 'signpost, reward and return passed')
+  }
+  await load(8, 28.8, { xp: 1650, hearts: 3, hp: 9, damage: 5, flags: { 'Moon clasp': true } })
+  await page.keyboard.down('j')
+  await page.waitForSelector('#overlay')
+  await page.keyboard.up('j')
+  assert.equal(await read('#caption'), 'The fallen crown')
+  await press('e')
+  assert.equal(await read('h1'), zones[0].name)
+  assert.ok((await saved()).flags['8heron'])
+  await walkToBram()
+  assert.equal(await read('#caption'), 'A new dawn')
+  assert.ok((await saved()).finished)
+  assert.deepEqual(errors, [])
+  console.log('Crowned Heron combat and ending passed')
+} finally {
+  await browser.close()
+  await server.close()
+}

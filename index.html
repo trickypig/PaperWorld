@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#341e30" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23c62034' d='M2 2 26 10 30 24 15 31Z'/%3E%3Cpath fill='%23ffd777' d='M13 10 19 14 18 22 13 16Z'/%3E%3C/svg%3E"
+    />
+    <title>Paperworld · The Stolen Sun</title>
+  </head>
+  <body>
+    <main id="game" aria-label="Paperworld, The Stolen Sun">
+      <canvas
+        id="scene"
+        aria-label="3D adventure. Move with WASD or arrows. Press Escape for controls."
+      ></canvas>
+      <div id="vignette"></div>
+      <div id="hurt"></div>
+      <div id="hud">
+        <div id="status">
+          <div id="life">
+            <div id="hearts"></div>
+            <div id="track"><div id="xp"></div></div>
+          </div>
+          <div id="level"></div>
+          <div id="money"><span data-icon="coin"></span><b id="coins"></b></div>
+        </div>
+        <div id="location">
+          <h1></h1>
+          <div class="flourish"><i></i>◆<i></i></div>
+        </div>
+        <div id="tools">
+          <button data-panel="map" title="World map (M)" aria-label="World map" data-icon="map"></button>
+          <button data-panel="bag" title="Satchel (I)" aria-label="Satchel" data-icon="bag"></button>
+          <button
+            data-panel="menu"
+            title="Pause and controls (Esc)"
+            aria-label="Pause"
+            data-icon="menu"
+          ></button>
+        </div>
+        <div id="boss" hidden>
+          <span></span>
+          <div><i></i></div>
+        </div>
+        <div id="targets"></div>
+        <button id="quest" data-panel="journal" aria-label="Quest journal">
+          <span data-icon="quest"></span><span><b></b><small></small></span>
+        </button>
+        <div id="guide">
+          <span><kbd>WASD</kbd> Move</span><span><kbd>Space</kbd> Dodge</span><span><kbd>J</kbd> Attack</span>
+        </div>
+        <div id="touch">
+          <div id="stick"><i></i></div>
+          <button id="roll" data-icon="dodge" aria-label="Dodge"></button
+          ><button id="hit" data-icon="sword" aria-label="Attack"></button>
+        </div>
+        <button id="interact" hidden></button>
+        <div id="toast" role="status"></div>
+      </div>
+      <div id="overlay" hidden>
+        <section role="dialog" aria-modal="true" aria-labelledby="caption" id="panel"></section>
+      </div>
+      <div id="loading"><strong>Paperworld</strong><span>Folding the valley…</span></div>
+    </main>
+    <script type="module" src="/src/game.js"></script>
+  </body>
+</html>

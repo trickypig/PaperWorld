@@ -1,0 +1,40 @@
+let context
+export const sound = { enabled: true }
+try {
+  sound.enabled = localStorage.getItem('pw-silent') !== '1'
+} catch {
+  /* Private windows may block storage. */
+}
+export function unlock() {
+  if (!sound.enabled || !window.AudioContext) return
+  context ??= new AudioContext()
+  if (context.state === 'suspended') context.resume()
+}
+export function fx(kind, freq) {
+  if (!sound.enabled || !context) return
+  const [hz, to, length, volume, wave] = {
+    step: [91, 32, 0.076, 0.053, 'triangle'],
+    strike: [360, 39, 0.13, 0.08, 'sawtooth'],
+    hurt: [154, 43, 0.28, 0.11, 'triangle'],
+    hit: [104, 46, 0.164, 0.135, 'square'],
+    roll: [320, 79, 0.218, 0.09, 'triangle'],
+    pickup: [880, 1450, 0.144, 0.105, 'sine'],
+    bell: [freq || 583, freq || 583, 1.76, 0.22, 'sine'],
+    click: [510, 810, 0.09, 0.063, 'sine'],
+    level: [262, 1048, 0.6, 0.105, 'triangle'],
+    save: [490, 736, 0.287, 0.094, 'sine'],
+  }[kind]
+  const oscillator = context.createOscillator(),
+    gain = context.createGain(),
+    now = context.currentTime
+  oscillator.type = wave
+  oscillator.frequency.setValueAtTime(hz, now)
+  oscillator.frequency.exponentialRampToValueAtTime(to, now + length)
+  gain.gain.setValueAtTime(0.001, now)
+  gain.gain.exponentialRampToValueAtTime(volume, now + 0.009)
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + length)
+  oscillator.connect(gain)
+  gain.connect(context.destination)
+  oscillator.start(now)
+  oscillator.stop(now + length)
+}

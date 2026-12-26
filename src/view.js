@@ -1,0 +1,328 @@
+import * as T from 'three'
+import { Cut, group, TAU, random, dispose, gold, cream } from './paper.js'
+import { zones, points, foes, center } from './story.js'
+import { prop, sky, scenery } from './world.js'
+import { knight, beast } from './actors.js'
+import { swordDesign } from './sword.js'
+import { icons } from './icons.js'
+const canvas = document.querySelector('#scene')
+if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })) {
+  document.querySelector('#loading span').textContent = 'Enable WebGL 2 in your browser to play.'
+  throw new Error('WebGL 2 unavailable')
+}
+const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+renderer.shadowMap.enabled = true
+renderer.shadowMap.type = T.PCFShadowMap
+const camera = new T.PerspectiveCamera(44, 1, 0.055, 88)
+const targets = document.querySelector('#targets')
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+const vec = new T.Vector3()
+const context = renderer.getContext()
+const debug = context.getExtension('WEBGL_debug_renderer_info')
+const software =
+  debug && /swiftshader|llvmpipe|software/i.test(context.getParameter(debug.UNMASKED_RENDERER_WEBGL))
+if (software) renderer.shadowMap.enabled = false
+function size() {
+  camera.aspect = innerWidth / innerHeight
+  camera.fov = camera.aspect < 1 ? 57 : 44
+  camera.updateProjectionMatrix()
+  const budget = software ? 850000 : 2240000
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 1.65, Math.sqrt(budget / (innerWidth * innerHeight))))
+  renderer.setSize(innerWidth, innerHeight, false)
+}
+size()
+window.addEventListener('resize', size)
+
+function fallingLeaves(parent, night) {
+  const r = random(54),
+    m = new Cut()
+  m.blade([0, -0.091, 0], [0, 0.174, 0], 0.069, night ? '#ffbe54' : '#f33726')
+  const first = m.mesh(parent, 0, 0, 0, undefined, false)
+  const leaves = []
+  for (let j = 0; j < 64; j++) {
+    const leaf = first.clone()
+    leaf.userData.shared = true
+    leaf.position.set(r() * 19 - 9.5, r() * 9, -r() * 26 + 4)
+    leaf.scale.setScalar(0.4 + r() * 0.9)
+    leaf.rotation.set(r() * 6, r() * 6, r() * 6)
+    leaves.push(leaf)
+    parent.add(leaf)
+  }
+  first.visible = false
+  return (dt, t) => {
+    if (reduce) return
+    for (const [j, l] of leaves.entries()) {
+      l.rotation.x += dt * 2
+      l.rotation.z += dt * 1.3
+      l.position.x += dt * (0.52 + Math.cos(t + j * 2))
+      l.position.y -= dt * (0.55 + Math.sin(t + j) * 0.21)
+      if (l.position.y < 0) {
+        l.position.y = 8 + r() * 4
+        l.position.x = r() * 19 - 11.5
+      }
+    }
+  }
+}
+function marker(bar = false) {
+  const el = document.createElement('div')
+  el.className = bar ? 'bar' : 'marker'
+  el.innerHTML = bar ? '<i></i>' : icons.marker
+  targets.append(el)
+  return el
+}
+function project(el, x, y, s) {
+  vec.set(x, y, -s).project(camera)
+  el.hidden = vec.z > 1 || vec.z < 0 || Math.abs(vec.x) > 1 || Math.abs(vec.y) > 1
+  if (!el.hidden)
+    el.style.transform =
+      'translate(' +
+      ((vec.x + 1) * innerWidth) / 2 +
+      'px,' +
+      ((1 - vec.y) * innerHeight) / 2 +
+      'px) translate(-50%,-50%)'
+}
+const warning = new T.MeshBasicMaterial({
+  color: 0xfc4924,
+  opacity: 0.65,
+  transparent: true,
+  side: T.DoubleSide,
+  depthWrite: false,
+})
+const swoosh = new T.MeshBasicMaterial({
+  color: 0xffdd84,
+  opacity: 0.79,
+  transparent: true,
+  side: T.DoubleSide,
+  depthWrite: false,
+})
+function circle(parent, r) {
+  const m = new T.Mesh(new T.RingGeometry(r - 0.095, r, 42), warning)
+  parent.add(m)
+  m.rotation.x = -Math.PI / 2
+  m.position.y = 0.081
+  m.visible = false
+  return m
+}
+
+export function makeView(p) {
+  const i = p.zone,
+    z = zones[i],
+    scene = new T.Scene(),
+    world = group(scene),
+    hero = knight(world)
+  const skybox = sky(scene, i),
+    land = scenery(world, i),
+    air = group(world),
+    leaves = fallingLeaves(air, z.sky === 'chapel')
+  let swordTier
+  const slash = new T.Mesh(new T.RingGeometry(1.74, 1.872, 32, 1, -1.35, 2.7), swoosh.clone())
+  hero.pivot.add(slash)
+  slash.position.y = 0.86
+  slash.rotation.order = 'YXZ'
+  if (p.flags['Gale feather']) slash.scale.setScalar(1.6)
+  const ward = new T.Mesh(new T.RingGeometry(0.685, 0.755, 32), swoosh)
+  hero.root.add(ward)
+  ward.rotation.x = -Math.PI / 2
+  ward.position.y = 0.084
+  const items = points(i),
+    enemies = [],
+    pin = marker()
+  for (let j = 0; j < z.length / 9; j++) {
+    const s = 10 + j * 9
+    if ((!i && s < 23) || s >= z.length - 3) continue
+    for (let q = 0; q < 3; q++) {
+      const x = center(i, s + q) + Math.sin(j * 2.15 + q * 0.22) * 2.7
+      items.push({ type: 'coin', s: s + q, x, id: i + 'coin' + j + '-' + q })
+    }
+  }
+  for (const o of items) o.model = prop(world, o, i)
+  for (const f of foes(i)) {
+    if (p.cleared[f.id]) continue
+    const actor = beast(world, f.type)
+    const hp = { fox: 3, stone: 6, moth: 2, stag: 35, heron: 84 }[f.type] + Math.floor(i / 2)
+    const range = actor.boss ? 3.42 : f.type === 'stone' ? 2.18 : 1.63
+    const ring = circle(world, range)
+    enemies.push({
+      ...f,
+      ...actor,
+      hp,
+      max: hp,
+      range,
+      ring,
+      bar: marker(true),
+      walked: 0,
+      cd: 0.4,
+      stun: 0,
+      wind: 0,
+      flash: 0,
+    })
+  }
+  const sparks = [],
+    piece = new Cut()
+  piece.blade([-0.039, -0.088, 0], [0.045, 0.083, 0], 0.045, cream)
+  const base = piece.mesh(world, 0, 0, 0, 'light', false)
+  base.visible = false
+  const spark = (x, s, y = 0.68, n = 10) => {
+    if (reduce) return
+    for (let j = 0; j < n; j++) {
+      const m = base.clone()
+      m.userData.shared = true
+      m.visible = true
+      m.position.set(x, y, -s)
+      world.add(m)
+      const a = Math.random() * TAU,
+        d = 1 + Math.random() * 3
+      sparks.push({ m, vx: Math.sin(a) * d, vy: Math.random() * 4, vz: Math.cos(a) * d, age: 0 })
+    }
+  }
+  const gem = new Cut()
+  gem.rings(
+    0,
+    0,
+    0,
+    [
+      [-0.26, 0.01],
+      [0, 0.186],
+      [0.26, 0.01],
+    ],
+    5,
+    ['#fc3729', gold],
+  )
+  const bolt = gem.mesh(world, 0, 0, 0, 'light', false)
+  bolt.visible = false
+  function shot() {
+    const obj = bolt.clone()
+    obj.visible = true
+    obj.userData.shared = true
+    world.add(obj)
+    return obj
+  }
+  let camX = p.x * 0.59 + center(i, p.s) * 0.41,
+    camS = p.s
+  function draw(dt, t, player, target) {
+    const follow = 1 - Math.exp(-dt * 10)
+    camX += (p.x * 0.61 + center(i, p.s) * 0.39 - camX) * follow
+    camS += (p.s - camS) * follow
+    const narrow = camera.aspect < 1
+    camera.position.set(
+      camX,
+      2.64 + player.combat * 4.76,
+      -camS + (narrow ? 6.44 : 6.94) + player.combat * 1.46,
+    )
+    camera.rotation.x = -0.127 - player.combat * 0.473
+    // The elevated combat camera rises into the maple canopy on woodland trails.
+    const wooded = z.kind === 'wood' || z.kind === 'hollow'
+    const near = wooded ? 0.055 + 5.25 * player.combat : 0.055
+    if (camera.near !== near) {
+      camera.near = near
+      camera.updateProjectionMatrix()
+    }
+    camera.updateMatrixWorld()
+    hero.root.position.set(p.x, 0, -p.s)
+    hero.pivot.rotation.y = player.angle
+    ward.visible = player.safe > 0.01
+    ward.scale.setScalar(1 + 0.072 * Math.sin(t * 13))
+    if (swordTier !== p.damage) {
+      swordTier = p.damage
+      hero.equip(swordTier)
+      slash.material.color.set(swordDesign(swordTier).trail)
+    }
+    hero.animate(t, player.pace, player.run, player.attack, player.dodge)
+    slash.visible = !!player.attack
+    slash.rotation.set(Math.PI / 2 - 0.19, player.attack * 2.6 - 2.75, 0, 'YXZ')
+    land(p.s, dt)
+    skybox.update(camX, p.s, camera.aspect)
+    air.position.set(camX, 0, -camS)
+    leaves(dt, t)
+    pin.hidden = true
+    for (const o of items) {
+      const model = o.model
+      model.visible =
+        o.s > p.s - 3.65 &&
+        o.s - p.s < 35 &&
+        (!p.flags[o.id] || ['well', 'bram', 'pip', 'bell', 'chime', 'lamp'].includes(o.type))
+      if (o.s < p.s - 1 && Math.abs(o.x - p.x) < 1.45 && ['well', 'bell', 'lamp', 'chime'].includes(o.type))
+        model.visible = false
+      if (!model.visible) continue
+      if (['letter', 'page', 'coin'].includes(o.type)) {
+        model.position.y = 0.94 + Math.sin(t * 3 + o.s) * 0.105
+        model.rotation.y = o.type === 'coin' ? t * 2 + o.s : Math.sin(t) * 0.5
+      }
+      if (o.type === 'pip' || o.type === 'bram') model.rotation.z = Math.sin(t * 2 + o.s) * 0.025
+      if (o.type === 'chime') model.scale.y = p.flags[o.id] ? 0.51 : 1
+      if (o.type === 'lamp') {
+        const lit = i === 6 ? !p.flags[o.id] : !!p.flags[o.id]
+        const height = o.animateLamp(lit, t, reduce)
+        if (o === target) project(pin, o.x, height + 0.44, o.s)
+        continue
+      }
+      if (o === target)
+        project(
+          pin,
+          o.x,
+          o.type === 'gate'
+            ? 1.9
+            : o.type === 'bram' || o.type === 'ember'
+              ? 2.1
+              : o.type === 'letter'
+                ? 1.68
+                : 2.94,
+          o.s,
+        )
+    }
+    for (const f of enemies) {
+      const active = f.hp > 0 && f.s - p.s < 38 && f.s > p.s - 5
+      f.root.visible = active
+      f.ring.visible = false
+      f.bar.hidden = true
+      if (!active) continue
+      f.root.position.set(f.x, 0, -f.s)
+      f.root.rotation.y = Math.atan2(p.x - f.x, f.s - p.s)
+      if (f.walk) {
+        f.walk(f, dt, t, reduce)
+      } else {
+        f.shape.rotation.x = f.wind > 0 ? -0.25 : Math.sin(t * 4) * 0.025
+        f.shape.rotation.z = f.flash > 0 ? 0.31 : 0
+        f.shape.position.y = (f.type === 'moth' ? 0.34 : 0) + Math.sin(t * 4 + f.x) * 0.069
+      }
+      f.wings.forEach(
+        (w, n) => (w.rotation.z = (n ? 1 : -1) * Math.sin(t * (f.boss ? 3 : 13)) * (f.boss ? 0.19 : 0.77)),
+      )
+      if (f.wind > 0 && f.type !== 'moth') {
+        f.ring.visible = true
+        f.ring.position.set(f.x, 0.087, -f.s)
+      }
+      if (!f.boss && f.s - p.s < 12 && f.hp < f.max) {
+        project(f.bar, f.x, 2.2, f.s)
+        f.bar.firstChild.style.width = (f.hp / f.max) * 100 + '%'
+      }
+    }
+    for (let j = sparks.length - 1; j >= 0; j--) {
+      const a = sparks[j]
+      a.age += dt
+      a.vy -= dt * 12
+      a.m.position.x += a.vx * dt
+      a.m.position.z += a.vz * dt
+      a.m.position.y += a.vy * dt
+      a.m.rotation.set(t * 5, j + t * 8, t * 6)
+      if (a.age > 0.63) {
+        a.m.removeFromParent()
+        sparks.splice(j, 1)
+      }
+    }
+    renderer.render(scene, camera)
+  }
+  return {
+    items,
+    enemies,
+    draw,
+    spark,
+    shot,
+    dispose() {
+      skybox.dispose()
+      slash.material.dispose()
+      dispose(world)
+      targets.replaceChildren()
+    },
+  }
+}
