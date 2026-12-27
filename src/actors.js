@@ -1,7 +1,7 @@
 import { DoubleSide, MeshBasicMaterial } from 'three'
 import { Cut, group, gold, red, cream, ink, shade, shadow, TAU, dispose } from './paper.js'
 import { equipSword } from './sword.js'
-import { stride, boneLength, pawStep, legAngles, pawSwipe } from './gait.js'
+import { stride, boneLength, pawStep, legAngles, pawSwipe, jog } from './gait.js'
 
 function hood(parent) {
   const hood = group(parent, 0, 1.16, 0),
@@ -136,9 +136,13 @@ export function knight(parent) {
   coat.blade([0, 0.943, 0.34], [0, 1.18, 0.412], 0.088, gold)
   coat.mesh(body)
   for (const side of [-1, 1]) {
-    const boot = new Cut(),
-      leg = group(pivot, side * 0.203, 0.61, 0)
-    boot.tube(0, -0.55, 0, 0.114, 0.54, ink, 7, 0.152)
+    const thigh = new Cut(),
+      boot = new Cut(),
+      leg = group(pivot, side * 0.203, 0.61, 0),
+      knee = group(leg, 0, -0.24, 0)
+    thigh.tube(0, -0.29, 0, 0.138, 0.28, ink, 7, 0.152)
+    thigh.mesh(leg)
+    boot.tube(0, -0.55, 0, 0.114, 0.33, ink, 7, 0.134)
     boot.rings(
       0,
       0,
@@ -155,20 +159,30 @@ export function knight(parent) {
       ['#2d1720', '#663324', '#7f4125', '#763223', '#aa562f'],
     )
     boot.tube(0, -0.39, 0, 0.145, 0.034, '#ed953a', 8)
-    boot.mesh(leg)
-    legs.push(leg)
+    boot.mesh(knee, 0, 0.24, 0)
+    legs.push({ leg, knee })
   }
-  const arm = group(body, -0.32, 1.11, 0)
+  const arms = []
   for (const s of [-1, 1]) {
-    const m = new Cut()
-    m.beam([0, 0, 0], [s * 0.15, -0.314, 0.142], 0.134, '#353143', 7, 0.118)
+    const arm = group(body, s * 0.32, 1.11, 0),
+      elbow = group(arm, s * 0.08, -0.167, 0.075),
+      upper = new Cut(),
+      m = new Cut()
+    upper.beam([0, 0, 0], [s * 0.092, -0.193, 0.087], 0.134, '#353143', 7, 0.124)
+    upper.mesh(arm)
+    m.beam([s * 0.068, -0.142, 0.064], [s * 0.15, -0.314, 0.142], 0.128, '#353143', 7, 0.118)
     m.beam([s * 0.12, -0.27, 0.12], [s * 0.156, -0.32, 0.16], 0.143, gold)
     m.beam([s * 0.156, -0.32, 0.16], [s * 0.19, -0.394, 0.259], 0.105, '#61302a')
     m.tube(s * 0.19, -0.513, 0.259, 0.115, 0.165, '#743728', 7, 0.109)
-    m.mesh(s === -1 ? arm : body, s === 1 ? 0.32 : 0, s === 1 ? 1.11 : 0, 0)
+    m.mesh(elbow, s * -0.08, 0.167, -0.075)
+    arms.push({ arm, elbow })
   }
-  const sword = group(arm, -0.18, -0.4, 0.26)
-  let blade, upgraded
+  const [swordArm, offArm] = arms
+  const sword = group(swordArm.elbow, -0.1, -0.233, 0.185)
+  let blade,
+    upgraded,
+    carry = 0,
+    lastTime = 0
   const tails = [ribbon(body, 1, false), ribbon(body, 1, true)]
   return {
     root,
@@ -180,9 +194,11 @@ export function knight(parent) {
     },
     animate(t, pace, running, attack, dodge) {
       for (let i = 0; i < 2; i++) {
-        const stride = Math.sin(pace + i * Math.PI) * running
-        legs[i].rotation.x = stride * 0.75
-        legs[i].position.y = 0.61 + Math.max(0, stride) * 0.08
+        const { leg, knee } = legs[i]
+        const step = jog(pace + i * Math.PI)
+        leg.rotation.x = step.hip * running
+        leg.position.y = 0.61 + step.lift * running
+        knee.rotation.x = step.knee * running
         tails[i].forEach((piece, j) => {
           piece.rotation.x =
             (j === 0 ? (i ? -0.44 : 0.08) : 0) +
@@ -192,14 +208,31 @@ export function knight(parent) {
         })
       }
       body.position.y = Math.sin(t * 3) * 0.018 + Math.abs(Math.sin(pace)) * 0.064 * running
+      const right = jog(pace),
+        left = jog(pace + Math.PI)
+      const twist = 0.1 * Math.sin(pace) * running
+      const idle = 0.03 * Math.sin(t * 2) * (1 - running)
+      // Keep the hood facing the road while the shoulders turn with the arms.
+      head.rotation.y = attack ? 0 : -twist
       head.rotation.x = Math.cos(t * 2) * 0.038 - 0.04 * running
       body.rotation.x = running * 0.13 + dodge * 0.43
-      body.rotation.y = attack ? Math.sin(attack * Math.PI * 1.4) * 0.8 : 0
-      arm.rotation.x = attack
+      body.rotation.y = attack ? Math.sin(attack * Math.PI * 1.4) * 0.8 : twist
+      offArm.arm.rotation.x = left.shoulder * 0.62 * running + idle
+      offArm.elbow.rotation.x = -0.25 * (1 - running) + (left.elbow - 0.15) * running - idle
+      // Attacks straighten the elbow so the blade keeps its full sweep.
+      const bend = attack ? 0 : -0.2 * (1 - running) + right.elbow * 0.7 * running
+      swordArm.arm.rotation.x = attack
         ? -1.16 * Math.sin(attack * Math.PI)
-        : Math.sin(pace) * (upgraded ? 0.22 : 0.39) * running
-      arm.rotation.y = attack ? (attack - 0.53) * 4.3 : 0
-      sword.rotation.x = attack ? 2.16 : upgraded ? 1.79 : 2.02
+        : right.shoulder * (upgraded ? 0.22 : 0.39) * running - idle
+      swordArm.arm.rotation.y = attack ? (attack - 0.53) * 4.3 : 0
+      swordArm.elbow.rotation.x = bend
+      // Hold the blade up while running. Drop it at once to strike, then ease it back up.
+      const dt = Math.max(0, Math.min(0.05, t - lastTime))
+      lastTime = t
+      carry = attack ? 0 : carry + (running - carry) * (1 - Math.exp(-dt * 12))
+      const rest = upgraded ? 1.79 : 2.02
+      // Cancel the elbow's pitch so the blade stays steady.
+      sword.rotation.x = (attack ? 2.16 : rest + (0.85 - rest) * carry) - bend
       sword.rotation.z = attack ? 0 : upgraded ? 0.68 : 0.32
     },
   }

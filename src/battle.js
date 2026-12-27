@@ -2,6 +2,7 @@ import { zones, center, power } from './story.js'
 import { clamp, TAU } from './paper.js'
 import { fx } from './audio.js'
 import { constrainAtGate } from './gate.js'
+import { footfalls } from './gait.js'
 
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.s - b.s)
 export function startBattle(p, world, onWin, onDown) {
@@ -14,8 +15,7 @@ export function startBattle(p, world, onWin, onDown) {
     roll = 0,
     cool = 0,
     rollX,
-    rollS,
-    step = 0
+    rollS
   function move(o, x, s) {
     const previousS = o.s
     o.s = clamp(s, 0, z.length + 0.8)
@@ -114,12 +114,9 @@ export function startBattle(p, world, onWin, onDown) {
       if (swing <= 0.05)
         hero.angle += Math.atan2(Math.sin(goal - hero.angle), Math.cos(goal - hero.angle)) * approach
       move(p, p.x + x * dt * rate, p.s + s * dt * rate)
+      const landed = footfalls(hero.pace)
       hero.pace += dt * speed * 13
-      step -= dt
-      if (step <= 0) {
-        step = 0.255
-        fx('step')
-      }
+      if (footfalls(hero.pace) > landed) fx('step')
     }
     hero.run += ((moving ? speed : 0) - hero.run) * approach
     hero.dodge = roll / 0.248
