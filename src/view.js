@@ -181,6 +181,7 @@ export function makeView(p) {
       flash: 0,
     })
   }
+  const heron = enemies.find((f) => f.type === 'heron')
   const sparks = [],
     piece = new Cut()
   piece.blade([-0.039, -0.088, 0], [0.045, 0.083, 0], 0.045, cream)
@@ -241,6 +242,12 @@ export function makeView(p) {
       -camS + (narrow ? 6.44 : 6.94) + player.combat * 1.46,
     )
     camera.rotation.x = -0.127 - player.combat * 0.473
+    // Keep the approaching crown below the boss bar as the combat camera rises.
+    if (heron?.hp) {
+      const gap = heron.s - p.s
+      const framing = T.MathUtils.smoothstep(gap, 2, 8) * (1 - T.MathUtils.smoothstep(gap, 10, 14))
+      camera.rotation.x += 0.12 * player.combat * framing
+    }
     // The elevated combat camera rises into the maple canopy on woodland trails.
     const wooded = z.kind === 'wood' || z.kind === 'hollow'
     const near = wooded ? 0.055 + 5.25 * player.combat : 0.055
@@ -338,9 +345,7 @@ export function makeView(p) {
         f.shape.rotation.z = f.flash > 0 ? 0.31 : 0
         f.shape.position.y = (f.type === 'moth' ? 0.34 : 0) + Math.sin(t * 4 + f.x) * 0.069
       }
-      f.wings.forEach(
-        (w, n) => (w.rotation.z = (n ? 1 : -1) * Math.sin(t * (f.boss ? 3 : 13)) * (f.boss ? 0.19 : 0.77)),
-      )
+      f.wings.forEach((w, n) => (w.rotation.z = (n ? 1 : -1) * Math.sin(t * 13) * 0.77))
       if (bat) {
         f.ring.visible = f.wind > 0 || (f.flight > 0 && f.flight < 0.8 && !f.spent)
         f.ring.position.set(center(i, f.s) + f.side * f.span, 0.087, -f.s)

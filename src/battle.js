@@ -2,7 +2,7 @@ import { zones, center, power, roostHeight } from './story.js'
 import { MathUtils } from 'three'
 import { fx } from './audio.js'
 import { constrainAtGate } from './gate.js'
-import { footfalls } from './gait.js'
+import { bossWindup, footfalls } from './gait.js'
 import { dodgeMove, dodgeTime, dodgeTravel } from './dodge.js'
 
 const { clamp } = MathUtils
@@ -254,9 +254,10 @@ export function startBattle(p, world, onWin, onDown) {
         heron = f.type === 'heron'
       if (f.stun > 0) continue
       if (f.wind > 0) {
+        if (heron) f.strikeReach = Math.min(d, f.range)
         f.wind -= dt
         if (f.wind <= 0) {
-          if (f.swipeSide) f.swipeAge = 0
+          if (heron || f.swipeSide) f.swipeAge = 0
           const a = Math.atan2(p.x - f.x, p.s - f.s)
           if (f.spitting) {
             fire(f, a, 'web')
@@ -279,9 +280,9 @@ export function startBattle(p, world, onWin, onDown) {
         f.spitting = true
         f.wind = 0.75
       } else if (f.cd <= 0 && d < (moth ? 8 : f.range - 0.19)) {
-        f.wind = moth ? 0.5 : f.boss ? 0.91 : 0.631
+        f.wind = moth ? 0.5 : f.boss ? bossWindup : 0.631
         // Lead with the camera-facing paw, then alternate on successive attacks.
-        if (f.walk && !spider) f.swipeSide = f.swipeSide ? -f.swipeSide : p.x > f.x ? -1 : 1
+        if (f.walk && !spider && !heron) f.swipeSide = f.swipeSide ? -f.swipeSide : p.x > f.x ? -1 : 1
       } else if (d > (moth ? 4.8 : f.boss ? 1.96 : 1.13)) {
         const k = (dt * (f.type === 'fox' || spider ? 3.15 : f.boss ? 2.8 : 2.21)) / d
         const oldX = f.x,

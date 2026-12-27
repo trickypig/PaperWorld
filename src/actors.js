@@ -2,6 +2,7 @@ import { DoubleSide, MeshBasicMaterial } from 'three'
 import { Cut, group, gold, red, cream, ink, shade, shadow, TAU, dispose } from './paper.js'
 import { equipSword } from './sword.js'
 import { spider } from './spider.js'
+import { heron } from './heron.js'
 import { bat } from './bat.js'
 import { chargeWindup } from './battle.js'
 import { dodgePose } from './dodge.js'
@@ -354,62 +355,6 @@ export function badger(parent, color) {
   shadow(root, 0, 0, 1.7, 1.3)
   return root
 }
-function heron(root, m) {
-  const dark = '#211d36'
-  for (const s of [-1, 1]) {
-    m.beam([s * 0.29, 1.63, 0], [s * 0.324, 0.75, -0.29], 0.079, gold, 6, 0.055)
-    m.beam([s * 0.324, 0.75, -0.29], [s * 0.44, 0.09, 0.18], 0.061, gold, 6, 0.042)
-    for (const j of [-1, 0, 1])
-      m.beam([s * 0.44, 0.09, 0.18], [s * 0.44 + j * 0.21, 0.04, 0.65], 0.062, gold, 5, 0.008)
-    const wing = new Cut()
-    for (let j = 0; j < 10; j++) {
-      const a = [s * 0.1 * j, 0.06 * j, 0],
-        b = [s * (1.08 + j * 0.206), -0.84 + 0.3 * j, -0.83]
-      wing.blade(a, b, 0.32, j === 3 ? red : j % 2 ? dark : '#39354f', [0.35 * s, 0.38, 0])
-      wing.blade([b[0] - 0.49 * s, b[1] + 0.04, b[2] + 0.22], b, 0.081, j % 3 ? cream : gold)
-    }
-    for (let j = 0; j < 5; j++)
-      wing.blade([0, 0, 0.1], [s * (1.4 + j * 0.28), 0.14 + j * 0.39, -0.36], 0.26, '#161529', [
-        0.14 * s,
-        0.36,
-        0.12,
-      ])
-    const w = wing.mesh(root, s * 0.45, 1.85, 0)
-    w.name = 'wing' + s
-  }
-  m.rings(
-    0,
-    0,
-    0,
-    [
-      [1.22, 0.25, 0.45],
-      [1.91, 0.8, 0.86],
-      [2.29, 0.38, 0.55],
-      [2.92, 0.21, 0.24, 0, -0.32],
-      [3.49, 0.27, 0.31],
-      [3.59, 0.32, 0.37, 0, 0.6],
-      [3.27, 0.28, 0.36, 0, 1.17],
-    ],
-    9,
-    dark,
-  )
-  m.beam([0, 3.27, 1.1], [0, 2.27, 2.69], 0.235, gold, 5, 0.005)
-  m.tube(0, 3.53, 1.08, 0.345, 0.13, gold, 8)
-  for (let j = 0; j < 8; j++) {
-    const a = (TAU * j) / 8
-    m.tube(0.33 * Math.sin(a), 3.6, 1.08 + 0.33 * Math.cos(a), 0.112, j % 2 ? 0.32 : 0.499, gold, 4, 0.001)
-  }
-  for (const s of [-1, 1]) {
-    m.blade([0.12 * s, 3.19, 1.45], [s * 0.47, 3.37, 1.05], 0.069, cream)
-    for (let j = 0; j < 4; j++)
-      m.blade(
-        [s * 0.17, 3.07, 1.2],
-        [s * (0.55 + j * 0.17), 3.37 + 0.14 * j, 0.51],
-        0.115,
-        j % 2 ? cream : dark,
-      )
-  }
-}
 // Keep the brief slash marks readable when the hero overlaps the attacking paw.
 const slashMaterial = new MeshBasicMaterial({
   vertexColors: true,
@@ -586,7 +531,7 @@ export function beast(parent, type) {
   const main = stone ? '#655d67' : '#28223a',
     trim = stone ? gold : '#e52244'
   let walk
-  if (type === 'heron') heron(shape, m)
+  if (type === 'heron') walk = heron(root, shape, m)
   else if (type === 'bat') walk = bat(shape, m)
   else if (type === 'spider') walk = spider(root, shape, m)
   else if (type === 'boar') {
