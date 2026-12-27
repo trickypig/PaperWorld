@@ -66,7 +66,7 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 
 - `src/story.js` defines the nine main areas, three side routes, three caves, three Cloud Isles, enemies, collectibles and progression.
 - `src/tuning.js` holds the balance numbers: enemy stats and attack timings, knight stats, relic effects, rewards and shop prices. `src/difficulty.js` defines how Normal and Hard change them.
-- `src/game.js` handles interactions, menus, input and saves. `src/battle.js` handles movement and combat.
+- `src/game.js` handles interactions, menus, input and saves. `src/battle.js` handles movement and combat. `src/behaviors/` holds how each enemy fights, and its `index.js` explains how to add one.
 - `src/paper.js` builds folded geometry and paper textures. `src/actors.js`, `src/village.js`, `src/world.js` and `src/view.js` construct and animate the Three.js scenes.
 - `src/clouds.js` builds the floating paths, gaps and windmills. `src/skyBeasts.js` builds and animates the sky creatures.
 - [Landscape art and generation prompts](docs/landscapes.md) document the five background illustrations. The original concept art is not needed to run the game.
