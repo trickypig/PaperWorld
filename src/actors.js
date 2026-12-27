@@ -3,6 +3,7 @@ import { Cut, group, gold, red, cream, ink, shade, shadow, TAU, dispose } from '
 import { equipSword } from './sword.js'
 import { spider } from './spider.js'
 import { chargeWindup } from './battle.js'
+import { dodgePose } from './dodge.js'
 import { stride, boneLength, pawStep, legAngles, pawSwipe, jog } from './gait.js'
 
 function hood(parent) {
@@ -83,7 +84,9 @@ function ribbon(parent, s, lower) {
 export function knight(parent) {
   const root = group(parent),
     pivot = group(root),
-    body = group(pivot),
+    // Dodges flip and lean the whole knight without disturbing the direction they face.
+    tumble = group(pivot),
+    body = group(tumble),
     coat = new Cut(),
     legs = []
   shadow(root, 0, 0, 1.69, 1.18)
@@ -102,6 +105,8 @@ export function knight(parent) {
     10,
     ['#df9436', '#323041', '#252534', '#343344'],
   )
+  // A dark lining shows under the gold hem when the knight rolls.
+  coat.rings(0, 0, 0, [[0.45, 0.46, 0.32, 0, -0.07], [0.47, 0.46, 0.32, 0, -0.07]], 10, '#252534')
   for (let i = 0; i < 10; i++) {
     const a = (i * TAU) / 10
     const part = new Cut()
@@ -140,7 +145,7 @@ export function knight(parent) {
   for (const side of [-1, 1]) {
     const thigh = new Cut(),
       boot = new Cut(),
-      leg = group(pivot, side * 0.203, 0.61, 0),
+      leg = group(tumble, side * 0.203, 0.61, 0),
       knee = group(leg, 0, -0.24, 0)
     thigh.tube(0, -0.29, 0, 0.138, 0.28, ink, 7, 0.152)
     thigh.mesh(leg)
@@ -186,6 +191,42 @@ export function knight(parent) {
     carry = 0,
     lastTime = 0
   const tails = [ribbon(body, 1, false), ribbon(body, 1, true)]
+  const waist = 0.6,
+    middle = 0.8
+  function applyDodge(pose, attack) {
+    const w = pose.weight
+    const mix = (vector, axis, value) => (vector[axis] += (value - vector[axis]) * w)
+    mix(body.rotation, 'x', pose.bend)
+    if (!attack) mix(body.rotation, 'y', 0)
+    // Fold at the waist rather than at the boots.
+    body.position.y += (waist * (1 - Math.cos(pose.bend)) - pose.drop) * w
+    body.position.z = -waist * Math.sin(pose.bend) * w
+    mix(head.rotation, 'x', pose.head)
+    // Fold the hood's long point down so the knight turns over as a compact bundle.
+    head.scale.set(1, 1 - 0.3 * pose.tuck, 1 - 0.4 * pose.tuck)
+    legs.forEach(({ leg, knee }, i) => {
+      mix(leg.rotation, 'x', pose.hips[i])
+      mix(leg.rotation, 'z', pose.splay[i])
+      mix(leg.position, 'y', 0.61 - pose.drop)
+      mix(knee.rotation, 'x', pose.knees[i])
+    })
+    if (!attack) {
+      arms.forEach(({ arm, elbow }, i) => {
+        mix(arm.rotation, 'x', pose.arm)
+        mix(arm.rotation, 'z', (i ? 1 : -1) * pose.spread)
+        mix(elbow.rotation, 'x', pose.elbow)
+      })
+      // Lift the point clear of the ground in a crouch.
+      mix(sword.rotation, 'x', 1.4 - pose.elbow)
+      // Hold the blade out to the side so it clears the ground as the knight turns over.
+      sword.rotation.z += (1.45 - sword.rotation.z) * pose.tuck
+    }
+    tumble.rotation.set(pose.spin, 0, pose.lean * w)
+    tumble.position.y = middle * (1 - Math.cos(pose.spin)) + pose.lift
+    tumble.position.z = -middle * Math.sin(pose.spin)
+    // Let the scarf stream behind instead of whipping around with the body.
+    for (const tail of tails) tail[0].parent.rotation.x = -pose.spin
+  }
   return {
     root,
     pivot,
@@ -194,7 +235,7 @@ export function knight(parent) {
       blade = equipSword(sword, damage)
       upgraded = damage > 1
     },
-    animate(t, pace, running, attack, dodge) {
+    animate(t, pace, running, attack, dodge, move, side, reduce) {
       for (let i = 0; i < 2; i++) {
         const { leg, knee } = legs[i]
         const step = jog(pace + i * Math.PI)
@@ -217,7 +258,7 @@ export function knight(parent) {
       // Keep the hood facing the road while the shoulders turn with the arms.
       head.rotation.y = attack ? 0 : -twist
       head.rotation.x = Math.cos(t * 2) * 0.038 - 0.04 * running
-      body.rotation.x = running * 0.13 + dodge * 0.43
+      body.rotation.x = running * 0.13
       body.rotation.y = attack ? Math.sin(attack * Math.PI * 1.4) * 0.8 : twist
       offArm.arm.rotation.x = left.shoulder * 0.62 * running + idle
       offArm.elbow.rotation.x = -0.25 * (1 - running) + (left.elbow - 0.15) * running - idle
@@ -236,6 +277,14 @@ export function knight(parent) {
       // Cancel the elbow's pitch so the blade stays steady.
       sword.rotation.x = (attack ? 2.16 : rest + (0.85 - rest) * carry) - bend
       sword.rotation.z = attack ? 0 : upgraded ? 0.68 : 0.32
+      tumble.rotation.set(0, 0, 0)
+      tumble.position.set(0, 0, 0)
+      body.position.z = 0
+      head.scale.setScalar(1)
+      for (const { leg } of legs) leg.rotation.z = 0
+      for (const { arm } of arms) arm.rotation.z = 0
+      for (const tail of tails) tail[0].parent.rotation.x = 0
+      if (dodge) applyDodge(dodgePose(move, side, dodge, reduce), attack)
     },
   }
 }

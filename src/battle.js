@@ -3,6 +3,7 @@ import { MathUtils } from 'three'
 import { fx } from './audio.js'
 import { constrainAtGate } from './gate.js'
 import { footfalls } from './gait.js'
+import { dodgeMove, dodgeTime, dodgeTravel } from './dodge.js'
 
 const { clamp } = MathUtils
 export const chargeRadius = 0.94
@@ -10,12 +11,14 @@ export const chargeWindup = 1.1
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.s - b.s)
 export function startBattle(p, world, onWin, onDown) {
   const projectiles = []
-  const hero = { angle: 1.015, attack: 0, dodge: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0 }
+  const hero = { angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0 }
   const z = zones[p.zone]
   const gate = world.gate
   if (gate) constrainAtGate(gate, p, p.s)
   let swing = 0,
     roll = 0,
+    pose = 0,
+    facing = 0,
     cool = 0,
     push,
     rollX,
@@ -45,8 +48,13 @@ export function startBattle(p, world, onWin, onDown) {
     const len = Math.hypot(x, s)
     rollX = len ? x / len : Math.sin(hero.angle)
     rollS = len ? s / len : -Math.cos(hero.angle)
+    // Rolls lead with the head. Hops and sidesteps keep watching the road ahead.
+    hero.move = len ? dodgeMove(x, s) : 'roll'
+    hero.side = Math.sign(x)
+    facing = hero.move === 'roll' ? Math.atan2(rollX, -rollS) : Math.PI
     hero.safe = 0.45
-    roll = 0.248
+    roll = dodgeTravel
+    pose = dodgeTime
     cool = 0.788
     swing = 0
     push = null
@@ -168,6 +176,8 @@ export function startBattle(p, world, onWin, onDown) {
     if (held) attack()
     const dr = Math.min(dt, roll)
     roll -= dr
+    // Hurry through the landing as soon as the knight walks or strikes.
+    pose = Math.max(0, pose - dt * (!dr && (moving || swing > 0) ? 3 : 1))
     if (push) {
       const step = Math.min(dt, push.time)
       const delta = step * (push.time - step / 2) * 100
@@ -175,6 +185,7 @@ export function startBattle(p, world, onWin, onDown) {
       push.time -= step
       if (!push.time) push = null
     } else if (dr) {
+      hero.angle += Math.atan2(Math.sin(facing - hero.angle), Math.cos(facing - hero.angle)) * (1 - Math.exp(-dt * 40))
       move(p, p.x + rollX * dr * 14, p.s + rollS * dr * 14)
     } else if (moving) {
       const goal = Math.atan2(x, -s)
@@ -186,7 +197,7 @@ export function startBattle(p, world, onWin, onDown) {
       if (footfalls(hero.pace) > landed) fx('step')
     }
     hero.run += ((moving ? speed : 0) - hero.run) * approach
-    hero.dodge = roll / 0.248
+    hero.dodge = pose ? 1 - pose / dodgeTime : 0
     hero.attack = swing ? 1 - swing / 0.368 : 0
     let engaged = 0
     for (const f of world.enemies) {

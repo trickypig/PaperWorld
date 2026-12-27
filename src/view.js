@@ -262,7 +262,16 @@ export function makeView(p) {
       hero.equip(swordTier)
       slash.material.color.set(swordDesign(swordTier).trail)
     }
-    hero.animate(t, player.pace, player.run, player.attack, player.dodge)
+    hero.animate(
+      t,
+      player.pace,
+      player.run,
+      player.attack,
+      player.dodge,
+      player.move,
+      player.side,
+      reduce,
+    )
     slash.visible = !!player.attack
     slash.rotation.set(Math.PI / 2 - 0.19, player.attack * 2.6 - 2.75, 0, 'YXZ')
     land(p.s, dt)

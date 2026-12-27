@@ -2,8 +2,6 @@
 
 ## Quick Wins
 
-- **Dodge animation**: Give the knight a proper dodge move, such as a roll or a dive. Today the body only leans forward while sliding.
-
 ## Enhancements
 
 - **Web-spitting spider**: Playtest the spider in Lantern Wood and Ember Hollow. Tune how long its web pins the knight in place and how much warning players get before it spits.
