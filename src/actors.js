@@ -277,7 +277,9 @@ export function knight(parent) {
       const rest = upgraded ? 1.79 : 2.02
       // Cancel the elbow's pitch so the blade stays steady.
       sword.rotation.x = (attack ? 2.16 : rest + (0.85 - rest) * carry) - bend
-      sword.rotation.z = attack ? 0 : upgraded ? 0.68 : 0.32
+      // Turn the tip in across the body while running.
+      const tilt = upgraded ? 0.68 : 0.32
+      sword.rotation.z = attack ? 0 : tilt + (-0.3 - tilt) * carry
       tumble.rotation.set(0, 0, 0)
       tumble.position.set(0, 0, 0)
       body.position.z = 0
