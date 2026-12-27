@@ -23,6 +23,7 @@ function encounter() {
     enemies: [spider],
     items: [],
     spark() {},
+    hurt() {},
     shot(kind) {
       const shot = new Object3D()
       shot.name = kind
@@ -44,13 +45,15 @@ test('Lantern Wood has a spider encounter', () => {
   assert.ok(foes(1).some((f) => f.type === 'spider'))
 })
 
-test('webs pin movement and dodge, leave the sword usable, then release held movement', () => {
+test('webs pin movement, dodge and sword, then release them all', () => {
   const { p, spider, shots, battle, advance, until } = encounter()
   advance(1)
   assert.ok(spider.wind > 0)
   assert.equal(shots.length, 0)
   until(() => shots.length)
   assert.equal(shots[0].name, 'web')
+  assert.ok(shots[0].scale.x > 1)
+  battle.attack()
   until(() => battle.hero.webbed > 0)
   assert.equal(shots.length, 0)
   assert.equal(p.hp, 5)
@@ -60,8 +63,11 @@ test('webs pin movement and dodge, leave the sword usable, then release held mov
   until(() => dist(p, spider) < 2.4)
   assert.ok(battle.hero.webbed > 0)
   battle.attack()
-  assert.equal(spider.hp, 2)
+  advance(1)
+  assert.deepEqual([spider.hp, battle.hero.attack], [3, 0])
   until(() => battle.hero.webbed === 0)
+  battle.attack()
+  assert.equal(spider.hp, 2)
   advance(1, 1)
   assert.ok(p.x > 2)
   battle.dodge(0, -1)

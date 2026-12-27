@@ -163,7 +163,7 @@ export function makeView(p) {
   for (const f of foes(i)) {
     if (p.cleared[f.id]) continue
     const actor = beast(world, f.type)
-    const hp = { fox: 3, stone: 6, moth: 2, bat: 1, spider: 3, boar: 5, stag: 35, heron: 84 }[f.type] + Math.floor(i / 2)
+    const hp = { fox: 3, stone: 6, moth: 2, bat: 1, spider: 3, boar: 8, stag: 35, heron: 84 }[f.type] + Math.floor(i / 2)
     const range = actor.boss ? 3.42 : f.type === 'stone' ? 2.18 : 1.63
     const ring = f.type === 'boar' || f.type === 'bat' ? chargePath(world) : circle(world, range)
     enemies.push({

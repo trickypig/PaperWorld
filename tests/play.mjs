@@ -126,12 +126,12 @@ try {
   const spider = foes(1).find((f) => f.type === 'spider')
   const cleared = Object.fromEntries(foes(1).filter((f) => f.id !== spider.id).map((f) => [f.id, true]))
   await load(1, spider.s - 7, { cleared })
-  // Stand still for the web and counterattack when the spider comes within reach.
+  // Stand still for the web, take one bite while pinned, then counterattack once free.
   await page.keyboard.down('j')
   await page.waitForFunction((id) => JSON.parse(localStorage.getItem('paperworld-1')).cleared[id], spider.id)
   await page.keyboard.up('j')
   const victory = await saved()
-  assert.equal(victory.hp, 5)
+  assert.equal(victory.hp, 4)
   assert.equal(victory.webbed, undefined)
   console.log('Spider encounter, counterattack and saved victory passed')
   const boar = foes(1).find((f) => f.type === 'boar')
@@ -139,7 +139,7 @@ try {
     x: -3.5,
     cleared: Object.fromEntries(foes(1).filter((f) => f.id !== boar.id).map((f) => [f.id, true])),
   })
-  await page.waitForFunction(() => JSON.parse(localStorage.getItem('paperworld-1')).hp === 4)
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('paperworld-1')).hp === 3)
   const impact = await saved()
   assert.ok(impact.s < boar.s - 7 && impact.x < -3.5)
   console.log('Bramble Boar charge and knockback passed')

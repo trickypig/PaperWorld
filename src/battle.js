@@ -7,9 +7,11 @@ import { dodgeMove, dodgeTime, dodgeTravel } from './dodge.js'
 
 const { clamp } = MathUtils
 export const chargeRadius = 0.94
-export const chargeWindup = 1.1
+export const chargeWindup = 0.8
 export const batWindup = 0.35
 const batReach = 2.15
+// Moth bolts and spider webs are drawn and collide larger than boss volleys.
+const largeShot = 1.4
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.s - b.s)
 export function startBattle(p, world, onWin, onDown) {
   const projectiles = []
@@ -72,7 +74,7 @@ export function startBattle(p, world, onWin, onDown) {
     if (!p.hp) onDown()
   }
   function attack() {
-    if (swing > 0 || roll > 0 || p.hp <= 0) return
+    if (swing > 0 || roll > 0 || hero.webbed > 0 || p.hp <= 0) return
     swing = 0.368
     let nearest = 4,
       hit = false
@@ -169,7 +171,7 @@ export function startBattle(p, world, onWin, onDown) {
     if (!c.hit && across < chargeRadius && along >= -0.3 && along <= step + 1.2) {
       c.hit = true
       if (!hero.safe && p.hp > 0) {
-        damage(1)
+        damage(2)
         hero.webbed = 0
         // Skid short of the knocked-back knight instead of coming to rest on top of them.
         c.remaining = Math.min(c.remaining, 0.84)
@@ -177,16 +179,19 @@ export function startBattle(p, world, onWin, onDown) {
       }
     }
     if (!c.remaining) {
-      c.rest = 2
+      c.rest = 1.5
       world.spark(f.x, f.s, 0.18, 8)
     }
   }
-  function fire(f, a, kind = 'bolt') {
+  function fire(f, a, kind = 'bolt', size = 1) {
     const speed = kind === 'web' ? 6.6 : 5.05
     const offset = kind === 'web' ? 0.8 : 0
+    const model = world.shot(kind)
+    model.scale.setScalar(size)
     projectiles.push({
       kind,
-      model: world.shot(kind),
+      size,
+      model,
       x: f.x + Math.sin(a) * offset,
       s: f.s + Math.cos(a) * offset,
       vx: Math.sin(a) * speed,
@@ -260,27 +265,27 @@ export function startBattle(p, world, onWin, onDown) {
           if (heron || f.swipeSide) f.swipeAge = 0
           const a = Math.atan2(p.x - f.x, p.s - f.s)
           if (f.spitting) {
-            fire(f, a, 'web')
+            fire(f, a, 'web', largeShot)
             f.spitting = false
-            f.webCooldown = 4
-            f.cd = 0.5
+            f.webCooldown = 2.75
+            f.cd = 0.35
             continue
           }
-          if (moth) fire(f, a)
+          if (moth) fire(f, a, 'bolt', largeShot)
           else if (d < f.range) damage(f.boss && !p.flags['Moon clasp'] ? 2 : 1)
           if (f.boss) {
             const n = heron ? (f.hp < f.max * 0.5 ? 12 : 8) : 5
             for (let j = 0; j < n; j++) fire(f, a + (2 * Math.PI * (j + 0.5)) / n)
           }
-          f.cd = f.boss ? 0.86 : moth ? 1.47 : 1.05
+          f.cd = f.boss ? 0.86 : moth ? 1 : spider ? 0.75 : 1.05
         }
       } else if (f.type === 'boar' && f.cd <= 0 && d < 8) {
         aimCharge(f, d)
       } else if (spider && f.cd <= 0 && !f.webCooldown && !hero.webbed && d > 2.5 && d < 8) {
         f.spitting = true
-        f.wind = 0.75
+        f.wind = 0.55
       } else if (f.cd <= 0 && d < (moth ? 8 : f.range - 0.19)) {
-        f.wind = moth ? 0.5 : f.boss ? bossWindup : 0.631
+        f.wind = moth ? 0.38 : spider ? 0.5 : f.boss ? bossWindup : 0.631
         // Lead with the camera-facing paw, then alternate on successive attacks.
         if (f.walk && !spider && !heron) f.swipeSide = f.swipeSide ? -f.swipeSide : p.x > f.x ? -1 : 1
       } else if (d > (moth ? 4.8 : f.boss ? 1.96 : 1.13)) {
@@ -300,10 +305,11 @@ export function startBattle(p, world, onWin, onDown) {
       a.s += a.vs * dt
       a.model.position.set(a.x, 1, -a.s)
       a.model.rotation.z += dt * 6
-      if (dist(a, p) < 0.57) {
+      if (dist(a, p) < 0.57 * a.size) {
         if (a.kind === 'web') {
           if (!hero.safe && !hero.webbed) {
             hero.webbed = 1.65
+            swing = 0
             hero.run = 0
             world.spark(p.x, p.s, 0.6, 9)
           }

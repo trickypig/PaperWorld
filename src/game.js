@@ -285,7 +285,7 @@ function menu() {
       row('Dodge', 'Space') +
       row('Drink tonic', 'H') +
       row('Map, satchel, journal', 'M, I, Q') +
-      '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. If caught in a spider web, you can still swing your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>',
+      '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>',
     'menu',
   )
   button('Resume', close)

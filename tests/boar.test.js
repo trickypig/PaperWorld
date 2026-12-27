@@ -32,34 +32,34 @@ test('Bramble Boars use existing encounter slots in both woodland areas', () => 
   }
 })
 
-test('a sidestep leaves the boar on its original line and exposed for two seconds', () => {
+test('a sidestep leaves the boar on its original line and exposed while it recovers', () => {
   const { p, boar, battle, advance } = encounter()
   advance(1)
-  assert.ok(boar.wind > 1)
+  assert.ok(boar.wind > 0.7)
   const end = boar.s - boar.charge.length
   advance(14, 1)
-  advance(45)
+  advance(30)
   assert.equal(boar.s, 18)
   advance(54)
   assert.equal(p.hp, 5)
   assert.equal(boar.x, 2)
   assert.ok(Math.abs(boar.s - end) < 1e-6)
-  assert.ok(boar.charge.rest > 1.8)
+  assert.ok(boar.charge.rest > 1.2)
   battle.attack()
   assert.equal(boar.hp, 4)
-  advance(105)
+  advance(70)
   assert.ok(boar.charge.rest > 0)
   assert.ok(Math.abs(boar.s - end) < 1e-6)
-  advance(20)
+  advance(25)
   assert.ok(boar.wind > 0)
 })
 
-test('a hit deals one heart, breaks silk and pushes the knight clear of the skid', () => {
+test('a hit deals two hearts, breaks silk and pushes the knight clear of the skid', () => {
   const { p, boar, battle, advance } = encounter()
-  advance(67)
+  advance(49)
   battle.hero.webbed = 1.65
   advance(50)
-  assert.equal(p.hp, 4)
+  assert.equal(p.hp, 3)
   assert.equal(battle.hero.webbed, 0)
   assert.ok(p.s < 10 && p.x === 2)
   assert.ok(dist(p, boar) > 1.6)
@@ -68,7 +68,7 @@ test('a hit deals one heart, breaks silk and pushes the knight clear of the skid
 
 test('dodging through the tusks prevents both damage and knockback', () => {
   const { p, battle, advance } = encounter()
-  advance(70)
+  advance(52)
   battle.dodge(0, 1)
   advance(50)
   assert.equal(p.hp, 5)

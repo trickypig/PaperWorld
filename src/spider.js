@@ -60,13 +60,13 @@ export function spider(root, body, shell) {
   return (f, dt, t, reduce) => {
     weight = f.walked > lastDistance ? Math.min(1, weight + dt * 12) : Math.max(0, weight - dt * 9)
     lastDistance = f.walked
-    // Rear up over the last 0.6 seconds of either a bite or a spit.
-    const wind = f.wind > 0 ? Math.max(0, 1 - f.wind / 0.6) : 0
+    // Rear up over the last half second of either a bite or a spit.
+    const wind = f.wind > 0 ? Math.max(0, 1 - f.wind / 0.5) : 0
     body.position.y = 0.6 + (reduce ? 0 : 0.024 * Math.sin(t * 5))
     body.rotation.x = -wind * (f.spitting ? 0.42 : 0.23)
     body.rotation.z = f.flash > 0 ? 0.23 : 0
     net.visible = !!f.spitting
-    net.scale.setScalar(0.2 + 0.75 * wind)
+    net.scale.setScalar(0.2 + 1.2 * wind)
     for (const { hip, knee, i, side, offset } of legs) {
       const step = pawStep((f.walked / stride + offset) % 1)
       const x = side * (i === 0 || i === 3 ? 0.69 : 1.05)
