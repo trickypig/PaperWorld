@@ -112,6 +112,7 @@ test('discovering a side trail cannot skip main regions', () => {
   const p = initial()
   for (let i = 9; i < zones.length; i++) {
     const z = zones[i]
+    if (z.from === undefined) continue
     p.zone = i
     assert.equal(accessible(p, i), false)
     assert.ok(points(z.from).some((o) => o.type === 'fork' && o.n === i))

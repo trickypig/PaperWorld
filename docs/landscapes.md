@@ -1,6 +1,10 @@
 # Landscape art
 
-Three separate panoramic backdrops were created with the built-in image generation tool. The local PNGs in `inspiration/` were style references. Only the new backdrops are shipped with the game. The foreground geometry, character models and animation are built in Three.js.
+Four separate panoramic backdrops were created with the built-in image generation tool. The local PNGs in `inspiration/` were style references for the first three. Only the new backdrops are shipped with the game. The foreground geometry, character models and animation are built in Three.js.
+
+## public/cave.png
+
+Create a very wide landscape 2.4:1 game panorama, edge to edge illustration. Exquisite hand-cut layered fibrous cardstock storybook diorama with crisp detailed edges, visible paper tooth, soft cast shadows between many sheets of cut paper, cinematic scale. BACKGROUND ONLY for a video game looking straight toward the horizon. Deep inside a colossal enchanted underground cavern, jagged scalloped layers of indigo and deep plum overhanging stalactites from above, opening into a luminous misty turquoise chasm. Huge translucent-looking faceted cut-paper lilac and glowing jade quartz spires grow on rocky ledges, a thin white waterfall cascades down from a ledge slightly left of center below a natural stone arch. Tiny golden lights of a distant mining settlement and suspended rope bridges crossing the abyss, delicate motes like fireflies. A still underground lake below catches turquoise reflections. Beautiful jewel color harmony, dramatic dark edges and luminous aqua center. Compose all important landmarks within the center 60% horizontally and middle 50% vertically. All objects far away, all underground, no outside sky, no foreground objects, no ground path, no lettering, no characters, no HUD, no border, no text.
 
 ## public/sunset.png
 

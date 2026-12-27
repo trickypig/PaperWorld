@@ -3,6 +3,7 @@ import { Cut, group, cream, gold, red, ink, shade, random, choose, TAU, shadow, 
 import { lantern, questLantern, banner, bunting, house, tree, millwheel, maple } from './village.js'
 import { zones, center, foes, roostHeight } from './story.js'
 import { badger } from './actors.js'
+import { caveEdge } from './cavern.js'
 
 const warm = ['#ad7b70', '#aa7972', '#c08c77', '#ce9577', '#cd9380', '#b58171', '#986e6e', '#e1a483']
 const moss = ['#989783', '#b1a588', '#96917e', '#c2b092', '#ba9b79']
@@ -48,9 +49,9 @@ function arch(parent, x, z, w, h, c, bannered) {
 }
 
 function questGate(parent, w, sky) {
-  const night = sky === 'chapel'
+  const night = sky === 'chapel' || sky === 'cave'
   arch(parent, 0, 0, w, 2.7, night ? '#52536e' : '#ab8062', true)
-  const paint = night ? '#39417c' : sky === 'sentinel' ? '#24615c' : '#9e3037'
+  const paint = sky === 'cave' ? '#15717c' : night ? '#39417c' : sky === 'sentinel' ? '#24615c' : '#9e3037'
   const trim = '#4d2633',
     bronze = '#c37635'
   const door = new Cut(),
@@ -130,7 +131,7 @@ function roadside(m, x, z, r, kind) {
   }
   if (r() < 0.56) maple(m, x, 0.115, z, 0.392 + r() * 0.23, cool ? '#a11c36' : '#d81724', r() - 0.5)
 }
-function makeRoad(parent, i, start, end, r) {
+function makeRoad(parent, i, start, end, r, roosts) {
   const z = zones[i],
     w = z.width,
     night = z.sky === 'chapel',
@@ -138,8 +139,11 @@ function makeRoad(parent, i, start, end, r) {
     town = i === 0 || i === 2
   const ground = new Cut(),
     details = new Cut()
-  const colors =
-    i === 9
+  const colors = z.cave
+    ? z.kind === 'geode'
+      ? ['#67517d', '#7b5d85', '#54446b', '#70557e']
+      : ['#485975', '#526085', '#596889', '#46667a', '#635f87']
+    : i === 9
       ? ['#763833', '#843d3d', '#9c5240', '#934131']
       : i === 11
         ? ['#424869', '#574c77', '#824c72', '#52547a']
@@ -151,7 +155,7 @@ function makeRoad(parent, i, start, end, r) {
   const stone = night ? '#4d5269' : field ? '#807868' : '#955c52'
   for (let j = start; j < end; j++) {
     const x = center(i, j)
-    ground.box(x, -0.222, -j, w * 2 + 0.38, 0.44, 1.09, night ? '#292b43' : field ? '#786954' : '#754747')
+    ground.box(x, -0.222, -j, w * 2 + 0.38, 0.44, 1.09, night || z.cave ? '#292b43' : field ? '#786954' : '#754747')
     for (let row = 0; row < 2; row++) {
       for (let a = -w - r() * 0.62; a < w; ) {
         const size = 0.559 + r() * 0.67
@@ -170,7 +174,8 @@ function makeRoad(parent, i, start, end, r) {
     }
     for (const sign of [-1, 1]) {
       const xx = x + sign * w
-      if (!night || i === 7)
+      if (z.cave) caveEdge(details, z.kind, xx, -j, sign, r, center(i, j + 1) + sign * w, roosts.has(j))
+      else if (!night || i === 7)
         details.box(
           xx,
           0.069,
@@ -191,7 +196,7 @@ function makeRoad(parent, i, start, end, r) {
         details.box(xx, 0.348, -j, 0.4, 0.539, 1.066, shade(stone, 0.9 + r() * 0.35))
         details.box(xx, 0.645, -j, 0.476, 0.122, 1.056, shade(stone, 1.26))
       }
-      if (r() < 0.86) roadside(details, xx - sign * 0.32, -j, r, z.sky)
+      if (!z.cave && r() < 0.86) roadside(details, xx - sign * 0.32, -j, r, z.sky)
       for (let q = 0; q < 5; q++) {
         const u = x + sign * (w - 0.178 - r() ** 2 * (w - 0.55)),
           v = -j + r() - 0.5
@@ -201,7 +206,7 @@ function makeRoad(parent, i, start, end, r) {
           [u, 0.049, v],
           [u + Math.sin(a) * s, 0.061, v + Math.cos(a) * s],
           s * 0.27,
-          choose(r, [red, '#dc3424', '#a22529', '#f38824', gold]),
+          choose(r, z.cave ? ['#66acab', '#9986df', '#91eada', '#384059'] : [red, '#dc3424', '#a22529', '#f38824', gold]),
           [0, 0, 0],
           [0, 1, 0],
         )
@@ -257,12 +262,14 @@ function batRoost(parent, i, bat) {
 export function scenery(parent, i) {
   const z = zones[i],
     r = random(1104 + i * 76),
+    bats = foes(i).filter((f) => f.type === 'bat'),
+    roosts = new Set(bats.map((f) => f.s)),
     animated = [],
     chunks = []
   for (let start = -10; start <= z.length + 5; start += 10) {
     const chunk = group(parent)
     chunks.push({ chunk, start })
-    makeRoad(chunk, i, start, Math.min(start + 10, z.length + 9), r)
+    makeRoad(chunk, i, start, Math.min(start + 10, z.length + 9), r, roosts)
     for (const side of [-1, 1]) {
       const s = start + 4,
         base = center(i, s),
@@ -318,9 +325,9 @@ export function scenery(parent, i) {
     if (((i === 7 || i === 5) && start % 30 === 0) || (i === 3 && start % 60 === 0))
       arch(chunk, center(i, start), -start, z.width + 0.27, 3.4, i === 7 ? '#464864' : '#a99067', i !== 3)
   }
-  for (const f of foes(i)) if (f.type === 'bat') batRoost(parent, i, f)
+  if (!z.cave) for (const bat of bats) batRoost(parent, i, bat)
   const water = new Cut()
-  water.box(0, -0.61, -z.length * 0.5, 100, 0.17, z.length + 62, z.sky === 'chapel' ? '#195077' : '#38788b')
+  water.box(0, -0.61, -z.length * 0.5, 100, 0.17, z.length + 62, z.cave ? '#124467' : z.sky === 'chapel' ? '#195077' : '#38788b')
   for (let k = 0; k < 600; k++)
     water.box(
       r() * 50 - 25,
@@ -459,16 +466,16 @@ export function prop(parent, o, i) {
 
 export function sky(scene, index) {
   const z = zones[index],
-    night = z.sky === 'chapel',
+    night = z.sky === 'chapel' || z.sky === 'cave',
     field = z.sky === 'sentinel'
   const fog =
-    index === 9 ? 0x8b253e : index === 11 ? 0x54487b : night ? 0x315979 : field ? 0x99aba2 : 0xb96972
+    z.cave ? 0x43497a : index === 9 ? 0x8b253e : index === 11 ? 0x54487b : night ? 0x315979 : field ? 0x99aba2 : 0xb96972
   scene.fog = new T.Fog(fog, night ? 9 : 11, night ? 39 : 45)
   const texture = new T.TextureLoader().load(window.paperworldArt?.[z.sky] || './' + z.sky + '.png')
   texture.colorSpace = T.SRGBColorSpace
   scene.background = texture
   const sun = new T.DirectionalLight(night ? 0xffedcc : 0xffdfad, night ? 1.88 : 2.46)
-  const fill = new T.DirectionalLight(0xffe5cf, 1.08)
+  const fill = new T.DirectionalLight(z.cave ? 0xacfafa : 0xffe5cf, 1.08)
   fill.position.set(4, 6, 5)
   scene.add(
     sun,
@@ -487,8 +494,8 @@ export function sky(scene, index) {
       sun.target.position.set(x, 0, -s - 6)
       sun.position.set(x - 9, 16, -s - 14)
       const span = Math.min(0.967, aspect * (night ? 0.61 : field ? 0.522 : 0.489))
-      texture.repeat.set(span, night ? 1.48 : field ? 1.58 : 1.68)
-      texture.offset.set((1 - span) * 0.54 + x * 0.002, night ? -0.59 : field ? -0.759 : -0.823)
+      texture.repeat.set(span, z.cave ? 1.63 : night ? 1.48 : field ? 1.58 : 1.68)
+      texture.offset.set((1 - span) * 0.54 + x * 0.002, z.cave ? -0.65 : night ? -0.59 : field ? -0.759 : -0.823)
     },
     dispose() {
       texture.dispose()

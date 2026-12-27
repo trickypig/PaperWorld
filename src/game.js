@@ -1,6 +1,7 @@
 import './style.css'
 import {
   initial,
+  foes,
   zones,
   progress,
   level,
@@ -12,6 +13,8 @@ import {
   count,
   relics,
   accessible,
+  caveEntrance,
+  destination,
   bellOrder,
 } from './story.js'
 import { icons, heart } from './icons.js'
@@ -28,7 +31,21 @@ const panel = $('#panel'),
   notice = $('#toast')
 for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icons[el.dataset.icon]
 const storage = 'paperworld-1'
+const practice = new URLSearchParams(location.search).get('practice') === 'geode-king'
 function load() {
+  if (practice) {
+    const zone = zones.findIndex(z => z.boss === 'king')
+    const enemies = foes(zone)
+    // Start just outside pursuit range so the player can get ready.
+    const s = enemies.find(f => f.type === 'king').s - 13.5
+    const knight = {
+      ...initial(), zone, s, check: s, x: center(zone, s), hearts: 3, xp: 2500, damage: 5,
+      flags: { '8heron': true }, marks: { [zone]: true },
+      cleared: Object.fromEntries(enemies.filter(f => f.type !== 'king').map(f => [f.id, true])),
+    }
+    knight.hp = maxHP(knight)
+    return knight
+  }
   try {
     const save = JSON.parse(localStorage.getItem(storage))
     if (
@@ -73,7 +90,7 @@ function toast(text) {
   messageTimer = setTimeout(() => (notice.style.opacity = 0), 2850)
 }
 function save() {
-  if (p.hp > 0)
+  if (!practice && p.hp > 0)
     try {
       localStorage.setItem(storage, JSON.stringify(p))
     } catch {
@@ -92,7 +109,7 @@ function travel(i, s = 0) {
   p.zone = i
   p.s = s
   p.x = center(i, s)
-  if (zones[i].from !== undefined) p.marks[i] = true
+  if (zones[i].from !== undefined || zones[i].cave) p.marks[i] = true
   else p.unlocked = Math.max(p.unlocked, i)
   p.check = s
   p.hp = maxHP(p)
@@ -164,14 +181,19 @@ function showMap() {
   const box = document.createElement('div')
   box.className = 'places'
   panel.append(box)
-  zones.forEach((z, i) =>
+  zones.forEach((z, i) => {
+    if (i === caveEntrance) {
+      const heading = document.createElement('h3')
+      heading.textContent = p.flags['8heron'] ? 'Crystal Caves' : 'Crystal Caves · Defeat the Heron to enter'
+      box.append(heading)
+    }
     button(
-      (i === p.zone ? '◆ ' : z.from !== undefined ? '✦ ' : i + 1 + '. ') + z.name,
+      (i === p.zone ? '◆ ' : z.from !== undefined ? '✦ ' : (z.cave ?? i + 1) + '. ') + z.name,
       () => travel(i),
       box,
       !accessible(p, i),
-    ),
-  )
+    )
+  })
   panel.insertAdjacentHTML(
     'beforeend',
     '<p class="hint">Look for blue signposts in Lantern Wood, Sentinel Vale and Drowned Cloister to discover the three side routes.</p>',
@@ -285,7 +307,8 @@ function menu() {
       row('Dodge', 'Space') +
       row('Drink tonic', 'H') +
       row('Map, satchel, journal', 'M, I, Q') +
-      '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>',
+      '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>' +
+      (zones[p.zone].cave ? '<p class="hint">Sidestep when a Cinder Cap swells. Roll as a Quartz Crab drops its claws, then strike between the shards. When the Geode King shakes the cave, get clear of the red circles before the stalactites land.</p>' : ''),
     'menu',
   )
   button('Resume', close)
@@ -299,6 +322,11 @@ function menu() {
     unlock()
     menu()
   })
+  if (practice) {
+    button('Restart Geode King practice', () => location.reload())
+    button('Return to saved adventure', () => location.assign(location.pathname))
+    return
+  }
   button('Restart adventure', () => {
     modal(
       'Start again?',
@@ -345,6 +373,12 @@ function win(f) {
         'Travel to Badger Village',
         () => travel(0),
       )
+      button('Explore the Crystal Caves', () => travel(caveEntrance))
+    } else if (f.type === 'king' && practice) {
+      dialogue('Geode King defeated', 'Practice complete. Your saved adventure is unchanged.', 'Fight again', () => location.reload())
+      button('Return to saved adventure', () => location.assign(location.pathname))
+    } else if (f.type === 'king') {
+      dialogue('Crystal Caves complete', 'The Geode King shatters into a shower of quartz. You earned 26 gold. The arch ahead leads home to Badger Village.')
     } else {
       dialogue(
         'The Gilded Hart',
@@ -469,9 +503,9 @@ function interactWith(o) {
           ? 'A lost letter recovered'
           : i === 9
             ? 'An ember rescued'
-            : i === 1
-              ? 'A lantern lit'
-              : 'An ink lantern fades',
+            : i === 6
+              ? 'An ink lantern fades'
+              : 'A lantern lit',
     )
   } else if (t === 'chime') {
     fx('bell', [0, 293, 440, 659][o.n])
@@ -506,7 +540,7 @@ function interactWith(o) {
       save()
       return
     }
-    travel(i + 1)
+    travel(destination(i))
     return
   }
   world.spark(o.x, o.s)
@@ -556,6 +590,9 @@ function refresh() {
   const boss = world.enemies.find((f) => f.boss && f.hp && dist(f, p) < 14)
   $('#boss').hidden = !boss
   $('#location').hidden = !!boss
+  // Leave the ground clear while the knight is choosing a safe landing.
+  $('#quest').hidden = !!boss?.rockfall
+  $('#guide').hidden = !!boss?.rockfall
   if (boss) {
     setText($('#boss span'), zones[i].bossName)
     $('#boss i').style.width = (boss.hp / boss.max) * 100 + '%'
@@ -569,7 +606,7 @@ function refresh() {
     page: 'Read lost page',
     chest: 'Open chest',
     chime: 'Ring bell',
-    gate: 'Enter ' + zones[i + 1]?.name,
+    gate: 'Enter ' + zones[destination(i)]?.name,
     letter: 'Take letter',
   }
   verbs.fork = 'Read blue signpost'
@@ -709,4 +746,5 @@ function loop(now) {
   requestAnimationFrame(loop)
 }
 start()
+if (practice) toast('Practice · Move forward to challenge the Geode King')
 requestAnimationFrame(loop)

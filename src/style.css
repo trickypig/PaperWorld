@@ -480,6 +480,10 @@ kbd {
   padding: 9px 4px;
   font-size: 17px;
 }
+#panel .places h3 {
+  grid-column: 1 / -1;
+  font-size: 19px;
+}
 #touch {
   display: none;
 }

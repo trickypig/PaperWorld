@@ -5,6 +5,7 @@ import { prop, sky, scenery } from './world.js'
 import { knight, beast } from './actors.js'
 import { silk } from './spider.js'
 import { chargeRadius } from './battle.js'
+import { rockfallView } from './rockfall.js'
 import { swordDesign } from './sword.js'
 import { gateProgress } from './gate.js'
 import { icons } from './icons.js'
@@ -36,10 +37,11 @@ function size() {
 size()
 window.addEventListener('resize', size)
 
-function fallingLeaves(parent, night) {
+function fallingLeaves(parent, sky) {
   const r = random(54),
     m = new Cut()
-  m.blade([0, -0.091, 0], [0, 0.174, 0], 0.069, night ? '#ffbe54' : '#f33726')
+  if (sky === 'cave') m.blade([0, -0.048, 0], [0, 0.048, 0], 0.035, '#89fff5')
+  else m.blade([0, -0.091, 0], [0, 0.174, 0], 0.069, sky === 'chapel' ? '#ffbe54' : '#f33726')
   const first = m.mesh(parent, 0, 0, 0, undefined, false)
   const leaves = []
   for (let j = 0; j < 64; j++) {
@@ -137,7 +139,7 @@ export function makeView(p) {
   const skybox = sky(scene, i),
     land = scenery(world, i),
     air = group(world),
-    leaves = fallingLeaves(air, z.sky === 'chapel')
+    leaves = fallingLeaves(air, z.sky)
   let swordTier
   const slash = new T.Mesh(new T.RingGeometry(1.74, 1.872, 32, 1, -1.35, 2.7), swoosh.clone())
   hero.pivot.add(slash)
@@ -163,8 +165,11 @@ export function makeView(p) {
   for (const f of foes(i)) {
     if (p.cleared[f.id]) continue
     const actor = beast(world, f.type)
-    const hp = { fox: 3, stone: 6, moth: 2, bat: 1, spider: 3, boar: 8, stag: 35, heron: 84 }[f.type] + Math.floor(i / 2)
-    const range = actor.boss ? 3.42 : f.type === 'stone' ? 2.18 : 1.63
+    const hp = {
+      fox: 3, stone: 6, moth: 2, bat: 1, spider: 3, boar: 8, stag: 35, heron: 84,
+      cap: 8, crab: 18, king: 112,
+    }[f.type] + Math.floor(i / 2)
+    const range = { crab: 2.85, king: 4.1, stone: 2.18 }[f.type] ?? (actor.boss ? 3.42 : 1.63)
     const ring = f.type === 'boar' || f.type === 'bat' ? chargePath(world) : circle(world, range)
     enemies.push({
       ...f,
@@ -182,6 +187,8 @@ export function makeView(p) {
     })
   }
   const heron = enemies.find((f) => f.type === 'heron')
+  const king = enemies.find((f) => f.type === 'king')
+  const drawRockfall = king && rockfallView(world)
   const sparks = [],
     piece = new Cut()
   piece.blade([-0.039, -0.088, 0], [0.045, 0.083, 0], 0.045, cream)
@@ -215,15 +222,28 @@ export function makeView(p) {
   )
   const bolt = gem.mesh(world, 0, 0, 0, 'light', false)
   bolt.visible = false
-  let web, bindings
+  const shots = { bolt }
+  let bindings
   function shot(kind) {
-    if (kind === 'web' && !web) {
-      web = silk(world)
-      web.visible = false
-      web.rotation.x = -0.6
+    if (kind === 'web' && !shots.web) {
+      shots.web = silk(world)
+      shots.web.visible = false
+      shots.web.rotation.x = -0.6
       bindings = silk(hero.root, true)
     }
-    const obj = (kind === 'web' ? web : bolt).clone()
+    if (!shots[kind]) {
+      const m = new Cut()
+      if (kind === 'spore') {
+        m.rings(0, 0, 0, [[-0.23, 0.07], [0, 0.24], [0.23, 0.07]], 7, ['#ff4c27', gold])
+        for (let j = 0; j < 6; j++)
+          m.blade([0, 0, 0], [0.37 * Math.sin(j * TAU / 6), 0.37 * Math.cos(j * TAU / 6), 0], 0.07, cream)
+      } else {
+        m.rings(0, 0, 0, [[-0.43, 0.01], [0, 0.18], [0.43, 0.01]], 5, ['#ed59e2', '#fff3ff'])
+      }
+      shots[kind] = m.mesh(world, 0, 0, 0, 'light', false)
+      shots[kind].visible = false
+    }
+    const obj = shots[kind].clone()
     obj.visible = true
     obj.userData.shared = true
     world.add(obj)
@@ -255,6 +275,7 @@ export function makeView(p) {
       camera.near = near
       camera.updateProjectionMatrix()
     }
+    if (king) drawRockfall(king.rockfall, camera, reduce)
     camera.updateMatrixWorld()
     hero.root.position.set(p.x, 0, -p.s)
     hero.pivot.rotation.y = player.angle
@@ -334,7 +355,9 @@ export function makeView(p) {
       f.root.position.set(f.x, 0, -f.s)
       const bat = f.type === 'bat'
       if (!bat) {
-        f.root.rotation.y = f.charge
+        f.root.rotation.y = f.type === 'cap' && f.wind > 0
+          ? Math.PI - f.aim
+          : f.charge
           ? Math.atan2(f.charge.x, -f.charge.s)
           : Math.atan2(p.x - f.x, f.s - p.s)
       }
@@ -351,7 +374,7 @@ export function makeView(p) {
         f.ring.position.set(center(i, f.s) + f.side * f.span, 0.087, -f.s)
         f.ring.rotation.y = -f.side * Math.PI / 2
         f.ring.scale.z = f.span * 2
-      } else if (f.wind > 0 && f.type !== 'moth' && !f.spitting) {
+      } else if (f.wind > 0 && f !== king && f.type !== 'moth' && f.type !== 'cap' && !f.spitting) {
         f.ring.visible = true
         f.ring.position.set(f.x, 0.087, -f.s)
         if (f.charge) {

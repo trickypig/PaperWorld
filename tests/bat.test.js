@@ -20,11 +20,11 @@ function encounter(zone = 6) {
   return { spawn, bat, mid, p, battle, advance }
 }
 
-test('Bats only appear in Chapel areas and never count toward clearing the guards', () => {
+test('Bats only appear in chapels and caves and never count toward clearing the guards', () => {
   zones.forEach((z, zone) => {
-    assert.equal(foes(zone).some((f) => f.type === 'bat'), z.sky === 'chapel')
+    assert.equal(foes(zone).some((f) => f.type === 'bat'), ['chapel', 'cave'].includes(z.sky))
   })
-  for (const zone of [7, 11]) {
+  for (const zone of [7, 11, 13]) {
     const p = { ...initial(), zone }
     const guards = foes(zone).filter((f) => f.type !== 'bat')
     for (const guard of guards) {

@@ -15,8 +15,8 @@ const target = 'trickypig/paper'
 const staging = 'trickypig/.paper-upload'
 // The host entry in ~/.ssh/config sets a RemoteCommand and a TTY, which block scripted commands.
 const sshArgs = ['-T', '-o', 'RemoteCommand=none', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', 'trickypig']
-// The 13 MB offline copy is for opening from disk; the site doesn't use it.
-const localOnly = ['Paperworld.html']
+// The offline copy is for opening from disk; the site doesn't use it.
+const localOnly = ['Paperworld.html', 'GeodeKing.html']
 
 // Only stale build files in assets/ are ever deleted; anything else on the server is left alone.
 export function plan(local, remote) {
@@ -122,7 +122,7 @@ async function main(args) {
   if (changed) console.log('\nWarning: uncommitted changes will be included:\n' + changed.trimEnd())
 
   const hashes = localHashes()
-  for (const needed of ['index.html', 'sunset.png', 'sentinel.png', 'chapel.png'])
+  for (const needed of ['index.html', 'sunset.png', 'sentinel.png', 'chapel.png', 'cave.png'])
     if (!hashes.has(needed)) throw new Error('The build is missing ' + needed)
   if (![...hashes.keys()].some((file) => /^assets\/.+\.js$/.test(file))) throw new Error('The build has no script')
 

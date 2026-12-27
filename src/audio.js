@@ -16,6 +16,8 @@ export function fx(kind, freq) {
     step: [91, 32, 0.076, 0.053, 'triangle'],
     strike: [360, 39, 0.13, 0.08, 'sawtooth'],
     hurt: [154, 43, 0.28, 0.11, 'triangle'],
+    rumble: [91, 29, 1.32, 0.21, 'triangle'],
+    crash: [137, 26, 0.36, 0.15, 'sawtooth'],
     hit: [104, 46, 0.164, 0.135, 'square'],
     roll: [320, 79, 0.218, 0.09, 'triangle'],
     pickup: [880, 1450, 0.144, 0.105, 'sine'],

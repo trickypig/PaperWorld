@@ -9,10 +9,43 @@ const { clamp } = MathUtils
 export const chargeRadius = 0.94
 export const chargeWindup = 0.8
 export const batWindup = 0.35
+export const capWindup = 0.72
+export const crabWindup = 0.86
+export const fallTime = 1.35
+export const fallRadius = 1.52
 const batReach = 2.15
 // Moth bolts and spider webs are drawn and collide larger than boss volleys.
 const largeShot = 1.4
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.s - b.s)
+
+// Amethyst Deep is straight. Reserve a landing spot one lateral dodge away,
+// then scatter the other strikes over a staggered grid around the knight.
+function markRockfall(p, king, zone) {
+  const limit = zone.width - 0.73
+  const step = 14 * dodgeTravel
+  const safeSide = Math.abs(p.x) + step > limit ? -Math.sign(p.x) : Math.random() < 0.5 ? -1 : 1
+  const safe = { x: p.x + safeSide * step, s: p.s }
+  const sites = [{ x: p.x, s: p.s }]
+  const candidates = []
+  for (let row = -1; row <= 2; row++) {
+    for (let col = -2; col <= 2; col++) {
+      if (!row && !col) continue
+      const x = p.x + (col + Math.abs(row % 2) / 2) * 3.4
+      const s = p.s + row * 2.95
+      if (Math.abs(x) > limit || s < 0 || s > zone.length - 1.55) continue
+      const site = { x, s }
+      if (dist(site, safe) < fallRadius + 0.85 || dist(site, king) < 1.65) continue
+      candidates.push(site)
+    }
+  }
+  const count = king.hp < king.max / 2 ? 8 : 5
+  while (candidates.length && sites.length < count) {
+    const index = Math.floor(Math.random() * candidates.length)
+    sites.push(candidates.splice(index, 1)[0])
+  }
+  return { sites, age: 0 }
+}
+
 export function startBattle(p, world, onWin, onDown) {
   const projectiles = []
   const hero = { angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0 }
@@ -91,13 +124,14 @@ export function startBattle(p, world, onWin, onDown) {
       f.flash = 0.13
       world.spark(f.x, f.s, f.y ?? 1, f.hp ? 6 : 21)
       if (!f.hp) {
+        if (f.rockfall) f.rockfall = null
         onWin(f)
         continue
       }
       if (f.type === 'bat') {
         // A parry disarms this pass without knocking the bat off its flight path.
         f.spent = true
-      } else if (!f.boss && f.type !== 'stone' && f.type !== 'boar') {
+      } else if (!f.boss && !['stone', 'boar', 'crab'].includes(f.type)) {
         f.stun = 0.19
         move(f, f.x + (f.x - p.x) * 0.24, f.s + (f.s - p.s) * 0.24)
       }
@@ -248,13 +282,27 @@ export function startBattle(p, world, onWin, onDown) {
         continue
       }
       const d = dist(f, p)
-      if (d < 10) engaged = 1
+      if (d < 10 || f.rockfall) engaged = 1
+      if (f.rockfall) {
+        const fall = f.rockfall
+        const falling = fall.age < fallTime
+        fall.age += dt
+        if (falling && fall.age >= fallTime) {
+          fx('crash')
+          for (const site of fall.sites) world.spark(site.x, site.s, 0.24, 8)
+          if (fall.sites.some(site => dist(p, site) < fallRadius)) damage(p.flags['Moon clasp'] ? 1 : 2)
+        }
+        if (fall.age >= fallTime + 0.45) f.rockfall = null
+        continue
+      }
       if (f.charge) {
         charge(f, dt)
         continue
       }
       if (d > 13 && f.wind <= 0) continue
       const moth = f.type === 'moth',
+        cap = f.type === 'cap',
+        crab = f.type === 'crab' || f.type === 'king',
         spider = f.type === 'spider',
         heron = f.type === 'heron'
       if (f.stun > 0) continue
@@ -271,6 +319,26 @@ export function startBattle(p, world, onWin, onDown) {
             f.cd = 0.35
             continue
           }
+          if (cap) {
+            // Aim at the start of the windup so a sidestep can evade the whole fan.
+            for (const offset of [-0.34, 0, 0.34]) fire(f, f.aim + offset, 'spore', 1.15)
+            f.cd = 1.45
+            continue
+          }
+          if (crab) {
+            f.swipeAge = 0
+            world.spark(f.x, f.s, 0.18, 12)
+            if (f.type === 'king') {
+              f.rockfall = markRockfall(p, f, z)
+              f.cd = fallTime + 0.9
+              fx('rumble')
+            } else {
+              if (d < f.range) damage(p.flags['Moon clasp'] ? 1 : 2)
+              for (let j = 0; j < 4; j++) fire(f, a + Math.PI * (j + 0.5) / 2, 'shard')
+              f.cd = 1.55
+            }
+            continue
+          }
           if (moth) fire(f, a, 'bolt', largeShot)
           else if (d < f.range) damage(f.boss && !p.flags['Moon clasp'] ? 2 : 1)
           if (f.boss) {
@@ -279,6 +347,11 @@ export function startBattle(p, world, onWin, onDown) {
           }
           f.cd = f.boss ? 0.86 : moth ? 1 : spider ? 0.75 : 1.05
         }
+      } else if (cap && f.cd <= 0 && d < 9) {
+        f.aim = Math.atan2(p.x - f.x, p.s - f.s)
+        f.wind = capWindup
+      } else if (crab && f.cd <= 0 && d < f.range - 0.19) {
+        f.wind = crabWindup
       } else if (f.type === 'boar' && f.cd <= 0 && d < 8) {
         aimCharge(f, d)
       } else if (spider && f.cd <= 0 && !f.webCooldown && !hero.webbed && d > 2.5 && d < 8) {
@@ -288,7 +361,7 @@ export function startBattle(p, world, onWin, onDown) {
         f.wind = moth ? 0.38 : spider ? 0.5 : f.boss ? bossWindup : 0.631
         // Lead with the camera-facing paw, then alternate on successive attacks.
         if (f.walk && !spider && !heron) f.swipeSide = f.swipeSide ? -f.swipeSide : p.x > f.x ? -1 : 1
-      } else if (d > (moth ? 4.8 : f.boss ? 1.96 : 1.13)) {
+      } else if (d > (moth || cap ? 4.8 : f.boss ? 1.96 : 1.13)) {
         const k = (dt * (f.type === 'fox' || spider ? 3.15 : f.boss ? 2.8 : 2.21)) / d
         const oldX = f.x,
           oldS = f.s

@@ -214,10 +214,68 @@ export const zones = [
     ],
     enemies: ['stone', 'bat', 'stone', 'stone', 'moth', 'stone', 'moth', 'stone', 'stone', 'stone'],
   },
+  {
+    name: 'Glowcap Grotto',
+    cave: 1,
+    length: 94,
+    width: 5.1,
+    sky: 'cave',
+    kind: 'grotto',
+    title: 'Lights Below',
+    goal: 'Light the three cave lanterns',
+    enemies: ['cap', 'bat', 'spider', 'cap', 'bat', 'spider', 'cap', 'crab'],
+    points: [
+      ['lamp', -3.3, 17],
+      ['chest', 3.4, 31],
+      ['lamp', 3.6, 43],
+      ['well', -3.4, 53],
+      ['lamp', -3.5, 82],
+    ],
+  },
+  {
+    name: 'Echo Narrows',
+    cave: 2,
+    length: 102,
+    width: 4,
+    sky: 'cave',
+    kind: 'narrows',
+    title: 'The Sunken Crossing',
+    goal: 'Clear the ground creatures',
+    enemies: ['crab', 'spider', 'bat', 'cap', 'crab', 'cap', 'bat', 'spider', 'crab', 'cap'],
+    points: [
+      ['chest', -2.65, 27],
+      ['well', 2.65, 51],
+      ['chest', 2.65, 84],
+    ],
+  },
+  {
+    name: 'Amethyst Deep',
+    cave: 3,
+    length: 87,
+    width: 6.3,
+    sky: 'cave',
+    kind: 'geode',
+    title: 'The Last Claw',
+    goal: 'Defeat the Geode King',
+    enemies: ['spider', 'bat', 'cap', 'crab'],
+    boss: 'king',
+    bossName: 'The Geode King',
+    exit: 0,
+    points: [
+      ['chest', 4.3, 26],
+      ['well', -4.1, 46],
+      ['chest', 4.2, 78],
+    ],
+  },
 ]
+export const caveEntrance = zones.findIndex((z) => z.cave === 1)
+export const destination = (i) => zones[i].exit ?? i + 1
 export const secrets = zones.filter((z) => z.from !== undefined)
 export const relics = (p) => secrets.filter((z) => p.flags[z.relic])
-export const accessible = (p, i) => (zones[i].from === undefined ? p.unlocked >= i : !!p.marks[i])
+export function accessible(p, i) {
+  if (zones[i].cave) return !!p.flags['8heron'] && (i === caveEntrance || !!p.marks[i])
+  return zones[i].from === undefined ? p.unlocked >= i : !!p.marks[i]
+}
 export const bellOrder = (i, step) => (i === 10 ? 3 - step : 1 + step)
 export const lore = [
   'Once, the world was one white sheet. The first badger folded a crease in it, and water ran down the middle.',
@@ -233,7 +291,7 @@ export const lore = [
 export const center = (i, s) =>
   i === 0
     ? Math.sin(Math.max(0, s - 14) * 0.101) * 2.2
-    : [3, 6, 7, 8].includes(i)
+    : [3, 6, 7, 8].includes(i) || zones[i].kind === 'geode'
       ? 0
       : Math.sin(s * 0.102) * 2.8
 export const initial = () => ({
@@ -275,24 +333,24 @@ export function progress(p) {
     }
     return [z.title, 'Claim the ' + z.relic + ' at the arch', 'gate']
   }
-  if (p.finished)
+  if (!z.cave && p.finished)
     return [
       'Keeper of Dawn',
       pages(p) === 9 ? 'All nine pages recovered' : 'Find the lost pages  ·  ' + pages(p) + ' / 9',
       null,
     ]
-  if (f['8heron']) return ['The Sun Returns', 'Bring the crown to Bram in Badger Village', 'bram']
+  if (!z.cave && f['8heron']) return ['The Sun Returns', 'Bring the crown to Bram in Badger Village', 'bram']
   if (!i && !f.bram) return [z.title, z.goal, 'bram']
   if (!i && !f.bell) return [z.title, 'Ring the gate bell', 'bell']
-  const target = ['', 'lamp', '', 'chime', 'stag', 'letter', 'lamp', '', 'heron'][i]
+  const target = z.kind === 'grotto' ? 'lamp' : ['', 'lamp', '', 'chime', 'stag', 'letter', 'lamp', '', 'heron'][i]
   if (['lamp', 'chime', 'letter'].includes(target) && count(p, target) < 3)
     return [z.title, z.goal + '  ·  ' + count(p, target) + ' / 3', target]
   if (z.boss && !f[i + z.boss]) return [z.title, z.goal, z.boss]
-  if ([2, 7].includes(i)) {
+  if ([2, 7].includes(i) || z.kind === 'narrows') {
     const left = guardsLeft(p)
     if (left) return [z.title, z.goal + '  ·  ' + left + ' left', 'enemy']
   }
-  return [z.title, 'Travel to ' + zones[i + 1].name, 'gate']
+  return [z.title, 'Travel to ' + zones[destination(i)].name, 'gate']
 }
 export function points(i) {
   const z = zones[i],
@@ -313,7 +371,7 @@ export function foes(i) {
   const set = z.enemies.map((type, n) => {
     const slot = 12 + ((z.length - (z.boss ? 50 : 24)) * n) / Math.max(1, z.enemies.length - 1)
     if (type === 'bat') {
-      // Chapel columns are spaced eight metres apart, even on the winding archive trail.
+      // Match the eight-metre spacing of columns and cave ledges.
       const s = Math.round(slot / 8) * 8
       const side = n % 2 ? -1 : 1
       const span = z.width - 1.1

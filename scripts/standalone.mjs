@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 // Bundle the same production build for browsers that disallow local module requests.
 const data = (file, mime) => 'data:' + mime + ';base64,' + readFileSync(join('dist', file)).toString('base64')
 const art = Object.fromEntries(
-  ['sunset', 'sentinel', 'chapel'].map((name) => [name, data(name + '.png', 'image/png')]),
+  ['sunset', 'sentinel', 'chapel', 'cave'].map((name) => [name, data(name + '.png', 'image/png')]),
 )
 const html = readFileSync('dist/index.html', 'utf8')
 const entry = html.match(/<script type="module"[^>]*src="([^"]+)"><\/script>/)
@@ -27,4 +27,5 @@ const game = html
     () => '<script type="module">window.paperworldArt=' + JSON.stringify(art) + ';\n' + js + '</script>',
   )
 writeFileSync('dist/Paperworld.html', game)
+writeFileSync('dist/GeodeKing.html', '<!doctype html><meta charset="utf-8"><title>Geode King practice</title><meta http-equiv="refresh" content="0;url=Paperworld.html?practice=geode-king">')
 console.log('Standalone game written to dist/Paperworld.html')

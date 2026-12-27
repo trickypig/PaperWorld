@@ -22,6 +22,14 @@ Progress saves in the current browser. Opening the standalone file and playing o
 
 Touch devices have a joystick, action buttons, and a contextual interaction prompt. Use the satchel for tonics and to spend gold on your blade and health. Red circles warn of an incoming strike. The gold ring shows when you are safe from damage.
 
+## Crystal Caves
+
+To practice the boss fight, open **dist/GeodeKing.html** or add `?practice=geode-king` to the game URL. Walk forward to start the fight. Reload to retry or use the pause menu to return to your saved adventure. Practice never writes to your campaign save.
+
+Defeat the Crowned Heron to open **Glowcap Grotto** on the map. You can go straight from the victory screen or visit later, including on existing saves. Light the lanterns, clear the ground creatures in **Echo Narrows**, then challenge the Geode King in **Amethyst Deep**. The final gate returns to Badger Village. You can still bring the crown to Bram and collect all nine pages.
+
+Sidestep when a Cinder Cap swells to avoid its fan of spores. Roll as a Quartz Crab drops its claws, then close in between the flying shards. When the Geode King shakes the cave, dodge onto clear ground before stalactites fall into the red circles. More rocks fall once he drops below half health.
+
 ## Development
 
 Use Node.js 22.12 or newer and npm. In Windows PowerShell you can use `npm.cmd` for each command.
@@ -42,8 +50,8 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 
 ## Project guide
 
-- `src/story.js` defines the nine main areas, three optional routes, enemies, collectibles and progression.
+- `src/story.js` defines the nine main areas, three optional routes, three caves, enemies, collectibles and progression.
 - `src/game.js` handles interactions, menus, input and saves. `src/battle.js` handles movement and combat.
 - `src/paper.js` builds folded geometry and paper textures. `src/actors.js`, `src/village.js`, `src/world.js` and `src/view.js` construct and animate the Three.js scenes.
-- [Landscape art and generation prompts](docs/landscapes.md) document the three background illustrations. The original concept art is not needed to run the game.
+- [Landscape art and generation prompts](docs/landscapes.md) document the four background illustrations. The original concept art is not needed to run the game.
 - `scripts/standalone.mjs` packages the Vite output for offline play. Third-party notices are included with the build.
