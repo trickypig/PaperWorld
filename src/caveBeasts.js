@@ -1,5 +1,5 @@
 import { Cut, cream, gold, ink, TAU } from './paper.js'
-import { capWindup, crabWindup } from './battle.js'
+import { tuning } from './tuning.js'
 
 export function cinderCap(shape, body) {
   const cap = new Cut(), feet = []
@@ -28,7 +28,7 @@ export function cinderCap(shape, body) {
   const hat = cap.mesh(shape, 0, 0.93, 0)
   return (f, dt, t, reduce) => {
     const step = reduce ? 0 : Math.sin(f.walked * 6)
-    const puff = Math.max(0, f.wind / capWindup)
+    const puff = Math.max(0, f.wind / tuning.enemies.cap.windup)
     const swell = puff ? 1 - puff : 0
     shape.rotation.z = f.flash > 0 ? 0.2 : step * 0.09
     shape.position.y = Math.abs(step) * 0.083
@@ -79,7 +79,7 @@ export function quartzCrab(shape, body, king) {
     claws.push(claw.mesh(shape, s * 0.54, 0.53, 0.31))
   }
   return (f, dt, t, reduce) => {
-    const lift = f.wind > 0 ? 1 - f.wind / crabWindup : 0
+    const lift = f.wind > 0 ? 1 - f.wind / tuning.enemies[f.type].windup : 0
     const hit = Math.max(0, 1 - (f.swipeAge ?? 1) / 0.32)
     shape.rotation.z = f.flash > 0 ? 0.09 : 0
     shape.position.y = lift * 0.12 - hit * 0.13

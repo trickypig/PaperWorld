@@ -1,5 +1,5 @@
 import { Cut, TAU, gold, cream, ink, red } from './paper.js'
-import { ramWindup, lightningWindup } from './battle.js'
+import { tuning } from './tuning.js'
 
 const navy = '#17264d', jade = '#008899', frost = '#c4fcff', plum = '#502275'
 
@@ -35,7 +35,7 @@ export function galeRam(shape, m) {
   horn.beam([0, 0, 0.42], [0, 0, 0.43], 0.21, ink, 9)
   const snout = horn.mesh(shape, 0, 0.83, 0.67)
   return (f, dt, t, reduce) => {
-    const breath = f.gust ? 1 - f.wind / ramWindup : 0
+    const breath = f.gust ? 1 - f.wind / tuning.enemies.ram.windup : 0
     snout.scale.setScalar(1 + breath * 0.75)
     shape.scale.setScalar(1 + breath * 0.19)
     shape.position.y = reduce ? 0 : 0.09 * Math.sin(t * 4 + f.s)
@@ -58,7 +58,7 @@ export function stormJelly(shape, m) {
     ribbons.push(strip.mesh(shape, Math.sin(a) * 0.49, 1, Math.cos(a) * 0.49))
   }
   return (f, dt, t, reduce) => {
-    const pulse = f.strike ? 1 - f.wind / lightningWindup : 0
+    const pulse = f.strike ? 1 - f.wind / tuning.enemies.jelly.windup : 0
     shape.position.y = pulse * 0.38 + (reduce ? 0 : 0.1 * Math.sin(t * 3))
     shape.scale.y = 1 + pulse * 0.18
     shape.rotation.z = f.flash > 0 ? 0.2 : 0

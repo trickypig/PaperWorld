@@ -1,5 +1,5 @@
 import { Cut, cream, gold, ink } from './paper.js'
-import { batWindup } from './battle.js'
+import { tuning } from './tuning.js'
 
 export function bat(body, m) {
   m.rings(0, 0, 0, [
@@ -38,7 +38,7 @@ export function bat(body, m) {
 
   return (f, dt, t, reduce) => {
     const lift = Math.min(1, Math.min(f.flight, 1 - f.flight) * 4.5)
-    const unfold = f.wind > 0 ? 1 - f.wind / batWindup : f.flight > 0 && f.flight < 0.5 ? 1 : 0
+    const unfold = f.wind > 0 ? 1 - f.wind / tuning.enemies.bat.windup : f.flight > 0 && f.flight < 0.5 ? 1 : 0
     const open = lift + 0.45 * unfold * (1 - lift)
     const flap = reduce ? 0 : 0.57 * Math.sin(t * 21) * lift
     body.position.y = f.y

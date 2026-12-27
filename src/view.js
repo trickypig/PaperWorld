@@ -4,7 +4,7 @@ import { zones, points, foes, center, aboveHole } from './story.js'
 import { prop, sky, scenery } from './world.js'
 import { knight, beast } from './actors.js'
 import { silk } from './spider.js'
-import { chargeRadius, plungeTime } from './battle.js'
+import { tuning, enemyHealth } from './tuning.js'
 import { rockfallView } from './rockfall.js'
 import { swordDesign } from './sword.js'
 import { gateProgress } from './gate.js'
@@ -109,7 +109,7 @@ const chargePaint = new T.MeshBasicMaterial({
 })
 function chargePath(parent) {
   const strip = new Cut()
-  const r = chargeRadius
+  const r = tuning.hazards.chargeRadius
   strip.quad([-r, 0, 0], [r, 0, 0], [r, 0, 1], [-r, 0, 1], '#cc1424')
   for (const side of [-1, 1]) {
     const x = side * r, edge = side * (r - 0.06)
@@ -197,12 +197,8 @@ export function makeView(p) {
   for (const f of foes(i)) {
     if (p.cleared[f.id]) continue
     const actor = beast(world, f.type)
-    const hp = {
-      fox: 3, stone: 6, moth: 2, bat: 1, spider: 3, boar: 8, stag: 35, heron: 84,
-      cap: 8, crab: 18, king: 112,
-      swift: 6, jelly: 9, ram: 15, roc: 132,
-    }[f.type] + Math.floor(i / 2)
-    const range = { crab: 2.85, king: 4.1, stone: 2.18, ram: 5.5, roc: 6, jelly: 1.65 }[f.type] ?? (actor.boss ? 3.42 : 1.63)
+    const hp = enemyHealth(f.type, i)
+    const { range } = tuning.enemies[f.type]
     const ring = ['boar', 'bat', 'ram', 'roc', 'swift'].includes(f.type) ? chargePath(world) : circle(world, range)
     enemies.push({
       ...f,
@@ -316,7 +312,7 @@ export function makeView(p) {
     }
     if (king) drawRockfall(king.rockfall, camera, reduce)
     camera.updateMatrixWorld()
-    const plunge = player.fall ? 1 - player.fall / plungeTime : 0
+    const plunge = player.fall ? 1 - player.fall / tuning.hazards.plungeTime : 0
     hero.root.position.set(p.x, -6 * plunge ** 2, -p.s)
     hero.root.rotation.z = reduce ? 0 : plunge * 0.68
     hero.pivot.rotation.y = player.angle

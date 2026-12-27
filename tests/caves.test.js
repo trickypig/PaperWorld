@@ -3,8 +3,12 @@ import assert from 'node:assert/strict'
 import { Object3D } from 'three'
 import { accessible, destination, foes, initial, points, progress, zones } from '../src/story.js'
 import { canOpenGate } from '../src/gate.js'
-import { startBattle, capWindup, crabWindup, fallTime, fallRadius, dist } from '../src/battle.js'
-import { dodgeTravel } from '../src/dodge.js'
+import { startBattle, dist } from '../src/battle.js'
+import { tuning } from '../src/tuning.js'
+
+const { cap: { windup: capWindup }, crab: { windup: crabWindup }, king } = tuning.enemies
+const { fallTime, radius: fallRadius } = king.rockfall
+const { dodgeTravel } = tuning.knight
 
 test('the Heron alone unlocks the first cave on both old and finished saves', () => {
   for (const finished of [false, true]) {

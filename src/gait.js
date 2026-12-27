@@ -1,7 +1,8 @@
+import { tuning } from './tuning.js'
+
 // One complete cycle, in the animal's local units. The second diagonal is half a cycle behind.
 export const stride = 1.24
 export const boneLength = 0.35
-export const bossWindup = 0.91
 export const heronStride = 2.32
 
 export function pawStep(phase, length = stride, height = 0.21) {
@@ -49,7 +50,7 @@ function smooth(start, end, t) {
 export function heronStrike(t) {
   const thrust = smooth(-0.19, 0, t)
   return {
-    coil: smooth(-bossWindup, -0.24, t) * (1 - thrust),
+    coil: smooth(-tuning.enemies.heron.windup, -0.24, t) * (1 - thrust),
     lunge: thrust * (1 - smooth(0.085, 0.56, t)),
   }
 }

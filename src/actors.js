@@ -6,7 +6,7 @@ import { heron } from './heron.js'
 import { bat } from './bat.js'
 import { cinderCap, quartzCrab } from './caveBeasts.js'
 import { galeRam, stormJelly, skyBird } from './skyBeasts.js'
-import { chargeWindup } from './battle.js'
+import { tuning } from './tuning.js'
 import { dodgePose } from './dodge.js'
 import { stride, boneLength, pawStep, legAngles, pawSwipe, jog } from './gait.js'
 
@@ -463,7 +463,7 @@ function walkingBeast(root, body, main, trim, boar = false) {
     const { walked: distance, swipeSide = 0, wind, swipeAge } = enemy
     const swipe = pawSwipe(!boar && wind > 0 ? -wind : (swipeAge ?? Infinity))
     const charge = enemy.charge
-    const ready = charge && wind > 0 ? 1 - wind / chargeWindup : 0
+    const ready = charge && wind > 0 ? 1 - wind / tuning.enemies.boar.windup : 0
     const scrape = reducedMotion ? 0 : ready * TAU * 2
     const thrust = swipe.amount * swipe.sweep
     claws.visible = swipe.amount > 0

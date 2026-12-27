@@ -2,8 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { Object3D } from 'three'
 import { startBattle } from '../src/battle.js'
-import { bossWindup, heronStride, heronStrike, legAngles, pawStep } from '../src/gait.js'
+import { heronStride, heronStrike, legAngles, pawStep } from '../src/gait.js'
 import { initial, foes } from '../src/story.js'
+import { tuning } from '../src/tuning.js'
 
 test('the heron plants one foot while the other clears the floor', () => {
   const length = 0.92
@@ -39,7 +40,7 @@ test('the heron coils, strikes with its volley and recovers before its next atta
     })
     const tick = () => battle.tick(1 / 60, 0, 0, false)
     tick()
-    assert.equal(heron.wind, bossWindup)
+    assert.equal(heron.wind, tuning.enemies.heron.windup)
     assert.deepEqual(heronStrike(-heron.wind), { coil: 0, lunge: 0 })
     for (let i = 0; i < 41; i++) tick()
     assert.deepEqual(heronStrike(-heron.wind), { coil: 1, lunge: 0 })

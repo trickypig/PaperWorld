@@ -1,3 +1,5 @@
+import { tuning } from './tuning.js'
+
 export const zones = [
   {
     name: 'Badger Village',
@@ -375,10 +377,10 @@ export const initial = () => ({
   zone: 0,
   x: 0,
   s: 0,
-  hp: 5,
+  hp: tuning.knight.hearts,
   coins: 0,
   xp: 0,
-  potions: 3,
+  potions: tuning.knight.tonics,
   damage: 1,
   hearts: 0,
   flags: {},
@@ -387,9 +389,10 @@ export const initial = () => ({
   marks: {},
   check: 0,
 })
-export const level = (p) => Math.floor(Math.sqrt(p.xp / 50)) + 1
-export const maxHP = (p) => 5 + p.hearts + Math.floor((level(p) - 1) / 3)
-export const power = (p) => p.damage + Math.floor(level(p) / 2)
+export const level = (p) => Math.floor(Math.sqrt(p.xp / tuning.knight.levelXP)) + 1
+export const maxHP = (p) =>
+  tuning.knight.hearts + p.hearts + Math.floor((level(p) - 1) / tuning.knight.levelsPerHeart)
+export const power = (p) => p.damage + Math.floor(level(p) / tuning.knight.levelsPerPower)
 export const pages = (p) => zones.filter((_, i) => p.flags[i + 'page']).length
 export const count = (p, t) => [0, 1, 2].filter((n) => p.flags[p.zone + t + n]).length
 const guardsLeft = (p) =>

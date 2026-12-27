@@ -1,6 +1,8 @@
 import * as T from 'three'
 import { Cut, group, TAU } from './paper.js'
-import { fallRadius, fallTime } from './battle.js'
+import { tuning } from './tuning.js'
+
+const { rockfall } = tuning.enemies.king
 
 const red = new T.MeshBasicMaterial({
   color: 0xff351a, transparent: true, opacity: 0.28, depthWrite: false,
@@ -19,9 +21,9 @@ function marker(parent, inner, outer, y, material) {
 function strike(parent, index) {
   const root = group(parent)
   const warning = group(root)
-  marker(warning, 0, fallRadius, 0.075, red)
-  marker(warning, fallRadius - 0.095, fallRadius, 0.08, rim)
-  const countdown = marker(warning, fallRadius - 0.055, fallRadius, 0.085, timer)
+  marker(warning, 0, rockfall.radius, 0.075, red)
+  marker(warning, rockfall.radius - 0.095, rockfall.radius, 0.08, rim)
+  const countdown = marker(warning, rockfall.radius - 0.055, rockfall.radius, 0.085, timer)
   const m = new Cut()
   // The local origin is the tip, so every spire touches its mark at the same time.
   m.rings(0, 0, 0, [
@@ -54,7 +56,7 @@ export function rockfallView(parent) {
     const sites = fall?.sites ?? []
     while (pool.length < sites.length) pool.push(strike(parent, pool.length))
     const age = fall?.age ?? 0
-    const impact = age - fallTime
+    const impact = age - rockfall.fallTime
     const drop = T.MathUtils.clamp(1 + impact / 0.72, 0, 1)
     for (const [i, part] of pool.entries()) {
       const site = sites[i]
@@ -62,7 +64,7 @@ export function rockfallView(parent) {
       if (!site) continue
       part.root.position.set(site.x, 0, -site.s)
       part.warning.visible = impact < 0
-      part.countdown.scale.setScalar(0.1 + 0.9 * Math.min(1, age / fallTime))
+      part.countdown.scale.setScalar(0.1 + 0.9 * Math.min(1, age / rockfall.fallTime))
       part.spike.visible = drop > 0
       part.spike.position.y = 6.5 * (1 - drop * drop)
       part.spike.scale.y = (0.9 + (i % 3) * 0.12) * (1 - T.MathUtils.smoothstep(impact, 0.06, 0.27))

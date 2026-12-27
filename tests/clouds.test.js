@@ -3,7 +3,11 @@ import assert from 'node:assert/strict'
 import { Object3D } from 'three'
 import { aboveHole, accessible, destination, foes, initial, points, progress, zones } from '../src/story.js'
 import { canOpenGate } from '../src/gate.js'
-import { startBattle, ramWindup, lightningWindup, plungeTime } from '../src/battle.js'
+import { startBattle } from '../src/battle.js'
+import { tuning } from '../src/tuning.js'
+
+const { ram: { windup: ramWindup }, jelly: { windup: lightningWindup } } = tuning.enemies
+const { plungeTime } = tuning.hazards
 
 test('the Cloud Isles follow the King on old and finished saves without changing the crown quest', () => {
   for (const finished of [false, true]) {

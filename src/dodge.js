@@ -1,5 +1,4 @@
 // The slide itself is short. The landing plays on after the player has control again.
-export const dodgeTravel = 0.248
 export const dodgeTime = 0.42
 
 export function dodgeMove(x, s) {

@@ -23,7 +23,9 @@ import { swordDesign, swordPreview } from './sword.js'
 import { makeView } from './view.js'
 import { canOpenGate } from './gate.js'
 import { startBattle, dist } from './battle.js'
+import { tuning } from './tuning.js'
 import { fx, unlock, sound } from './audio.js'
+const { rewards, shop } = tuning
 const $ = (s) => document.querySelector(s)
 const panel = $('#panel'),
   overlay = $('#overlay'),
@@ -114,7 +116,7 @@ function travel(i, s = 0) {
   else p.unlocked = Math.max(p.unlocked, i)
   p.check = s
   p.hp = maxHP(p)
-  if (s === 0) p.potions = Math.max(2, p.potions)
+  if (s === 0) p.potions = Math.max(shop.entranceTonics, p.potions)
   start()
   fx('save')
   save()
@@ -233,7 +235,7 @@ function showJournal() {
 function potion() {
   if (!p.potions || p.hp >= maxHP(p)) return
   p.potions--
-  p.hp = Math.min(maxHP(p), p.hp + 3)
+  p.hp = Math.min(maxHP(p), p.hp + shop.tonicHeal)
   fx('save')
   save()
   refresh()
@@ -247,7 +249,7 @@ function purchase(cost, fn) {
   fx('pickup')
 }
 function showBag() {
-  const cost = 12 * p.damage
+  const cost = shop.sharpen * p.damage
   modal(
     'Knight’s satchel',
     row('Level ' + level(p), p.xp + ' XP') +
@@ -259,7 +261,7 @@ function showBag() {
     'bag',
   )
   button(
-    'Drink tonic  ·  +3 hearts',
+    'Drink tonic  ·  +' + shop.tonicHeal + ' hearts',
     () => {
       potion()
       showBag()
@@ -267,7 +269,7 @@ function showBag() {
     panel,
     p.hp === maxHP(p) || !p.potions,
   )
-  if (p.damage < 5)
+  if (p.damage < shop.maxDamage)
     button(
       'Sharpen blade  ·  ' + cost + ' gold',
       () => {
@@ -277,27 +279,27 @@ function showBag() {
       panel,
       p.coins < cost,
     )
-  if (p.hearts < 3)
+  if (p.hearts < shop.maxHearts)
     button(
-      'Add a heart  ·  25 gold',
+      'Add a heart  ·  ' + shop.heart + ' gold',
       () => {
-        purchase(25, () => {
+        purchase(shop.heart, () => {
           p.hearts++
           p.hp++
         })
         showBag()
       },
       panel,
-      p.coins < 25,
+      p.coins < shop.heart,
     )
   button(
-    'Buy tonic  ·  6 gold',
+    'Buy tonic  ·  ' + shop.tonic + ' gold',
     () => {
-      purchase(6, () => p.potions++)
+      purchase(shop.tonic, () => p.potions++)
       showBag()
     },
     panel,
-    p.coins < 6,
+    p.coins < shop.tonic,
   )
   button('Back to the trail', close)
 }
@@ -363,11 +365,13 @@ function gain(n) {
   }
 }
 function win(f) {
-  const reward = f.boss ? 26 : f.type === 'stone' ? 6 : 4
+  const { gold, xp } = tuning.enemies[f.type]
+  const { emberVictories, emberHeal } = tuning.relics
   p.cleared[f.id] = true
-  p.coins += reward
-  if (p.flags['Ember brooch'] && Object.keys(p.cleared).length % 4 === 0) p.hp = Math.min(maxHP(p), p.hp + 1)
-  gain(f.boss ? 95 : 16 + p.zone)
+  p.coins += gold
+  if (p.flags['Ember brooch'] && Object.keys(p.cleared).length % emberVictories === 0)
+    p.hp = Math.min(maxHP(p), p.hp + emberHeal)
+  gain(f.boss ? xp : xp + p.zone)
   if (f.boss) {
     p.flags[p.zone + f.type] = true
     if (f.type === 'heron') {
@@ -382,14 +386,14 @@ function win(f) {
       dialogue('Geode King defeated', 'Practice complete. Your saved adventure is unchanged.', 'Fight again', () => location.reload())
       button('Return to saved adventure', () => location.assign(location.pathname))
     } else if (f.type === 'king') {
-      dialogue('Crystal Caves complete', 'The Geode King shatters into a shower of quartz. You earned 26 gold. The arch ahead leads to the Cloud Isles. Walk around the gaps and sidestep the Gale Ram’s gusts.')
+      dialogue('Crystal Caves complete', 'The Geode King shatters into a shower of quartz. You earned ' + gold + ' gold. The arch ahead leads to the Cloud Isles. Walk around the gaps and sidestep the Gale Ram’s gusts.')
       button('Continue to Cloudbell Walk', () => travel(cloudEntrance))
     } else if (f.type === 'roc') {
-      dialogue('Cloud Isles complete', 'The wind drops. A single golden feather drifts down through the clouds. You earned 26 gold. The arch ahead leads home to Badger Village.')
+      dialogue('Cloud Isles complete', 'The wind drops. A single golden feather drifts down through the clouds. You earned ' + gold + ' gold. The arch ahead leads home to Badger Village.')
     } else {
       dialogue(
         'The Gilded Hart',
-        'The Hart bends its golden antlers. A voice rumbles from the stone above you. “My watch is over, little knight. Take the garden path.” You found 26 gold.',
+        'The Hart bends its golden antlers. A voice rumbles from the stone above you. “My watch is over, little knight. Take the garden path.” You found ' + gold + ' gold.',
       )
     }
   }
@@ -404,7 +408,7 @@ function down() {
   )
   action = () => {
     p.hp = maxHP(p)
-    p.potions = Math.max(p.potions, 2)
+    p.potions = Math.max(p.potions, shop.entranceTonics)
     travel(p.zone, p.check)
   }
   button('Rise at the last checkpoint', action).focus()
@@ -418,17 +422,17 @@ function interactWith(o) {
   if (t === 'bram') {
     if (f['8heron'] && !p.finished) {
       p.finished = true
-      p.coins += 50
+      p.coins += rewards.returnCrown.gold
       fx('level')
       dialogue(
         'A new dawn',
-        'Bram taps the crown once with his hammer. A hundred golden sparks rise over the village. As the sun climbs out of the hills, the shadow of a great bird passes over your red hood. The valley is yours to explore. You earned 50 gold.',
+        'Bram taps the crown once with his hammer. A hundred golden sparks rise over the village. As the sun climbs out of the hills, the shadow of a great bird passes over your red hood. The valley is yours to explore. You earned ' + rewards.returnCrown.gold + ' gold.',
         'Continue exploring',
       )
     } else if (!f.bram) {
       f.bram = true
-      p.coins += 8
-      gain(10)
+      p.coins += rewards.meetBram.gold
+      gain(rewards.meetBram.xp)
       dialogue(
         'Bram the blacksmith',
         '“See that sun? It hasn’t moved for seven days. The Crowned Heron has stolen the dawn. Ring the brass bell at the far end of our village to open the forest road. Here, take eight gold for the journey.”',
@@ -447,7 +451,7 @@ function interactWith(o) {
     if (pages(p) === 9 && !f.pip) {
       f.pip = true
       p.damage++
-      gain(80)
+      gain(rewards.allPages.xp)
       dialogue(
         'Pip the bookbinder',
         '“Every page, all the way back to the first crease! I’ve folded a new edge for your blade. It will strike one point harder.”',
@@ -464,19 +468,19 @@ function interactWith(o) {
   } else if (t === 'well') {
     p.hp = maxHP(p)
     p.check = Math.max(0, o.s - 2.8)
-    p.potions = Math.max(3, p.potions)
+    p.potions = Math.max(shop.fountainTonics, p.potions)
     toast('Checkpoint saved  ·  Hearts and tonics restored')
     fx('save')
   } else if (t === 'chest') {
     f[o.id] = true
     p.potions++
-    p.coins += 14
-    gain(10)
+    p.coins += rewards.chest.gold
+    gain(rewards.chest.xp)
     fx('pickup')
-    toast('Treasure  ·  14 gold and a sun tonic')
+    toast('Treasure  ·  ' + rewards.chest.gold + ' gold and a sun tonic')
   } else if (t === 'page') {
     f[o.id] = true
-    gain(15)
+    gain(rewards.page.xp)
     dialogue('Lost page ' + (i + 1) + ' of 9', lore[i])
   } else if (t === 'bell') {
     if (!f.bram) toast('Find Bram near the village entrance first')
@@ -501,7 +505,7 @@ function interactWith(o) {
     button('Stay here', close)
   } else if (t === 'lamp' || t === 'letter' || t === 'ember') {
     f[o.id] = true
-    gain(12)
+    gain(rewards.questItem.xp)
     fx('pickup')
     toast(
       count(p, t) === 3
@@ -536,7 +540,7 @@ function interactWith(o) {
         return
       }
       f[branch.relic] = true
-      gain(65)
+      gain(rewards.relic.xp)
       fx('level')
       dialogue(
         branch.relic,
@@ -593,7 +597,7 @@ function refresh() {
   if (hearts.childElementCount !== max) hearts.innerHTML = heart.repeat(max)
   Array.from(hearts.children).forEach((el, j) => el.classList.toggle('lost', j >= p.hp))
   const current = level(p)
-  $('#xp').style.width = ((p.xp / 50 - (current - 1) ** 2) / (2 * current - 1)) * 100 + '%'
+  $('#xp').style.width = ((p.xp / tuning.knight.levelXP - (current - 1) ** 2) / (2 * current - 1)) * 100 + '%'
   const boss = world.enemies.find((f) => f.boss && f.hp && dist(f, p) < 14)
   $('#boss').hidden = !boss
   $('#location').hidden = !!boss
@@ -646,7 +650,7 @@ function simulate(dt) {
   for (const o of world.items) {
     if (o.type === 'coin' && !p.flags[o.id] && dist(p, o) < 1.33) {
       p.flags[o.id] = true
-      p.coins++
+      p.coins += rewards.coin
       fx('pickup')
       world.spark(o.x, o.s, 1, 4)
     }

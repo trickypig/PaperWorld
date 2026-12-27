@@ -1,5 +1,6 @@
 import { Cut, TAU, cream, gold, ink } from './paper.js'
 import { stride, pawStep } from './gait.js'
+import { tuning } from './tuning.js'
 
 // The same scalloped net flies face-on and drapes from the knight's waist to the ground.
 export function silk(parent, trapped = false) {
@@ -60,8 +61,8 @@ export function spider(root, body, shell) {
   return (f, dt, t, reduce) => {
     weight = f.walked > lastDistance ? Math.min(1, weight + dt * 12) : Math.max(0, weight - dt * 9)
     lastDistance = f.walked
-    // Rear up over the last half second of either a bite or a spit.
-    const wind = f.wind > 0 ? Math.max(0, 1 - f.wind / 0.5) : 0
+    // Rear up before either a bite or a spit, at the pace of the bite.
+    const wind = f.wind > 0 ? Math.max(0, 1 - f.wind / tuning.enemies.spider.windup) : 0
     body.position.y = 0.6 + (reduce ? 0 : 0.024 * Math.sin(t * 5))
     body.rotation.x = -wind * (f.spitting ? 0.42 : 0.23)
     body.rotation.z = f.flash > 0 ? 0.23 : 0
