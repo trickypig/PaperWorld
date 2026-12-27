@@ -388,6 +388,7 @@ export const initial = () => ({
   unlocked: 0,
   marks: {},
   check: 0,
+  difficulty: 'normal',
 })
 export const level = (p) => Math.floor(Math.sqrt(p.xp / tuning.knight.levelXP)) + 1
 export const maxHP = (p) =>

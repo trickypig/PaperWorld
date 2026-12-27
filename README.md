@@ -22,6 +22,10 @@ Progress saves in the current browser. Opening the standalone file and playing o
 
 Touch devices have a joystick, action buttons, and a contextual interaction prompt. Use the satchel for tonics and to spend gold on your blade and health. Red circles warn of an incoming strike. The gold ring shows when you are safe from damage.
 
+## Difficulty
+
+Bram asks how fierce the road should be when you first meet him. Choose Easy, Normal or Hard, and change it at any time from the pause menu. The new level applies the next time you enter an area. New adventures start on Normal unless you pick another level. Saves from before difficulty levels continue on Easy, which keeps their original balance. Boss practice always uses Normal.
+
 ## Crystal Caves
 
 To practice the boss fight, open **dist/GeodeKing.html** or add `?practice=geode-king` to the game URL. Walk forward to start the fight. Reload to retry or use the pause menu to return to your saved adventure. Practice never writes to your campaign save.
@@ -61,7 +65,7 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 ## Project guide
 
 - `src/story.js` defines the nine main areas, three side routes, three caves, three Cloud Isles, enemies, collectibles and progression.
-- `src/tuning.js` holds the balance numbers: enemy stats and attack timings, knight stats, relic effects, rewards and shop prices.
+- `src/tuning.js` holds the balance numbers: enemy stats and attack timings, knight stats, relic effects, rewards and shop prices. `src/difficulty.js` defines how Normal and Hard change them.
 - `src/game.js` handles interactions, menus, input and saves. `src/battle.js` handles movement and combat.
 - `src/paper.js` builds folded geometry and paper textures. `src/actors.js`, `src/village.js`, `src/world.js` and `src/view.js` construct and animate the Three.js scenes.
 - `src/clouds.js` builds the floating paths, gaps and windmills. `src/skyBeasts.js` builds and animates the sky creatures.

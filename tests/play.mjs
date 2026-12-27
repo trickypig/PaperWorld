@@ -40,6 +40,8 @@ try {
   }
   async function load(zone, s, options = {}) {
     const state = { ...initial(), zone, s, x: center(zone, s), unlocked: Math.min(zone, 8), ...options }
+    // Without a difficulty this is an older save, which plays on Easy.
+    delete state.difficulty
     await page.evaluate((data) => sessionStorage.setItem('seed', JSON.stringify(data)), state)
     await page.reload()
     await page.waitForSelector('#loading', { state: 'hidden' })
@@ -50,6 +52,11 @@ try {
   await walkToBram()
   assert.match(await read('#caption'), /Bram/)
   await press('e')
+  assert.match(await read('#panel'), /Easy[^]*◆ Normal[^]*Hard/)
+  if (process.env.SCREENSHOT) await page.screenshot({ path: process.env.SCREENSHOT })
+  await page.getByRole('button', { name: 'Hard' }).click()
+  assert.ok(await page.locator('#overlay').isHidden())
+  assert.equal((await saved()).difficulty, 'hard')
   await press('i')
   assert.match(await read('#panel'), /Sun tonics/)
   await press('Escape')
@@ -57,10 +64,16 @@ try {
   await page.waitForSelector('#loading', { state: 'hidden' })
   assert.equal(await read('#coins'), '8')
   assert.match(await read('#quest'), /Ring/)
+  await press('Escape')
+  await page.getByRole('button', { name: /Difficulty.*Hard/ }).click()
+  await page.getByRole('button', { name: 'Easy' }).click()
+  assert.ok(await page.getByRole('button', { name: /Difficulty.*Easy/ }).isVisible())
+  assert.equal((await saved()).difficulty, 'easy')
+  await press('Escape')
   await press('m')
   assert.ok(await page.getByRole('button', { name: /Glowcap Grotto/ }).isDisabled())
   await press('Escape')
-  console.log('Walking, dialogue, satchel and save recovery passed')
+  console.log('Walking, dialogue, difficulty, satchel and save recovery passed')
   await load(0, 0, { coins: 120 })
   await press('i')
   const bladePreview = page.locator('.sword-preview svg')
@@ -74,6 +87,7 @@ try {
   }
   assert.equal(await sharpen.count(), 0)
   assert.equal((await saved()).coins, 0)
+  assert.equal((await saved()).difficulty, 'easy')
   await page.evaluate(() => sessionStorage.removeItem('seed'))
   await page.reload()
   await page.waitForSelector('#loading', { state: 'hidden' })

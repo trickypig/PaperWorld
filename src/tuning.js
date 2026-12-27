@@ -1,4 +1,5 @@
-// Every number that sets how hard or generous the game is.
+// Every number that sets how hard or generous the game is, at Easy difficulty.
+// setDifficulty() in difficulty.js adjusts them for Normal and Hard.
 // Distances are in metres, times in seconds, speeds in metres per second and damage in hearts.
 //
 // Animations read the same attack timings as combat, so a warning always matches its strike.
@@ -103,6 +104,7 @@ export const tuning = {
   hazards: {
     // Areas in each step of the enemy health bonus.
     areasPerHealth: 2,
+    healthScale: 1,
     enrageAt: 0.5,
     // Half the width of charges, dives and gusts, and of the lane that warns of them.
     chargeRadius: 0.94,
@@ -172,4 +174,6 @@ export const tuning = {
 }
 
 export const enemyHealth = (type, zone) =>
-  tuning.enemies[type].health + Math.floor(zone / tuning.hazards.areasPerHealth)
+  Math.max(1, Math.round(
+    (tuning.enemies[type].health + Math.floor(zone / tuning.hazards.areasPerHealth)) * tuning.hazards.healthScale,
+  ))

@@ -24,6 +24,7 @@ import { makeView } from './view.js'
 import { canOpenGate } from './gate.js'
 import { startBattle, dist } from './battle.js'
 import { tuning } from './tuning.js'
+import { difficulties, difficultyOf, setDifficulty } from './difficulty.js'
 import { fx, unlock, sound } from './audio.js'
 const { rewards, shop } = tuning
 const $ = (s) => document.querySelector(s)
@@ -64,7 +65,8 @@ function load() {
         save.flags['9ember0'] = true
         delete save.flags['9ember']
       }
-      return { ...initial(), ...save }
+      // Saves from before difficulty levels keep the balance they were played with.
+      return { ...initial(), difficulty: 'easy', ...save }
     }
   } catch {
     /* A malformed save can be replaced by starting in the village. */
@@ -123,6 +125,7 @@ function travel(i, s = 0) {
 }
 function start() {
   world?.dispose()
+  setDifficulty(p.difficulty)
   near = target = null
   world = makeView(p)
   battle = startBattle(p, world, win, down)
@@ -303,6 +306,23 @@ function showBag() {
   )
   button('Back to the trail', close)
 }
+function chooseDifficulty(title, text, done) {
+  const current = difficultyOf(p.difficulty)
+  modal(title, para(text), 'difficulty')
+  function choose(name) {
+    p.difficulty = name
+    // Areas without monsters, like the village, can change straight away.
+    if (!world.enemies.length) setDifficulty(name)
+    save()
+    done()
+  }
+  action = () => choose(current)
+  for (const [name, { name: label, summary }] of Object.entries(difficulties)) {
+    const el = button((name === current ? '◆ ' : '') + label, () => choose(name))
+    el.insertAdjacentHTML('afterend', '<p class="hint">' + summary + '</p>')
+    if (name === current) el.focus({ preventScroll: true })
+  }
+}
 function menu() {
   modal(
     'Paperworld',
@@ -333,6 +353,9 @@ function menu() {
     button('Return to saved adventure', () => location.assign(location.pathname))
     return
   }
+  button('Difficulty  ·  ' + difficulties[difficultyOf(p.difficulty)].name, () =>
+    chooseDifficulty('Difficulty', 'Monsters and treasure change the next time you enter an area.', menu),
+  )
   button('Restart adventure', () => {
     modal(
       'Start again?',
@@ -437,6 +460,12 @@ function interactWith(o) {
         'Bram the blacksmith',
         '“See that sun? It hasn’t moved for seven days. The Crowned Heron has stolen the dawn. Ring the brass bell at the far end of our village to open the forest road. Here, take eight gold for the journey.”',
         'I’ll find the dawn',
+        () =>
+          chooseDifficulty(
+            'The road ahead',
+            '“One more thing. How fierce are the beasts out there, would you say?” You can change this later from the pause menu.',
+            close,
+          ),
       )
     } else
       dialogue(

@@ -461,7 +461,9 @@ function walkingBeast(root, body, main, trim, boar = false) {
     weight = 0
   return (enemy, dt, t, reducedMotion) => {
     const { walked: distance, swipeSide = 0, wind, swipeAge } = enemy
-    const swipe = pawSwipe(!boar && wind > 0 ? -wind : (swipeAge ?? Infinity))
+    // The paw takes 0.6 seconds to rise and strike. Hurry it along when the warning is shorter.
+    const hurry = Math.max(1, 0.6 / tuning.enemies[enemy.type].windup)
+    const swipe = pawSwipe(!boar && wind > 0 ? -wind * hurry : (swipeAge ?? Infinity))
     const charge = enemy.charge
     const ready = charge && wind > 0 ? 1 - wind / tuning.enemies.boar.windup : 0
     const scrape = reducedMotion ? 0 : ready * TAU * 2
