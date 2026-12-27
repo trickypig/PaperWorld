@@ -285,7 +285,7 @@ function menu() {
       row('Dodge', 'Space') +
       row('Drink tonic', 'H') +
       row('Map, satchel, journal', 'M, I, Q') +
-      '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. If caught in a spider web, you can still swing your sword. Progress saves in this browser.</p>',
+      '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. If caught in a spider web, you can still swing your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>',
     'menu',
   )
   button('Resume', close)
@@ -532,7 +532,7 @@ function refresh() {
     i = p.zone
   const options =
     type === 'enemy' || zones[i].boss === type
-      ? world.enemies.filter((f) => f.hp && (type === 'enemy' || f.type === type))
+      ? world.enemies.filter((f) => f.hp && (type === 'enemy' ? f.type !== 'bat' : f.type === type))
       : world.items.filter(
           (o) =>
             o.type === type &&

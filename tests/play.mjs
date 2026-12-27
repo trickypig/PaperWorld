@@ -143,6 +143,17 @@ try {
   const impact = await saved()
   assert.ok(impact.s < boar.s - 7 && impact.x < -3.5)
   console.log('Bramble Boar charge and knockback passed')
+  const bat = foes(6).find((f) => f.type === 'bat')
+  await load(6, bat.s, {
+    damage: 5,
+    // An old save with every moth cleared should still see the new Bat.
+    cleared: Object.fromEntries(zones[6].enemies.map((_, n) => ['6-' + n, true])),
+  })
+  assert.ok(!(await saved()).cleared[bat.id])
+  await page.keyboard.down('j')
+  await page.waitForFunction((id) => JSON.parse(localStorage.getItem('paperworld-1')).cleared[id], bat.id)
+  await page.keyboard.up('j')
+  console.log('Bat swoop, sword hit and saved victory passed')
   for (const i of [2, 3, 5, 7]) {
     await load(i, 0)
     assert.ok((await read('#quest')).includes(zones[i].title))

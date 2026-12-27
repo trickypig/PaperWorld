@@ -1,7 +1,7 @@
 import * as T from 'three'
 import { Cut, group, cream, gold, red, ink, shade, random, choose, TAU, shadow, glow } from './paper.js'
 import { lantern, questLantern, banner, bunting, house, tree, millwheel, maple } from './village.js'
-import { zones, center } from './story.js'
+import { zones, center, foes, roostHeight } from './story.js'
 import { badger } from './actors.js'
 
 const warm = ['#ad7b70', '#aa7972', '#c08c77', '#ce9577', '#cd9380', '#b58171', '#986e6e', '#e1a483']
@@ -235,6 +235,25 @@ function makeRoad(parent, i, start, end, r) {
   details.mesh(parent)
 }
 
+// Short sections of vaulted ceiling leave the combat camera a clear view of the aisle.
+function batRoost(parent, i, bat) {
+  const m = new Cut()
+  const h = roostHeight + 0.52
+  for (const side of [-1, 1]) {
+    const x = side * bat.span
+    const column = side * (zones[i].width + 0.61)
+    m.box(x + side * 0.72, h + 0.16, 0, 2.48, 0.32, 1.4, '#595b80')
+    m.box(x + side * 0.72, h + 0.36, 0, 2.63, 0.09, 1.51, gold)
+    m.box(x + side * 0.72, h + 0.51, 0, 2.75, 0.22, 1.53, '#807d9d')
+    for (const z of [-0.53, 0.53]) {
+      m.beam([column, h - 1.55, z], [x + side * 0.64, h, z], 0.16, '#747499')
+      m.beam([column, h + 1.9, z], [x, h + 0.55, z], 0.21, '#464864')
+    }
+    m.tube(x, h - 0.08, 0, 0.23, 0.1, gold, 8, 0.32)
+  }
+  m.mesh(parent, center(i, bat.s), 0, -bat.s)
+}
+
 export function scenery(parent, i) {
   const z = zones[i],
     r = random(1104 + i * 76),
@@ -299,6 +318,7 @@ export function scenery(parent, i) {
     if (((i === 7 || i === 5) && start % 30 === 0) || (i === 3 && start % 60 === 0))
       arch(chunk, center(i, start), -start, z.width + 0.27, 3.4, i === 7 ? '#464864' : '#a99067', i !== 3)
   }
+  for (const f of foes(i)) if (f.type === 'bat') batRoost(parent, i, f)
   const water = new Cut()
   water.box(0, -0.61, -z.length * 0.5, 100, 0.17, z.length + 62, z.sky === 'chapel' ? '#195077' : '#38788b')
   for (let k = 0; k < 600; k++)

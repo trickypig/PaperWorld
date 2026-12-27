@@ -163,9 +163,9 @@ export function makeView(p) {
   for (const f of foes(i)) {
     if (p.cleared[f.id]) continue
     const actor = beast(world, f.type)
-    const hp = { fox: 3, stone: 6, moth: 2, spider: 3, boar: 5, stag: 35, heron: 84 }[f.type] + Math.floor(i / 2)
+    const hp = { fox: 3, stone: 6, moth: 2, bat: 1, spider: 3, boar: 5, stag: 35, heron: 84 }[f.type] + Math.floor(i / 2)
     const range = actor.boss ? 3.42 : f.type === 'stone' ? 2.18 : 1.63
-    const ring = f.type === 'boar' ? chargePath(world) : circle(world, range)
+    const ring = f.type === 'boar' || f.type === 'bat' ? chargePath(world) : circle(world, range)
     enemies.push({
       ...f,
       ...actor,
@@ -325,9 +325,12 @@ export function makeView(p) {
       f.bar.hidden = true
       if (!active) continue
       f.root.position.set(f.x, 0, -f.s)
-      f.root.rotation.y = f.charge
-        ? Math.atan2(f.charge.x, -f.charge.s)
-        : Math.atan2(p.x - f.x, f.s - p.s)
+      const bat = f.type === 'bat'
+      if (!bat) {
+        f.root.rotation.y = f.charge
+          ? Math.atan2(f.charge.x, -f.charge.s)
+          : Math.atan2(p.x - f.x, f.s - p.s)
+      }
       if (f.walk) {
         f.walk(f, dt, t, reduce)
       } else {
@@ -338,7 +341,12 @@ export function makeView(p) {
       f.wings.forEach(
         (w, n) => (w.rotation.z = (n ? 1 : -1) * Math.sin(t * (f.boss ? 3 : 13)) * (f.boss ? 0.19 : 0.77)),
       )
-      if (f.wind > 0 && f.type !== 'moth' && !f.spitting) {
+      if (bat) {
+        f.ring.visible = f.wind > 0 || (f.flight > 0 && f.flight < 0.8 && !f.spent)
+        f.ring.position.set(center(i, f.s) + f.side * f.span, 0.087, -f.s)
+        f.ring.rotation.y = -f.side * Math.PI / 2
+        f.ring.scale.z = f.span * 2
+      } else if (f.wind > 0 && f.type !== 'moth' && !f.spitting) {
         f.ring.visible = true
         f.ring.position.set(f.x, 0.087, -f.s)
         if (f.charge) {
@@ -347,7 +355,7 @@ export function makeView(p) {
         }
       }
       if (!f.boss && f.s - p.s < 12 && f.hp < f.max) {
-        project(f.bar, f.x, 2.2, f.s)
+        project(f.bar, f.x, bat ? f.y + 0.93 : 2.2, f.s)
         f.bar.firstChild.style.width = (f.hp / f.max) * 100 + '%'
       }
     }

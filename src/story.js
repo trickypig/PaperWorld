@@ -114,7 +114,7 @@ export const zones = [
     kind: 'cloister',
     title: 'Beneath the Tide',
     goal: 'Silence the three ink lanterns',
-    enemies: ['stone', 'moth', 'stone', 'moth', 'fox', 'stone', 'moth', 'stone', 'moth'],
+    enemies: ['stone', 'bat', 'stone', 'moth', 'fox', 'stone', 'bat', 'stone', 'moth'],
     points: [
       ['lamp', 3.42, 21],
       ['page', -3.34, 33],
@@ -133,7 +133,7 @@ export const zones = [
     kind: 'nave',
     title: 'The Last Watch',
     goal: 'Defeat the royal guard',
-    enemies: ['stone', 'stone', 'moth', 'moth', 'stone', 'stone', 'stone', 'fox'],
+    enemies: ['stone', 'stone', 'bat', 'moth', 'stone', 'stone', 'stone', 'fox'],
     points: [
       ['page', 3.25, 11],
       ['well', -3.5, 38],
@@ -149,7 +149,7 @@ export const zones = [
     kind: 'hall',
     title: 'The Stolen Sun',
     goal: 'Defeat the Crowned Heron',
-    enemies: [],
+    enemies: ['bat'],
     boss: 'heron',
     bossName: 'The Crowned Heron',
     points: [
@@ -212,7 +212,7 @@ export const zones = [
       ['chest', 4.14, 15],
       ['well', -3.93, 42],
     ],
-    enemies: ['stone', 'moth', 'stone', 'stone', 'moth', 'stone', 'moth', 'stone', 'stone', 'stone'],
+    enemies: ['stone', 'bat', 'stone', 'stone', 'moth', 'stone', 'moth', 'stone', 'stone', 'stone'],
   },
 ]
 export const secrets = zones.filter((z) => z.from !== undefined)
@@ -257,6 +257,8 @@ export const maxHP = (p) => 5 + p.hearts + Math.floor((level(p) - 1) / 3)
 export const power = (p) => p.damage + Math.floor(level(p) / 2)
 export const pages = (p) => zones.filter((_, i) => p.flags[i + 'page']).length
 export const count = (p, t) => [0, 1, 2].filter((n) => p.flags[p.zone + t + n]).length
+const guardsLeft = (p) =>
+  zones[p.zone].enemies.filter((type, n) => type !== 'bat' && !p.cleared[p.zone + '-' + n]).length
 export function progress(p) {
   const i = p.zone,
     z = zones[i],
@@ -264,7 +266,7 @@ export function progress(p) {
   if (z.from !== undefined) {
     if (f[z.relic]) return [z.relic, 'Return to ' + zones[z.from].name, 'gate']
     if (i === 11) {
-      const left = z.enemies.filter((_, n) => !p.cleared[i + '-' + n]).length
+      const left = guardsLeft(p)
       if (left) return [z.title, z.goal + '  ·  ' + left + ' left', 'enemy']
     } else {
       const type = i === 9 ? 'ember' : 'chime',
@@ -287,7 +289,7 @@ export function progress(p) {
     return [z.title, z.goal + '  ·  ' + count(p, target) + ' / 3', target]
   if (z.boss && !f[i + z.boss]) return [z.title, z.goal, z.boss]
   if ([2, 7].includes(i)) {
-    const left = z.enemies.filter((_, n) => !p.cleared[i + '-' + n]).length
+    const left = guardsLeft(p)
     if (left) return [z.title, z.goal + '  ·  ' + left + ' left', 'enemy']
   }
   return [z.title, 'Travel to ' + zones[i + 1].name, 'gate']
@@ -305,11 +307,22 @@ export function points(i) {
   }
   return list
 }
+export const roostHeight = 4
 export function foes(i) {
   const z = zones[i]
   const set = z.enemies.map((type, n) => {
-    const s = 12 + ((z.length - (z.boss ? 50 : 24)) * n) / Math.max(1, z.enemies.length - 1)
-    return { type, x: center(i, s) + (n % 2 ? 1 : -1) * (1 + ((n * 1.2) % 1.9)), s, id: i + '-' + n }
+    const slot = 12 + ((z.length - (z.boss ? 50 : 24)) * n) / Math.max(1, z.enemies.length - 1)
+    if (type === 'bat') {
+      // Chapel columns are spaced eight metres apart, even on the winding archive trail.
+      const s = Math.round(slot / 8) * 8
+      const side = n % 2 ? -1 : 1
+      const span = z.width - 1.1
+      // A previously defeated moth in this slot shouldn't clear a new, optional Bat.
+      const id = i + '-bat-' + s
+      return { type, x: center(i, s) + side * span, s, id, side, span, y: roostHeight, flight: 0 }
+    }
+    const offset = (n % 2 ? 1 : -1) * (1 + ((n * 1.2) % 1.9))
+    return { type, x: center(i, slot) + offset, s: slot, id: i + '-' + n }
   })
   if (z.boss) set.push({ type: z.boss, x: center(i, z.length - 21), s: z.length - 21, id: i + '-boss' })
   return set

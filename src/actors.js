@@ -2,6 +2,7 @@ import { DoubleSide, MeshBasicMaterial } from 'three'
 import { Cut, group, gold, red, cream, ink, shade, shadow, TAU, dispose } from './paper.js'
 import { equipSword } from './sword.js'
 import { spider } from './spider.js'
+import { bat } from './bat.js'
 import { chargeWindup } from './battle.js'
 import { dodgePose } from './dodge.js'
 import { stride, boneLength, pawStep, legAngles, pawSwipe, jog } from './gait.js'
@@ -584,6 +585,7 @@ export function beast(parent, type) {
     trim = stone ? gold : '#e52244'
   let walk
   if (type === 'heron') heron(shape, m)
+  else if (type === 'bat') walk = bat(shape, m)
   else if (type === 'spider') walk = spider(root, shape, m)
   else if (type === 'boar') {
     brambleBoar(m)

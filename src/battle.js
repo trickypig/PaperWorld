@@ -1,4 +1,4 @@
-import { zones, center, power } from './story.js'
+import { zones, center, power, roostHeight } from './story.js'
 import { MathUtils } from 'three'
 import { fx } from './audio.js'
 import { constrainAtGate } from './gate.js'
@@ -8,6 +8,8 @@ import { dodgeMove, dodgeTime, dodgeTravel } from './dodge.js'
 const { clamp } = MathUtils
 export const chargeRadius = 0.94
 export const chargeWindup = 1.1
+export const batWindup = 0.35
+const batReach = 2.15
 export const dist = (a, b) => Math.hypot(a.x - b.x, a.s - b.s)
 export function startBattle(p, world, onWin, onDown) {
   const projectiles = []
@@ -75,7 +77,7 @@ export function startBattle(p, world, onWin, onDown) {
     let nearest = 4,
       hit = false
     for (const f of world.enemies) {
-      if (!f.hp) continue
+      if (!f.hp || (f.type === 'bat' && f.y > batReach)) continue
       const d = dist(f, p)
       if (d < nearest) {
         hero.angle = Math.atan2(f.x - p.x, p.s - f.s)
@@ -85,17 +87,45 @@ export function startBattle(p, world, onWin, onDown) {
       hit = true
       f.hp = Math.max(0, f.hp - power(p))
       f.flash = 0.13
-      world.spark(f.x, f.s, 1, f.hp ? 6 : 21)
+      world.spark(f.x, f.s, f.y ?? 1, f.hp ? 6 : 21)
       if (!f.hp) {
         onWin(f)
         continue
       }
-      if (!f.boss && f.type !== 'stone' && f.type !== 'boar') {
+      if (f.type === 'bat') {
+        // A parry disarms this pass without knocking the bat off its flight path.
+        f.spent = true
+      } else if (!f.boss && f.type !== 'stone' && f.type !== 'boar') {
         f.stun = 0.19
         move(f, f.x + (f.x - p.x) * 0.24, f.s + (f.s - p.s) * 0.24)
       }
     }
     fx(hit ? 'hit' : 'strike')
+  }
+  function swoop(f, dt) {
+    if (!f.flight && f.wind <= 0) {
+      if (f.cd > 0 || Math.abs(p.s - f.s) > 6.1) return
+      f.wind = batWindup
+      f.spent = false
+    }
+    if (f.wind > 0) {
+      f.wind = Math.max(0, f.wind - dt)
+      if (f.wind) return
+    }
+    // A running knight reaches this crossing just as the first dive bottoms out.
+    f.flight = Math.min(1, f.flight + dt / 1.3)
+    const across = Math.cos(Math.PI * f.flight)
+    f.x = center(p.zone, f.s) + f.side * f.span * across
+    f.y = 0.95 + (roostHeight - 0.95) * across ** 6
+    if (!f.spent && f.y <= batReach && dist(f, p) < chargeRadius) {
+      f.spent = true
+      damage(1)
+    }
+    if (f.flight === 1) {
+      f.side *= -1
+      f.flight = 0
+      f.cd = 1
+    }
   }
   function aimCharge(f, d) {
     const x = d ? (p.x - f.x) / d : 0
@@ -207,6 +237,11 @@ export function startBattle(p, world, onWin, onDown) {
       f.stun -= dt
       if (f.webCooldown) f.webCooldown = Math.max(0, f.webCooldown - dt)
       if (f.swipeAge !== undefined) f.swipeAge += dt
+      if (f.type === 'bat') {
+        swoop(f, dt)
+        if (Math.abs(p.s - f.s) < 7) engaged = 1
+        continue
+      }
       const d = dist(f, p)
       if (d < 10) engaged = 1
       if (f.charge) {
