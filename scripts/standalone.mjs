@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 // Bundle the same production build for browsers that disallow local module requests.
 const data = (file, mime) => 'data:' + mime + ';base64,' + readFileSync(join('dist', file)).toString('base64')
 const art = Object.fromEntries(
-  ['sunset', 'sentinel', 'chapel', 'cave'].map((name) => [name, data(name + '.png', 'image/png')]),
+  ['sunset', 'sentinel', 'chapel', 'cave', 'clouds'].map((name) => [name, data(name + '.png', 'image/png')]),
 )
 const html = readFileSync('dist/index.html', 'utf8')
 const entry = html.match(/<script type="module"[^>]*src="([^"]+)"><\/script>/)

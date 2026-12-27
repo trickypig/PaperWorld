@@ -122,7 +122,7 @@ async function main(args) {
   if (changed) console.log('\nWarning: uncommitted changes will be included:\n' + changed.trimEnd())
 
   const hashes = localHashes()
-  for (const needed of ['index.html', 'sunset.png', 'sentinel.png', 'chapel.png', 'cave.png'])
+  for (const needed of ['index.html', 'sunset.png', 'sentinel.png', 'chapel.png', 'cave.png', 'clouds.png'])
     if (!hashes.has(needed)) throw new Error('The build is missing ' + needed)
   if (![...hashes.keys()].some((file) => /^assets\/.+\.js$/.test(file))) throw new Error('The build has no script')
 

@@ -1,10 +1,10 @@
 import * as T from 'three'
 import { Cut, group, TAU, random, dispose, gold, cream } from './paper.js'
-import { zones, points, foes, center } from './story.js'
+import { zones, points, foes, center, aboveHole } from './story.js'
 import { prop, sky, scenery } from './world.js'
 import { knight, beast } from './actors.js'
 import { silk } from './spider.js'
-import { chargeRadius } from './battle.js'
+import { chargeRadius, plungeTime } from './battle.js'
 import { rockfallView } from './rockfall.js'
 import { swordDesign } from './sword.js'
 import { gateProgress } from './gate.js'
@@ -41,7 +41,7 @@ function fallingLeaves(parent, sky) {
   const r = random(54),
     m = new Cut()
   if (sky === 'cave') m.blade([0, -0.048, 0], [0, 0.048, 0], 0.035, '#89fff5')
-  else m.blade([0, -0.091, 0], [0, 0.174, 0], 0.069, sky === 'chapel' ? '#ffbe54' : '#f33726')
+  else m.blade([0, -0.091, 0], [0, 0.174, 0], 0.069, sky === 'clouds' ? '#fffbe1' : sky === 'chapel' ? '#ffbe54' : '#f33726')
   const first = m.mesh(parent, 0, 0, 0, undefined, false)
   const leaves = []
   for (let j = 0; j < 64; j++) {
@@ -129,6 +129,37 @@ function circle(parent, r) {
   m.visible = false
   return m
 }
+function lightning(parent) {
+  const m = new Cut()
+  const path = [[0, 0, 0], [-0.39, 1.34, 0], [0.23, 1.16, 0], [-0.24, 2.8, 0], [0.5, 2.47, 0], [0, 6, 0]]
+  for (let j = 1; j < path.length; j++) {
+    m.beam(path[j - 1], path[j], 0.12, '#53d9ff', 4)
+    m.beam(path[j - 1].with(2, 0.1), path[j].with(2, 0.1), 0.06, '#ffffd2', 4)
+  }
+  const bolt = m.mesh(parent, 0, 0, 0, 'light', false)
+  bolt.visible = false
+  return bolt
+}
+function windRings(parent) {
+  const trail = group(parent)
+  for (let j = 0; j < 3; j++) {
+    const ring = new T.Mesh(new T.RingGeometry(0.88, 1, 32, 2, j * 2, 5.3), swoosh)
+    trail.add(ring)
+  }
+  return (blast, range) => {
+    trail.visible = !!blast && !reduce
+    if (!trail.visible) return
+    trail.position.set(blast.x, 1, -blast.s)
+    trail.rotation.y = blast.angle
+    trail.children.forEach((ring, j) => {
+      const q = (blast.age - j * 0.05) / 0.26
+      ring.visible = q > 0 && q < 1
+      ring.position.z = q * range
+      ring.scale.setScalar(0.38 + q * 0.59)
+      ring.rotation.z = q * 3
+    })
+  }
+}
 
 export function makeView(p) {
   const i = p.zone,
@@ -158,6 +189,7 @@ export function makeView(p) {
     if ((!i && s < 23) || s >= z.length - 3) continue
     for (let q = 0; q < 3; q++) {
       const x = center(i, s + q) + Math.sin(j * 2.15 + q * 0.22) * 2.7
+      if (aboveHole(z, x, s + q, 0.8)) continue
       items.push({ type: 'coin', s: s + q, x, id: i + 'coin' + j + '-' + q })
     }
   }
@@ -168,9 +200,10 @@ export function makeView(p) {
     const hp = {
       fox: 3, stone: 6, moth: 2, bat: 1, spider: 3, boar: 8, stag: 35, heron: 84,
       cap: 8, crab: 18, king: 112,
+      swift: 6, jelly: 9, ram: 15, roc: 132,
     }[f.type] + Math.floor(i / 2)
-    const range = { crab: 2.85, king: 4.1, stone: 2.18 }[f.type] ?? (actor.boss ? 3.42 : 1.63)
-    const ring = f.type === 'boar' || f.type === 'bat' ? chargePath(world) : circle(world, range)
+    const range = { crab: 2.85, king: 4.1, stone: 2.18, ram: 5.5, roc: 6, jelly: 1.65 }[f.type] ?? (actor.boss ? 3.42 : 1.63)
+    const ring = ['boar', 'bat', 'ram', 'roc', 'swift'].includes(f.type) ? chargePath(world) : circle(world, range)
     enemies.push({
       ...f,
       ...actor,
@@ -178,6 +211,8 @@ export function makeView(p) {
       max: hp,
       range,
       ring,
+      bolt: f.type === 'jelly' ? lightning(world) : null,
+      drawWind: f.type === 'ram' || f.type === 'roc' ? windRings(world) : null,
       bar: marker(true),
       walked: 0,
       cd: 0.4,
@@ -233,7 +268,10 @@ export function makeView(p) {
     }
     if (!shots[kind]) {
       const m = new Cut()
-      if (kind === 'spore') {
+      if (kind === 'feather') {
+        m.blade([0, -0.43, 0], [0, 0.46, 0], 0.19, '#632bcf')
+        m.beam([0, -0.45, 0.04], [0, 0.37, 0.04], 0.045, gold)
+      } else if (kind === 'spore') {
         m.rings(0, 0, 0, [[-0.23, 0.07], [0, 0.24], [0.23, 0.07]], 7, ['#ff4c27', gold])
         for (let j = 0; j < 6; j++)
           m.blade([0, 0, 0], [0.37 * Math.sin(j * TAU / 6), 0.37 * Math.cos(j * TAU / 6), 0], 0.07, cream)
@@ -256,12 +294,13 @@ export function makeView(p) {
     camX += (p.x * 0.61 + center(i, p.s) * 0.39 - camX) * follow
     camS += (p.s - camS) * follow
     const narrow = camera.aspect < 1
+    const lift = z.cloud ? Math.max(0.31 * T.MathUtils.smoothstep(camS, 1, 8), player.combat) : player.combat
     camera.position.set(
       camX,
-      2.64 + player.combat * 4.76,
-      -camS + (narrow ? 6.44 : 6.94) + player.combat * 1.46,
+      2.64 + lift * 4.76,
+      -camS + (narrow ? 6.44 : 6.94) + lift * 1.46,
     )
-    camera.rotation.x = -0.127 - player.combat * 0.473
+    camera.rotation.x = -0.127 - lift * 0.473
     // Keep the approaching crown below the boss bar as the combat camera rises.
     if (heron?.hp) {
       const gap = heron.s - p.s
@@ -277,7 +316,9 @@ export function makeView(p) {
     }
     if (king) drawRockfall(king.rockfall, camera, reduce)
     camera.updateMatrixWorld()
-    hero.root.position.set(p.x, 0, -p.s)
+    const plunge = player.fall ? 1 - player.fall / plungeTime : 0
+    hero.root.position.set(p.x, -6 * plunge ** 2, -p.s)
+    hero.root.rotation.z = reduce ? 0 : plunge * 0.68
     hero.pivot.rotation.y = player.angle
     ward.visible = player.safe > 0.01
     ward.scale.setScalar(1 + 0.072 * Math.sin(t * 13))
@@ -347,19 +388,21 @@ export function makeView(p) {
         )
     }
     for (const f of enemies) {
-      const active = f.hp > 0 && f.s - p.s < 38 && (f.s > p.s - 5 || !!f.charge)
+      const active = f.hp > 0 && f.s - p.s < 38 && (f.s > p.s - 5 || !!f.charge || !!f.gust || !!f.strike || !!f.lightning)
       f.root.visible = active
+      f.drawWind?.(f.hp && f.blast, f.range)
+      if (f.bolt) f.bolt.visible = active && !!f.lightning
       f.ring.visible = false
       f.bar.hidden = true
       if (!active) continue
       f.root.position.set(f.x, 0, -f.s)
+      if (z.cloud) f.shadePatch.visible = !aboveHole(z, f.x, f.s)
       const bat = f.type === 'bat'
       if (!bat) {
-        f.root.rotation.y = f.type === 'cap' && f.wind > 0
-          ? Math.PI - f.aim
-          : f.charge
-          ? Math.atan2(f.charge.x, -f.charge.s)
-          : Math.atan2(p.x - f.x, f.s - p.s)
+        const path = f.gust || f.charge
+        if (path) f.root.rotation.y = Math.atan2(path.x, -path.s)
+        else if ((f.type === 'cap' || f.volley) && f.wind > 0) f.root.rotation.y = Math.PI - f.aim
+        else f.root.rotation.y = Math.atan2(p.x - f.x, f.s - p.s)
       }
       if (f.walk) {
         f.walk(f, dt, t, reduce)
@@ -374,12 +417,16 @@ export function makeView(p) {
         f.ring.position.set(center(i, f.s) + f.side * f.span, 0.087, -f.s)
         f.ring.rotation.y = -f.side * Math.PI / 2
         f.ring.scale.z = f.span * 2
-      } else if (f.wind > 0 && f !== king && f.type !== 'moth' && f.type !== 'cap' && !f.spitting) {
+      } else if (f.strike) {
+        f.ring.visible = true
+        f.ring.position.set(f.strike.x, 0.087, -f.strike.s)
+        f.bolt.position.copy(f.ring.position)
+      } else if (f.wind > 0 && f !== king && f.type !== 'moth' && f.type !== 'cap' && !f.spitting && !f.volley) {
         f.ring.visible = true
         f.ring.position.set(f.x, 0.087, -f.s)
-        if (f.charge) {
+        if (f.charge || f.gust) {
           f.ring.rotation.y = f.root.rotation.y
-          f.ring.scale.z = f.charge.length + 1.2
+          f.ring.scale.z = f.gust ? f.range : f.charge.length + 1.2
         }
       }
       if (!f.boss && f.s - p.s < 12 && f.hp < f.max) {

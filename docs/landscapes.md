@@ -1,6 +1,10 @@
 # Landscape art
 
-Four separate panoramic backdrops were created with the built-in image generation tool. The local PNGs in `inspiration/` were style references for the first three. Only the new backdrops are shipped with the game. The foreground geometry, character models and animation are built in Three.js.
+Five separate panoramic backdrops were created with the built-in image generation tool. The local PNGs in `inspiration/` were style references for the first three. Only the new backdrops are shipped with the game. The foreground geometry, character models and animation are built in Three.js.
+
+## public/clouds.png
+
+Create a very wide 2.4:1 landscape game panorama. Exquisite hand-cut layered fibrous cardstock storybook diorama, visible paper tooth and crisp cut edges, soft cast shadows between many sheets of paper. BACKGROUND ONLY for a game looking straight toward the horizon. High in the heavens above an endless sea of curled ivory and pale apricot cumulus cut-paper clouds, tiny distant floating islands with slender turquoise-roofed ivory bell towers and gold weather vanes. One beautiful tall island a little RIGHT of center, waterfalls trailing into mist. A luminous round butter-yellow sun left of center, tiny distant silhouettes of swifts and a scarlet kite. Cerulean blue sky fading to warm honey at horizon, layers of periwinkle and turquoise in the cloud shadows, gold afternoon sunlight. Airy, luminous, epic scale. Keep important landmarks within center 60% horizontally and middle 50% vertically. All objects are very far away. No ground path, no foreground objects, no characters, no lettering, no HUD, no border, no text. Edge to edge illustration.
 
 ## public/cave.png
 

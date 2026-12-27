@@ -5,6 +5,7 @@ import { spider } from './spider.js'
 import { heron } from './heron.js'
 import { bat } from './bat.js'
 import { cinderCap, quartzCrab } from './caveBeasts.js'
+import { galeRam, stormJelly, skyBird } from './skyBeasts.js'
 import { chargeWindup } from './battle.js'
 import { dodgePose } from './dodge.js'
 import { stride, boneLength, pawStep, legAngles, pawSwipe, jog } from './gait.js'
@@ -527,12 +528,15 @@ export function beast(parent, type) {
   const root = group(parent),
     shape = group(root),
     m = new Cut()
-  const boss = type === 'stag' || type === 'heron' || type === 'king',
+  const boss = type === 'stag' || type === 'heron' || type === 'king' || type === 'roc',
     stone = type === 'stone' || type === 'stag'
   const main = stone ? '#655d67' : '#28223a',
     trim = stone ? gold : '#e52244'
   let walk
   if (type === 'heron') walk = heron(root, shape, m)
+  else if (type === 'ram') walk = galeRam(shape, m)
+  else if (type === 'jelly') walk = stormJelly(shape, m)
+  else if (type === 'swift' || type === 'roc') walk = skyBird(shape, m, boss)
   else if (type === 'cap') walk = cinderCap(shape, m)
   else if (type === 'crab' || type === 'king') walk = quartzCrab(shape, m, boss)
   else if (type === 'bat') walk = bat(shape, m)
@@ -596,10 +600,11 @@ export function beast(parent, type) {
     }
   }
   m.mesh(shape)
-  root.scale.setScalar({ stag: 2.05, stone: 1.22, boar: 1.12, king: 1.65 }[type] ?? 1)
-  shadow(root, 0, 0, type === 'heron' ? 3 : type === 'crab' || type === 'king' ? 2.5 : 1.6)
+  root.scale.setScalar({ stag: 2.05, stone: 1.22, boar: 1.12, king: 1.65, roc: 1.83, swift: 0.84 }[type] ?? 1)
+  const shadePatch = shadow(root, 0, 0, type === 'heron' ? 3 : type === 'crab' || type === 'king' ? 2.5 : 1.6)
   return {
     root,
+    shadePatch,
     shape,
     boss,
     walk,

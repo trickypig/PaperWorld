@@ -14,6 +14,7 @@ import {
   relics,
   accessible,
   caveEntrance,
+  cloudEntrance,
   destination,
   bellOrder,
 } from './story.js'
@@ -90,7 +91,7 @@ function toast(text) {
   messageTimer = setTimeout(() => (notice.style.opacity = 0), 2850)
 }
 function save() {
-  if (!practice && p.hp > 0)
+  if (!practice && p.hp > 0 && !battle?.hero.fall)
     try {
       localStorage.setItem(storage, JSON.stringify(p))
     } catch {
@@ -109,7 +110,7 @@ function travel(i, s = 0) {
   p.zone = i
   p.s = s
   p.x = center(i, s)
-  if (zones[i].from !== undefined || zones[i].cave) p.marks[i] = true
+  if (zones[i].from !== undefined || zones[i].cave || zones[i].cloud) p.marks[i] = true
   else p.unlocked = Math.max(p.unlocked, i)
   p.check = s
   p.hp = maxHP(p)
@@ -182,13 +183,15 @@ function showMap() {
   box.className = 'places'
   panel.append(box)
   zones.forEach((z, i) => {
-    if (i === caveEntrance) {
+    if (i === caveEntrance || i === cloudEntrance) {
       const heading = document.createElement('h3')
-      heading.textContent = p.flags['8heron'] ? 'Crystal Caves' : 'Crystal Caves · Defeat the Heron to enter'
+      heading.textContent = i === cloudEntrance
+        ? accessible(p, i) ? 'Cloud Isles' : 'Cloud Isles · Defeat the Geode King to enter'
+        : p.flags['8heron'] ? 'Crystal Caves' : 'Crystal Caves · Defeat the Heron to enter'
       box.append(heading)
     }
     button(
-      (i === p.zone ? '◆ ' : z.from !== undefined ? '✦ ' : (z.cave ?? i + 1) + '. ') + z.name,
+      (i === p.zone ? '◆ ' : z.from !== undefined ? '✦ ' : (z.cave ?? z.cloud ?? i + 1) + '. ') + z.name,
       () => travel(i),
       box,
       !accessible(p, i),
@@ -308,7 +311,8 @@ function menu() {
       row('Drink tonic', 'H') +
       row('Map, satchel, journal', 'M, I, Q') +
       '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>' +
-      (zones[p.zone].cave ? '<p class="hint">Sidestep when a Cinder Cap swells. Roll as a Quartz Crab drops its claws, then strike between the shards. When the Geode King shakes the cave, get clear of the red circles before the stalactites land.</p>' : ''),
+      (zones[p.zone].cave ? '<p class="hint">Sidestep when a Cinder Cap swells. Roll as a Quartz Crab drops its claws, then strike between the shards. When the Geode King shakes the cave, get clear of the red circles before the stalactites land.</p>' : '') +
+      (zones[p.zone].cloud ? '<p class="hint">Walk around gaps. A fall costs one heart, even while rolling. Sidestep the Gale Ram’s gust and the Razor Swift’s dive. Leave the red circle before a Storm Jelly strikes. The Tempest Roc alternates gusts and volleys of feathers.</p>' : ''),
     'menu',
   )
   button('Resume', close)
@@ -378,7 +382,10 @@ function win(f) {
       dialogue('Geode King defeated', 'Practice complete. Your saved adventure is unchanged.', 'Fight again', () => location.reload())
       button('Return to saved adventure', () => location.assign(location.pathname))
     } else if (f.type === 'king') {
-      dialogue('Crystal Caves complete', 'The Geode King shatters into a shower of quartz. You earned 26 gold. The arch ahead leads home to Badger Village.')
+      dialogue('Crystal Caves complete', 'The Geode King shatters into a shower of quartz. You earned 26 gold. The arch ahead leads to the Cloud Isles. Walk around the gaps and sidestep the Gale Ram’s gusts.')
+      button('Continue to Cloudbell Walk', () => travel(cloudEntrance))
+    } else if (f.type === 'roc') {
+      dialogue('Cloud Isles complete', 'The wind drops. A single golden feather drifts down through the clouds. You earned 26 gold. The arch ahead leads home to Badger Village.')
     } else {
       dialogue(
         'The Gilded Hart',
@@ -403,7 +410,7 @@ function down() {
   button('Rise at the last checkpoint', action).focus()
 }
 function interactWith(o) {
-  if (!o) return
+  if (!o || battle.hero.fall) return
   const i = p.zone,
     t = o.type,
     f = p.flags
@@ -632,6 +639,10 @@ function simulate(dt) {
   const [x, s] = input()
   battle.tick(dt, x, s, held.has('KeyJ') || attacking)
   if (!overlay.hidden) return
+  if (battle.hero.fall) {
+    interact.hidden = true
+    return
+  }
   for (const o of world.items) {
     if (o.type === 'coin' && !p.flags[o.id] && dist(p, o) < 1.33) {
       p.flags[o.id] = true

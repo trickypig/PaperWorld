@@ -1,4 +1,4 @@
-import { zones, center, power, roostHeight } from './story.js'
+import { zones, center, power, roostHeight, aboveHole } from './story.js'
 import { MathUtils } from 'three'
 import { fx } from './audio.js'
 import { constrainAtGate } from './gate.js'
@@ -8,6 +8,10 @@ import { dodgeMove, dodgeTime, dodgeTravel } from './dodge.js'
 const { clamp } = MathUtils
 export const chargeRadius = 0.94
 export const chargeWindup = 0.8
+export const ramWindup = 0.75
+const rocWindup = 0.88
+export const lightningWindup = 1.05
+export const plungeTime = 0.64
 export const batWindup = 0.35
 export const capWindup = 0.72
 export const crabWindup = 0.86
@@ -48,8 +52,9 @@ function markRockfall(p, king, zone) {
 
 export function startBattle(p, world, onWin, onDown) {
   const projectiles = []
-  const hero = { angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0 }
+  const hero = { angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0, fall: 0 }
   const z = zones[p.zone]
+  const footing = aboveHole(z, p.x, p.s) ? { x: 0, s: p.check } : { x: p.x, s: p.s }
   const gate = world.gate
   if (gate) constrainAtGate(gate, p, p.s)
   let swing = 0,
@@ -81,7 +86,7 @@ export function startBattle(p, world, onWin, onDown) {
     }
   }
   function dodge(x, s) {
-    if (cool > 0 || hero.webbed > 0) return
+    if (cool > 0 || hero.webbed > 0 || hero.fall || push?.gust) return
     const len = Math.hypot(x, s)
     rollX = len ? x / len : Math.sin(hero.angle)
     rollS = len ? s / len : -Math.cos(hero.angle)
@@ -107,7 +112,7 @@ export function startBattle(p, world, onWin, onDown) {
     if (!p.hp) onDown()
   }
   function attack() {
-    if (swing > 0 || roll > 0 || hero.webbed > 0 || p.hp <= 0) return
+    if (swing > 0 || roll > 0 || hero.webbed > 0 || hero.fall || p.hp <= 0) return
     swing = 0.368
     let nearest = 4,
       hit = false
@@ -131,7 +136,7 @@ export function startBattle(p, world, onWin, onDown) {
       if (f.type === 'bat') {
         // A parry disarms this pass without knocking the bat off its flight path.
         f.spent = true
-      } else if (!f.boss && !['stone', 'boar', 'crab'].includes(f.type)) {
+      } else if (!f.boss && !['stone', 'boar', 'crab', 'ram', 'swift'].includes(f.type) && !f.strike) {
         f.stun = 0.19
         move(f, f.x + (f.x - p.x) * 0.24, f.s + (f.s - p.s) * 0.24)
       }
@@ -205,11 +210,11 @@ export function startBattle(p, world, onWin, onDown) {
     if (!c.hit && across < chargeRadius && along >= -0.3 && along <= step + 1.2) {
       c.hit = true
       if (!hero.safe && p.hp > 0) {
-        damage(2)
+        damage(f.type === 'swift' ? 1 : 2)
         hero.webbed = 0
         // Skid short of the knocked-back knight instead of coming to rest on top of them.
         c.remaining = Math.min(c.remaining, 0.84)
-        push = { x: c.x, s: c.s, time: 0.22 }
+        if (f.type !== 'swift') push = { x: c.x, s: c.s, time: 0.22 }
       }
     }
     if (!c.remaining) {
@@ -233,7 +238,50 @@ export function startBattle(p, world, onWin, onDown) {
       life: 2.76,
     })
   }
+  // Fly to the far side of the knight from the nearest gap. Give up the
+  // flank after a short chase so the knight can bait a gust onto solid ground.
+  function lineUpGust(f, d, dt) {
+    const hole = z.holes.reduce((a, b) => dist(a, p) < dist(b, p) ? a : b)
+    const gap = dist(hole, p)
+    const flank = gap < 6 && f.type === 'ram' && (f.chase ?? 0) < 1.4
+    const x = flank ? clamp(p.x + (p.x - hole.x) * 2.6 / gap, -z.width + 0.73, z.width - 0.73) : p.x
+    const s = flank ? p.s + (p.s - hole.s) * 2.6 / gap : p.s
+    const reach = Math.hypot(x - f.x, s - f.s)
+    if (d < f.range - 1 && (!flank || reach < 0.65)) {
+      f.chase = 0
+      f.wind = f.type === 'ram' ? ramWindup : rocWindup
+      f.gust = { x: d ? (p.x - f.x) / d : 0, s: d ? (p.s - f.s) / d : -1 }
+      return
+    }
+    f.chase = flank ? (f.chase ?? 0) + dt : 0
+    const step = Math.min(1, dt * 4.6 / reach)
+    move(f, f.x + (x - f.x) * step, f.s + (s - f.s) * step)
+  }
+  function blow(f) {
+    const { x, s } = f.gust
+    const dx = p.x - f.x, ds = p.s - f.s
+    const along = dx * x + ds * s
+    if (!hero.safe && along >= 0 && along <= f.range && Math.abs(dx * s - ds * x) < chargeRadius) {
+      push = { x, s, time: 0.31, gust: true }
+      if (f.boss) damage(1)
+    }
+    fx('gust')
+    for (let j = 1; j <= f.range; j++) world.spark(f.x + j * x, f.s + j * s, 0.85, 4)
+    f.blast = { x: f.x, s: f.s, angle: Math.atan2(x, -s), age: 0 }
+    f.gust = null
+    f.volley = f.boss
+    f.cd = 1.4
+  }
   function tick(dt, x, s, held) {
+    if (hero.fall) {
+      hero.fall = Math.max(0, hero.fall - dt)
+      if (!hero.fall) {
+        Object.assign(p, footing)
+        damage(1)
+        hero.safe = 1.6
+      }
+      return
+    }
     hero.webbed = Math.max(0, hero.webbed - dt)
     const speed = Math.min(1, Math.hypot(x, s))
     const moving = !push && !hero.webbed && speed > 0.07
@@ -268,6 +316,19 @@ export function startBattle(p, world, onWin, onDown) {
     hero.run += ((moving ? speed : 0) - hero.run) * approach
     hero.dodge = pose ? 1 - pose / dodgeTime : 0
     hero.attack = swing ? 1 - swing / 0.368 : 0
+    if (z.holes) {
+      if (aboveHole(z, p.x, p.s)) {
+        push = null
+        roll = pose = swing = hero.safe = hero.attack = hero.dodge = hero.run = 0
+        hero.fall = plungeTime
+        fx('fall')
+        return
+      }
+      if (!aboveHole(z, p.x, p.s, 1.25)) {
+        footing.x = p.x
+        footing.s = p.s
+      }
+    }
     let engaged = 0
     for (const f of world.enemies) {
       if (!f.hp) continue
@@ -282,6 +343,12 @@ export function startBattle(p, world, onWin, onDown) {
         continue
       }
       const d = dist(f, p)
+      if (f.blast) {
+        f.blast.age += dt
+        if (f.blast.age >= 0.36) f.blast = null
+      }
+      if (f.lightning) f.lightning = Math.max(0, f.lightning - dt)
+      if (z.cloud && p.s < 2 && d > 10 && f.wind <= 0 && !f.charge) continue
       if (d < 10 || f.rockfall) engaged = 1
       if (f.rockfall) {
         const fall = f.rockfall
@@ -312,6 +379,26 @@ export function startBattle(p, world, onWin, onDown) {
         if (f.wind <= 0) {
           if (heron || f.swipeSide) f.swipeAge = 0
           const a = Math.atan2(p.x - f.x, p.s - f.s)
+          if (f.gust) {
+            blow(f)
+            continue
+          }
+          if (f.strike) {
+            if (dist(p, f.strike) < f.range) damage(1)
+            world.spark(f.strike.x, f.strike.s, 0.3, 14)
+            fx('crash')
+            f.lightning = 0.22
+            f.strike = null
+            f.cd = 1.55
+            continue
+          }
+          if (f.volley) {
+            const spread = f.hp < f.max / 2 ? 4 : 2
+            for (let j = -spread; j <= spread; j++) fire(f, f.aim + j * 0.33, 'feather')
+            f.volley = false
+            f.cd = 0.95
+            continue
+          }
           if (f.spitting) {
             fire(f, a, 'web', largeShot)
             f.spitting = false
@@ -347,12 +434,20 @@ export function startBattle(p, world, onWin, onDown) {
           }
           f.cd = f.boss ? 0.86 : moth ? 1 : spider ? 0.75 : 1.05
         }
+      } else if (f.type === 'jelly' && f.cd <= 0 && d < 8) {
+        f.strike = { x: p.x, s: p.s }
+        f.wind = lightningWindup
+      } else if (f.volley && f.cd <= 0 && d < 10) {
+        f.aim = Math.atan2(p.x - f.x, p.s - f.s)
+        f.wind = capWindup
+      } else if ((f.type === 'ram' || f.type === 'roc') && f.cd <= 0) {
+        lineUpGust(f, d, dt)
       } else if (cap && f.cd <= 0 && d < 9) {
         f.aim = Math.atan2(p.x - f.x, p.s - f.s)
         f.wind = capWindup
       } else if (crab && f.cd <= 0 && d < f.range - 0.19) {
         f.wind = crabWindup
-      } else if (f.type === 'boar' && f.cd <= 0 && d < 8) {
+      } else if ((f.type === 'boar' || f.type === 'swift') && f.cd <= 0 && d < 8) {
         aimCharge(f, d)
       } else if (spider && f.cd <= 0 && !f.webCooldown && !hero.webbed && d > 2.5 && d < 8) {
         f.spitting = true

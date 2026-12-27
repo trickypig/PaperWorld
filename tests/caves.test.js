@@ -27,11 +27,11 @@ test('the Heron alone unlocks the first cave on both old and finished saves', ()
       if (i === 14) p.flags['14king'] = true
       assert.ok(canOpenGate(p))
       const next = destination(i)
-      assert.equal(next, i === 14 ? 0 : i + 1)
-      if (next) {
+      assert.equal(next, i + 1)
+      if (i < 14) {
         assert.ok(!accessible(p, next))
         p.marks[next] = true
-      }
+      } else assert.ok(accessible(p, next))
     }
     p.zone = 0
     assert.equal(progress(p)[2], finished ? null : 'bram')

@@ -223,6 +223,7 @@ export const zones = [
     kind: 'grotto',
     title: 'Lights Below',
     goal: 'Light the three cave lanterns',
+    target: 'lamp',
     enemies: ['cap', 'bat', 'spider', 'cap', 'bat', 'spider', 'cap', 'crab'],
     points: [
       ['lamp', -3.3, 17],
@@ -241,6 +242,7 @@ export const zones = [
     kind: 'narrows',
     title: 'The Sunken Crossing',
     goal: 'Clear the ground creatures',
+    target: 'enemy',
     enemies: ['crab', 'spider', 'bat', 'cap', 'crab', 'cap', 'bat', 'spider', 'crab', 'cap'],
     points: [
       ['chest', -2.65, 27],
@@ -260,19 +262,94 @@ export const zones = [
     enemies: ['spider', 'bat', 'cap', 'crab'],
     boss: 'king',
     bossName: 'The Geode King',
-    exit: 0,
     points: [
       ['chest', 4.3, 26],
       ['well', -4.1, 46],
       ['chest', 4.2, 78],
     ],
   },
+  {
+    name: 'Cloudbell Walk',
+    cloud: 1,
+    length: 94,
+    width: 5.8,
+    sky: 'clouds',
+    kind: 'cloudbell',
+    title: 'The High Chimes',
+    goal: 'Ring the bells from low to high',
+    target: 'chime',
+    enemies: ['swift', 'ram', 'jelly', 'ram', 'swift', 'jelly', 'ram'],
+    holes: [
+      { x: 0, s: 18, w: 1.8, d: 2 },
+      { x: -2, s: 35, w: 2.1, d: 3 },
+      { x: 2, s: 59, w: 2.2, d: 3 },
+      { x: -0.5, s: 76, w: 2, d: 2 },
+    ],
+    points: [
+      ['chime', 3.6, 22, 1],
+      ['chest', 3.5, 35],
+      ['well', -3.7, 46],
+      ['chime', -3.6, 58, 2],
+      ['chime', 3.5, 81, 3],
+    ],
+  },
+  {
+    name: 'Squall Strait',
+    cloud: 2,
+    length: 104,
+    width: 5.2,
+    sky: 'clouds',
+    kind: 'squall',
+    title: 'Into the Wind',
+    goal: 'Clear the sky creatures',
+    target: 'enemy',
+    enemies: ['ram', 'swift', 'jelly', 'ram', 'jelly', 'swift', 'ram', 'swift', 'jelly', 'ram'],
+    holes: [
+      { x: 1.6, s: 15, w: 2.4, d: 3 },
+      { x: -1.7, s: 27, w: 2.4, d: 3 },
+      { x: 0, s: 40, w: 2, d: 3 },
+      { x: 1.7, s: 62, w: 2.5, d: 4 },
+      { x: -1.7, s: 74, w: 2.5, d: 3 },
+      { x: 0, s: 88, w: 2, d: 3 },
+    ],
+    points: [['chest', 3, 28], ['well', 3.3, 51], ['chest', -3.2, 92]],
+  },
+  {
+    name: 'Crown of Thunder',
+    cloud: 3,
+    length: 96,
+    width: 6.5,
+    sky: 'clouds',
+    kind: 'thunder',
+    title: 'Eye of the Storm',
+    goal: 'Defeat the Tempest Roc',
+    enemies: ['swift', 'ram', 'jelly', 'swift', 'ram'],
+    boss: 'roc',
+    bossName: 'The Tempest Roc',
+    holes: [
+      { x: -2.2, s: 18, w: 2.6, d: 3 },
+      { x: 2.2, s: 31, w: 2.6, d: 3 },
+      { x: 0, s: 45, w: 2.5, d: 3 },
+      { x: -3.7, s: 70, w: 1.8, d: 3 },
+      { x: 3.7, s: 79, w: 1.8, d: 3 },
+    ],
+    points: [['chest', -4, 33], ['well', -4, 56], ['chest', 4.2, 88]],
+    exit: 0,
+  },
 ]
 export const caveEntrance = zones.findIndex((z) => z.cave === 1)
+export const cloudEntrance = zones.findIndex((z) => z.cloud === 1)
+// w and d are half-extents. Each diagonal cuts one unit off the corner.
+export const aboveHole = (z, x, s, margin = 0) => z.holes?.some(h => {
+  const dx = h.w + margin - Math.abs(x - h.x)
+  const ds = h.d + margin - Math.abs(s - h.s)
+  return dx > 0 && ds > 0 && dx + ds > 1
+}) ?? false
 export const destination = (i) => zones[i].exit ?? i + 1
 export const secrets = zones.filter((z) => z.from !== undefined)
 export const relics = (p) => secrets.filter((z) => p.flags[z.relic])
 export function accessible(p, i) {
+  if (zones[i].cloud) return !!p.flags['14king'] && (i === cloudEntrance || !!p.marks[i])
   if (zones[i].cave) return !!p.flags['8heron'] && (i === caveEntrance || !!p.marks[i])
   return zones[i].from === undefined ? p.unlocked >= i : !!p.marks[i]
 }
@@ -291,7 +368,7 @@ export const lore = [
 export const center = (i, s) =>
   i === 0
     ? Math.sin(Math.max(0, s - 14) * 0.101) * 2.2
-    : [3, 6, 7, 8].includes(i) || zones[i].kind === 'geode'
+    : [3, 6, 7, 8].includes(i) || zones[i].kind === 'geode' || zones[i].cloud
       ? 0
       : Math.sin(s * 0.102) * 2.8
 export const initial = () => ({
@@ -333,20 +410,20 @@ export function progress(p) {
     }
     return [z.title, 'Claim the ' + z.relic + ' at the arch', 'gate']
   }
-  if (!z.cave && p.finished)
+  if (!z.cave && !z.cloud && p.finished)
     return [
       'Keeper of Dawn',
       pages(p) === 9 ? 'All nine pages recovered' : 'Find the lost pages  ·  ' + pages(p) + ' / 9',
       null,
     ]
-  if (!z.cave && f['8heron']) return ['The Sun Returns', 'Bring the crown to Bram in Badger Village', 'bram']
+  if (!z.cave && !z.cloud && f['8heron']) return ['The Sun Returns', 'Bring the crown to Bram in Badger Village', 'bram']
   if (!i && !f.bram) return [z.title, z.goal, 'bram']
   if (!i && !f.bell) return [z.title, 'Ring the gate bell', 'bell']
-  const target = z.kind === 'grotto' ? 'lamp' : ['', 'lamp', '', 'chime', 'stag', 'letter', 'lamp', '', 'heron'][i]
+  const target = z.target ?? ['', 'lamp', 'enemy', 'chime', 'stag', 'letter', 'lamp', 'enemy', 'heron'][i]
   if (['lamp', 'chime', 'letter'].includes(target) && count(p, target) < 3)
     return [z.title, z.goal + '  ·  ' + count(p, target) + ' / 3', target]
   if (z.boss && !f[i + z.boss]) return [z.title, z.goal, z.boss]
-  if ([2, 7].includes(i) || z.kind === 'narrows') {
+  if (target === 'enemy') {
     const left = guardsLeft(p)
     if (left) return [z.title, z.goal + '  ·  ' + left + ' left', 'enemy']
   }

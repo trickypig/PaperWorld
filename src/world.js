@@ -4,6 +4,7 @@ import { lantern, questLantern, banner, bunting, house, tree, millwheel, maple }
 import { zones, center, foes, roostHeight } from './story.js'
 import { badger } from './actors.js'
 import { caveEdge } from './cavern.js'
+import { cloudscape } from './clouds.js'
 
 const warm = ['#ad7b70', '#aa7972', '#c08c77', '#ce9577', '#cd9380', '#b58171', '#986e6e', '#e1a483']
 const moss = ['#989783', '#b1a588', '#96917e', '#c2b092', '#ba9b79']
@@ -50,8 +51,8 @@ function arch(parent, x, z, w, h, c, bannered) {
 
 function questGate(parent, w, sky) {
   const night = sky === 'chapel' || sky === 'cave'
-  arch(parent, 0, 0, w, 2.7, night ? '#52536e' : '#ab8062', true)
-  const paint = sky === 'cave' ? '#15717c' : night ? '#39417c' : sky === 'sentinel' ? '#24615c' : '#9e3037'
+  arch(parent, 0, 0, w, 2.7, sky === 'clouds' ? '#cadce6' : night ? '#52536e' : '#ab8062', true)
+  const paint = sky === 'clouds' ? '#14628b' : sky === 'cave' ? '#15717c' : night ? '#39417c' : sky === 'sentinel' ? '#24615c' : '#9e3037'
   const trim = '#4d2633',
     bronze = '#c37635'
   const door = new Cut(),
@@ -260,6 +261,7 @@ function batRoost(parent, i, bat) {
 }
 
 export function scenery(parent, i) {
+  if (zones[i].cloud) return cloudscape(parent, zones[i])
   const z = zones[i],
     r = random(1104 + i * 76),
     bats = foes(i).filter((f) => f.type === 'bat'),
@@ -469,19 +471,19 @@ export function sky(scene, index) {
     night = z.sky === 'chapel' || z.sky === 'cave',
     field = z.sky === 'sentinel'
   const fog =
-    z.cave ? 0x43497a : index === 9 ? 0x8b253e : index === 11 ? 0x54487b : night ? 0x315979 : field ? 0x99aba2 : 0xb96972
+    z.cloud ? 0xc0d6ed : z.cave ? 0x43497a : index === 9 ? 0x8b253e : index === 11 ? 0x54487b : night ? 0x315979 : field ? 0x99aba2 : 0xb96972
   scene.fog = new T.Fog(fog, night ? 9 : 11, night ? 39 : 45)
   const texture = new T.TextureLoader().load(window.paperworldArt?.[z.sky] || './' + z.sky + '.png')
   texture.colorSpace = T.SRGBColorSpace
   scene.background = texture
-  const sun = new T.DirectionalLight(night ? 0xffedcc : 0xffdfad, night ? 1.88 : 2.46)
-  const fill = new T.DirectionalLight(z.cave ? 0xacfafa : 0xffe5cf, 1.08)
+  const sun = new T.DirectionalLight(night ? 0xffedcc : 0xffdfad, z.cloud ? 1.55 : night ? 1.88 : 2.46)
+  const fill = new T.DirectionalLight(z.cloud ? 0xe2f6ff : z.cave ? 0xacfafa : 0xffe5cf, 1.08)
   fill.position.set(4, 6, 5)
   scene.add(
     sun,
     sun.target,
     fill,
-    new T.HemisphereLight(night ? 0xc1dbff : 0xfff1f3, night ? 0x7d709b : 0xf5adad, night ? 1.45 : 1.61),
+    new T.HemisphereLight(night ? 0xc1dbff : 0xfff1f3, z.cloud ? 0x819aea : night ? 0x7d709b : 0xf5adad, night ? 1.45 : 1.61),
   )
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 0.4, far: 55 })
@@ -494,6 +496,11 @@ export function sky(scene, index) {
       sun.target.position.set(x, 0, -s - 6)
       sun.position.set(x - 9, 16, -s - 14)
       const span = Math.min(0.967, aspect * (night ? 0.61 : field ? 0.522 : 0.489))
+      if (z.cloud) {
+        texture.repeat.set(span, 1.75)
+        texture.offset.set((1 - span) * 0.54 + x * 0.002, -0.81)
+        return
+      }
       texture.repeat.set(span, z.cave ? 1.63 : night ? 1.48 : field ? 1.58 : 1.68)
       texture.offset.set((1 - span) * 0.54 + x * 0.002, z.cave ? -0.65 : night ? -0.59 : field ? -0.759 : -0.823)
     },

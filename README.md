@@ -26,9 +26,19 @@ Touch devices have a joystick, action buttons, and a contextual interaction prom
 
 To practice the boss fight, open **dist/GeodeKing.html** or add `?practice=geode-king` to the game URL. Walk forward to start the fight. Reload to retry or use the pause menu to return to your saved adventure. Practice never writes to your campaign save.
 
-Defeat the Crowned Heron to open **Glowcap Grotto** on the map. You can go straight from the victory screen or visit later, including on existing saves. Light the lanterns, clear the ground creatures in **Echo Narrows**, then challenge the Geode King in **Amethyst Deep**. The final gate returns to Badger Village. You can still bring the crown to Bram and collect all nine pages.
+Defeat the Crowned Heron to open **Glowcap Grotto** on the map. You can go straight from the victory screen or visit later, including on existing saves. Light the lanterns, clear the ground creatures in **Echo Narrows**, then challenge the Geode King in **Amethyst Deep**. The last cave gate leads to the Cloud Isles. You can still bring the crown to Bram and collect all nine pages.
 
 Sidestep when a Cinder Cap swells to avoid its fan of spores. Roll as a Quartz Crab drops its claws, then close in between the flying shards. When the Geode King shakes the cave, dodge onto clear ground before stalactites fall into the red circles. More rocks fall once he drops below half health.
+
+## Cloud Isles
+
+![A Gale Ram watches the knight across a gap in Cloudbell Walk](docs/cloudbell.jpg)
+
+After defeating the Geode King in your adventure, continue from the victory screen or walk through the arch. If you've already beaten him, open the map with **M** and choose **Cloudbell Walk**. The Cloud Isles are optional and leave the story ending unchanged.
+
+1. Ring the three bells in **Cloudbell Walk** from largest to smallest. Walk around the gold-edged holes. Falling costs one heart and returns you to solid ground, even if you were rolling.
+2. Defeat every creature in **Squall Strait**. A Gale Ram tries to line you up with a hole. Step out of the red strip before it blows. Dodge the Razor Swift’s dive, then strike while it rests. Move out of a Storm Jelly’s circle before lightning lands.
+3. Face the **Tempest Roc** in **Crown of Thunder**. It alternates gusts with fans of feathers. The volley spreads wider below half health. After the fight, take the arch home to Badger Village.
 
 ## Development
 
@@ -50,8 +60,9 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 
 ## Project guide
 
-- `src/story.js` defines the nine main areas, three optional routes, three caves, enemies, collectibles and progression.
+- `src/story.js` defines the nine main areas, three side routes, three caves, three Cloud Isles, enemies, collectibles and progression.
 - `src/game.js` handles interactions, menus, input and saves. `src/battle.js` handles movement and combat.
 - `src/paper.js` builds folded geometry and paper textures. `src/actors.js`, `src/village.js`, `src/world.js` and `src/view.js` construct and animate the Three.js scenes.
-- [Landscape art and generation prompts](docs/landscapes.md) document the four background illustrations. The original concept art is not needed to run the game.
+- `src/clouds.js` builds the floating paths, gaps and windmills. `src/skyBeasts.js` builds and animates the sky creatures.
+- [Landscape art and generation prompts](docs/landscapes.md) document the five background illustrations. The original concept art is not needed to run the game.
 - `scripts/standalone.mjs` packages the Vite output for offline play. Third-party notices are included with the build.

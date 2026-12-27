@@ -3,7 +3,7 @@ import { progress, zones } from './story.js'
 // After the Heron falls, the journal tracks Bram or missing pages on every main road.
 export function canOpenGate(p, objective = progress(p)[2]) {
   const zone = zones[p.zone]
-  if (zone.from !== undefined || zone.cave) return objective === 'gate'
+  if (zone.from !== undefined || zone.cave || zone.cloud) return objective === 'gate'
   return p.zone < 8 && (objective === 'gate' || p.unlocked > p.zone)
 }
 
