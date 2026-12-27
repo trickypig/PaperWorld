@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { stride, pawStep, pawSwipe, legAngles, boneLength } from '../src/gait.js'
+import { stride, pawStep, pawSwipe, legAngles, boneLength, jog, footfalls } from '../src/gait.js'
 
 test('planted paws hold their ground while the other diagonal swings', () => {
   for (let frame = 0; frame < 30; frame++) {
@@ -41,4 +41,30 @@ test('a swipe lifts outside, crosses the target at impact and returns to the gro
     const reach = 0.1 * (1 - amount) + radius * amount
     assert.ok(Math.hypot(0.49 - lift * amount, reach) <= 2 * boneLength)
   }
+})
+
+test('the knight lifts and bends a leg only while it swings forward', () => {
+  for (let frame = 0; frame < 60; frame++) {
+    const pace = (frame / 60) * Math.PI * 2
+    const forward = jog(pace + 1e-4).hip < jog(pace).hip
+    const { lift, knee } = jog(pace)
+    assert.ok(lift >= 0 && knee >= 0)
+    if (!forward) assert.ok(lift < 1e-6)
+  }
+  assert.ok(jog(Math.PI).knee > jog(0).knee + 0.5)
+})
+
+test('each arm swings against the leg on its own side and folds as it comes forward', () => {
+  const back = jog(Math.PI / 2)
+  const front = jog(-Math.PI / 2)
+  // Negative angles point forward for hips, shoulders and elbows.
+  assert.ok(back.hip > 0 && back.shoulder < 0)
+  assert.ok(front.hip < 0 && front.shoulder > 0)
+  assert.ok(back.elbow < front.elbow && front.elbow <= 0)
+})
+
+test('a footstep lands once per leg at the front of its swing', () => {
+  assert.equal(footfalls(Math.PI * 2) - footfalls(0), 2)
+  assert.equal(footfalls(Math.PI / 2 + 0.01) - footfalls(Math.PI / 2 - 0.01), 1)
+  assert.equal(footfalls((Math.PI * 3) / 2 + 0.01) - footfalls((Math.PI * 3) / 2 - 0.01), 1)
 })

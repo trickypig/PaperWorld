@@ -22,6 +22,22 @@ export function legAngles(drop, reach, front) {
   return { shoulder: axis + bend, knee: -2 * bend }
 }
 
+// The knight's leg and the arm on the same side. Negative angles point hips, shoulders and elbows forward.
+export function jog(pace) {
+  const swing = Math.sin(pace)
+  const recover = Math.max(0, -Math.cos(pace)) ** 2
+  return {
+    hip: 0.75 * swing,
+    knee: 0.08 + 0.95 * recover,
+    lift: 0.07 * recover,
+    shoulder: -swing,
+    elbow: -0.4 - 0.3 * swing,
+  }
+}
+
+// Counts landings, so the sound follows the legs at any speed.
+export const footfalls = (pace) => Math.floor(pace / Math.PI + 0.5)
+
 function smooth(start, end, t) {
   const x = Math.max(0, Math.min(1, (t - start) / (end - start)))
   return x * x * (3 - 2 * x)
