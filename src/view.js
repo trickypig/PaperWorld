@@ -3,6 +3,8 @@ import { Cut, group, TAU, random, dispose, gold, cream } from './paper.js'
 import { zones, points, foes, center } from './story.js'
 import { prop, sky, scenery } from './world.js'
 import { knight, beast } from './actors.js'
+import { silk } from './spider.js'
+import { chargeRadius } from './battle.js'
 import { swordDesign } from './sword.js'
 import { gateProgress } from './gate.js'
 import { icons } from './icons.js'
@@ -96,6 +98,27 @@ const swoosh = new T.MeshBasicMaterial({
   side: T.DoubleSide,
   depthWrite: false,
 })
+const chargePaint = new T.MeshBasicMaterial({
+  vertexColors: true,
+  transparent: true,
+  opacity: 0.72,
+  side: T.DoubleSide,
+  depthWrite: false,
+})
+function chargePath(parent) {
+  const strip = new Cut()
+  const r = chargeRadius
+  strip.quad([-r, 0, 0], [r, 0, 0], [r, 0, 1], [-r, 0, 1], '#cc1424')
+  for (const side of [-1, 1]) {
+    const x = side * r, edge = side * (r - 0.06)
+    strip.quad([x, 0, 0], [edge, 0, 0], [edge, 0, 1], [x, 0, 1], '#ff8642')
+    for (const z of [0.27, 0.51, 0.75]) {
+      const tip = side * 0.46
+      strip.quad([tip, 0, z], [0, 0, z + 0.06], [0, 0, z + 0.09], [tip, 0, z + 0.03], '#ffdd87')
+    }
+  }
+  return strip.mesh(parent, 0, 0.09, 0, chargePaint, false)
+}
 function circle(parent, r) {
   const m = new T.Mesh(new T.RingGeometry(r - 0.095, r, 42), warning)
   parent.add(m)
@@ -140,9 +163,9 @@ export function makeView(p) {
   for (const f of foes(i)) {
     if (p.cleared[f.id]) continue
     const actor = beast(world, f.type)
-    const hp = { fox: 3, stone: 6, moth: 2, stag: 35, heron: 84 }[f.type] + Math.floor(i / 2)
+    const hp = { fox: 3, stone: 6, moth: 2, spider: 3, boar: 5, stag: 35, heron: 84 }[f.type] + Math.floor(i / 2)
     const range = actor.boss ? 3.42 : f.type === 'stone' ? 2.18 : 1.63
-    const ring = circle(world, range)
+    const ring = f.type === 'boar' ? chargePath(world) : circle(world, range)
     enemies.push({
       ...f,
       ...actor,
@@ -191,8 +214,15 @@ export function makeView(p) {
   )
   const bolt = gem.mesh(world, 0, 0, 0, 'light', false)
   bolt.visible = false
-  function shot() {
-    const obj = bolt.clone()
+  let web, bindings
+  function shot(kind) {
+    if (kind === 'web' && !web) {
+      web = silk(world)
+      web.visible = false
+      web.rotation.x = -0.6
+      bindings = silk(hero.root, true)
+    }
+    const obj = (kind === 'web' ? web : bolt).clone()
     obj.visible = true
     obj.userData.shared = true
     world.add(obj)
@@ -223,6 +253,10 @@ export function makeView(p) {
     hero.pivot.rotation.y = player.angle
     ward.visible = player.safe > 0.01
     ward.scale.setScalar(1 + 0.072 * Math.sin(t * 13))
+    if (bindings) {
+      bindings.visible = player.webbed > 0
+      bindings.scale.y = reduce ? 1 : Math.min(1, player.webbed * 5)
+    }
     if (swordTier !== p.damage) {
       swordTier = p.damage
       hero.equip(swordTier)
@@ -276,13 +310,15 @@ export function makeView(p) {
         )
     }
     for (const f of enemies) {
-      const active = f.hp > 0 && f.s - p.s < 38 && f.s > p.s - 5
+      const active = f.hp > 0 && f.s - p.s < 38 && (f.s > p.s - 5 || !!f.charge)
       f.root.visible = active
       f.ring.visible = false
       f.bar.hidden = true
       if (!active) continue
       f.root.position.set(f.x, 0, -f.s)
-      f.root.rotation.y = Math.atan2(p.x - f.x, f.s - p.s)
+      f.root.rotation.y = f.charge
+        ? Math.atan2(f.charge.x, -f.charge.s)
+        : Math.atan2(p.x - f.x, f.s - p.s)
       if (f.walk) {
         f.walk(f, dt, t, reduce)
       } else {
@@ -293,9 +329,13 @@ export function makeView(p) {
       f.wings.forEach(
         (w, n) => (w.rotation.z = (n ? 1 : -1) * Math.sin(t * (f.boss ? 3 : 13)) * (f.boss ? 0.19 : 0.77)),
       )
-      if (f.wind > 0 && f.type !== 'moth') {
+      if (f.wind > 0 && f.type !== 'moth' && !f.spitting) {
         f.ring.visible = true
         f.ring.position.set(f.x, 0.087, -f.s)
+        if (f.charge) {
+          f.ring.rotation.y = f.root.rotation.y
+          f.ring.scale.z = f.charge.length + 1.2
+        }
       }
       if (!f.boss && f.s - p.s < 12 && f.hp < f.max) {
         project(f.bar, f.x, 2.2, f.s)
@@ -324,6 +364,11 @@ export function makeView(p) {
     draw,
     spark,
     shot,
+    hurt() {
+      const hurt = document.querySelector('#hurt')
+      hurt.style.opacity = 1
+      setTimeout(() => (hurt.style.opacity = 0), 220)
+    },
     dispose() {
       skybox.dispose()
       slash.material.dispose()

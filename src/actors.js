@@ -1,6 +1,8 @@
 import { DoubleSide, MeshBasicMaterial } from 'three'
 import { Cut, group, gold, red, cream, ink, shade, shadow, TAU, dispose } from './paper.js'
 import { equipSword } from './sword.js'
+import { spider } from './spider.js'
+import { chargeWindup } from './battle.js'
 import { stride, boneLength, pawStep, legAngles, pawSwipe } from './gait.js'
 
 function hood(parent) {
@@ -358,7 +360,36 @@ function swipeClaws(parent) {
   }
 }
 
-function walkingBeast(root, body, main, trim) {
+function brambleBoar(m) {
+  const wine = '#72152f', dark = '#3c1730'
+  m.rings(0, 0, -0.09, [
+    [0.35, 0.32, 0.54], [0.66, 0.55, 0.8], [1.04, 0.5, 0.72], [1.25, 0.24, 0.44, 0, 0.14],
+  ], 8, [dark, wine, '#962039'])
+  // A ridge of overlapping folded thorns rises toward the shoulders.
+  for (let i = 0; i < 6; i++) {
+    const z = 0.51 - i * 0.2, y = 1.62 - i * 0.085
+    for (const side of [-1, 1]) {
+      m.blade([0, 0.82, z], [side * 0.23, y, z - 0.42], 0.23, i % 2 ? '#ad2034' : dark,
+        [side * 0.09, 0, 0], [side, 0, 0])
+    }
+  }
+  m.rings(0, 0, 0.51, [
+    [0.4, 0.24, 0.28], [0.72, 0.5, 0.47], [1, 0.42, 0.33], [1.22, 0.24, 0.22, 0, -0.1],
+  ], 8, [dark, wine, '#ae2838'])
+  m.beam([0, 0.78, 0.72], [0, 0.62, 1.14], 0.32, dark, 8, 0.2)
+  m.beam([0, 0.62, 1.1], [0, 0.62, 1.23], 0.2, '#da5860', 8, 0.21)
+  for (const s of [-1, 1]) {
+    m.beam([s * 0.082, 0.62, 1.23], [s * 0.082, 0.62, 1.25], 0.049, ink, 5)
+    m.blade([s * 0.28, 0.86, 0.49], [s * 0.66, 1.36, 0.26], 0.19, dark)
+    m.blade([s * 0.16, 0.85, 0.96], [s * 0.41, 0.97, 0.74], 0.054, cream)
+    m.blade([s * 0.09, 0.91, 0.97], [s * 0.52, 1.16, 0.46], 0.097, dark)
+    m.beam([s * 0.21, 0.51, 0.91], [s * 0.51, 0.59, 1.13], 0.125, gold, 6, 0.107)
+    m.beam([s * 0.51, 0.59, 1.13], [s * 0.63, 0.78, 1.16], 0.11, gold, 6, 0.074)
+    m.beam([s * 0.63, 0.78, 1.16], [s * 0.61, 1.04, 1.12], 0.075, cream, 6, 0.003)
+  }
+}
+
+function walkingBeast(root, body, main, trim, boar = false) {
   const legs = []
   for (const side of [-1, 1]) {
     for (const front of [true, false]) {
@@ -392,12 +423,16 @@ function walkingBeast(root, body, main, trim) {
   const plume = new Cut()
   plume.blade([0, 0, 0], [0, 0.753, -0.85], 0.226, trim, [0, 0.02, 0], [1, 0, 0])
   const tail = plume.mesh(body, 0, 0.47, -0.42)
+  if (boar) tail.scale.setScalar(0.56)
   const { claws, streaks } = swipeClaws(root)
   let lastDistance = 0,
     weight = 0
   return (enemy, dt, t, reducedMotion) => {
     const { walked: distance, swipeSide = 0, wind, swipeAge } = enemy
-    const swipe = pawSwipe(wind > 0 ? -wind : (swipeAge ?? Infinity))
+    const swipe = pawSwipe(!boar && wind > 0 ? -wind : (swipeAge ?? Infinity))
+    const charge = enemy.charge
+    const ready = charge && wind > 0 ? 1 - wind / chargeWindup : 0
+    const scrape = reducedMotion ? 0 : ready * TAU * 2
     const thrust = swipe.amount * swipe.sweep
     claws.visible = swipe.amount > 0
     streaks.visible = !reducedMotion && swipe.trail > 0
@@ -413,6 +448,10 @@ function walkingBeast(root, body, main, trim) {
     body.rotation.y = swipeSide * (0.22 * swipe.amount - 0.52 * thrust)
     body.rotation.z =
       enemy.flash > 0 ? 0.31 : 0.065 * Math.sin(angle) * sway + swipeSide * 0.12 * swipe.amount
+    if (charge) {
+      body.rotation.x += charge.rest ? 0.12 : wind > 0 ? ready * 0.28 : 0.22
+      if (charge.rest && !reducedMotion) body.rotation.z += Math.sin(charge.rest * 8) * 0.1
+    }
     // Pivot around the chest so leaning into an attack doesn't pull the body off the legs.
     body.position.set(0, -0.65, 0).applyEuler(body.rotation)
     body.position.y += 0.65 + bob
@@ -426,11 +465,13 @@ function walkingBeast(root, body, main, trim) {
       const striking = front && side === swipeSide
       const blend = striking ? swipe.amount : 0
       const yaw = side * swipe.yaw * blend
-      const reach = (direction * 0.1 + step.reach * weight) * (1 - blend) + swipe.radius * blend
+      const pawing = front && side === 1 && ready > 0
+      const reach = pawing ? 0.08 - 0.26 * Math.sin(scrape)
+        : (direction * 0.1 + step.reach * weight) * (1 - blend) + swipe.radius * blend
       hip.z = direction * 0.39 + (striking ? 0.21 * thrust : 0)
       paw.position.set(
         hip.x + Math.sin(yaw) * reach,
-        0.12 + step.lift * weight * (1 - blend) + swipe.lift * blend,
+        0.12 + (pawing ? 0.13 * (1 - Math.cos(scrape)) : step.lift * weight * (1 - blend) + swipe.lift * blend),
         hip.z + Math.cos(yaw) * reach,
       )
       paw.rotation.y = yaw * 0.5
@@ -461,6 +502,11 @@ export function beast(parent, type) {
     trim = stone ? gold : '#e52244'
   let walk
   if (type === 'heron') heron(shape, m)
+  else if (type === 'spider') walk = spider(root, shape, m)
+  else if (type === 'boar') {
+    brambleBoar(m)
+    walk = walkingBeast(root, shape, '#451228', gold, true)
+  }
   else if (type === 'moth') {
     m.rings(
       0,
@@ -516,7 +562,7 @@ export function beast(parent, type) {
     }
   }
   m.mesh(shape)
-  root.scale.setScalar(type === 'stag' ? 2.05 : type === 'stone' ? 1.22 : 1)
+  root.scale.setScalar(type === 'stag' ? 2.05 : type === 'stone' ? 1.22 : type === 'boar' ? 1.12 : 1)
   shadow(root, 0, 0, type === 'heron' ? 3 : 1.6)
   return {
     root,

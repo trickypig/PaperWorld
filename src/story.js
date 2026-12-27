@@ -25,7 +25,7 @@ export const zones = [
     kind: 'wood',
     title: 'A Light in the Leaves',
     goal: 'Light the three woodland lanterns',
-    enemies: ['fox', 'fox', 'moth', 'fox', 'fox', 'moth', 'fox'],
+    enemies: ['fox', 'fox', 'moth', 'boar', 'fox', 'spider', 'fox'],
     points: [
       ['lamp', -2.6, 15],
       ['chest', 3.3, 28],
@@ -175,7 +175,7 @@ export const zones = [
       ['well', 3.4, 55],
       ['ember', 3.45, 72],
     ],
-    enemies: ['fox', 'fox', 'moth', 'fox', 'stone', 'moth', 'fox'],
+    enemies: ['fox', 'fox', 'spider', 'boar', 'stone', 'moth', 'fox'],
   },
   {
     name: 'Windward Rise',

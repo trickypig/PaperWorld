@@ -1,7 +1,7 @@
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
-import { zones, points, initial, center } from '../src/story.js'
+import { zones, points, initial, center, foes } from '../src/story.js'
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 4199 } })
 const browser = await chromium.launch({
@@ -123,6 +123,26 @@ try {
     assert.ok(await page.locator('#interact').isHidden())
   }
   console.log('Lighting, silencing and saving quest lanterns passed')
+  const spider = foes(1).find((f) => f.type === 'spider')
+  const cleared = Object.fromEntries(foes(1).filter((f) => f.id !== spider.id).map((f) => [f.id, true]))
+  await load(1, spider.s - 7, { cleared })
+  // Stand still for the web and counterattack when the spider comes within reach.
+  await page.keyboard.down('j')
+  await page.waitForFunction((id) => JSON.parse(localStorage.getItem('paperworld-1')).cleared[id], spider.id)
+  await page.keyboard.up('j')
+  const victory = await saved()
+  assert.equal(victory.hp, 5)
+  assert.equal(victory.webbed, undefined)
+  console.log('Spider encounter, counterattack and saved victory passed')
+  const boar = foes(1).find((f) => f.type === 'boar')
+  await load(1, boar.s - 6, {
+    x: -3.5,
+    cleared: Object.fromEntries(foes(1).filter((f) => f.id !== boar.id).map((f) => [f.id, true])),
+  })
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('paperworld-1')).hp === 4)
+  const impact = await saved()
+  assert.ok(impact.s < boar.s - 7 && impact.x < -3.5)
+  console.log('Bramble Boar charge and knockback passed')
   for (const i of [2, 3, 5, 7]) {
     await load(i, 0)
     assert.ok((await read('#quest')).includes(zones[i].title))
