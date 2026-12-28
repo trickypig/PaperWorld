@@ -1,7 +1,9 @@
 import * as T from 'three'
 import { Cut, group, TAU, random, dispose, cream } from './paper.js'
 import { zones, points, foes, center, aboveHole } from './story.js'
-import { prop, sky, scenery } from './world.js'
+import { scenery } from './world.js'
+import { sky } from './backdrop.js'
+import { makeItem, moveItem } from './items.js'
 import { skies } from './skies.js'
 import { knight } from './actors/knight.js'
 import { makeEnemy } from './looks/index.js'
@@ -10,7 +12,6 @@ import { shots as shotModels } from './looks/shots.js'
 import { silk } from './looks/spider.js'
 import { tuning, enemyHealth } from './tuning.js'
 import { swordDesign } from './sword.js'
-import { gateProgress } from './gate.js'
 import { icons } from './icons.js'
 const canvas = document.querySelector('#scene')
 if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })) {
@@ -123,7 +124,7 @@ export function makeView(p) {
       items.push({ type: 'coin', s: s + q, x, id: i + 'coin' + j + '-' + q })
     }
   }
-  for (const o of items) o.model = prop(world, o, i)
+  for (const o of items) o.model = makeItem(world, o, i)
   for (const f of foes(i)) {
     if (p.cleared[f.id]) continue
     const hp = enemyHealth(f.type, i)
@@ -240,43 +241,8 @@ export function makeView(p) {
     leaves(dt, t)
     pin.hidden = true
     for (const o of items) {
-      const model = o.model
-      model.visible =
-        o.s > p.s - 3.65 &&
-        o.s - p.s < 35 &&
-        (!p.flags[o.id] || ['well', 'bram', 'pip', 'bell', 'chime', 'lamp'].includes(o.type))
-      if (o.s < p.s - 1 && Math.abs(o.x - p.x) < 1.45 && ['well', 'bell', 'lamp', 'chime'].includes(o.type))
-        model.visible = false
-      if (!model.visible) continue
-      if (o.type === 'gate') {
-        const open = gateProgress(o, p, dt, reduce)
-        if (open !== o.open) {
-          if (o.open < 0.18 && open >= 0.18) spark(o.x, o.s - 0.5, 2.28, 24)
-          o.open = open
-          o.animateGate(open)
-        }
-        if (o === target) project(pin, o.x, 3.6 - 1.7 * open, o.s)
-        continue
-      }
-      if (['letter', 'page', 'coin'].includes(o.type)) {
-        model.position.y = 0.94 + Math.sin(t * 3 + o.s) * 0.105
-        model.rotation.y = o.type === 'coin' ? t * 2 + o.s : Math.sin(t) * 0.5
-      }
-      if (o.type === 'pip' || o.type === 'bram') model.rotation.z = Math.sin(t * 2 + o.s) * 0.025
-      if (o.type === 'chime') model.scale.y = p.flags[o.id] ? 0.51 : 1
-      if (o.type === 'lamp') {
-        const lit = !!p.flags[o.id] !== !!z.inkLamps
-        const height = o.animateLamp(lit, t, reduce)
-        if (o === target) project(pin, o.x, height + 0.44, o.s)
-        continue
-      }
-      if (o === target)
-        project(
-          pin,
-          o.x,
-          o.type === 'bram' || o.type === 'ember' ? 2.1 : o.type === 'letter' ? 1.68 : 2.94,
-          o.s,
-        )
+      const height = moveItem(o, { p, z, t, dt, reduce, spark })
+      if (o === target && o.model.visible) project(pin, o.x, height, o.s)
     }
     for (const f of enemies) {
       const { look, ring } = f

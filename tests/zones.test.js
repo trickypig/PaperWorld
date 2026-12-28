@@ -2,8 +2,9 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import './fakeCanvas.js'
 import { decor } from '../src/decor.js'
+import { itemLooks } from '../src/items.js'
 import { skies } from '../src/skies.js'
-import { beaten, bossFlag, entrance, regions, zones } from '../src/story.js'
+import { beaten, bossFlag, entrance, points, regions, zones } from '../src/story.js'
 
 const features = ['curb', 'walls', 'banks', 'lanterns', 'tallLanterns', 'columns', 'manyBanners']
 const collected = ['lamp', 'chime', 'letter', 'ember']
@@ -32,4 +33,9 @@ test('regions open after their boss and save keys keep their names', () => {
     assert.ok(!beaten({ flags: {} }, after))
     assert.ok(beaten({ flags: { [bossFlag(after)]: true } }, after))
   }
+})
+
+test('every item placed on a road has a look', () => {
+  for (const [i, z] of zones.entries())
+    for (const { type } of points(i)) assert.ok(itemLooks[type], z.name + ' ' + type)
 })
