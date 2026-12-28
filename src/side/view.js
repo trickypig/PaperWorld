@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { renderer, camera, reduce } from '../view.js'
+import { renderer, camera, flashHurt, reduce } from '../view.js'
 import { sky } from '../backdrop.js'
 import { group, glow, clamp, dispose } from '../paper.js'
 import { knight } from '../actors/knight.js'
@@ -7,17 +7,18 @@ import { makeItem } from '../items.js'
 import { questLantern } from '../village.js'
 import { tuning } from '../tuning.js'
 import { dodgeTime } from '../dodge.js'
-import { lanternBank, bell } from './level.js'
-import { scenery } from './scenery.js'
+import { sceneries } from './levels/scenery.js'
 
-export function millView(run, knightState) {
-  const { player: p, coins, paddles } = run
+// Draw any side-scrolling area. Everything particular to one comes from its level and scenery.
+export function sideView(name, run, knightState) {
+  const { player: p, coins, level } = run
+  const { bell, backdrop } = level
   const scene = new T.Scene()
   const light = sky(scene, knightState.zone)
-  const animate = scenery(scene, paddles)
+  const animate = sceneries[name](scene, run)
   const hero = knight(scene)
   let blade
-  const lamp = questLantern(group(scene, lanternBank.x, lanternBank.y, -0.65))
+  const lamps = level.ledges.filter(l => l.checkpoint).map(l => ({ x: l.x, light: questLantern(group(scene, l.x, l.y, -0.65)) }))
   const goal = makeItem(scene, { type: 'bell', x: bell.x, s: 0.75 })
   goal.position.y = bell.y
   goal.scale.setScalar(1.32)
@@ -29,7 +30,7 @@ export function millView(run, knightState) {
     glow(coin, 0, 0, 0, 1.08)
     return coin
   })
-  let camX, height = 0, pace = 0, runWeight = 0, airborne = 0
+  let camX, height = p.y, pace = 0, runWeight = 0, airborne = 0
   function draw(dt, dir) {
     if (blade !== knightState.damage) {
       blade = knightState.damage
@@ -50,12 +51,14 @@ export function millView(run, knightState) {
     light.update(camX, -4, camera.aspect)
     scene.fog.near = distance + 1
     scene.fog.far = distance + 21
-    const crop = Math.min(0.85, camera.aspect * 0.39)
-    scene.background.repeat.set(crop, Math.min(0.94, 2.05 / camera.aspect))
-    scene.background.offset.set((1 - crop) * 0.3 + camX * 0.0017, 1 - scene.background.repeat.y)
+    // The sky images are 2.4 times as wide as they are tall.
+    const tall = Math.min(backdrop.height, backdrop.width * 2.4 / camera.aspect)
+    const wide = tall * camera.aspect / 2.4
+    scene.background.repeat.set(wide, tall)
+    scene.background.offset.set((1 - wide) * backdrop.left + camX * backdrop.drift, 1 - backdrop.top - tall)
 
-    animate(t, dt, reduce)
-    lamp(p.lit, t, reduce)
+    animate(dt, reduce)
+    for (const lamp of lamps) lamp.light(p.check >= lamp.x, t, reduce)
     pieces.forEach((coin, i) => {
       coin.visible = !coins[i].taken
       if (!reduce) {
@@ -84,6 +87,7 @@ export function millView(run, knightState) {
   }
   return {
     draw,
+    hurt: flashHurt,
     dispose() {
       light.dispose()
       dispose(scene)

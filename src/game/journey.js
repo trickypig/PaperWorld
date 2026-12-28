@@ -2,7 +2,7 @@ import { fx } from '../audio.js'
 import { startBattle } from '../battle.js'
 import { setDifficulty } from '../difficulty.js'
 import { center, discover, maxHP, zones } from '../story.js'
-import { riverArea } from '../mill/game.js'
+import { sideArea } from '../side/area.js'
 import { tuning } from '../tuning.js'
 import { makeView } from '../view.js'
 import { clearControls } from './controls.js'
@@ -22,7 +22,7 @@ export function enterArea() {
   setDifficulty(p.difficulty)
   session.near = session.target = null
   const side = !!zones[p.zone].sideView
-  if (side) Object.assign(session, riverArea(p))
+  if (side) Object.assign(session, sideArea(p, () => outcomes.down()))
   else {
     session.world = makeView(p)
     session.battle = startBattle(p, session.world, outcomes.win, outcomes.down)

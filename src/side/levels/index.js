@@ -1,0 +1,20 @@
+import { river } from './river/level.js'
+import { sentinel } from './sentinel/level.js'
+
+// Every side-scrolling area, by the name its `sideView` gives in zones.js. To add one, make a
+// folder here with level.js and scenery.js, then list it here and in scenery.js beside this file.
+// Its practice link is `?practice=` and its name. Distances are in metres and times in seconds.
+//
+//   bell               { x, y } of the bell to strike. The zone's length must match its x.
+//   ledges             { x, y, width, checkpoint } from left to right. x is the middle and y the
+//                      top. The knight starts at 0 on the first. A checkpoint gets a lantern.
+//   movers             { width, path(time) } for each moving platform. path returns [x, y].
+//   winds              { from, to, push, lift, strength(time) } for wind that carries a jump.
+//                      push is in m/s, lift in m/s² and strength from 0 to 1.
+//   coins              [x, y] of each. Never reorder them, because save keys use the position.
+//   bottom             the height at which a fall ends
+//   safeFalls          falling costs no hearts
+//   backdrop           the part of the sky image to show, as shares of its size. `drift` is how
+//                      far it slides for each metre walked.
+//   directions, hint   help for the journal and the pause menu
+export const levels = { river, sentinel }

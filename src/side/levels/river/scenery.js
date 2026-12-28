@@ -1,5 +1,5 @@
-import { Cut, choose, cream, gold, group, ink, random, red, TAU } from '../paper.js'
-import { bunting, house, lantern, maple, tree } from '../village.js'
+import { Cut, choose, cream, gold, group, ink, random, red, TAU } from '../../../paper.js'
+import { bunting, house, lantern, maple, tree } from '../../../village.js'
 import { banks, water, wheels } from './level.js'
 
 const wood = '#763637', beam = '#482438', copper = '#d5793e'
@@ -97,7 +97,7 @@ function river(parent, r) {
   return spray.mesh(parent, 0, 0, 0, 'light')
 }
 
-export function scenery(scene, paddles) {
+export function riverScenery(scene, { player, movers: paddles }) {
   const r = random(783)
   const flow = river(scene, r)
   const rim = wheels.map(w => waterwheel(scene, w))
@@ -141,7 +141,8 @@ export function scenery(scene, paddles) {
   const leaf = new Cut()
   maple(leaf, 0, 0, 0, 0.2, red)
   const leaves = Array.from({ length: 52 }, () => leaf.mesh(scene, r() * 67 - 8, r() * 10, r() * 10 - 7))
-  return (t, dt, reduce) => {
+  return (dt, reduce) => {
+    const t = player.time
     rim.forEach((mesh, i) => mesh.rotation.z = -t * wheels[i].speed)
     boards.forEach((mesh, i) => mesh.position.set(paddles[i].x, paddles[i].y, 0))
     if (reduce) return

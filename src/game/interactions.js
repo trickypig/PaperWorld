@@ -9,7 +9,7 @@ import { chooseDifficulty, showBag, showJournal } from './menus.js'
 import { button, close, dialogue } from './panel.js'
 import { gain } from './rewards.js'
 import { save, session } from './session.js'
-import { riverPractice } from './save.js'
+import { sidePractice } from './save.js'
 import { toast } from './toast.js'
 
 const { rewards, shop } = tuning
@@ -218,7 +218,7 @@ export function interactWith(o) {
   if (!o || session.battle.hero.fall) return
   if (zones[session.p.zone].sideView) {
     if (o.type === 'bell') return session.battle.attack()
-    if (riverPractice) return location.reload()
+    if (sidePractice) return location.reload()
   }
   fx('click')
   if (interactions[o.type]?.(o)) return

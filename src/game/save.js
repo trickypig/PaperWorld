@@ -3,7 +3,9 @@ import { zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
 const storage = 'paperworld-1'
 const mode = new URLSearchParams(globalThis.location?.search).get('practice')
 export const practice = mode === 'geode-king'
-export const riverPractice = mode === 'river' || mode === 'mill'
+// The side-scrolling area being practiced, if any. `mill` is the river's older link.
+const side = zones.findIndex(z => z.sideView && z.sideView === (mode === 'mill' ? 'river' : mode))
+export const sidePractice = side >= 0
 
 function practiceKnight() {
   const zone = zones.findIndex(z => z.boss === 'king')
@@ -40,10 +42,7 @@ export function restore(save) {
 }
 
 export function load() {
-  if (riverPractice) {
-    const zone = zones.findIndex(z => z.sideView)
-    return { ...initial(), zone, unlocked: zone }
-  }
+  if (sidePractice) return { ...initial(), zone: side, unlocked: side }
   if (practice) return practiceKnight()
   try {
     return restore(JSON.parse(localStorage.getItem(storage))) ?? initial()
@@ -55,7 +54,7 @@ export function load() {
 
 // Returns false if the browser refuses to store the save. Practice never writes one.
 export function store(p) {
-  if (practice || riverPractice) return true
+  if (practice || sidePractice) return true
   try {
     localStorage.setItem(storage, JSON.stringify(p))
     return true

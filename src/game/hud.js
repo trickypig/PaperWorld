@@ -5,7 +5,7 @@ import { tuning } from '../tuning.js'
 import { $ } from './dom.js'
 import { findNear, findTarget } from './quest.js'
 import { session } from './session.js'
-import { riverPractice } from './save.js'
+import { sidePractice } from './save.js'
 
 const interact = $('#interact')
 
@@ -24,9 +24,9 @@ export function refresh() {
   let hint = ''
   if (target && target.s < p.s - 2.2) hint = '  ·  ↓ ' + Math.round(p.s - target.s) + ' m'
   if (!target && type === 'bram') hint = '  ·  Map'
-  setText($('#quest small'), riverPractice && type === 'gate' ? 'Crossing complete' : goal + hint)
+  setText($('#quest small'), sidePractice && type === 'gate' ? 'Crossing complete' : goal + hint)
   setText($('#level'), level(p))
-  setText($('#coins'), riverPractice ? session.battle.hero.collected + ' / ' + world.coins.length : p.coins)
+  setText($('#coins'), sidePractice ? session.battle.hero.collected + ' / ' + world.coins.length : p.coins)
   const hearts = $('#hearts'),
     max = maxHP(p)
   if (hearts.childElementCount !== max) hearts.innerHTML = heart.repeat(max)

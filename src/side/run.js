@@ -1,0 +1,154 @@
+import { tuning } from '../tuning.js'
+import { dodgeTime } from '../dodge.js'
+
+const { knight } = tuning
+const gravity = 26
+// End a long drop early, so a slip from a high ledge doesn't leave the knight falling for seconds.
+const longestDrop = 6
+
+// The movement and rules of a side-scrolling area, without any drawing. The fields of `level`
+// are described in levels/index.js. `check` is the x of the lantern or bell to resume at.
+export function startRun(level, { sound = () => {}, check = 0, won = false, taken = () => false, collect, fell } = {}) {
+  const { bell, ledges, winds = [], bottom } = level
+  const movers = (level.movers ?? []).map(m => ({ ...m }))
+  const surfaces = [...ledges, ...movers]
+  const coins = level.coins.map(([x, y], id) => ({ x, y, id, taken: taken(id) }))
+  // A saved crossing resumes on a safe ledge, even when saved in midair.
+  const ending = { x: bell.x, ledge: ledges.at(-1) }
+  const starts = [{ x: 0, ledge: ledges[0] }, ...ledges.filter(l => l.checkpoint).map(l => ({ x: l.x, ledge: l })), ending]
+  let start = starts.find(s => s.x === check) ?? starts[0]
+  const p = {
+    x: start.x, y: start.ledge.y, vy: 0, facing: 1, floor: start.ledge, time: 0, check: start.x,
+    roll: 0, swing: 0, fall: 0, collected: coins.filter(c => c.taken).length, won,
+  }
+  let grace = 0, buffer = 0, cooldown = 0, footing = p.y
+  placeMovers()
+
+  function placeMovers() {
+    for (const deck of movers) {
+      const oldX = deck.x
+      deck.previousY = deck.y;
+      [deck.x, deck.y] = deck.path(p.time)
+      if (deck === p.floor) p.x += deck.x - oldX
+    }
+  }
+
+  function resumeFrom(next) {
+    start = next
+    p.check = next.x
+  }
+
+  function jump() {
+    if (!p.fall) buffer = 0.14
+  }
+
+  function dodge(dir) {
+    if (!p.floor || p.fall || cooldown) return
+    p.facing = Math.sign(dir) || p.facing
+    p.roll = dodgeTime
+    cooldown = knight.dodgeCooldown
+    sound('roll')
+  }
+
+  function attack() {
+    if (p.swing || p.fall) return
+    p.swing = knight.swingTime
+    sound('strike')
+  }
+
+  function nearBell() {
+    return Math.abs(p.x - bell.x) <= knight.reach && Math.abs(p.y - bell.y) < 1.5
+  }
+
+  // One-way tops. Compare both ends of the step so a rising platform can catch a boot.
+  function surface(landing, oldY) {
+    let best = null
+    for (const deck of surfaces) {
+      if (Math.abs(p.x - deck.x) > deck.width / 2 + 0.085 || deck.y < bottom) continue
+      if (landing && (oldY < (deck.previousY ?? deck.y) || p.y > deck.y)) continue
+      if (!landing && p.y < deck.y) continue
+      if (!best || deck.y > best.y) best = deck
+    }
+    return best
+  }
+
+  function step(dt, dir, holdingJump, swinging) {
+    p.time += dt
+    const oldY = p.y
+    placeMovers()
+    if (p.fall) {
+      p.fall = Math.max(0, p.fall - dt)
+      if (!p.fall) {
+        p.floor = start.ledge
+        p.x = start.x
+        p.y = footing = start.ledge.y
+        p.facing = 1
+        fell?.()
+      }
+      return
+    }
+    cooldown = Math.max(0, cooldown - dt)
+    p.swing = Math.max(0, p.swing - dt)
+    if (swinging) attack()
+    const rolling = p.roll > dodgeTime - knight.dodgeTravel
+    p.roll = Math.max(0, p.roll - dt)
+    if (!rolling && dir) p.facing = Math.sign(dir)
+    let speed = rolling ? p.facing * knight.dodgeSpeed : dir * knight.speed
+    let pull = gravity
+    if (!p.floor)
+      for (const wind of winds) {
+        if (p.x < wind.from || p.x > wind.to) continue
+        const strength = wind.strength(p.time)
+        speed += wind.push * strength
+        pull -= wind.lift * strength
+      }
+    p.x = Math.max(-3, Math.min(bell.x + 2, p.x + speed * dt))
+
+    grace = p.floor ? 0.105 : Math.max(0, grace - dt)
+    if (buffer && grace && !rolling) {
+      p.vy = 11.5
+      p.floor = null
+      p.roll = grace = buffer = 0
+      sound('jump')
+    }
+    buffer = Math.max(0, buffer - dt)
+    if (!holdingJump && p.vy > 8.4) p.vy = 8.4
+    p.vy -= pull * dt
+    p.y += p.vy * dt
+    // Keep contact on a descending platform without snapping to a ledge from below.
+    if (p.floor) p.y = p.floor.y
+    const floor = surface(true, oldY)
+    if (floor) {
+      if (!p.floor && p.vy < -2) sound('step')
+      p.y = footing = floor.y
+      p.vy = 0
+      if (floor.checkpoint && floor.x > start.x) {
+        resumeFrom(starts.find(s => s.ledge === floor))
+        sound('save')
+      }
+    }
+    p.floor = floor
+    if (p.y <= Math.max(bottom, footing - longestDrop)) {
+      p.fall = 0.58
+      p.floor = null
+      p.vy = p.roll = p.swing = grace = buffer = cooldown = 0
+      sound('fall')
+      return
+    }
+    for (const coin of coins) {
+      if (coin.taken || Math.abs(coin.x - p.x) > 0.62 || Math.abs(coin.y - p.y - 1) > 1.14) continue
+      coin.taken = true
+      p.collected++
+      collect?.(coin.id)
+      sound('pickup')
+    }
+    if (!p.won && nearBell() && p.swing && p.swing < knight.swingTime * 0.68) {
+      p.facing = Math.sign(bell.x - p.x) || p.facing
+      p.won = true
+      resumeFrom(ending)
+      sound('bell')
+    }
+  }
+
+  return { level, player: p, movers, coins, jump, dodge, attack, step, nearBell, below: () => surface(false) }
+}

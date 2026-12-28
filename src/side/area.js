@@ -1,0 +1,59 @@
+import { fx } from '../audio.js'
+import { jumping } from '../game/controls.js'
+import { save } from '../game/session.js'
+import { toast } from '../game/toast.js'
+import { points, zones } from '../story.js'
+import { tuning } from '../tuning.js'
+import { levels } from './levels/index.js'
+import { startRun } from './run.js'
+import { sideView } from './view.js'
+
+// Use the same controls, clock, menus and save as the roads. Distance along the trail (s) is
+// horizontal here, and only the run simulates height.
+export function sideArea(p, onDown) {
+  const name = zones[p.zone].sideView
+  const level = levels[name]
+  const items = points(p.zone)
+  const bellId = items.find(o => o.type === 'bell').id
+  const coinId = id => p.zone + 'coin' + id
+  const run = startRun(level, {
+    sound: fx,
+    check: p.check,
+    won: !!p.flags[bellId],
+    taken: id => !!p.flags[coinId(id)],
+    collect(id) {
+      p.flags[coinId(id)] = true
+      p.coins += tuning.rewards.coin
+    },
+    fell() {
+      if (level.safeFalls) return
+      p.hp = Math.max(0, p.hp - tuning.hazards.fallDamage)
+      fx('hurt')
+      view.hurt()
+    },
+  })
+  const view = sideView(name, run, p)
+  const hero = run.player
+  let dir = 0
+  p.s = hero.x
+
+  function tick(dt, x, _forward, swinging) {
+    dir = x
+    const { check, won, collected, fall } = hero
+    const steps = Math.ceil(dt * 120)
+    for (let i = 0; i < steps && p.hp; i++) run.step(dt / steps, dir, jumping(), swinging)
+    p.s = hero.x
+    p.check = hero.check
+    if (!won && hero.won) {
+      p.flags[bellId] = true
+      fx('level')
+    } else if (check !== hero.check) toast('Lantern lit · Checkpoint')
+    if (!p.hp) onDown()
+    else if (check !== hero.check || won !== hero.won || collected !== hero.collected || (fall && !hero.fall)) save()
+  }
+
+  return {
+    battle: { hero, tick, attack: run.attack, dodge: run.dodge, jump: run.jump, nearBell: run.nearBell },
+    world: { items, enemies: [], draw: dt => view.draw(dt, dir), dispose: view.dispose, coins: run.coins },
+  }
+}
