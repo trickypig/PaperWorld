@@ -13,6 +13,7 @@ import { silk } from './looks/spider.js'
 import { tuning, enemyHealth } from './tuning.js'
 import { swordDesign } from './sword.js'
 import { icons } from './icons.js'
+import { villageCoins } from './villageLayout.js'
 const canvas = document.querySelector('#scene')
 if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })) {
   document.querySelector('#loading span').textContent = 'Enable WebGL 2 in your browser to play.'
@@ -115,16 +116,24 @@ export function makeView(p) {
   const items = points(i),
     enemies = [],
     pin = marker()
-  for (let j = 0; j < z.length / 9; j++) {
-    const s = 10 + j * 9
-    if (s < (z.coinsFrom ?? 0) || s >= z.length - 3) continue
-    for (let q = 0; q < 3; q++) {
-      const x = center(i, s + q) + Math.sin(j * 2.15 + q * 0.22) * 2.7
-      if (aboveHole(z, x, s + q, 0.8)) continue
-      items.push({ type: 'coin', s: s + q, x, id: i + 'coin' + j + '-' + q })
+  if (z.diorama) {
+    hero.root.scale.setScalar(1.2)
+    items.push(...villageCoins())
+  } else {
+    for (let j = 0; j < z.length / 9; j++) {
+      const s = 10 + j * 9
+      if (s >= z.length - 3) continue
+      for (let q = 0; q < 3; q++) {
+        const x = center(i, s + q) + Math.sin(j * 2.15 + q * 0.22) * 2.7
+        if (aboveHole(z, x, s + q, 0.8)) continue
+        items.push({ type: 'coin', s: s + q, x, id: i + 'coin' + j + '-' + q })
+      }
     }
   }
-  for (const o of items) o.model = makeItem(world, o, i)
+  for (const o of items) {
+    o.model = makeItem(world, o, i)
+    if (z.diorama && ['bram', 'pip', 'page', 'chest'].includes(o.type)) o.model.scale.setScalar(1.2)
+  }
   for (const f of foes(i)) {
     if (p.cleared[f.id]) continue
     const hp = enemyHealth(f.type, i)
@@ -178,13 +187,10 @@ export function makeView(p) {
     world.add(obj)
     return obj
   }
-  let camX = p.x * 0.59 + center(i, p.s) * 0.41,
+  let camX = z.diorama ? p.x : p.x * 0.59 + center(i, p.s) * 0.41,
     camS = p.s
   const inView = (f) => f.hp > 0 && f.s - p.s < 38 && (f.s > p.s - 5 || !!f.look.lingers?.(f))
-  function draw(dt, t, player, target) {
-    const follow = 1 - Math.exp(-dt * 10)
-    camX += (p.x * 0.61 + center(i, p.s) * 0.39 - camX) * follow
-    camS += (p.s - camS) * follow
+  function roadCamera(player) {
     const narrow = camera.aspect < 1
     const lift = z.holes ? Math.max(0.31 * T.MathUtils.smoothstep(camS, 1, 8), player.combat) : player.combat
     camera.position.set(
@@ -199,6 +205,19 @@ export function makeView(p) {
       const framing = T.MathUtils.smoothstep(gap, 2, 8) * (1 - T.MathUtils.smoothstep(gap, 10, 14))
       camera.rotation.x += 0.12 * player.combat * framing
     }
+  }
+  function draw(dt, t, player, target) {
+    const follow = 1 - Math.exp(-dt * 10)
+    const focusX = z.diorama ? p.x : p.x * 0.61 + center(i, p.s) * 0.39
+    camX += (focusX - camX) * follow
+    camS += (p.s - camS) * follow
+    if (z.diorama) {
+      const distance = camera.aspect < 1 ? 22 : 21.5
+      const tilt = 0.75
+      const ahead = T.MathUtils.clamp(3.9 - camS * 0.32, 0, 3.9)
+      camera.position.set(camX, Math.sin(tilt) * distance, Math.cos(tilt) * distance - camS - ahead)
+      camera.rotation.x = -tilt
+    } else roadCamera(player)
     // The elevated combat camera rises into the maple canopy on woodland trails.
     const near = z.canopy ? 0.055 + 5.25 * player.combat : 0.055
     if (camera.near !== near) {
@@ -235,7 +254,7 @@ export function makeView(p) {
     )
     slash.visible = !!player.attack
     slash.rotation.set(Math.PI / 2 - 0.19, player.attack * 2.6 - 2.75, 0, 'YXZ')
-    land(p.s, dt)
+    land(p.s, dt, p.x, reduce)
     skybox.update(camX, p.s, camera.aspect)
     air.position.set(camX, 0, -camS)
     leaves(dt, t)

@@ -2,11 +2,13 @@
 
 Play a red-hooded paper knight in a valley where the sun has stood still for seven days. Start at the market in Badger Village, talk to Bram, and follow the road to the Crowned Heron.
 
-![The knight and Bram in Badger Village](docs/village.jpg)
+![The knight, Pip and Bram around the fountain in Badger Village](docs/village-square.jpg)
 
 ## Play
 
 After building, open **dist/Paperworld.html** directly in Chrome or Edge. The single file includes all graphics, fonts and code. Use a browser with WebGL 2 enabled. You can also serve the contents of `dist/` with `index.html` as the entry point.
+
+Badger Village opens as a playable diorama. Move up and right to meet Bram beside the fountain, cross the western footbridge for treasure, or explore behind the market stalls. Ring the bell north of the fountain and enter Lantern Wood to switch to the road camera. If you've already left town, choose Badger Village on the map to return.
 
 Progress saves in the current browser. Opening the standalone file and playing on a web server use separate saves. A fountain restores hearts and tonics and sets a respawn point. Use the map to revisit discovered areas, including the three blue signpost trails. Each trail rewards a different permanent ability.
 
@@ -76,7 +78,7 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 - `src/skies.js` holds the color, light and fog theme for each backdrop. `src/decor.js` builds what stands beside the road.
 - `src/tuning.js` holds the balance numbers: enemy stats and attack timings, knight stats, relic effects, rewards and shop prices. `src/difficulty.js` defines how Normal and Hard change them.
 - `src/game.js` starts the game and runs the main loop. `src/game/` holds the saves, controls, HUD, menus, quest marker, interactions and rewards, and `session.js` there keeps what is being played. `src/battle.js` handles movement and combat. `src/behaviors/` holds how each enemy fights, and its `index.js` explains how to add one. `src/looks/` holds the model, animation and warnings for each enemy, set up the same way.
-- `src/paper.js` builds folded geometry and paper textures. `src/village.js` builds the houses, trees and lanterns.
+- `src/paper.js` builds folded geometry and paper textures. `src/village.js` builds the houses, trees and lanterns. `src/villageLayout.js` defines the walkable village and `src/villageSquare.js` builds its scenery.
 - `src/view.js` draws each frame. `src/world.js` lays out the land from `src/road.js`, `src/arches.js` and the scenery, and `src/backdrop.js` sets up the sky and light.
 - `src/items.js` lists everything that can be placed on the road, with how it looks, moves and hides. The comment there explains how to add one.
 - `src/actors/` holds the people. `knightModel.js` builds the knight, `knight.js` poses them as they run, strike and dodge, and `villagers.js` lists everyone they can meet.

@@ -89,7 +89,7 @@ export const itemLooks = {
   gate: {
     build(g, b, o, i) {
       o.open = 0
-      o.halfWidth = zones[i].width * 0.75
+      o.halfWidth = zones[i].gateWidth ?? zones[i].width * 0.75
       o.animateGate = questGate(g, o.halfWidth, zones[i].sky)
     },
     move(o, { p, dt, reduce, spark }) {
@@ -102,7 +102,7 @@ export const itemLooks = {
       return 3.6 - 1.7 * open
     },
   },
-  bram: { stays: true, marker: 2.1, build: (g, b, o) => villager(g, 'bram', o.x), move: breathe },
+  bram: { stays: true, marker: 2.58, build: (g, b, o) => villager(g, 'bram', o.x), move: breathe },
   pip: { stays: true, build: (g, b, o) => villager(g, 'pip', o.x), move: breathe },
   well: {
     stays: true,
@@ -203,8 +203,8 @@ export function moveItem(o, scene) {
   const { p } = scene
   const { move, marker = 2.94, stays, clears } = itemLooks[o.type]
   const done = !!p.flags[o.id]
-  const near = o.s > p.s - 3.65 && o.s - p.s < 35
-  const blocking = clears && o.s < p.s - 1 && Math.abs(o.x - p.x) < 1.45
+  const near = scene.z.diorama || (o.s > p.s - 3.65 && o.s - p.s < 35)
+  const blocking = !scene.z.diorama && clears && o.s < p.s - 1 && Math.abs(o.x - p.x) < 1.45
   o.model.visible = near && (!done || !!stays) && !blocking
   if (o.model.visible) return move?.(o, { ...scene, done }) ?? marker
 }

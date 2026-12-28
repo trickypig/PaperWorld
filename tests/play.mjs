@@ -29,13 +29,16 @@ try {
       const observer = new MutationObserver(() => {
         if (prompt.hidden || !prompt.textContent.includes('Bram')) return
         window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyW' }))
+        window.dispatchEvent(new KeyboardEvent('keyup', { code: 'KeyD' }))
         observer.disconnect()
       })
       observer.observe(prompt, { attributes: true, childList: true })
     })
+    await page.keyboard.down('d')
     await page.keyboard.down('w')
     await page.waitForSelector('#interact')
     await page.keyboard.up('w')
+    await page.keyboard.up('d')
     assert.match(await read('#interact'), /Bram/)
     await press('e')
   }
@@ -105,7 +108,8 @@ try {
   designs.add(await bladePreview.innerHTML())
   assert.equal(designs.size, 6)
   console.log('Sword upgrades, previews, save recovery and Pip’s reward passed')
-  await load(0, 65, { flags: { bram: true } })
+  const approach = zones[0].length - 3
+  await load(0, approach, { flags: { bram: true } })
   assert.match(await read('#interact'), /Check locked gate/)
   await press('e')
   assert.match(await read('#toast'), /Ring the gate bell/)
@@ -117,12 +121,12 @@ try {
   })
   await page.keyboard.up('w')
   const stopped = (await saved()).s
-  assert.ok(stopped > 65 && stopped < zones[0].length - 1)
+  assert.ok(stopped > approach && stopped < zones[0].length - 1)
   const bell = points(0).find((o) => o.type === 'bell')
-  await load(0, bell.s - 1, { flags: { bram: true } })
+  await load(0, bell.s - 1, { x: bell.x, flags: { bram: true } })
   await press('e')
   assert.ok((await saved()).flags.bell)
-  await load(0, 67, { flags: { bram: true, bell: true } })
+  await load(0, zones[0].length - 1, { flags: { bram: true, bell: true } })
   assert.match(await read('#interact'), /Enter Lantern Wood/)
   await press('e')
   assert.equal(await read('h1'), zones[1].name)

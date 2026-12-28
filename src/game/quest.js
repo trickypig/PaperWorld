@@ -54,10 +54,16 @@ export function findNear() {
       (o) =>
         verbs[o.type] &&
         (!p.flags[o.id] || o.type === 'bram' || o.type === 'pip') &&
-        dist(o, p) < (o.type === 'well' ? 3.2 : o.type === 'gate' ? zones[i].width : 2.55),
+        dist(o, p) < (o.type === 'well' ? 3.2 : o.type === 'gate' ? (zones[i].gateWidth ?? zones[i].width) : 2.55),
     )
     .sort((a, b) => dist(a, p) - dist(b, p))[0]
   return verbs[session.near?.type]
+}
+
+// Screen-relative directions also work when a shop or the edge of a phone hides the marker.
+export function villageBearing(p, target) {
+  const octant = Math.round(Math.atan2(target.x - p.x, target.s - p.s) * 4 / Math.PI)
+  return ['↓', '↙', '←', '↖', '↑', '↗', '→', '↘', '↓'][octant + 4]
 }
 
 // The way to the target, in words.
@@ -67,6 +73,10 @@ export function directions() {
     return 'Head right. Hold Space to jump higher and ride each wheel up. The lantern marks your checkpoint.'
   if (!target) return beaten(p, 'heron') && !p.finished ? 'Travel home using the map.' : ''
   const delta = target.s - p.s
+  if (zones[p.zone].diorama) {
+    const steps = Math.round(dist(p, target))
+    return steps <= 2 ? 'You’re here.' : villageBearing(p, target) + ' About ' + steps + ' paces across the village.'
+  }
   return Math.abs(delta) < 2.5
     ? Math.abs(target.x - p.x) < 2
       ? 'You’re here.'

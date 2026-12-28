@@ -26,12 +26,6 @@ function cottage({ chunk, x, s, side, r }) {
 //   r         the area's random numbers, so it looks the same on every visit
 //   turn      add a mesh to this list to spin it like a mill wheel
 export const decor = {
-  village(spot) {
-    cottage(spot)
-    const { chunk, x, s, side, turn } = spot
-    if (s === 14 && side === 1) turn.push(millwheel(chunk, x + side * 1.46, -s + 1.22))
-    yard(spot)
-  },
   mills(spot) {
     const { chunk, x, s, side, turn } = spot
     if (s % 20 !== 4) {

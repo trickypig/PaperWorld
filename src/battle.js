@@ -2,6 +2,7 @@ import { zones, center, power, aboveHole } from './story.js'
 import { MathUtils } from 'three'
 import { fx } from './audio.js'
 import { constrainAtGate } from './gate.js'
+import { villageFloor } from './villageLayout.js'
 import { footfalls } from './gait.js'
 import { dodgeMove, dodgeTime } from './dodge.js'
 import { tuning } from './tuning.js'
@@ -30,10 +31,16 @@ export function startBattle(p, world, onWin, onDown) {
     rollS
   function move(o, x, s) {
     const previousS = o.s
-    o.s = clamp(s, 0, z.length + 0.8)
-    const c = center(p.zone, o.s),
-      limit = z.width - 0.73
-    o.x = clamp(x, c - limit, c + limit)
+    if (z.diorama) {
+      // Slide along walls and bridge rails, including during a roll.
+      if (villageFloor(x, o.s)) o.x = x
+      if (villageFloor(o.x, s)) o.s = Math.min(s, z.length + 0.8)
+    } else {
+      o.s = clamp(s, 0, z.length + 0.8)
+      const c = center(p.zone, o.s),
+        limit = z.width - 0.73
+      o.x = clamp(x, c - limit, c + limit)
+    }
     if (gate) constrainAtGate(gate, o, previousS)
     if (o === p) {
       for (const a of world.items) {

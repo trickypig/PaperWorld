@@ -1,3 +1,4 @@
+import { Vector3 } from 'three'
 import { Cut, group, gold, cream, ink, red, shade, choose, shadow, glow, TAU } from './paper.js'
 const timber = '#5b312d',
   oak = '#88442d',
@@ -180,6 +181,7 @@ export function house(parent, x, z, r, stall = false) {
   const w = 2.65,
     h = 4.65 + r() * 0.8,
     plaster = choose(r, ['#f6bc80', '#e6a470', '#ecbf8d', '#dfa769'])
+  g.userData.gable = new Vector3(0, h + 2.86, 0.8)
   b.box(0, h / 2, -2.62, w * 2, h, 5.2, plaster)
   b.box(0, 0.41, -2.62, w * 2 + 0.07, 0.82, 5.32, '#755361')
   for (const side of [-1, 1]) {
@@ -283,19 +285,35 @@ export function house(parent, x, z, r, stall = false) {
   l.mesh(g, 0, 0, 0, 'light')
   shadow(g, 0, 0.35, 6, 2)
   g.scale.setScalar(0.89 + r() * 0.18)
+  return g
+}
+function flagLine(parent, pos, count, drop) {
+  const b = new Cut()
+  for (let i = 0; i < count; i++) {
+    const a = pos(i / count),
+      v = pos((i + 1) / count)
+    b.beam(a, v, 0.014, timber, 4)
+    const tip = pos((i + 0.5) / count)
+    tip[1] -= drop
+    b.triangle(a, v, tip, i % 3 === 0 ? '#ffc452' : i % 2 ? red : '#ffe0a4')
+  }
+  return b.mesh(parent)
 }
 export function bunting(parent, x, z) {
-  const b = new Cut()
   const pos = (i) => [x + i, 5.55 + i * i * 0.043, z + 0.77 * Math.sin(i * 0.54)]
-  for (let i = -7; i < 7; i += 0.5) {
-    const a = pos(i),
-      v = pos(i + 0.5)
-    b.beam(a, v, 0.014, timber, 4)
-    const tip = pos(i + 0.25)
-    tip[1] -= 0.64
-    b.triangle(a, v, tip, ((i + 7) * 2) % 3 === 0 ? '#ffc452' : ((i + 7) * 2) % 2 ? red : '#ffe0a4')
-  }
-  b.mesh(parent)
+  return flagLine(parent, t => pos(14 * t - 7), 28, 0.64)
+}
+export function gableBunting(parent, left, right) {
+  // Both houses share the same parent. Include their different scales and rotations.
+  const [start, end] = [left, right].map(house => {
+    house.updateMatrix()
+    return house.userData.gable.clone().applyMatrix4(house.matrix)
+  })
+  return flagLine(parent, t => {
+    const point = start.clone().lerp(end, t)
+    point.y -= 4 * 2.4 * t * (1 - t)
+    return point.toArray()
+  }, 24, 0.54)
 }
 export function millwheel(parent, x, z) {
   const m = new Cut(),

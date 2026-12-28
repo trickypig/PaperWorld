@@ -78,9 +78,10 @@ export const villagers = {
 // Stand a villager beside the road, turned toward the middle. `x` is where they stand.
 export function villager(parent, name, x) {
   const { color, holds } = villagers[name]
-  badger(parent, color).rotation.y = -Math.sign(x) * 0.48
+  const body = badger(parent, color)
+  body.rotation.y = -Math.sign(x) * 0.48
   if (!holds) return
   const m = new Cut()
   holds(m)
-  m.mesh(parent)
+  m.mesh(body)
 }

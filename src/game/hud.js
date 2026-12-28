@@ -3,7 +3,7 @@ import { heart } from '../icons.js'
 import { level, maxHP, progress, zones } from '../story.js'
 import { tuning } from '../tuning.js'
 import { $ } from './dom.js'
-import { findNear, findTarget } from './quest.js'
+import { findNear, findTarget, villageBearing } from './quest.js'
 import { session } from './session.js'
 import { riverPractice } from './save.js'
 
@@ -22,7 +22,9 @@ export function refresh() {
   const [name, goal, type] = progress(p)
   setText($('#quest b'), name)
   let hint = ''
-  if (target && target.s < p.s - 2.2) hint = '  ·  ↓ ' + Math.round(p.s - target.s) + ' m'
+  if (target && zones[p.zone].diorama) {
+    if (dist(p, target) > 2.55) hint = ' ' + villageBearing(p, target)
+  } else if (target && target.s < p.s - 2.2) hint = '  ·  ↓ ' + Math.round(p.s - target.s) + ' m'
   if (!target && type === 'bram') hint = '  ·  Map'
   setText($('#quest small'), riverPractice && type === 'gate' ? 'Crossing complete' : goal + hint)
   setText($('#level'), level(p))

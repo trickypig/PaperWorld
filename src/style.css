@@ -632,6 +632,8 @@ kbd {
   }
   #quest {
     top: 75px;
+    bottom: auto;
+    transform-origin: top left;
     transform: scale(0.68);
   }
   #boss {

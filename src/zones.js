@@ -9,7 +9,8 @@
 //   points             [type, x, s, n] for each item. `n` numbers a bell or names a fork's area.
 //   enemies, boss      spread evenly along the road, with the boss near the end
 //   holes              gaps to fall through. `w` and `d` are half the width and depth.
-//   coinsFrom          no coins before this point
+//   diorama            open village square with its own scenery and movement boundaries
+//   gateWidth          half-width of the arch when independent of the road
 //   grandFountain      a full-sized fountain
 // Quest
 //   title, goal        shown in the journal
@@ -33,26 +34,25 @@
 export const zones = [
   {
     name: 'Badger Village',
-    length: 68,
+    length: 18,
     sky: 'sunset',
-    width: 5.3,
+    width: 18,
+    gateWidth: 3.25,
+    diorama: true,
+    straight: true,
     title: 'A Thread of Gold',
     goal: 'Speak to Bram the blacksmith',
     target: 'bell',
-    bend: { start: 14, rate: 0.101, width: 2.2 },
-    road: ['curb', 'walls', 'tallLanterns'],
-    decor: 'village',
     grandFountain: true,
-    coinsFrom: 23,
     lore: 'Once, the world was one white sheet. The first badger folded a crease in it, and water ran down the middle.',
     enemies: [],
     points: [
-      ['bram', 2.15, 7],
-      ['well', -0.52, 14],
-      ['pip', -3.35, 23],
-      ['chest', 3.6, 34],
-      ['page', -3.5, 42],
-      ['bell', 0, 58],
+      ['bram', 4.2, 4.9],
+      ['well', 0, 4.7],
+      ['pip', -4.6, 4.6],
+      ['chest', -15.9, 3],
+      ['page', 6.4, 14.5],
+      ['bell', -1.6, 10.2],
     ],
   },
   {

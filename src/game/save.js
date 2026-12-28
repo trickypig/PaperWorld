@@ -30,6 +30,12 @@ export function restore(save) {
     !Number.isFinite(save.s)
   )
     return null
+  // Positions on the old village road can land inside a shop or in the river.
+  if (zones[save.zone].diorama && !save.villageLayout) {
+    save.x = 0
+    save.s = save.s >= 63 ? zones[save.zone].length - 3 : 0
+    save.check = 0
+  }
   // Older saves recorded the first ember collected under one shared key.
   if (save.flags['9ember']) {
     save.flags['9ember0'] = true

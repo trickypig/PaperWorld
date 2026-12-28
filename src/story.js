@@ -45,6 +45,7 @@ export function center(i, s) {
   return Math.sin(s * 0.102) * 2.8
 }
 export const initial = () => ({
+  villageLayout: 1,
   zone: 0,
   x: 0,
   s: 0,

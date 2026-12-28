@@ -32,7 +32,7 @@ function bram() {
     gain(rewards.meetBram.xp)
     dialogue(
       'Bram the blacksmith',
-      '“See that sun? It hasn’t moved for seven days. The Crowned Heron has stolen the dawn. Ring the brass bell at the far end of our village to open the forest road. Here, take eight gold for the journey.”',
+      '“The sun hasn’t moved for seven days. The Crowned Heron has stolen the dawn. Head north past the fountain and ring the brass bell to open the forest road. Here, take eight gold for the journey.”',
       'I’ll find the dawn',
       () =>
         chooseDifficulty(
@@ -106,7 +106,7 @@ function page(o) {
 function bell() {
   const { p } = session,
     f = p.flags
-  if (!f.bram) toast('Find Bram near the village entrance first')
+  if (!f.bram) toast('Find Bram to the right of the fountain first')
   else {
     f.bell = true
     fx('bell')

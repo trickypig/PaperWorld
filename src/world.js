@@ -5,10 +5,12 @@ import { cloudscape } from './clouds.js'
 import { decor } from './decor.js'
 import { batRoost, makeRoad } from './road.js'
 import { skies } from './skies.js'
+import { villageSquare } from './villageSquare.js'
 
 // The land for a whole area. Returns a function that shows the stretch around the knight.
 export function scenery(parent, i) {
   const z = zones[i]
+  if (z.diorama) return villageSquare(parent)
   if (z.sky === 'clouds') return cloudscape(parent, z)
   const theme = skies[z.sky],
     r = random(1104 + i * 76),
