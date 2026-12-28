@@ -8,21 +8,21 @@ import { enterArea, outcomes } from './game/journey.js'
 import { bindMenus, drinkTonic, menu, menuKey } from './game/menus.js'
 import { paused } from './game/panel.js'
 import { down, win } from './game/rewards.js'
-import { millPractice, practice } from './game/save.js'
+import { practice } from './game/save.js'
 import { save, session } from './game/session.js'
 import { toast } from './game/toast.js'
-import { startMill } from './mill/game.js'
 
 for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icons[el.dataset.icon]
 const attack = () => session.battle.attack()
 const dodge = () => session.battle.dodge(...movement())
+const jump = () => session.battle.jump?.()
 const interact = () => interactWith(session.near)
-const keys = { KeyK: dodge, KeyJ: attack, KeyH: drinkTonic, KeyE: interact, Enter: interact }
+const keys = { Space: jump, KeyK: dodge, KeyJ: attack, KeyH: drinkTonic, KeyE: interact, Enter: interact }
 
 function startAdventure() {
   Object.assign(outcomes, { win, down })
   bindMenus()
-  bindControls({ intercept: menuKey, press: (code) => keys[code]?.(), paused, attack, dodge })
+  bindControls({ intercept: menuKey, press: (code) => keys[code]?.(), paused, attack, dodge, jump })
   $('#interact').onclick = (e) => {
     e.currentTarget.blur()
     interact()
@@ -73,5 +73,4 @@ function loop(now) {
   }
   requestAnimationFrame(loop)
 }
-if (millPractice) startMill()
-else startAdventure()
+startAdventure()

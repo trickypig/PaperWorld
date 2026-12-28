@@ -80,6 +80,7 @@ export const zones = [
   },
   {
     name: 'Mosswater Mill',
+    exit: 18,
     length: 83,
     sky: 'sunset',
     width: 5.6,
@@ -425,6 +426,20 @@ export const zones = [
     ],
     points: [['chest', -4, 33], ['well', -4, 56], ['chest', 4.2, 88]],
     exit: 0,
+  },
+  {
+    name: 'Mosswater River',
+    sideView: true,
+    exit: 3,
+    length: 46,
+    width: 2.45,
+    straight: true,
+    sky: 'sunset',
+    title: 'Across the paddles',
+    goal: 'Strike the bell on the far bank',
+    target: 'bell',
+    enemies: [],
+    points: [['bell', 0, 46]],
   },
 ]
 

@@ -12,6 +12,7 @@ export const banks = [
   { x: 31.3, y: 0.3, width: 2.6 },
   { x: 46.4, y: bell.y, width: 7.8 },
 ]
+export const lanternBank = banks.find(b => b.checkpoint)
 export const wheels = [
   { x: 12.95, y: -0.32, radius: 3.3, speed: 0.53, count: 6 },
   { x: 37.55, y: -0.18, radius: 3.6, speed: 0.68, count: 5 },
@@ -30,7 +31,7 @@ function place(paddle, time) {
   paddle.y = wheel.y + Math.cos(a) * wheel.radius
 }
 
-export function millRun(sound = () => {}) {
+export function millRun(sound = () => {}, { check = 0, won = false, taken = () => false, collect } = {}) {
   const paddles = wheels.flatMap(wheel =>
     Array.from({ length: wheel.count }, (_, i) => {
       const paddle = { wheel, offset: i * Math.PI * 2 / wheel.count, width: 2.36 }
@@ -39,11 +40,12 @@ export function millRun(sound = () => {}) {
     }),
   )
   const surfaces = [...banks, ...paddles]
-  const coins = trail.map(([x, y]) => ({ x, y, taken: false }))
-  let checkpoint = banks[0]
+  const coins = trail.map(([x, y], id) => ({ x, y, id, taken: taken(id) }))
+  // A saved crossing resumes on a safe bank, even when saved over open water.
+  let checkpoint = check === bell.x ? banks.at(-1) : check === lanternBank.x ? lanternBank : banks[0]
   const p = {
-    x: 0, y: 0, vy: 0, facing: 1, floor: checkpoint, time: 0,
-    roll: 0, swing: 0, fall: 0, collected: 0, won: false, lit: false,
+    x: checkpoint === banks[0] ? 0 : check, y: checkpoint.y, vy: 0, facing: 1, floor: checkpoint, time: 0,
+    roll: 0, swing: 0, fall: 0, collected: coins.filter(c => c.taken).length, won, lit: checkpoint !== banks[0],
   }
   let grace = 0, buffer = 0, cooldown = 0
 
@@ -145,6 +147,7 @@ export function millRun(sound = () => {}) {
       if (coin.taken || Math.abs(coin.x - p.x) > 0.62 || Math.abs(coin.y - p.y - 1) > 1.14) continue
       coin.taken = true
       p.collected++
+      collect?.(coin.id)
       sound('pickup')
     }
     if (!p.won && nearBell() && p.swing && p.swing < knight.swingTime * 0.68) {

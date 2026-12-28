@@ -2,6 +2,7 @@ import { dist } from '../battle.js'
 import { canOpenGate } from '../gate.js'
 import { beaten, bellOrder, count, destination, progress, zones } from '../story.js'
 import { session } from './session.js'
+import { riverPractice } from './save.js'
 
 // Point the quest marker at the closest thing that moves the current goal along.
 export function findTarget() {
@@ -41,6 +42,12 @@ export function findNear() {
   }
   if (zones[i].from !== undefined)
     verbs.gate = p.flags[zones[i].relic] ? 'Return to main road' : 'Claim relic'
+  if (zones[i].sideView) {
+    session.near = session.battle.nearBell() ? world.items.find(o => o.type === type) : null
+    if (!session.near) return
+    if (type === 'bell') return 'Strike the bell'
+    return riverPractice ? 'Cross again' : verbs.gate
+  }
   if (!canOpenGate(p, type)) verbs.gate = 'Check locked gate'
   session.near = world.items
     .filter(
@@ -56,6 +63,8 @@ export function findNear() {
 // The way to the target, in words.
 export function directions() {
   const { p, target } = session
+  if (zones[p.zone].sideView)
+    return 'Head right. Hold Space to jump higher and ride each wheel up. The lantern marks your checkpoint.'
   if (!target) return beaten(p, 'heron') && !p.finished ? 'Travel home using the map.' : ''
   const delta = target.s - p.s
   return Math.abs(delta) < 2.5

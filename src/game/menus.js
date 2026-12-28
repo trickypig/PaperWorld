@@ -4,6 +4,7 @@ import {
   accessible,
   initial,
   level,
+  mapOrder,
   maxHP,
   pages,
   pageTotal,
@@ -21,7 +22,7 @@ import { refresh } from './hud.js'
 import { travel } from './journey.js'
 import { append, button, close, continuePanel, dialogue, isShown, modal, onContinue, para, paused, row } from './panel.js'
 import { directions } from './quest.js'
-import { practice } from './save.js'
+import { practice, riverPractice } from './save.js'
 import { save, session } from './session.js'
 
 const { shop } = tuning
@@ -38,7 +39,8 @@ function showMap() {
   const box = document.createElement('div')
   box.className = 'places'
   $('#panel').append(box)
-  zones.forEach((z, i) => {
+  mapOrder.forEach((i, position) => {
+    const z = zones[i]
     if (z.stage === 1) {
       const { name, locked } = regions[z.region]
       const heading = document.createElement('h3')
@@ -46,7 +48,7 @@ function showMap() {
       box.append(heading)
     }
     button(
-      (i === p.zone ? '◆ ' : z.from !== undefined ? '✦ ' : (z.stage ?? i + 1) + '. ') + z.name,
+      (i === p.zone ? '◆ ' : z.from !== undefined ? '✦ ' : (z.stage ?? position + 1) + '. ') + z.name,
       () => travel(i),
       box,
       !accessible(p, i),
@@ -184,16 +186,19 @@ export function chooseDifficulty(title, text, done) {
 
 export function menu() {
   const { p } = session
-  const { region } = zones[p.zone]
+  const { region, sideView } = zones[p.zone]
   modal(
-    'Paperworld',
-    row('Move', 'WASD or arrows') +
+    riverPractice ? zones[p.zone].name : 'Paperworld',
+    row('Move', sideView ? 'A / D or ← / →' : 'WASD or arrows') +
+      (sideView ? row('Jump higher', 'Hold Space') : '') +
       row('Speak or interact', 'E or Enter') +
       row('Swing sword', 'J or click') +
       row('Dodge', 'K') +
-      row('Drink tonic', 'H') +
-      row('Map, satchel, journal', 'M, I, Q') +
-      '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>' +
+      (riverPractice ? '' : row('Drink tonic', 'H') + row('Map, satchel, journal', 'M, I, Q')) +
+      (sideView
+        ? '<p class="hint">Ride the paddles and strike the bell on the far bank. The lantern marks your checkpoint. ' +
+          (riverPractice ? 'Practice leaves your saved adventure unchanged.' : 'Press E at the bell to continue to The Long Bridge.') + '</p>'
+        : '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>') +
       (region ? '<p class="hint">' + regions[region].hint + '</p>' : ''),
     'menu',
   )
@@ -208,8 +213,8 @@ export function menu() {
     unlock()
     menu()
   })
-  if (practice) {
-    button('Restart Geode King practice', () => location.reload())
+  if (practice || riverPractice) {
+    button(riverPractice ? 'Restart crossing' : 'Restart Geode King practice', () => location.reload())
     button('Return to saved adventure', () => location.assign(location.pathname))
     return
   }
@@ -234,6 +239,12 @@ const panels = { map: showMap, menu, bag: showBag, journal: showJournal }
 const shortcuts = { KeyM: 'map', KeyI: 'bag', KeyQ: 'journal', Escape: 'menu' }
 
 export function bindMenus() {
+  if (riverPractice) {
+    document.title = 'Paperworld · Mosswater River'
+    for (const id of ['#life', '#level', '[data-panel="map"]', '[data-panel="bag"]']) $(id).hidden = true
+    $('#quest').dataset.panel = 'menu'
+    $('#quest').ariaLabel = 'River controls'
+  }
   for (const el of document.querySelectorAll('[data-panel]'))
     el.onclick = () => {
       fx('click')
@@ -250,6 +261,7 @@ export function menuKey(code) {
     return true
   }
   if (!name) return false
+  if (riverPractice && name !== 'menu') return true
   panels[name]()
   return true
 }

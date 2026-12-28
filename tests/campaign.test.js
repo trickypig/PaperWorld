@@ -12,11 +12,42 @@ import {
   points,
   center,
   accessible,
+  destination,
+  discover,
+  mapOrder,
   relics,
   pages,
   count,
   bellOrder,
 } from '../src/story.js'
+
+test('Mosswater River sits between the mill and bridge without renumbering saves', () => {
+  const river = destination(2)
+  assert.equal(zones[river].name, 'Mosswater River')
+  assert.equal(destination(river), 3)
+  assert.deepEqual(mapOrder.slice(2, 5), [2, river, 3])
+  const p = { ...initial(), zone: 2, unlocked: 2 }
+  assert.equal(accessible(p, river), false)
+  for (const f of foes(2)) p.cleared[f.id] = true
+  assert.equal(progress(p)[1], 'Travel to Mosswater River')
+  p.zone = river
+  discover(p, river)
+  assert.ok(accessible(p, river))
+  for (let i = 3; i <= 8; i++) assert.ok(!accessible(p, i))
+  p.flags.bell = true // Badger Village's bell does not open the river crossing.
+  assert.equal(canOpenGate(p), false)
+  p.flags[river + 'bell'] = true
+  assert.ok(canOpenGate(p))
+  assert.equal(progress(p)[1], 'Enter The Long Bridge')
+  discover(p, 3)
+  assert.equal(p.unlocked, 3)
+  assert.ok(accessible(p, 3))
+  assert.ok(!accessible(p, 4))
+  const older = { ...initial(), unlocked: 5 }
+  assert.ok(accessible(older, river))
+  discover(older, river)
+  assert.equal(older.unlocked, 5)
+})
 
 test('every encounter and collectible lies on a playable trail', () => {
   const ids = new Set()

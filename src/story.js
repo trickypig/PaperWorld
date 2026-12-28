@@ -16,12 +16,24 @@ export const aboveHole = (z, x, s, margin = 0) => z.holes?.some(h => {
   return dx > 0 && ds > 0 && dx + ds > 1
 }) ?? false
 export const destination = (i) => zones[i].exit ?? i + 1
+// Save keys use permanent area IDs. Follow the exits for map order and unlocks.
+export const mainRoad = [0]
+while (!zones[mainRoad.at(-1)].end) {
+  const next = destination(mainRoad.at(-1))
+  if (!onMainRoad(next) || mainRoad.includes(next)) throw new Error('Invalid main road exit: ' + next)
+  mainRoad.push(next)
+}
+export const mapOrder = [...mainRoad, ...zones.map((_, i) => i).filter(i => !onMainRoad(i))]
 export const secrets = zones.filter((z) => z.from !== undefined)
 export const relics = (p) => secrets.filter((z) => p.flags[z.relic])
 export function accessible(p, i) {
   const { region, stage } = zones[i]
   if (region) return beaten(p, regions[region].after) && (stage === 1 || !!p.marks[i])
-  return onMainRoad(i) ? p.unlocked >= i : !!p.marks[i]
+  return onMainRoad(i) ? mainRoad.indexOf(p.unlocked) >= mainRoad.indexOf(i) : !!p.marks[i]
+}
+export function discover(p, i) {
+  if (!onMainRoad(i)) p.marks[i] = true
+  else if (!accessible(p, i)) p.unlocked = i
 }
 // The number of the bell to ring at each step. Bell 1 is the lowest.
 export const bellOrder = (i, step) => (zones[i].highBellFirst ? 3 - step : 1 + step)
@@ -77,6 +89,9 @@ function objective(p) {
 export function progress(p) {
   const i = p.zone,
     z = zones[i]
+  if (z.sideView) return p.flags[i + 'bell']
+    ? [z.title, 'Enter ' + zones[destination(i)].name, 'gate']
+    : [z.title, z.goal, 'bell']
   if (z.relic && p.flags[z.relic]) return [z.relic, 'Return to ' + zones[z.from].name, 'gate']
   if (onMainRoad(i)) {
     if (p.finished)

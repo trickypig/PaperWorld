@@ -1,7 +1,8 @@
 import { fx } from '../audio.js'
 import { startBattle } from '../battle.js'
 import { setDifficulty } from '../difficulty.js'
-import { center, maxHP, onMainRoad, zones } from '../story.js'
+import { center, discover, maxHP, zones } from '../story.js'
+import { riverArea } from '../mill/game.js'
 import { tuning } from '../tuning.js'
 import { makeView } from '../view.js'
 import { clearControls } from './controls.js'
@@ -20,8 +21,17 @@ export function enterArea() {
   session.world?.dispose()
   setDifficulty(p.difficulty)
   session.near = session.target = null
-  session.world = makeView(p)
-  session.battle = startBattle(p, session.world, outcomes.win, outcomes.down)
+  const side = !!zones[p.zone].sideView
+  if (side) Object.assign(session, riverArea(p))
+  else {
+    session.world = makeView(p)
+    session.battle = startBattle(p, session.world, outcomes.win, outcomes.down)
+  }
+  $('#move-keys').textContent = side ? 'A D' : 'WASD'
+  $('#jump-guide').hidden = $('#jump').hidden = !side
+  $('#scene').ariaLabel = side
+    ? 'Move with A and D or arrows. Space to jump, K to dodge, J to swing.'
+    : '3D adventure. Move with WASD or arrows. Press Escape for controls.'
   $('h1').textContent = zones[p.zone].name
   showGame()
   clearControls()
@@ -34,8 +44,7 @@ export function travel(i, s = 0) {
   p.zone = i
   p.s = s
   p.x = center(i, s)
-  if (onMainRoad(i)) p.unlocked = Math.max(p.unlocked, i)
-  else p.marks[i] = true
+  discover(p, i)
   p.check = s
   p.hp = maxHP(p)
   if (s === 0) p.potions = Math.max(tuning.shop.entranceTonics, p.potions)

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { banks, millRun, wheels } from '../src/mill/level.js'
+import { banks, lanternBank, millRun, wheels } from '../src/mill/level.js'
 
 function crossing() {
   const run = millRun()
@@ -81,6 +81,24 @@ test('missing a jump after the lantern returns the knight there with coins intac
   move(0.68)
   assert.equal(p.floor, banks[2])
   assert.equal(p.collected, score)
+})
+
+test('resuming at the lantern restores collected coins and only awards new ones', () => {
+  const pickups = []
+  const run = millRun(undefined, {
+    check: lanternBank.x,
+    taken: id => id < 7,
+    collect: id => pickups.push(id),
+  })
+  assert.equal(run.player.floor, lanternBank)
+  assert.equal(run.player.x, lanternBank.x)
+  assert.ok(run.player.lit)
+  for (let i = 0; i < 44; i++) run.step(1 / 120, 1, false, false)
+  assert.equal(run.player.collected, 7)
+  assert.deepEqual(pickups, [])
+  run.jump()
+  for (let i = 0; i < 40; i++) run.step(1 / 120, 1, true, false)
+  assert.deepEqual(pickups, [7])
 })
 
 test('both wheels can be crossed and the bell requires a strike', () => {

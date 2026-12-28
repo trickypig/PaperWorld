@@ -1,24 +1,23 @@
 import * as T from 'three'
 import { renderer, camera, reduce } from '../view.js'
 import { sky } from '../backdrop.js'
-import { group, glow, clamp } from '../paper.js'
+import { group, glow, clamp, dispose } from '../paper.js'
 import { knight } from '../actors/knight.js'
 import { makeItem } from '../items.js'
 import { questLantern } from '../village.js'
 import { tuning } from '../tuning.js'
 import { dodgeTime } from '../dodge.js'
-import { banks, bell } from './level.js'
+import { lanternBank, bell } from './level.js'
 import { scenery } from './scenery.js'
 
-export function millView(run) {
+export function millView(run, knightState) {
   const { player: p, coins, paddles } = run
   const scene = new T.Scene()
-  const light = sky(scene, 0)
+  const light = sky(scene, knightState.zone)
   const animate = scenery(scene, paddles)
   const hero = knight(scene)
-  hero.equip(1)
-  const checkpoint = banks.find(b => b.checkpoint)
-  const lamp = questLantern(group(scene, checkpoint.x, checkpoint.y, -0.65))
+  let blade
+  const lamp = questLantern(group(scene, lanternBank.x, lanternBank.y, -0.65))
   const goal = makeItem(scene, { type: 'bell', x: bell.x, s: 0.75 })
   goal.position.y = bell.y
   goal.scale.setScalar(1.32)
@@ -31,7 +30,11 @@ export function millView(run) {
     return coin
   })
   let camX, height = 0, pace = 0, runWeight = 0, airborne = 0
-  return (dt, dir) => {
+  function draw(dt, dir) {
+    if (blade !== knightState.damage) {
+      blade = knightState.damage
+      hero.equip(blade)
+    }
     const t = p.time
     // Follow the deck, not the apex of each jump. Leave room ahead to plan takeoff.
     const span = Math.max(10.7, 9.4 / camera.aspect)
@@ -78,5 +81,12 @@ export function millView(run) {
     const dodge = p.roll ? 1 - p.roll / dodgeTime : 0
     hero.animate(t, pace, runWeight, attack, dodge, 'roll', 0, reduce, airborne)
     renderer.render(scene, camera)
+  }
+  return {
+    draw,
+    dispose() {
+      light.dispose()
+      dispose(scene)
+    },
   }
 }

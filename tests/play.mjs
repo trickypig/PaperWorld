@@ -1,7 +1,8 @@
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
-import { zones, points, initial, center, foes } from '../src/story.js'
+import { zones, points, initial, center, foes, destination } from '../src/story.js'
+import { bell as riverBell } from '../src/mill/level.js'
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 4199 } })
 const browser = await chromium.launch({
@@ -176,6 +177,37 @@ try {
     assert.ok((await read('#quest')).includes(zones[i].title))
   }
   console.log('Mill, bridge, garden and nave loaded')
+  const river = destination(2)
+  await load(2, zones[2].length - 2, {
+    cleared: Object.fromEntries(foes(2).map(f => [f.id, true])), damage: 3, coins: 13,
+  })
+  assert.match(await read('#interact'), /Enter Mosswater River/)
+  await press('e')
+  assert.equal(await read('h1'), 'Mosswater River')
+  assert.ok(await page.locator('#jump').isVisible())
+  assert.equal((await saved()).zone, river)
+  await press('m')
+  assert.ok(await page.getByRole('button', { name: /The Long Bridge/ }).isDisabled())
+  await press('Escape')
+  await press('q')
+  assert.match(await read('#panel'), /Strike the bell/)
+  await press('Escape')
+  await load(river, riverBell.x, { unlocked: river, check: riverBell.x, coins: 13, damage: 3 })
+  await page.evaluate(() => sessionStorage.removeItem('seed'))
+  assert.match(await read('#interact'), /Strike the bell/)
+  await press('j')
+  await page.waitForSelector('#interact:has-text("Enter The Long Bridge")')
+  await page.reload()
+  await page.waitForSelector('#loading', { state: 'hidden' })
+  assert.match(await read('#interact'), /Enter The Long Bridge/)
+  await press('e')
+  assert.equal(await read('h1'), 'The Long Bridge')
+  assert.ok(await page.locator('#jump').isHidden())
+  const crossed = await saved()
+  assert.equal(crossed.unlocked, 3)
+  assert.equal(crossed.coins, 13)
+  assert.equal(crossed.damage, 3)
+  console.log('Mill exit, river map lock, bell save and bridge entry passed')
   for (const i of [9, 10, 11]) {
     const z = zones[i],
       fork = points(z.from).find((o) => o.type === 'fork')
