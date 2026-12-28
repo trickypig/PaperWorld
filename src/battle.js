@@ -1,4 +1,4 @@
-import { zones, center, power, aboveHole } from './story.js'
+import { zones, center, aboveHole } from './story.js'
 import { MathUtils } from 'three'
 import { fx } from './audio.js'
 import { constrainAtGate } from './gate.js'
@@ -106,7 +106,7 @@ export function startBattle(p, world, onWin, onDown) {
       }
       if (d > (f.boss ? knight.bossReach : knight.reach) + (p.flags['Gale feather'] ? relics.galeReach : 0)) continue
       hit = true
-      f.hp = Math.max(0, f.hp - power(p))
+      f.hp = Math.max(0, f.hp - p.damage)
       f.flash = 0.13
       world.spark(f.x, f.s, f.y ?? 1, f.hp ? 6 : 21)
       if (!f.hp) {

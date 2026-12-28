@@ -1,11 +1,10 @@
 import { dist } from '../battle.js'
 import { heart } from '../icons.js'
-import { level, maxHP, progress, zones } from '../story.js'
-import { tuning } from '../tuning.js'
+import { maxHP, progress, zones } from '../story.js'
 import { $ } from './dom.js'
 import { findNear, findTarget, villageBearing } from './quest.js'
 import { session } from './session.js'
-import { riverPractice } from './save.js'
+import { sidePractice } from './save.js'
 
 const interact = $('#interact')
 
@@ -26,15 +25,12 @@ export function refresh() {
     if (dist(p, target) > 2.55) hint = ' ' + villageBearing(p, target)
   } else if (target && target.s < p.s - 2.2) hint = '  ·  ↓ ' + Math.round(p.s - target.s) + ' m'
   if (!target && type === 'bram') hint = '  ·  Map'
-  setText($('#quest small'), riverPractice && type === 'gate' ? 'Crossing complete' : goal + hint)
-  setText($('#level'), level(p))
-  setText($('#coins'), riverPractice ? session.battle.hero.collected + ' / ' + world.coins.length : p.coins)
+  setText($('#quest small'), sidePractice && type === 'gate' ? 'Crossing complete' : goal + hint)
+  setText($('#coins'), sidePractice ? session.battle.hero.collected + ' / ' + world.coins.length : p.coins)
   const hearts = $('#hearts'),
     max = maxHP(p)
   if (hearts.childElementCount !== max) hearts.innerHTML = heart.repeat(max)
   Array.from(hearts.children).forEach((el, j) => el.classList.toggle('lost', j >= p.hp))
-  const current = level(p)
-  $('#xp').style.width = ((p.xp / tuning.knight.levelXP - (current - 1) ** 2) / (2 * current - 1)) * 100 + '%'
   const boss = world.enemies.find((f) => f.boss && f.hp && dist(f, p) < 14)
   $('#boss').hidden = !boss
   $('#location').hidden = !!boss

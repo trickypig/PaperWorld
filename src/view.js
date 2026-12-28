@@ -24,6 +24,11 @@ renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFShadowMap
 export const camera = new T.PerspectiveCamera(44, 1, 0.055, 88)
 const targets = document.querySelector('#targets')
+export function flashHurt() {
+  const hurt = document.querySelector('#hurt')
+  hurt.style.opacity = 1
+  setTimeout(() => (hurt.style.opacity = 0), 220)
+}
 export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const vec = new T.Vector3()
 const context = renderer.getContext()
@@ -305,11 +310,7 @@ export function makeView(p) {
     draw,
     spark,
     shot,
-    hurt() {
-      const hurt = document.querySelector('#hurt')
-      hurt.style.opacity = 1
-      setTimeout(() => (hurt.style.opacity = 0), 220)
-    },
+    hurt: flashHurt,
     dispose() {
       skybox.dispose()
       slash.material.dispose()

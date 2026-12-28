@@ -126,9 +126,6 @@ svg {
 #status {
   left: var(--edge);
 }
-#life {
-  padding-left: 49px;
-}
 #hearts {
   display: flex;
   gap: 2px;
@@ -139,19 +136,6 @@ svg {
 #hearts .lost {
   filter: brightness(0.38) saturate(0.5);
 }
-#track {
-  margin: 5px 7px 0 -6px;
-  height: 8px;
-  transform: skew(-23deg);
-  border: 1px solid #fcc06e;
-  background: #2a1722;
-  box-shadow: 0 1px 0 #412226;
-}
-#xp {
-  height: 100%;
-  background: linear-gradient(#fff3b2, #e69222);
-}
-#level,
 #tools button,
 #touch button {
   display: grid;
@@ -164,17 +148,6 @@ svg {
     0 0 0 2px #341c21;
   border-radius: 50%;
   color: #ffdf94;
-}
-#level {
-  position: absolute;
-  left: -4px;
-  top: -3px;
-  width: 50px;
-  height: 50px;
-  background: linear-gradient(140deg, #bf2838, #731628);
-  font:
-    700 27px Alegreya,
-    serif;
 }
 #money {
   display: flex;

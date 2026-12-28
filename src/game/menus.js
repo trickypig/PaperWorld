@@ -3,12 +3,11 @@ import { difficulties, difficultyOf, setDifficulty } from '../difficulty.js'
 import {
   accessible,
   initial,
-  level,
+  destination,
   mapOrder,
   maxHP,
   pages,
   pageTotal,
-  power,
   progress,
   regions,
   relics,
@@ -22,8 +21,9 @@ import { refresh } from './hud.js'
 import { travel } from './journey.js'
 import { append, button, close, continuePanel, dialogue, isShown, modal, onContinue, para, paused, row } from './panel.js'
 import { directions } from './quest.js'
-import { practice, riverPractice } from './save.js'
+import { practice, sidePractice } from './save.js'
 import { save, session } from './session.js'
+import { levels } from '../side/levels/index.js'
 
 const { shop } = tuning
 
@@ -113,9 +113,8 @@ export function showBag() {
   const cost = shop.sharpen * p.damage
   modal(
     'Knight’s satchel',
-    row('Level ' + level(p), p.xp + ' XP') +
-      row('Health', p.hp + ' / ' + maxHP(p)) +
-      row('Sword strength', swordDesign(p.damage).name + ' · ' + power(p)) +
+    row('Health', p.hp + ' / ' + maxHP(p)) +
+      row('Sword strength', swordDesign(p.damage).name + ' · ' + p.damage) +
       row('Gold', p.coins) +
       row('Lost pages', pages(p) + ' / ' + pageTotal) +
       row('Sun tonics', p.potions),
@@ -188,16 +187,16 @@ export function menu() {
   const { p } = session
   const { region, sideView } = zones[p.zone]
   modal(
-    riverPractice ? zones[p.zone].name : 'Paperworld',
+    sidePractice ? zones[p.zone].name : 'Paperworld',
     row('Move', sideView ? 'A / D or ← / →' : 'WASD or arrows') +
       (sideView ? row('Jump higher', 'Hold Space') : '') +
       row('Speak or interact', 'E or Enter') +
       row('Swing sword', 'J or click') +
       row('Dodge', 'K') +
-      (riverPractice ? '' : row('Drink tonic', 'H') + row('Map, satchel, journal', 'M, I, Q')) +
+      (sidePractice ? '' : row('Drink tonic', 'H') + row('Map, satchel, journal', 'M, I, Q')) +
       (sideView
-        ? '<p class="hint">Ride the paddles and strike the bell on the far bank. The lantern marks your checkpoint. ' +
-          (riverPractice ? 'Practice leaves your saved adventure unchanged.' : 'Press E at the bell to continue to The Long Bridge.') + '</p>'
+        ? '<p class="hint">' + levels[sideView].hint + ' ' +
+          (sidePractice ? 'Practice leaves your saved adventure unchanged.' : 'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
         : '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>') +
       (region ? '<p class="hint">' + regions[region].hint + '</p>' : ''),
     'menu',
@@ -213,8 +212,8 @@ export function menu() {
     unlock()
     menu()
   })
-  if (practice || riverPractice) {
-    button(riverPractice ? 'Restart crossing' : 'Restart Geode King practice', () => location.reload())
+  if (practice || sidePractice) {
+    button(sidePractice ? 'Restart crossing' : 'Restart Geode King practice', () => location.reload())
     button('Return to saved adventure', () => location.assign(location.pathname))
     return
   }
@@ -239,11 +238,13 @@ const panels = { map: showMap, menu, bag: showBag, journal: showJournal }
 const shortcuts = { KeyM: 'map', KeyI: 'bag', KeyQ: 'journal', Escape: 'menu' }
 
 export function bindMenus() {
-  if (riverPractice) {
-    document.title = 'Paperworld · Mosswater River'
-    for (const id of ['#life', '#level', '[data-panel="map"]', '[data-panel="bag"]']) $(id).hidden = true
+  if (sidePractice) {
+    const { name, sideView } = zones[session.p.zone]
+    document.title = 'Paperworld · ' + name
+    if (levels[sideView].safeFalls) $('#life').hidden = true
+    for (const id of ['[data-panel="map"]', '[data-panel="bag"]']) $(id).hidden = true
     $('#quest').dataset.panel = 'menu'
-    $('#quest').ariaLabel = 'River controls'
+    $('#quest').ariaLabel = 'Controls'
   }
   for (const el of document.querySelectorAll('[data-panel]'))
     el.onclick = () => {
@@ -261,7 +262,7 @@ export function menuKey(code) {
     return true
   }
   if (!name) return false
-  if (riverPractice && name !== 'menu') return true
+  if (sidePractice && name !== 'menu') return true
   panels[name]()
   return true
 }

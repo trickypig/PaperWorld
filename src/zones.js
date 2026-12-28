@@ -12,6 +12,8 @@
 //   diorama            open village square with its own scenery and movement boundaries
 //   gateWidth          half-width of the arch when independent of the road
 //   grandFountain      a full-sized fountain
+//   sideView           a side-scrolling area, by its name in side/levels/index.js. `length` is
+//                      where its bell stands.
 // Quest
 //   title, goal        shown in the journal
 //   target             what opens the gate: three of a 'lamp', 'chime', 'letter' or 'ember',
@@ -100,6 +102,7 @@ export const zones = [
   },
   {
     name: 'The Long Bridge',
+    exit: 19,
     length: 116,
     sky: 'sentinel',
     width: 3.85,
@@ -429,7 +432,7 @@ export const zones = [
   },
   {
     name: 'Mosswater River',
-    sideView: true,
+    sideView: 'river',
     exit: 3,
     length: 46,
     width: 2.45,
@@ -440,6 +443,20 @@ export const zones = [
     target: 'bell',
     enemies: [],
     points: [['bell', 0, 46]],
+  },
+  {
+    name: 'The Sleeping Sentinel',
+    sideView: 'sentinel',
+    exit: 4,
+    length: 75,
+    width: 2.45,
+    straight: true,
+    sky: 'sentinel',
+    title: 'While He Dreams',
+    goal: 'Climb over the guardian and strike the bell',
+    target: 'bell',
+    enemies: [],
+    points: [['bell', 0, 75]],
   },
 ]
 

@@ -2,7 +2,7 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { zones, points, initial, center, foes, destination } from '../src/story.js'
-import { bell as riverBell } from '../src/mill/level.js'
+import { levels } from '../src/side/levels/index.js'
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 4199 } })
 const browser = await chromium.launch({
@@ -51,6 +51,15 @@ try {
     await page.waitForSelector('#loading', { state: 'hidden' })
     assert.equal(await read('h1'), zones[zone].name)
   }
+  for (const [name, title, hearts] of [['river', 'Mosswater River', false], ['sentinel', 'The Sleeping Sentinel', true]]) {
+    await page.goto(server.resolvedUrls.local[0] + '?practice=' + name)
+    await page.waitForSelector('#loading', { state: 'hidden' })
+    assert.equal(await read('h1'), title)
+    assert.equal(await page.locator('#life').isVisible(), hearts)
+    assert.equal(await saved(), null)
+  }
+  assert.deepEqual(errors, [])
+  console.log('Side-scrolling practice passed')
   await page.goto(server.resolvedUrls.local[0])
   await page.waitForSelector('#loading', { state: 'hidden' })
   await walkToBram()
@@ -181,7 +190,7 @@ try {
     assert.ok((await read('#quest')).includes(zones[i].title))
   }
   console.log('Mill, bridge, garden and nave loaded')
-  const river = destination(2)
+  const river = destination(2), riverBell = levels.river.bell
   await load(2, zones[2].length - 2, {
     cleared: Object.fromEntries(foes(2).map(f => [f.id, true])), damage: 3, coins: 13,
   })
@@ -212,6 +221,43 @@ try {
   assert.equal(crossed.coins, 13)
   assert.equal(crossed.damage, 3)
   console.log('Mill exit, river map lock, bell save and bridge entry passed')
+  const guardian = destination(3), climb = levels.sentinel
+  const [hand] = climb.ledges.filter(l => l.checkpoint)
+  await load(3, zones[3].length - 2, {
+    unlocked: 3, flags: Object.fromEntries(points(3).filter(o => o.type === 'chime').map(o => [o.id, true])),
+  })
+  assert.match(await read('#interact'), /Enter The Sleeping Sentinel/)
+  await press('e')
+  assert.equal(await read('h1'), 'The Sleeping Sentinel')
+  assert.ok(await page.locator('#jump').isVisible())
+  assert.equal((await saved()).unlocked, guardian)
+  await press('q')
+  assert.match(await read('#panel'), /snore/)
+  await press('Escape')
+  await load(guardian, hand.x, { unlocked: guardian, check: hand.x, hp: 2 })
+  await page.evaluate(() => sessionStorage.removeItem('seed'))
+  assert.equal(await page.locator('#hearts .lost').count(), 3)
+  await page.keyboard.down('a')
+  await page.waitForFunction(() => document.querySelectorAll('#hearts .lost').length === 4)
+  await page.keyboard.up('a')
+  assert.equal((await saved()).hp, 1)
+  await page.keyboard.down('a')
+  await page.waitForSelector('#overlay')
+  await page.keyboard.up('a')
+  assert.equal(await read('#caption'), 'A crease in the tale')
+  await page.getByRole('button', { name: /Rise at the last checkpoint/ }).click()
+  assert.equal(await read('h1'), 'The Sleeping Sentinel')
+  const risen = await saved()
+  assert.equal(risen.hp, 5)
+  assert.equal(risen.check, hand.x)
+  assert.ok(Math.abs(risen.s - hand.x) < 1)
+  await load(guardian, climb.bell.x, { unlocked: guardian, check: climb.bell.x })
+  await press('j')
+  await page.waitForSelector('#interact:has-text("Enter Sentinel Vale")')
+  await press('e')
+  assert.equal(await read('h1'), 'Sentinel Vale')
+  assert.equal((await saved()).unlocked, 4)
+  console.log('Bridge exit, falls, defeat, lantern return and vale entry passed')
   for (const i of [9, 10, 11]) {
     const z = zones[i],
       fork = points(z.from).find((o) => o.type === 'fork')
@@ -250,7 +296,7 @@ try {
     assert.ok((await saved()).flags[z.relic])
     console.log(z.name, 'signpost, reward and return passed')
   }
-  await load(8, 28.8, { xp: 1650, hearts: 3, hp: 9, damage: 5, flags: { 'Moon clasp': true } })
+  await load(8, 28.8, { hearts: 3, hp: 8, damage: 5, flags: { 'Moon clasp': true } })
   await page.keyboard.down('j')
   await page.waitForSelector('#overlay')
   await page.keyboard.up('j')
@@ -283,7 +329,7 @@ try {
     assert.equal((await saved()).unlocked, 8)
   }
   const king = foes(14).find(f => f.type === 'king')
-  await load(14, king.s - 2, { xp: 2500, hearts: 3, hp: 10, damage: 5, flags, cleared: caveCleared })
+  await load(14, king.s - 2, { hearts: 3, hp: 8, damage: 5, flags, cleared: caveCleared })
   await page.keyboard.down('j')
   await page.waitForSelector('#overlay')
   await page.keyboard.up('j')
@@ -323,7 +369,7 @@ try {
     assert.equal((await saved()).unlocked, 8)
   }
   const roc = foes(17).find(f => f.type === 'roc')
-  await load(17, roc.s - 1.8, { xp: 3000, hp: 10, hearts: 3, damage: 5, flags: { ...skyFlags, 'Gale feather': true }, cleared: skyCleared })
+  await load(17, roc.s - 1.8, { hp: 8, hearts: 3, damage: 5, flags: { ...skyFlags, 'Gale feather': true }, cleared: skyCleared })
   await page.keyboard.down('j')
   await page.waitForSelector('#overlay')
   await page.keyboard.up('j')

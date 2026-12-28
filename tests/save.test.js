@@ -20,3 +20,9 @@ test('older saves gain missing fields, keep their balance and keep their first e
     ...initial(), zone: 9, s: 5, hp: 3, xp: 40, difficulty: 'easy', flags: { '9ember0': true, bell: true },
   })
 })
+
+test('saves from when levels added hearts keep their upgrades and lose only the extra hearts', () => {
+  const save = { ...initial(), xp: 2500, hp: 10, hearts: 3, damage: 5 }
+  assert.deepEqual(restore(structuredClone(save)), { ...save, hp: 8 })
+  assert.equal(restore({ ...save, hp: 6 }).hp, 6)
+})

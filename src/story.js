@@ -51,7 +51,6 @@ export const initial = () => ({
   s: 0,
   hp: tuning.knight.hearts,
   coins: 0,
-  xp: 0,
   potions: tuning.knight.tonics,
   damage: 1,
   hearts: 0,
@@ -62,10 +61,7 @@ export const initial = () => ({
   check: 0,
   difficulty: 'normal',
 })
-export const level = (p) => Math.floor(Math.sqrt(p.xp / tuning.knight.levelXP)) + 1
-export const maxHP = (p) =>
-  tuning.knight.hearts + p.hearts + Math.floor((level(p) - 1) / tuning.knight.levelsPerHeart)
-export const power = (p) => p.damage + Math.floor(level(p) / tuning.knight.levelsPerPower)
+export const maxHP = (p) => tuning.knight.hearts + p.hearts
 export const pageTotal = zones.filter((z) => z.lore).length
 export const pages = (p) => zones.filter((_, i) => p.flags[i + 'page']).length
 export const count = (p, t) => [0, 1, 2].filter((n) => p.flags[p.zone + t + n]).length

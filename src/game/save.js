@@ -3,7 +3,9 @@ import { zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
 const storage = 'paperworld-1'
 const mode = new URLSearchParams(globalThis.location?.search).get('practice')
 export const practice = mode === 'geode-king'
-export const riverPractice = mode === 'river' || mode === 'mill'
+// The side-scrolling area being practiced, if any. `mill` is the river's older link.
+const side = zones.findIndex(z => z.sideView && z.sideView === (mode === 'mill' ? 'river' : mode))
+export const sidePractice = side >= 0
 
 function practiceKnight() {
   const zone = zones.findIndex(z => z.boss === 'king')
@@ -11,7 +13,7 @@ function practiceKnight() {
   // Start just outside pursuit range so the player can get ready.
   const s = enemies.find(f => f.type === 'king').s - 13.5
   const knight = {
-    ...initial(), zone, s, check: s, x: center(zone, s), hearts: 3, xp: 2500, damage: 5,
+    ...initial(), zone, s, check: s, x: center(zone, s), hearts: 3, damage: 5,
     flags: { [bossFlag('heron')]: true }, marks: { [zone]: true },
     cleared: Object.fromEntries(enemies.filter(f => f.type !== 'king').map(f => [f.id, true])),
   }
@@ -42,14 +44,15 @@ export function restore(save) {
     delete save.flags['9ember']
   }
   // Saves from before difficulty levels keep the balance they were played with.
-  return { ...initial(), difficulty: 'easy', ...save }
+  const p = { ...initial(), difficulty: 'easy', ...save }
+  // Saves from when levels added hearts can hold more than the knight now has. Their `xp` is
+  // unused, but kept so that a later kind of progress can convert it.
+  p.hp = Math.min(p.hp, maxHP(p))
+  return p
 }
 
 export function load() {
-  if (riverPractice) {
-    const zone = zones.findIndex(z => z.sideView)
-    return { ...initial(), zone, unlocked: zone }
-  }
+  if (sidePractice) return { ...initial(), zone: side, unlocked: side }
   if (practice) return practiceKnight()
   try {
     return restore(JSON.parse(localStorage.getItem(storage))) ?? initial()
@@ -61,7 +64,7 @@ export function load() {
 
 // Returns false if the browser refuses to store the save. Practice never writes one.
 export function store(p) {
-  if (practice || riverPractice) return true
+  if (practice || sidePractice) return true
   try {
     localStorage.setItem(storage, JSON.stringify(p))
     return true

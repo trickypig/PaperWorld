@@ -4,8 +4,6 @@ import { canOpenGate, gateProgress, constrainAtGate } from '../src/gate.js'
 import {
   zones,
   initial,
-  level,
-  power,
   maxHP,
   progress,
   foes,
@@ -171,15 +169,28 @@ test('bells have distinct solutions on the bridge and on the rise', () => {
     )
   }
 })
-test('upgrades stack with experience and survive save roundtrips', () => {
+test('upgrades add hearts and survive save roundtrips', () => {
   const p = initial()
   assert.equal(maxHP(p), 5)
-  assert.equal(power(p), 1)
-  p.xp = 450
-  p.damage = 3
   p.hearts = 2
   const saved = JSON.parse(JSON.stringify(p))
-  assert.equal(level(saved), 4)
-  assert.equal(maxHP(saved), 8)
-  assert.equal(power(saved), 5)
+  assert.equal(maxHP(saved), 7)
+})
+
+test('The Sleeping Sentinel sits between the bridge and the vale, and older saves keep their place', () => {
+  const guardian = destination(3)
+  assert.equal(zones[guardian].name, 'The Sleeping Sentinel')
+  assert.equal(destination(guardian), 4)
+  const p = { ...initial(), zone: guardian, unlocked: 3 }
+  assert.ok(!accessible(p, guardian))
+  discover(p, guardian)
+  assert.ok(accessible(p, guardian) && !accessible(p, 4))
+  assert.equal(canOpenGate(p), false)
+  p.flags[guardian + 'bell'] = true
+  assert.ok(canOpenGate(p))
+  assert.equal(progress(p)[1], 'Enter Sentinel Vale')
+  const older = { ...initial(), unlocked: 4 }
+  assert.ok(accessible(older, guardian) && accessible(older, 4))
+  discover(older, guardian)
+  assert.equal(older.unlocked, 4)
 })

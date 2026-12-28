@@ -18,7 +18,7 @@ Progress saves in the current browser. Opening the standalone file and playing o
 | Talk, ring a bell, open a chest, or travel | E or Enter |
 | Attack nearby enemies | J or left click, hold to repeat |
 | Dodge | K and a direction |
-| Jump (Mosswater River only) | Space, hold to jump higher |
+| Jump (side-scrolling areas) | Space, hold to jump higher |
 | Drink a sun tonic | H |
 | Map, satchel, quest journal | M, I, Q |
 | Pause, options, help | Esc |
@@ -30,6 +30,16 @@ Touch devices have a joystick, action buttons, and a contextual interaction prom
 After clearing Mosswater Mill, cross Mosswater River to reach The Long Bridge. Move with A/D or the left and right arrows, jump onto the paddles and ride them up. On touchscreens, move with the stick and jump with the up-arrow button. The lantern saves your checkpoint. Strike the bell on the far bank with J or a click, then press E to enter The Long Bridge.
 
 To practice without changing your save, open **dist/MosswaterRiver.html** after building or visit `/?practice=river` on the dev server.
+
+## The Sleeping Sentinel
+
+The Long Bridge leads to the guardian who lies asleep across the valley. Climb over him to reach Sentinel Vale. Controls are the same as at the river, but here a fall costs a heart and returns you to the last lantern.
+
+1. Hop across his stone fingers to the first lantern.
+2. Ride the armor plates on his chest. Jump as a breath lifts them.
+3. Leap from his helm as a snore blows. The pale streaks show when the wind is strong enough to carry you.
+
+To practice, open **dist/SleepingSentinel.html** after building or visit `/?practice=sentinel` on the dev server.
 
 ## Difficulty
 
@@ -80,6 +90,7 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 - `src/game.js` starts the game and runs the main loop. `src/game/` holds the saves, controls, HUD, menus, quest marker, interactions and rewards, and `session.js` there keeps what is being played. `src/battle.js` handles movement and combat. `src/behaviors/` holds how each enemy fights, and its `index.js` explains how to add one. `src/looks/` holds the model, animation and warnings for each enemy, set up the same way.
 - `src/paper.js` builds folded geometry and paper textures. `src/village.js` builds the houses, trees and lanterns. `src/villageLayout.js` defines the walkable village and `src/villageSquare.js` builds its scenery.
 - `src/view.js` draws each frame. `src/world.js` lays out the land from `src/road.js`, `src/arches.js` and the scenery, and `src/backdrop.js` sets up the sky and light.
+- `src/side/` runs the side-scrolling areas. `run.js` holds the movement, platforms, wind, checkpoints and falls, `area.js` connects them to the save, and `view.js` draws them. Each area has a folder in `levels/` with its layout and scenery, and `levels/index.js` explains how to add one.
 - `src/items.js` lists everything that can be placed on the road, with how it looks, moves and hides. The comment there explains how to add one.
 - `src/actors/` holds the people. `knightModel.js` builds the knight, `knight.js` poses them as they run, strike and dodge, and `villagers.js` lists everyone they can meet.
 - `src/clouds.js` builds the floating paths, gaps and windmills.

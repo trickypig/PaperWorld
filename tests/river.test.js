@@ -1,9 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { banks, lanternBank, millRun, wheels } from '../src/mill/level.js'
+import { startRun } from '../src/side/run.js'
+import { banks, river, wheels } from '../src/side/levels/river/level.js'
+
+const lanternBank = banks.find(b => b.checkpoint)
 
 function crossing() {
-  const run = millRun()
+  const run = startRun(river)
   function move(seconds, dir = 0, hold = false) {
     for (let i = 0; i < Math.round(seconds * 120); i++) run.step(1 / 120, dir, hold, false)
   }
@@ -69,7 +72,7 @@ function firstWheel() {
   move(2.3)
   assert.ok(Math.abs(p.x - p.floor.x - offset) < 0.001)
   leap(1.05)
-  assert.ok(p.lit)
+  assert.equal(p.check, lanternBank.x)
   return game
 }
 
@@ -85,14 +88,14 @@ test('missing a jump after the lantern returns the knight there with coins intac
 
 test('resuming at the lantern restores collected coins and only awards new ones', () => {
   const pickups = []
-  const run = millRun(undefined, {
+  const run = startRun(river, {
     check: lanternBank.x,
     taken: id => id < 7,
     collect: id => pickups.push(id),
   })
   assert.equal(run.player.floor, lanternBank)
   assert.equal(run.player.x, lanternBank.x)
-  assert.ok(run.player.lit)
+  assert.equal(run.player.check, lanternBank.x)
   for (let i = 0; i < 44; i++) run.step(1 / 120, 1, false, false)
   assert.equal(run.player.collected, 7)
   assert.deepEqual(pickups, [])

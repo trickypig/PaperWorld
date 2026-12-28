@@ -14,30 +14,30 @@
 //   speed         pursuit speed
 //   keepDistance  where pursuit stops
 //   steady        not staggered or pushed back by the sword
-//   gold, xp      reward for defeating it. Regular enemies add the area's number to xp.
+//   gold          reward for defeating it
 const enemies = {
   fox: {
     health: 3, range: 1.63, damage: 1, windup: 0.631, cooldown: 1.05,
-    speed: 3.15, keepDistance: 1.13, gold: 4, xp: 16,
+    speed: 3.15, keepDistance: 1.13, gold: 4,
   },
   stone: {
     health: 6, range: 2.18, damage: 1, windup: 0.631, cooldown: 1.05,
-    speed: 2.21, keepDistance: 1.13, steady: true, gold: 6, xp: 16,
+    speed: 2.21, keepDistance: 1.13, steady: true, gold: 6,
   },
   moth: {
     health: 2, range: 1.63, attackRange: 8, windup: 0.38, cooldown: 1,
-    speed: 2.21, keepDistance: 4.8, gold: 4, xp: 16,
+    speed: 2.21, keepDistance: 4.8, gold: 4,
     // Moth bolts and spider webs are drawn and collide larger than boss volleys.
     shotSize: 1.4,
   },
   // Bats fly between perches instead of pursuing. `pass` is the time for one crossing.
   bat: {
     health: 1, range: 1.63, attackRange: 6.1, damage: 1, windup: 0.35, cooldown: 1,
-    pass: 1.3, gold: 4, xp: 16,
+    pass: 1.3, gold: 4,
   },
   spider: {
     health: 3, range: 1.63, damage: 1, windup: 0.5, cooldown: 0.75,
-    speed: 3.15, keepDistance: 1.13, gold: 4, xp: 16,
+    speed: 3.15, keepDistance: 1.13, gold: 4,
     // `hold` is how long the web pins the knight. `reload` is the wait before the next web.
     web: {
       minRange: 2.5, maxRange: 8, windup: 0.55, cooldown: 0.35, reload: 2.75,
@@ -48,53 +48,53 @@ const enemies = {
   boar: {
     health: 8, range: 1.63, attackRange: 8, damage: 2, windup: 0.8,
     chargeSpeed: 13, rest: 1.5, knockback: 0.22,
-    speed: 2.21, keepDistance: 1.13, steady: true, gold: 4, xp: 16,
+    speed: 2.21, keepDistance: 1.13, steady: true, gold: 4,
   },
   cap: {
     health: 8, range: 1.63, attackRange: 9, windup: 0.72, cooldown: 1.45,
-    speed: 2.21, keepDistance: 4.8, gold: 4, xp: 16, shotSize: 1.15,
+    speed: 2.21, keepDistance: 4.8, gold: 4, shotSize: 1.15,
   },
   crab: {
     health: 18, range: 2.85, damage: 2, windup: 0.86, cooldown: 1.55, shots: 4,
-    speed: 2.21, keepDistance: 1.13, steady: true, gold: 4, xp: 16,
+    speed: 2.21, keepDistance: 1.13, steady: true, gold: 4,
   },
   swift: {
     health: 6, range: 1.63, attackRange: 8, damage: 1, windup: 0.8,
     chargeSpeed: 13, rest: 1.5,
-    speed: 2.21, keepDistance: 1.13, steady: true, gold: 4, xp: 16,
+    speed: 2.21, keepDistance: 1.13, steady: true, gold: 4,
   },
   jelly: {
     health: 9, range: 1.65, attackRange: 8, damage: 1, windup: 1.05, cooldown: 1.55,
-    speed: 2.21, keepDistance: 1.13, gold: 4, xp: 16,
+    speed: 2.21, keepDistance: 1.13, gold: 4,
   },
   // A gust pushes the knight for `knockback` seconds. `flightSpeed` is used to line it up.
   ram: {
     health: 15, range: 5.5, damage: 0, windup: 0.75, cooldown: 1.4, knockback: 0.31,
-    speed: 2.21, flightSpeed: 4.6, keepDistance: 1.13, steady: true, gold: 4, xp: 16,
+    speed: 2.21, flightSpeed: 4.6, keepDistance: 1.13, steady: true, gold: 4,
   },
 
   // Bosses. The enraged counts apply below hazards.enrageAt of full health.
   stag: {
     health: 35, range: 3.42, damage: 2, windup: 0.91, cooldown: 0.86,
     shots: 5, enragedShots: 5,
-    speed: 2.8, keepDistance: 1.96, gold: 26, xp: 95,
+    speed: 2.8, keepDistance: 1.96, gold: 26,
   },
   heron: {
     health: 84, range: 3.42, damage: 2, windup: 0.91, cooldown: 0.86,
     shots: 8, enragedShots: 12,
-    speed: 2.8, keepDistance: 1.96, gold: 26, xp: 95,
+    speed: 2.8, keepDistance: 1.96, gold: 26,
   },
   king: {
     health: 112, range: 4.1, damage: 2, windup: 0.86,
     // Rocks land `fallTime` after the warning. The next slam can start `cooldown` after that.
     rockfall: { fallTime: 1.35, radius: 1.52, rocks: 5, enragedRocks: 8, cooldown: 0.9 },
-    speed: 2.8, keepDistance: 1.96, gold: 26, xp: 95,
+    speed: 2.8, keepDistance: 1.96, gold: 26,
   },
   roc: {
     health: 132, range: 6, damage: 1, windup: 0.88, cooldown: 1.4, knockback: 0.31,
     // Feathers follow each gust. The counts are for each side of the center feather.
     volley: { attackRange: 10, windup: 0.72, cooldown: 0.95, feathers: 2, enragedFeathers: 4 },
-    speed: 2.8, flightSpeed: 4.6, keepDistance: 1.96, gold: 26, xp: 95,
+    speed: 2.8, flightSpeed: 4.6, keepDistance: 1.96, gold: 26,
   },
 }
 
@@ -132,10 +132,6 @@ export const tuning = {
     dodgeSafe: 0.45,
     hurtSafe: 1.06,
     fallSafe: 1.6,
-    // Reaching level n takes levelXP * (n - 1) squared.
-    levelXP: 50,
-    levelsPerHeart: 3,
-    levelsPerPower: 2,
   },
 
   // The relic descriptions in story.js describe these in words.
@@ -148,15 +144,10 @@ export const tuning = {
 
   rewards: {
     coin: 1,
-    chest: { gold: 14, xp: 10 },
-    page: { xp: 15 },
-    // Lanterns, letters and embers.
-    questItem: { xp: 12 },
-    relic: { xp: 65 },
+    chest: { gold: 14 },
     // Bram names this amount of gold in his greeting in game.js.
-    meetBram: { gold: 8, xp: 10 },
+    meetBram: { gold: 8 },
     returnCrown: { gold: 50 },
-    allPages: { xp: 80 },
   },
 
   shop: {
