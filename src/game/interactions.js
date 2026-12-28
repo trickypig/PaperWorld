@@ -1,7 +1,7 @@
 import { fx } from '../audio.js'
 import { dist } from '../battle.js'
 import { canOpenGate } from '../gate.js'
-import { bellOrder, count, destination, lore, maxHP, pages, progress, zones } from '../story.js'
+import { beaten, bellOrder, count, destination, maxHP, pages, pageTotal, progress, zones } from '../story.js'
 import { tuning } from '../tuning.js'
 import { refresh } from './hud.js'
 import { travel } from './journey.js'
@@ -16,7 +16,7 @@ const { rewards, shop } = tuning
 function bram() {
   const { p } = session,
     f = p.flags
-  if (f['8heron'] && !p.finished) {
+  if (beaten(p, 'heron') && !p.finished) {
     p.finished = true
     p.coins += rewards.returnCrown.gold
     fx('level')
@@ -54,7 +54,7 @@ function bram() {
 function pip() {
   const { p } = session,
     f = p.flags
-  if (pages(p) === 9 && !f.pip) {
+  if (pages(p) === pageTotal && !f.pip) {
     f.pip = true
     p.damage++
     gain(rewards.allPages.xp)
@@ -99,7 +99,7 @@ function page(o) {
     f = p.flags
   f[o.id] = true
   gain(rewards.page.xp)
-  dialogue('Lost page ' + (i + 1) + ' of 9', lore[i])
+  dialogue('Lost page ' + (i + 1) + ' of ' + pageTotal, zones[i].lore)
 }
 
 function bell() {
@@ -142,9 +142,9 @@ function collect(o) {
       ? 'The way ahead is open'
       : t === 'letter'
         ? 'A lost letter recovered'
-        : i === 9
+        : t === 'ember'
           ? 'An ember rescued'
-          : i === 6
+          : zones[i].inkLamps
             ? 'An ink lantern fades'
             : 'A lantern lit',
   )
@@ -161,7 +161,7 @@ function chime(o) {
     toast(count(p, t) === 3 ? 'The bells awaken the path' : 'The valley echoes  ·  ' + count(p, t) + ' / 3')
   } else {
     for (let j = 0; j < 3; j++) delete f[i + t + j]
-    toast('Try again  ·  Begin with the ' + (i === 10 ? 'smallest' : 'largest') + ' bell')
+    toast('Try again  ·  Begin with the ' + (zones[i].highBellFirst ? 'smallest' : 'largest') + ' bell')
   }
 }
 

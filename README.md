@@ -64,7 +64,9 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 
 ## Project guide
 
-- `src/story.js` defines the nine main areas, three side routes, three caves, three Cloud Isles, enemies, collectibles and progression.
+- `src/zones.js` describes every area as plain data: its road, items, enemies, goal, route and look. The comment at the top explains each field. To add an area, add an entry at the end and point an `exit`, `from` or fork at it. Never reorder the list, because save keys use each area's position.
+- `src/story.js` turns that data into the rules of the journey, such as which areas are open, what the journal asks for, and where items and enemies stand.
+- `src/skies.js` holds the color, light and fog theme for each backdrop. `src/decor.js` builds what stands beside the road.
 - `src/tuning.js` holds the balance numbers: enemy stats and attack timings, knight stats, relic effects, rewards and shop prices. `src/difficulty.js` defines how Normal and Hard change them.
 - `src/game.js` starts the game and runs the main loop. `src/game/` holds the saves, controls, HUD, menus, quest marker, interactions and rewards, and `session.js` there keeps what is being played. `src/battle.js` handles movement and combat. `src/behaviors/` holds how each enemy fights, and its `index.js` explains how to add one. `src/looks/` holds the model, animation and warnings for each enemy, set up the same way.
 - `src/paper.js` builds folded geometry and paper textures. `src/actors.js`, `src/village.js`, `src/world.js` and `src/view.js` construct and animate the Three.js scenes.

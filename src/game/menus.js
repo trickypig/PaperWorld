@@ -2,16 +2,16 @@ import { fx, unlock, sound } from '../audio.js'
 import { difficulties, difficultyOf, setDifficulty } from '../difficulty.js'
 import {
   accessible,
-  caveEntrance,
-  cloudEntrance,
   initial,
   level,
-  lore,
   maxHP,
   pages,
+  pageTotal,
   power,
   progress,
+  regions,
   relics,
+  secrets,
   zones,
 } from '../story.js'
 import { swordDesign } from '../sword.js'
@@ -39,15 +39,14 @@ function showMap() {
   box.className = 'places'
   $('#panel').append(box)
   zones.forEach((z, i) => {
-    if (i === caveEntrance || i === cloudEntrance) {
+    if (z.stage === 1) {
+      const { name, locked } = regions[z.region]
       const heading = document.createElement('h3')
-      heading.textContent = i === cloudEntrance
-        ? accessible(p, i) ? 'Cloud Isles' : 'Cloud Isles · Defeat the Geode King to enter'
-        : p.flags['8heron'] ? 'Crystal Caves' : 'Crystal Caves · Defeat the Heron to enter'
+      heading.textContent = accessible(p, i) ? name : name + ' · ' + locked
       box.append(heading)
     }
     button(
-      (i === p.zone ? '◆ ' : z.from !== undefined ? '✦ ' : (z.cave ?? z.cloud ?? i + 1) + '. ') + z.name,
+      (i === p.zone ? '◆ ' : z.from !== undefined ? '✦ ' : (z.stage ?? i + 1) + '. ') + z.name,
       () => travel(i),
       box,
       !accessible(p, i),
@@ -70,18 +69,18 @@ export function showJournal() {
       para(goal) +
       para(directions()) +
       '<h3>The lost pages</h3>' +
-      para('Recover a page from each region for Pip. ' + pages(p) + ' of 9 found.'),
+      para('Recover a page from each region for Pip. ' + pages(p) + ' of ' + pageTotal + ' found.'),
     'journal',
   )
   append(
     '<h3>Hidden relics</h3>' +
-      para('Explore blue signposts to earn permanent gifts. ' + relics(p).length + ' of 3 found.'),
+      para('Explore blue signposts to earn permanent gifts. ' + relics(p).length + ' of ' + secrets.length + ' found.'),
   )
   for (const z of relics(p))
     append(para('<b>' + z.relic + '</b> · ' + z.effect))
-  lore.forEach((text, i) => {
-    if (p.flags[i + 'page'])
-      button(zones[i].name, () => dialogue(zones[i].name, text, 'Back to journal', showJournal))
+  zones.forEach(({ name, lore }, i) => {
+    if (lore && p.flags[i + 'page'])
+      button(name, () => dialogue(name, lore, 'Back to journal', showJournal))
   })
   button('World map', showMap)
   button('Close', close)
@@ -116,7 +115,7 @@ export function showBag() {
       row('Health', p.hp + ' / ' + maxHP(p)) +
       row('Sword strength', swordDesign(p.damage).name + ' · ' + power(p)) +
       row('Gold', p.coins) +
-      row('Lost pages', pages(p) + ' / 9') +
+      row('Lost pages', pages(p) + ' / ' + pageTotal) +
       row('Sun tonics', p.potions),
     'bag',
   )
@@ -185,6 +184,7 @@ export function chooseDifficulty(title, text, done) {
 
 export function menu() {
   const { p } = session
+  const { region } = zones[p.zone]
   modal(
     'Paperworld',
     row('Move', 'WASD or arrows') +
@@ -194,8 +194,7 @@ export function menu() {
       row('Drink tonic', 'H') +
       row('Map, satchel, journal', 'M, I, Q') +
       '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>' +
-      (zones[p.zone].cave ? '<p class="hint">Sidestep when a Cinder Cap swells. Roll as a Quartz Crab drops its claws, then strike between the shards. When the Geode King shakes the cave, get clear of the red circles before the stalactites land.</p>' : '') +
-      (zones[p.zone].cloud ? '<p class="hint">Walk around gaps. A fall costs one heart, even while rolling. Sidestep the Gale Ram’s gust and the Razor Swift’s dive. Leave the red circle before a Storm Jelly strikes. The Tempest Roc alternates gusts and volleys of feathers.</p>' : ''),
+      (region ? '<p class="hint">' + regions[region].hint + '</p>' : ''),
     'menu',
   )
   button('Resume', close)

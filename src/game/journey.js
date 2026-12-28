@@ -1,7 +1,7 @@
 import { fx } from '../audio.js'
 import { startBattle } from '../battle.js'
 import { setDifficulty } from '../difficulty.js'
-import { center, maxHP, zones } from '../story.js'
+import { center, maxHP, onMainRoad, zones } from '../story.js'
 import { tuning } from '../tuning.js'
 import { makeView } from '../view.js'
 import { clearControls } from './controls.js'
@@ -34,8 +34,8 @@ export function travel(i, s = 0) {
   p.zone = i
   p.s = s
   p.x = center(i, s)
-  if (zones[i].from !== undefined || zones[i].cave || zones[i].cloud) p.marks[i] = true
-  else p.unlocked = Math.max(p.unlocked, i)
+  if (onMainRoad(i)) p.unlocked = Math.max(p.unlocked, i)
+  else p.marks[i] = true
   p.check = s
   p.hp = maxHP(p)
   if (s === 0) p.potions = Math.max(tuning.shop.entranceTonics, p.potions)

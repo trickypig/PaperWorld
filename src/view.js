@@ -2,6 +2,7 @@ import * as T from 'three'
 import { Cut, group, TAU, random, dispose, cream } from './paper.js'
 import { zones, points, foes, center, aboveHole } from './story.js'
 import { prop, sky, scenery } from './world.js'
+import { skies } from './skies.js'
 import { knight } from './actors.js'
 import { makeEnemy } from './looks/index.js'
 import { faceKnight, swoosh } from './looks/shared.js'
@@ -42,8 +43,9 @@ window.addEventListener('resize', size)
 function fallingLeaves(parent, sky) {
   const r = random(54),
     m = new Cut()
-  if (sky === 'cave') m.blade([0, -0.048, 0], [0, 0.048, 0], 0.035, '#89fff5')
-  else m.blade([0, -0.091, 0], [0, 0.174, 0], 0.069, sky === 'clouds' ? '#fffbe1' : sky === 'chapel' ? '#ffbe54' : '#f33726')
+  const { leaf, dust } = skies[sky]
+  if (dust) m.blade([0, -0.048, 0], [0, 0.048, 0], 0.035, dust)
+  else m.blade([0, -0.091, 0], [0, 0.174, 0], 0.069, leaf)
   const first = m.mesh(parent, 0, 0, 0, undefined, false)
   const leaves = []
   for (let j = 0; j < 64; j++) {
@@ -114,7 +116,7 @@ export function makeView(p) {
     pin = marker()
   for (let j = 0; j < z.length / 9; j++) {
     const s = 10 + j * 9
-    if ((!i && s < 23) || s >= z.length - 3) continue
+    if (s < (z.coinsFrom ?? 0) || s >= z.length - 3) continue
     for (let q = 0; q < 3; q++) {
       const x = center(i, s + q) + Math.sin(j * 2.15 + q * 0.22) * 2.7
       if (aboveHole(z, x, s + q, 0.8)) continue
@@ -183,7 +185,7 @@ export function makeView(p) {
     camX += (p.x * 0.61 + center(i, p.s) * 0.39 - camX) * follow
     camS += (p.s - camS) * follow
     const narrow = camera.aspect < 1
-    const lift = z.cloud ? Math.max(0.31 * T.MathUtils.smoothstep(camS, 1, 8), player.combat) : player.combat
+    const lift = z.holes ? Math.max(0.31 * T.MathUtils.smoothstep(camS, 1, 8), player.combat) : player.combat
     camera.position.set(
       camX,
       2.64 + lift * 4.76,
@@ -197,8 +199,7 @@ export function makeView(p) {
       camera.rotation.x += 0.12 * player.combat * framing
     }
     // The elevated combat camera rises into the maple canopy on woodland trails.
-    const wooded = z.kind === 'wood' || z.kind === 'hollow'
-    const near = wooded ? 0.055 + 5.25 * player.combat : 0.055
+    const near = z.canopy ? 0.055 + 5.25 * player.combat : 0.055
     if (camera.near !== near) {
       camera.near = near
       camera.updateProjectionMatrix()
@@ -264,7 +265,7 @@ export function makeView(p) {
       if (o.type === 'pip' || o.type === 'bram') model.rotation.z = Math.sin(t * 2 + o.s) * 0.025
       if (o.type === 'chime') model.scale.y = p.flags[o.id] ? 0.51 : 1
       if (o.type === 'lamp') {
-        const lit = i === 6 ? !p.flags[o.id] : !!p.flags[o.id]
+        const lit = !!p.flags[o.id] !== !!z.inkLamps
         const height = o.animateLamp(lit, t, reduce)
         if (o === target) project(pin, o.x, height + 0.44, o.s)
         continue
@@ -285,7 +286,7 @@ export function makeView(p) {
       f.bar.hidden = true
       if (!active) continue
       f.root.position.set(f.x, 0, -f.s)
-      if (z.cloud) f.shadePatch.visible = !aboveHole(z, f.x, f.s)
+      if (z.holes) f.shadePatch.visible = !aboveHole(z, f.x, f.s)
       f.root.rotation.y = (look.face ?? faceKnight)(f, p)
       f.walk(f, dt, t, reduce)
       if (ring) {

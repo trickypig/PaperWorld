@@ -1,6 +1,6 @@
 import { dist } from '../battle.js'
 import { canOpenGate } from '../gate.js'
-import { bellOrder, count, destination, progress, zones } from '../story.js'
+import { beaten, bellOrder, count, destination, progress, zones } from '../story.js'
 import { session } from './session.js'
 
 // Point the quest marker at the closest thing that moves the current goal along.
@@ -30,7 +30,7 @@ export function findNear() {
     pip: 'Talk to Pip',
     bell: 'Ring bell',
     well: 'Rest at fountain',
-    lamp: i === 6 ? 'Silence lantern' : 'Light lantern',
+    lamp: zones[i].inkLamps ? 'Silence lantern' : 'Light lantern',
     page: 'Read lost page',
     chest: 'Open chest',
     chime: 'Ring bell',
@@ -56,7 +56,7 @@ export function findNear() {
 // The way to the target, in words.
 export function directions() {
   const { p, target } = session
-  if (!target) return p.flags['8heron'] && !p.finished ? 'Travel home using the map.' : ''
+  if (!target) return beaten(p, 'heron') && !p.finished ? 'Travel home using the map.' : ''
   const delta = target.s - p.s
   return Math.abs(delta) < 2.5
     ? Math.abs(target.x - p.x) < 2

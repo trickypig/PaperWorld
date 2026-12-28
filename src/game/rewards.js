@@ -1,5 +1,5 @@
 import { fx } from '../audio.js'
-import { caveEntrance, cloudEntrance, level, maxHP } from '../story.js'
+import { entrance, level, maxHP } from '../story.js'
 import { tuning } from '../tuning.js'
 import { travel } from './journey.js'
 import { button, dialogue, modal, onContinue, para } from './panel.js'
@@ -33,7 +33,7 @@ const victories = {
       'Travel to Badger Village',
       () => travel(0),
     )
-    button('Explore the Crystal Caves', () => travel(caveEntrance))
+    button('Explore the Crystal Caves', () => travel(entrance('caves')))
   },
   king(gold) {
     if (practice) {
@@ -42,7 +42,7 @@ const victories = {
       return
     }
     dialogue('Crystal Caves complete', 'The Geode King shatters into a shower of quartz. You earned ' + gold + ' gold. The arch ahead leads to the Cloud Isles. Walk around the gaps and sidestep the Gale Ram’s gusts.')
-    button('Continue to Cloudbell Walk', () => travel(cloudEntrance))
+    button('Continue to Cloudbell Walk', () => travel(entrance('clouds')))
   },
   roc(gold) {
     dialogue('Cloud Isles complete', 'The wind drops. A single golden feather drifts down through the clouds. You earned ' + gold + ' gold. The arch ahead leads home to Badger Village.')

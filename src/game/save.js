@@ -1,4 +1,4 @@
-import { zones, foes, center, initial, maxHP } from '../story.js'
+import { zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
 
 const storage = 'paperworld-1'
 export const practice = new URLSearchParams(globalThis.location?.search).get('practice') === 'geode-king'
@@ -10,7 +10,7 @@ function practiceKnight() {
   const s = enemies.find(f => f.type === 'king').s - 13.5
   const knight = {
     ...initial(), zone, s, check: s, x: center(zone, s), hearts: 3, xp: 2500, damage: 5,
-    flags: { '8heron': true }, marks: { [zone]: true },
+    flags: { [bossFlag('heron')]: true }, marks: { [zone]: true },
     cleared: Object.fromEntries(enemies.filter(f => f.type !== 'king').map(f => [f.id, true])),
   }
   knight.hp = maxHP(knight)

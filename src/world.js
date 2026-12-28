@@ -1,14 +1,13 @@
 import * as T from 'three'
 import { Cut, group, cream, gold, red, ink, shade, random, choose, TAU, shadow, glow } from './paper.js'
-import { lantern, questLantern, banner, bunting, house, tree, millwheel, maple } from './village.js'
+import { lantern, questLantern, banner, maple } from './village.js'
 import { zones, center, foes, roostHeight } from './story.js'
 import { badger } from './actors.js'
 import { caveEdge } from './cavern.js'
 import { cloudscape } from './clouds.js'
+import { decor } from './decor.js'
+import { skies } from './skies.js'
 
-const warm = ['#ad7b70', '#aa7972', '#c08c77', '#ce9577', '#cd9380', '#b58171', '#986e6e', '#e1a483']
-const moss = ['#989783', '#b1a588', '#96917e', '#c2b092', '#ba9b79']
-const cold = ['#5c647b', '#6a7385', '#554e6c', '#808499', '#73697e']
 function pathTile(m, x, z, w, d, h, c, r) {
   const a = w * 0.488,
     b = d * 0.484,
@@ -50,9 +49,8 @@ function arch(parent, x, z, w, h, c, bannered) {
 }
 
 function questGate(parent, w, sky) {
-  const night = sky === 'chapel' || sky === 'cave'
-  arch(parent, 0, 0, w, 2.7, sky === 'clouds' ? '#cadce6' : night ? '#52536e' : '#ab8062', true)
-  const paint = sky === 'clouds' ? '#14628b' : sky === 'cave' ? '#15717c' : night ? '#39417c' : sky === 'sentinel' ? '#24615c' : '#9e3037'
+  const { arch: stone, door: paint } = skies[sky]
+  arch(parent, 0, 0, w, 2.7, stone, true)
   const trim = '#4d2633',
     bronze = '#c37635'
   const door = new Cut(),
@@ -115,8 +113,7 @@ function questGate(parent, w, sky) {
   }
 }
 
-function roadside(m, x, z, r, kind) {
-  const cool = kind === 'chapel'
+function roadside(m, x, z, r, { grass, maple: color }) {
   for (let j = 0; j < 8; j++) {
     const dx = x + r() - 0.5,
       dz = z + r() - 0.5
@@ -124,39 +121,23 @@ function roadside(m, x, z, r, kind) {
       [dx, 0, dz],
       [dx + r() - 0.5, 0.117 + r() * 0.593, dz],
       0.068 + r() * 0.064,
-      choose(
-        r,
-        cool ? ['#43807c', '#192f49', '#28556e'] : ['#c75725', '#fad261', '#b39a38', '#9b4333', '#e78628'],
-      ),
+      choose(r, grass),
     )
   }
-  if (r() < 0.56) maple(m, x, 0.115, z, 0.392 + r() * 0.23, cool ? '#a11c36' : '#d81724', r() - 0.5)
+  if (r() < 0.56) maple(m, x, 0.115, z, 0.392 + r() * 0.23, color, r() - 0.5)
 }
 function makeRoad(parent, i, start, end, r, roosts) {
   const z = zones[i],
     w = z.width,
-    night = z.sky === 'chapel',
-    field = z.sky === 'sentinel',
-    town = i === 0 || i === 2
+    theme = skies[z.sky],
+    has = (feature) => z.road?.includes(feature),
+    { stone } = theme
   const ground = new Cut(),
     details = new Cut()
-  const colors = z.cave
-    ? z.kind === 'geode'
-      ? ['#67517d', '#7b5d85', '#54446b', '#70557e']
-      : ['#485975', '#526085', '#596889', '#46667a', '#635f87']
-    : i === 9
-      ? ['#763833', '#843d3d', '#9c5240', '#934131']
-      : i === 11
-        ? ['#424869', '#574c77', '#824c72', '#52547a']
-        : night
-          ? cold
-          : field
-            ? moss
-            : warm
-  const stone = night ? '#4d5269' : field ? '#807868' : '#955c52'
+  const paving = z.paving ?? theme.paving
   for (let j = start; j < end; j++) {
     const x = center(i, j)
-    ground.box(x, -0.222, -j, w * 2 + 0.38, 0.44, 1.09, night || z.cave ? '#292b43' : field ? '#786954' : '#754747')
+    ground.box(x, -0.222, -j, w * 2 + 0.38, 0.44, 1.09, theme.base)
     for (let row = 0; row < 2; row++) {
       for (let a = -w - r() * 0.62; a < w; ) {
         const size = 0.559 + r() * 0.67
@@ -167,7 +148,7 @@ function makeRoad(parent, i, start, end, r, roosts) {
           size,
           0.5,
           0.017 + r() * 0.019,
-          choose(r, colors),
+          choose(r, paving),
           r,
         )
         a += size
@@ -175,8 +156,8 @@ function makeRoad(parent, i, start, end, r, roosts) {
     }
     for (const sign of [-1, 1]) {
       const xx = x + sign * w
-      if (z.cave) caveEdge(details, z.kind, xx, -j, sign, r, center(i, j + 1) + sign * w, roosts.has(j))
-      else if (!night || i === 7)
+      if (z.edge) caveEdge(details, z.edge, xx, -j, sign, r, center(i, j + 1) + sign * w, roosts.has(j))
+      else if (has('curb'))
         details.box(
           xx,
           0.069,
@@ -189,7 +170,7 @@ function makeRoad(parent, i, start, end, r, roosts) {
           0,
           -Math.atan(center(i, j + 1) - x),
         )
-      if (town || z.kind === 'bridge' || z.kind === 'cloister') {
+      if (has('walls')) {
         if (j % 4 === 0) {
           details.box(xx, 0.459, -j, 0.559, 0.989, 0.541, stone)
           details.box(xx, 0.979, -j, 0.64, 0.137, 0.641, shade(stone, 1.36))
@@ -197,7 +178,7 @@ function makeRoad(parent, i, start, end, r, roosts) {
         details.box(xx, 0.348, -j, 0.4, 0.539, 1.066, shade(stone, 0.9 + r() * 0.35))
         details.box(xx, 0.645, -j, 0.476, 0.122, 1.056, shade(stone, 1.26))
       }
-      if (!z.cave && r() < 0.86) roadside(details, xx - sign * 0.32, -j, r, z.sky)
+      if (!z.edge && r() < 0.86) roadside(details, xx - sign * 0.32, -j, r, theme)
       for (let q = 0; q < 5; q++) {
         const u = x + sign * (w - 0.178 - r() ** 2 * (w - 0.55)),
           v = -j + r() - 0.5
@@ -207,12 +188,12 @@ function makeRoad(parent, i, start, end, r, roosts) {
           [u, 0.049, v],
           [u + Math.sin(a) * s, 0.061, v + Math.cos(a) * s],
           s * 0.27,
-          choose(r, z.cave ? ['#66acab', '#9986df', '#91eada', '#384059'] : [red, '#dc3424', '#a22529', '#f38824', gold]),
+          choose(r, theme.scraps),
           [0, 0, 0],
           [0, 1, 0],
         )
       }
-      if ((field && i !== 3 && i !== 10) || z.kind === 'wood' || i === 9) {
+      if (has('banks')) {
         details.rings(
           xx + sign * 3.4,
           0,
@@ -223,16 +204,16 @@ function makeRoad(parent, i, start, end, r, roosts) {
             [r() * 1.86 + 0.42, 1.806, 0.82, sign * 1.37],
           ],
           6,
-          field ? '#c49336' : '#8b4229',
+          theme.bank,
         )
       }
       if (j % 8 === 0) {
-        if (town || i === 1 || i === 3 || i === 9 || night)
-          lantern(parent, xx - sign * 0.48, 0.25 + (town ? 2.024 : 1.73), -j, town ? 0.86 : 0.736, true)
-        if (night) {
+        if (has('tallLanterns')) lantern(parent, xx - sign * 0.48, 2.274, -j, 0.86, true)
+        if (has('lanterns')) lantern(parent, xx - sign * 0.48, 1.98, -j, 0.736, true)
+        if (has('columns')) {
           details.tube(xx + sign * 0.61, 0, -j, 0.553, 6.7, '#303553', 8, 0.42)
           details.tube(xx + sign * 0.61, 0, -j, 0.835, 0.86, stone, 8)
-          if (i === 7 || j % 16 === 0) banner(details, xx + sign * 0.61, 5.73, -j + 0.667, 1.28)
+          if (has('manyBanners') || j % 16 === 0) banner(details, xx + sign * 0.61, 5.73, -j + 0.667, 1.28)
         }
       }
     }
@@ -261,12 +242,13 @@ function batRoost(parent, i, bat) {
 }
 
 export function scenery(parent, i) {
-  if (zones[i].cloud) return cloudscape(parent, zones[i])
-  const z = zones[i],
+  const z = zones[i]
+  if (z.sky === 'clouds') return cloudscape(parent, z)
+  const theme = skies[z.sky],
     r = random(1104 + i * 76),
     bats = foes(i).filter((f) => f.type === 'bat'),
     roosts = new Set(bats.map((f) => f.s)),
-    animated = [],
+    turn = [],
     chunks = []
   for (let start = -10; start <= z.length + 5; start += 10) {
     const chunk = group(parent)
@@ -276,60 +258,14 @@ export function scenery(parent, i) {
       const s = start + 4,
         base = center(i, s),
         x = base + side * z.width
-      if (i === 0 || i === 2) {
-        if (i === 0 || s % 20 !== 4) {
-          const front = s === 4
-          house(chunk, x + side * (front ? 1.61 : 2.1 + r() * 2), -s, r, side === -1 && s % 20 === 4)
-          if ((i === 2 || s === 14) && side === 1) animated.push(millwheel(chunk, x + side * 1.46, -s + 1.22))
-        }
-        tree(chunk, x + side * (s === 4 ? 2.2 : 3.24), -s + 4.71, r, (s === 4 ? 1.12 : 0.84) + r() * 0.38)
-        if (side < 0 && s % 30 === 4) bunting(chunk, base, -s - 3.54)
-        if (s > 9) house(chunk, x + side * 8.2, -s - 2.27, r)
-      } else if (i === 9) {
-        for (let j = 0; j < 3; j++) tree(chunk, x + side * (2 + r() * 3), -s + r() * 7, r, 1.6 + r() * 0.4)
-        lantern(chunk, x - side * 0.61, 1.04, -s, 0.87, true)
-      } else if (i === 10) {
-        const flags = new Cut()
-        flags.tube(x, 0, -s, 0.049, 3.99, ink)
-        banner(flags, x, 4, -s, 1.26)
-        flags.mesh(chunk)
-      } else if (i === 11) {
-        const books = new Cut()
-        for (let j = 0; j < 5; j++) {
-          books.box(x + side, j * 0.641 + 0.08, -s, 0.762, 0.155, 7, '#382039')
-          for (let k = 0; k < 32; k++)
-            books.box(
-              x + side * 0.97,
-              j * 0.641 + 0.383,
-              -s - 3.24 + k * 0.207,
-              0.637,
-              0.348 + r() * 0.19,
-              0.191,
-              choose(r, ['#d62931', '#97513c', '#288b89', '#773358', '#946429', '#3872a5']),
-            )
-        }
-        books.mesh(chunk)
-      } else if (i < 6) {
-        if (i === 3 && s % 20 === 4) continue
-        for (let j = 0; j < 4; j++) {
-          const u = x + side * ((i === 3 ? 6 : 1.37) + r() * 5)
-          tree(
-            chunk,
-            u,
-            -s + r() * 8 - 4,
-            r,
-            (i === 3 ? 0.39 : 0.72) + r() * (i === 3 ? 0.42 : 1.021),
-            i !== 1 && (i !== 5 || j % 2 === 1),
-          )
-        }
-      }
+      decor[z.decor]?.({ chunk, base, x, s, side, r, turn })
     }
-    if (((i === 7 || i === 5) && start % 30 === 0) || (i === 3 && start % 60 === 0))
-      arch(chunk, center(i, start), -start, z.width + 0.27, 3.4, i === 7 ? '#464864' : '#a99067', i !== 3)
+    const { every, color, banners } = z.arches ?? {}
+    if (every && start % every === 0) arch(chunk, center(i, start), -start, z.width + 0.27, 3.4, color, banners)
   }
-  if (!z.cave) for (const bat of bats) batRoost(parent, i, bat)
+  if (!z.edge) for (const bat of bats) batRoost(parent, i, bat)
   const water = new Cut()
-  water.box(0, -0.61, -z.length * 0.5, 100, 0.17, z.length + 62, z.cave ? '#124467' : z.sky === 'chapel' ? '#195077' : '#38788b')
+  water.box(0, -0.61, -z.length * 0.5, 100, 0.17, z.length + 62, theme.water)
   for (let k = 0; k < 600; k++)
     water.box(
       r() * 50 - 25,
@@ -343,7 +279,7 @@ export function scenery(parent, i) {
   water.mesh(parent, 0, 0, 0, undefined, false)
   return (s, dt) => {
     for (const { chunk, start } of chunks) chunk.visible = start < s + 35 && start > s - 21
-    for (const m of animated) m.rotation.z += dt * 0.268
+    for (const m of turn) m.rotation.z += dt * 0.268
   }
 }
 function fountain(root) {
@@ -396,7 +332,7 @@ export function prop(parent, o, i) {
     }
   } else if (t === 'well') {
     fountain(g)
-    g.scale.setScalar(i ? 0.61 : 1)
+    g.scale.setScalar(zones[i].grandFountain ? 1 : 0.61)
     shadow(g, 0, 0, 4)
   } else if (t === 'chest') {
     b.box(0, 0.367, 0, 1.13, 0.653, 0.78, '#783720')
@@ -468,22 +404,19 @@ export function prop(parent, o, i) {
 
 export function sky(scene, index) {
   const z = zones[index],
-    night = z.sky === 'chapel' || z.sky === 'cave',
-    field = z.sky === 'sentinel'
-  const fog =
-    z.cloud ? 0xc0d6ed : z.cave ? 0x43497a : index === 9 ? 0x8b253e : index === 11 ? 0x54487b : night ? 0x315979 : field ? 0x99aba2 : 0xb96972
-  scene.fog = new T.Fog(fog, night ? 9 : 11, night ? 39 : 45)
+    theme = skies[z.sky]
+  scene.fog = new T.Fog(z.fog ?? theme.fog, theme.near, theme.far)
   const texture = new T.TextureLoader().load(window.paperworldArt?.[z.sky] || './' + z.sky + '.png')
   texture.colorSpace = T.SRGBColorSpace
   scene.background = texture
-  const sun = new T.DirectionalLight(night ? 0xffedcc : 0xffdfad, z.cloud ? 1.55 : night ? 1.88 : 2.46)
-  const fill = new T.DirectionalLight(z.cloud ? 0xe2f6ff : z.cave ? 0xacfafa : 0xffe5cf, 1.08)
+  const sun = new T.DirectionalLight(theme.sun, theme.power)
+  const fill = new T.DirectionalLight(theme.fill, 1.08)
   fill.position.set(4, 6, 5)
   scene.add(
     sun,
     sun.target,
     fill,
-    new T.HemisphereLight(night ? 0xc1dbff : 0xfff1f3, z.cloud ? 0x819aea : night ? 0x7d709b : 0xf5adad, night ? 1.45 : 1.61),
+    new T.HemisphereLight(theme.above, theme.below, theme.glow),
   )
   sun.castShadow = true
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 0.4, far: 55 })
@@ -495,14 +428,9 @@ export function sky(scene, index) {
     update(x, s, aspect) {
       sun.target.position.set(x, 0, -s - 6)
       sun.position.set(x - 9, 16, -s - 14)
-      const span = Math.min(0.967, aspect * (night ? 0.61 : field ? 0.522 : 0.489))
-      if (z.cloud) {
-        texture.repeat.set(span, 1.75)
-        texture.offset.set((1 - span) * 0.54 + x * 0.002, -0.81)
-        return
-      }
-      texture.repeat.set(span, z.cave ? 1.63 : night ? 1.48 : field ? 1.58 : 1.68)
-      texture.offset.set((1 - span) * 0.54 + x * 0.002, z.cave ? -0.65 : night ? -0.59 : field ? -0.759 : -0.823)
+      const span = Math.min(0.967, aspect * theme.span)
+      texture.repeat.set(span, theme.tall)
+      texture.offset.set((1 - span) * 0.54 + x * 0.002, theme.drop)
     },
     dispose() {
       texture.dispose()

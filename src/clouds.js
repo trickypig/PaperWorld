@@ -1,17 +1,11 @@
 import { Cut, cream, gold, choose, group, random, TAU, shade } from './paper.js'
 
 const ice = '#edeeee', blue = '#357598', deep = '#23315c'
-const skies = [
-  ['#cddce6', '#d1e6ec', '#c5d3e3', '#e3ebec'],
-  ['#96b4cc', '#acc3da', '#b3d1df', '#93abc9'],
-  ['#c8bddd', '#b0b1d6', '#d4cee1', '#becadd'],
-]
 
 // The cloud deck is cut into transverse strips at the bevels of each hole.
 // Leave a one-unit diagonal at each corner, matching aboveHole().
 function deck(m, z, j, r) {
   const h = z.holes.find(h => j >= h.s - h.d && j < h.s + h.d)
-  const palette = skies[z.cloud - 1]
   function slab(a, b, c, d) {
     const n = Math.ceil(Math.max(b - a, d - c) / 1.6)
     const point = (u, v, y) => [a + u * (b - a) + v * (c - a + u * (d - c - b + a)), y, -j - v]
@@ -19,7 +13,7 @@ function deck(m, z, j, r) {
       const left = k / n, right = (k + 1) / n
       const ring = [point(left, 0, 0), point(right, 0, 0), point(right, 1, 0), point(left, 1, 0)]
       const peak = point((left + right) / 2, 0.5, 0.015 + r() * 0.03)
-      const paint = choose(r, palette)
+      const paint = choose(r, z.paving)
       for (let i = 0; i < 4; i++) m.triangle(ring[i], ring[(i + 1) % 4], peak, shade(paint, 0.93 + r() * 0.1))
     }
   }
@@ -100,7 +94,7 @@ function windmill(chunk, m, x, y, z) {
 }
 
 export function cloudscape(parent, z) {
-  const r = random(117 + z.cloud), chunks = []
+  const r = random(117 + z.stage), chunks = []
   for (let start = -10; start < z.length + 8; start += 10) {
     const chunk = group(parent), ground = new Cut(), air = new Cut()
     const sails = []

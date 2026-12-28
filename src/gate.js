@@ -1,10 +1,9 @@
-import { progress, zones } from './story.js'
+import { onMainRoad, progress, zones } from './story.js'
 
 // After the Heron falls, the journal tracks Bram or missing pages on every main road.
 export function canOpenGate(p, objective = progress(p)[2]) {
-  const zone = zones[p.zone]
-  if (zone.from !== undefined || zone.cave || zone.cloud) return objective === 'gate'
-  return p.zone < 8 && (objective === 'gate' || p.unlocked > p.zone)
+  if (zones[p.zone].end) return false
+  return objective === 'gate' || (onMainRoad(p.zone) && p.unlocked > p.zone)
 }
 
 export function gateProgress(gate, p, dt, reduce) {

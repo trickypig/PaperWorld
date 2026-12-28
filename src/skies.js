@@ -1,0 +1,52 @@
+import { gold, red } from './paper.js'
+
+const autumn = ['#c75725', '#fad261', '#b39a38', '#9b4333', '#e78628']
+const scraps = [red, '#dc3424', '#a22529', '#f38824', gold]
+const day = { near: 11, far: 45, sun: '#ffdfad', glow: 1.61, above: '#fff1f3' }
+const dark = { near: 9, far: 39, sun: '#ffedcc', glow: 1.45, above: '#c1dbff' }
+
+// A color theme for each backdrop. An area can replace `fog` and `paving`.
+//   near, far, fog                 where the fog starts and ends, and its color
+//   sun, power, fill               main light and its strength, and the light from the front
+//   above, below, glow             soft light from the sky and the ground, and its strength
+//   span, tall, drop               how the backdrop image is cropped
+//   paving, base, stone, bank      road tiles, the ground under them, walls and curbs, and hills
+//   grass, maple, scraps           plants on the verge and paper blowing across the road
+//   arch, door, water              the gate at the end and the water below
+//   leaf, dust                     what drifts through the air
+export const skies = {
+  sunset: {
+    ...day, fog: '#b96972', power: 2.46, fill: '#ffe5cf', below: '#f5adad',
+    span: 0.489, tall: 1.68, drop: -0.823,
+    paving: ['#ad7b70', '#aa7972', '#c08c77', '#ce9577', '#cd9380', '#b58171', '#986e6e', '#e1a483'],
+    base: '#754747', stone: '#955c52', bank: '#8b4229', grass: autumn, maple: '#d81724', scraps,
+    arch: '#ab8062', door: '#9e3037', water: '#38788b', leaf: '#f33726',
+  },
+  sentinel: {
+    ...day, fog: '#99aba2', power: 2.46, fill: '#ffe5cf', below: '#f5adad',
+    span: 0.522, tall: 1.58, drop: -0.759,
+    paving: ['#989783', '#b1a588', '#96917e', '#c2b092', '#ba9b79'],
+    base: '#786954', stone: '#807868', bank: '#c49336', grass: autumn, maple: '#d81724', scraps,
+    arch: '#ab8062', door: '#24615c', water: '#38788b', leaf: '#f33726',
+  },
+  chapel: {
+    ...dark, fog: '#315979', power: 1.88, fill: '#ffe5cf', below: '#7d709b',
+    span: 0.61, tall: 1.48, drop: -0.59,
+    paving: ['#5c647b', '#6a7385', '#554e6c', '#808499', '#73697e'],
+    base: '#292b43', stone: '#4d5269', bank: '#8b4229', grass: ['#43807c', '#192f49', '#28556e'], maple: '#a11c36', scraps,
+    arch: '#52536e', door: '#39417c', water: '#195077', leaf: '#ffbe54',
+  },
+  cave: {
+    ...dark, fog: '#43497a', power: 1.88, fill: '#acfafa', below: '#7d709b',
+    span: 0.61, tall: 1.63, drop: -0.65,
+    paving: ['#485975', '#526085', '#596889', '#46667a', '#635f87'],
+    base: '#292b43', scraps: ['#66acab', '#9986df', '#91eada', '#384059'],
+    arch: '#52536e', door: '#15717c', water: '#124467', dust: '#89fff5',
+  },
+  // clouds.js builds the ground here.
+  clouds: {
+    ...day, fog: '#c0d6ed', power: 1.55, fill: '#e2f6ff', below: '#819aea',
+    span: 0.489, tall: 1.75, drop: -0.81,
+    arch: '#cadce6', door: '#14628b', leaf: '#fffbe1',
+  },
+}

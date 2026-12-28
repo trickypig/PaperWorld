@@ -38,7 +38,7 @@ export function startBattle(p, world, onWin, onDown) {
     if (o === p) {
       for (const a of world.items) {
         if (!['well', 'bram', 'pip', 'bell', 'chime', 'lamp'].includes(a.type)) continue
-        const radius = a.type === 'well' ? (p.zone ? 1.38 : 2.06) : 0.73,
+        const radius = a.type === 'well' ? (z.grandFountain ? 2.06 : 1.38) : 0.73,
           d = dist(a, p)
         if (d < radius) {
           const ang = Math.atan2(p.x - a.x, p.s - a.s)
@@ -211,7 +211,8 @@ export function startBattle(p, world, onWin, onDown) {
         continue
       }
       const d = dist(f, p)
-      if (z.cloud && p.s < 2 && d > 10 && f.wind <= 0 && !f.charge) continue
+      // Let the knight look over the first gap in peace.
+      if (z.holes && p.s < 2 && d > 10 && f.wind <= 0 && !f.charge) continue
       if (d < 10 || f.rockfall) engaged = 1
       if (behavior.busy?.(f, dt, arena)) continue
       if (d > 13 && f.wind <= 0) continue
