@@ -1,22 +1,9 @@
-import { fx } from '../audio.js'
-import { entrance, level, maxHP } from '../story.js'
+import { entrance, maxHP } from '../story.js'
 import { tuning } from '../tuning.js'
 import { travel } from './journey.js'
 import { button, dialogue, modal, onContinue, para } from './panel.js'
 import { practice } from './save.js'
 import { save, session } from './session.js'
-import { toast } from './toast.js'
-
-export function gain(n) {
-  const { p } = session
-  const before = level(p)
-  p.xp += n
-  if (level(p) > before) {
-    p.hp = maxHP(p)
-    fx('level')
-    toast('Level ' + level(p) + '  ·  Hearts restored')
-  }
-}
 
 // The panel shown when each boss falls.
 const victories = {
@@ -51,13 +38,12 @@ const victories = {
 
 export function win(f) {
   const { p } = session
-  const { gold, xp } = tuning.enemies[f.type]
+  const { gold } = tuning.enemies[f.type]
   const { emberVictories, emberHeal } = tuning.relics
   p.cleared[f.id] = true
   p.coins += gold
   if (p.flags['Ember brooch'] && Object.keys(p.cleared).length % emberVictories === 0)
     p.hp = Math.min(maxHP(p), p.hp + emberHeal)
-  gain(f.boss ? xp : xp + p.zone)
   if (f.boss) {
     p.flags[p.zone + f.type] = true
     victories[f.type](gold)

@@ -7,7 +7,6 @@ import { refresh } from './hud.js'
 import { travel } from './journey.js'
 import { chooseDifficulty, showBag, showJournal } from './menus.js'
 import { button, close, dialogue } from './panel.js'
-import { gain } from './rewards.js'
 import { save, session } from './session.js'
 import { sidePractice } from './save.js'
 import { toast } from './toast.js'
@@ -20,7 +19,7 @@ function bram() {
   if (beaten(p, 'heron') && !p.finished) {
     p.finished = true
     p.coins += rewards.returnCrown.gold
-    fx('level')
+    fx('triumph')
     dialogue(
       'A new dawn',
       'Bram taps the crown once with his hammer. A hundred golden sparks rise over the village. As the sun climbs out of the hills, the shadow of a great bird passes over your red hood. The valley is yours to explore. You earned ' + rewards.returnCrown.gold + ' gold.',
@@ -29,7 +28,6 @@ function bram() {
   } else if (!f.bram) {
     f.bram = true
     p.coins += rewards.meetBram.gold
-    gain(rewards.meetBram.xp)
     dialogue(
       'Bram the blacksmith',
       '“See that sun? It hasn’t moved for seven days. The Crowned Heron has stolen the dawn. Ring the brass bell at the far end of our village to open the forest road. Here, take eight gold for the journey.”',
@@ -58,7 +56,6 @@ function pip() {
   if (pages(p) === pageTotal && !f.pip) {
     f.pip = true
     p.damage++
-    gain(rewards.allPages.xp)
     dialogue(
       'Pip the bookbinder',
       '“Every page, all the way back to the first crease! I’ve folded a new edge for your blade. It will strike one point harder.”',
@@ -89,7 +86,6 @@ function chest(o) {
   f[o.id] = true
   p.potions++
   p.coins += rewards.chest.gold
-  gain(rewards.chest.xp)
   fx('pickup')
   toast('Treasure  ·  ' + rewards.chest.gold + ' gold and a sun tonic')
 }
@@ -99,7 +95,6 @@ function page(o) {
     i = p.zone,
     f = p.flags
   f[o.id] = true
-  gain(rewards.page.xp)
   dialogue('Lost page ' + (i + 1) + ' of ' + pageTotal, zones[i].lore)
 }
 
@@ -136,7 +131,6 @@ function collect(o) {
     f = p.flags,
     t = o.type
   f[o.id] = true
-  gain(rewards.questItem.xp)
   fx('pickup')
   toast(
     count(p, t) === 3
@@ -182,8 +176,7 @@ function gate() {
       return true
     }
     f[branch.relic] = true
-    gain(rewards.relic.xp)
-    fx('level')
+    fx('triumph')
     dialogue(
       branch.relic,
       branch.effect + ' This gift stays with you for the rest of the adventure.',

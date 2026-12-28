@@ -46,7 +46,7 @@ export function sideArea(p, onDown) {
     p.check = hero.check
     if (!won && hero.won) {
       p.flags[bellId] = true
-      fx('level')
+      fx('triumph')
     } else if (check !== hero.check) toast('Lantern lit · Checkpoint')
     if (!p.hp) onDown()
     else if (check !== hero.check || won !== hero.won || collected !== hero.collected || (fall && !hero.fall)) save()

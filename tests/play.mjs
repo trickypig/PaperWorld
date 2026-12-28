@@ -48,6 +48,15 @@ try {
     await page.waitForSelector('#loading', { state: 'hidden' })
     assert.equal(await read('h1'), zones[zone].name)
   }
+  for (const [name, title, hearts] of [['river', 'Mosswater River', false], ['sentinel', 'The Sleeping Sentinel', true]]) {
+    await page.goto(server.resolvedUrls.local[0] + '?practice=' + name)
+    await page.waitForSelector('#loading', { state: 'hidden' })
+    assert.equal(await read('h1'), title)
+    assert.equal(await page.locator('#life').isVisible(), hearts)
+    assert.equal(await saved(), null)
+  }
+  assert.deepEqual(errors, [])
+  console.log('Side-scrolling practice passed')
   await page.goto(server.resolvedUrls.local[0])
   await page.waitForSelector('#loading', { state: 'hidden' })
   await walkToBram()
@@ -283,7 +292,7 @@ try {
     assert.ok((await saved()).flags[z.relic])
     console.log(z.name, 'signpost, reward and return passed')
   }
-  await load(8, 28.8, { xp: 1650, hearts: 3, hp: 9, damage: 5, flags: { 'Moon clasp': true } })
+  await load(8, 28.8, { hearts: 3, hp: 8, damage: 5, flags: { 'Moon clasp': true } })
   await page.keyboard.down('j')
   await page.waitForSelector('#overlay')
   await page.keyboard.up('j')
@@ -316,7 +325,7 @@ try {
     assert.equal((await saved()).unlocked, 8)
   }
   const king = foes(14).find(f => f.type === 'king')
-  await load(14, king.s - 2, { xp: 2500, hearts: 3, hp: 10, damage: 5, flags, cleared: caveCleared })
+  await load(14, king.s - 2, { hearts: 3, hp: 8, damage: 5, flags, cleared: caveCleared })
   await page.keyboard.down('j')
   await page.waitForSelector('#overlay')
   await page.keyboard.up('j')
@@ -356,7 +365,7 @@ try {
     assert.equal((await saved()).unlocked, 8)
   }
   const roc = foes(17).find(f => f.type === 'roc')
-  await load(17, roc.s - 1.8, { xp: 3000, hp: 10, hearts: 3, damage: 5, flags: { ...skyFlags, 'Gale feather': true }, cleared: skyCleared })
+  await load(17, roc.s - 1.8, { hp: 8, hearts: 3, damage: 5, flags: { ...skyFlags, 'Gale feather': true }, cleared: skyCleared })
   await page.keyboard.down('j')
   await page.waitForSelector('#overlay')
   await page.keyboard.up('j')

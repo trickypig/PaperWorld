@@ -4,12 +4,10 @@ import {
   accessible,
   initial,
   destination,
-  level,
   mapOrder,
   maxHP,
   pages,
   pageTotal,
-  power,
   progress,
   regions,
   relics,
@@ -115,9 +113,8 @@ export function showBag() {
   const cost = shop.sharpen * p.damage
   modal(
     'Knight’s satchel',
-    row('Level ' + level(p), p.xp + ' XP') +
-      row('Health', p.hp + ' / ' + maxHP(p)) +
-      row('Sword strength', swordDesign(p.damage).name + ' · ' + power(p)) +
+    row('Health', p.hp + ' / ' + maxHP(p)) +
+      row('Sword strength', swordDesign(p.damage).name + ' · ' + p.damage) +
       row('Gold', p.coins) +
       row('Lost pages', pages(p) + ' / ' + pageTotal) +
       row('Sun tonics', p.potions),
@@ -245,7 +242,7 @@ export function bindMenus() {
     const { name, sideView } = zones[session.p.zone]
     document.title = 'Paperworld · ' + name
     if (levels[sideView].safeFalls) $('#life').hidden = true
-    for (const id of ['#level', '[data-panel="map"]', '[data-panel="bag"]']) $(id).hidden = true
+    for (const id of ['[data-panel="map"]', '[data-panel="bag"]']) $(id).hidden = true
     $('#quest').dataset.panel = 'menu'
     $('#quest').ariaLabel = 'Controls'
   }

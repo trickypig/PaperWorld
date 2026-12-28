@@ -13,7 +13,7 @@ function practiceKnight() {
   // Start just outside pursuit range so the player can get ready.
   const s = enemies.find(f => f.type === 'king').s - 13.5
   const knight = {
-    ...initial(), zone, s, check: s, x: center(zone, s), hearts: 3, xp: 2500, damage: 5,
+    ...initial(), zone, s, check: s, x: center(zone, s), hearts: 3, damage: 5,
     flags: { [bossFlag('heron')]: true }, marks: { [zone]: true },
     cleared: Object.fromEntries(enemies.filter(f => f.type !== 'king').map(f => [f.id, true])),
   }
@@ -38,7 +38,11 @@ export function restore(save) {
     delete save.flags['9ember']
   }
   // Saves from before difficulty levels keep the balance they were played with.
-  return { ...initial(), difficulty: 'easy', ...save }
+  const p = { ...initial(), difficulty: 'easy', ...save }
+  // Saves from when levels added hearts can hold more than the knight now has. Their `xp` is
+  // unused, but kept so that a later kind of progress can convert it.
+  p.hp = Math.min(p.hp, maxHP(p))
+  return p
 }
 
 export function load() {
