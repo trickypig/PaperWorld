@@ -1,7 +1,6 @@
 import { dist } from '../battle.js'
 import { heart } from '../icons.js'
-import { level, maxHP, progress, zones } from '../story.js'
-import { tuning } from '../tuning.js'
+import { maxHP, progress, zones } from '../story.js'
 import { $ } from './dom.js'
 import { findNear, findTarget } from './quest.js'
 import { session } from './session.js'
@@ -24,14 +23,11 @@ export function refresh() {
   if (target && target.s < p.s - 2.2) hint = '  ·  ↓ ' + Math.round(p.s - target.s) + ' m'
   if (!target && type === 'bram') hint = '  ·  Map'
   setText($('#quest small'), goal + hint)
-  setText($('#level'), level(p))
   setText($('#coins'), p.coins)
   const hearts = $('#hearts'),
     max = maxHP(p)
   if (hearts.childElementCount !== max) hearts.innerHTML = heart.repeat(max)
   Array.from(hearts.children).forEach((el, j) => el.classList.toggle('lost', j >= p.hp))
-  const current = level(p)
-  $('#xp').style.width = ((p.xp / tuning.knight.levelXP - (current - 1) ** 2) / (2 * current - 1)) * 100 + '%'
   const boss = world.enemies.find((f) => f.boss && f.hp && dist(f, p) < 14)
   $('#boss').hidden = !boss
   $('#location').hidden = !!boss
