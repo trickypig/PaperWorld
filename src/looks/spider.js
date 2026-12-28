@@ -1,6 +1,6 @@
-import { Cut, TAU, cream, gold, ink } from './paper.js'
-import { stride, pawStep } from './gait.js'
-import { tuning } from './tuning.js'
+import { Cut, TAU, cream, gold, ink } from '../paper.js'
+import { stride, pawStep } from '../gait.js'
+import { tuning } from '../tuning.js'
 
 // The same scalloped net flies face-on and drapes from the knight's waist to the ground.
 export function silk(parent, trapped = false) {
@@ -22,7 +22,7 @@ export function silk(parent, trapped = false) {
   return m.mesh(parent, 0, 0, 0, 'light', false)
 }
 
-export function spider(root, body, shell) {
+function build(root, body, shell) {
   shell.rings(0, 0, -0.42, [
     [-0.26, 0.25], [0.12, 0.57, 0.62], [0.39, 0.47, 0.51], [0.57, 0.23, 0.32],
   ], 8, [ink, '#492452', '#823460'])
@@ -80,4 +80,10 @@ export function spider(root, body, shell) {
       knee.rotation.x = bend
     }
   }
+}
+
+export const spider = {
+  build,
+  // A web flies too far for a circle on the ground to warn of it.
+  placeWarning: (f) => f.wind > 0 && !f.spitting,
 }

@@ -1,20 +1,11 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import './fakeCanvas.js'
 import { Box3, Scene } from 'three'
+import { knight } from '../src/actors.js'
 import { startBattle } from '../src/battle.js'
 import { dodgeMove, dodgePose, dodgeTime } from '../src/dodge.js'
 import { initial } from '../src/story.js'
-
-// Paper textures are painted on a canvas at import. The pose checks only need the geometry.
-const paint = new Proxy({}, {
-  get: (_, key) =>
-    key === 'createImageData' || key === 'getImageData'
-      ? (w, h) => ({ data: new Uint8ClampedArray(w * h * 4) })
-      : () => paint,
-  set: () => true,
-})
-globalThis.document = { createElement: () => ({ getContext: () => paint }) }
-const { knight } = await import('../src/actors.js')
 
 const near = (a, b, e = 1e-6) => assert.ok(Math.abs(a - b) < e, `${a} is not close to ${b}`)
 const turn = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))

@@ -1,7 +1,8 @@
-import { Cut, cream, gold, ink } from './paper.js'
-import { tuning } from './tuning.js'
+import { Cut, cream, gold, ink } from '../paper.js'
+import { center } from '../story.js'
+import { tuning } from '../tuning.js'
 
-export function bat(body, m) {
+function build(root, body, m) {
   m.rings(0, 0, 0, [
     [-0.4, 0.08], [-0.13, 0.28, 0.23], [0.16, 0.32, 0.25], [0.29, 0.13],
   ], 7, [ink, '#513463', '#764974'])
@@ -50,4 +51,19 @@ export function bat(body, m) {
       mesh.scale.setScalar(0.39 + 0.61 * open)
     }
   }
+}
+
+export const bat = {
+  warning: 'lane',
+  build,
+  // The body banks with the flight path instead of turning to the knight.
+  face: () => 0,
+  // The lane marks the crossing from perch to perch.
+  placeWarning(f, lane, zone) {
+    lane.position.set(center(zone, f.s) + f.side * f.span, 0.087, -f.s)
+    lane.rotation.y = (-f.side * Math.PI) / 2
+    lane.scale.z = f.span * 2
+    return f.wind > 0 || (f.flight > 0 && f.flight < 0.8 && !f.spent)
+  },
+  barHeight: (f) => f.y + 0.93,
 }

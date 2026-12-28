@@ -1,11 +1,13 @@
 import * as T from 'three'
-import { Cut, group, TAU, random, dispose, gold, cream } from './paper.js'
+import { Cut, group, TAU, random, dispose, cream } from './paper.js'
 import { zones, points, foes, center, aboveHole } from './story.js'
 import { prop, sky, scenery } from './world.js'
-import { knight, beast } from './actors.js'
-import { silk } from './spider.js'
+import { knight } from './actors.js'
+import { makeEnemy } from './looks/index.js'
+import { faceKnight, swoosh } from './looks/shared.js'
+import { shots as shotModels } from './looks/shots.js'
+import { silk } from './looks/spider.js'
 import { tuning, enemyHealth } from './tuning.js'
-import { rockfallView } from './rockfall.js'
 import { swordDesign } from './sword.js'
 import { gateProgress } from './gate.js'
 import { icons } from './icons.js'
@@ -86,80 +88,6 @@ function project(el, x, y, s) {
       ((1 - vec.y) * innerHeight) / 2 +
       'px) translate(-50%,-50%)'
 }
-const warning = new T.MeshBasicMaterial({
-  color: 0xfc4924,
-  opacity: 0.65,
-  transparent: true,
-  side: T.DoubleSide,
-  depthWrite: false,
-})
-const swoosh = new T.MeshBasicMaterial({
-  color: 0xffdd84,
-  opacity: 0.79,
-  transparent: true,
-  side: T.DoubleSide,
-  depthWrite: false,
-})
-const chargePaint = new T.MeshBasicMaterial({
-  vertexColors: true,
-  transparent: true,
-  opacity: 0.72,
-  side: T.DoubleSide,
-  depthWrite: false,
-})
-function chargePath(parent) {
-  const strip = new Cut()
-  const r = tuning.hazards.chargeRadius
-  strip.quad([-r, 0, 0], [r, 0, 0], [r, 0, 1], [-r, 0, 1], '#cc1424')
-  for (const side of [-1, 1]) {
-    const x = side * r, edge = side * (r - 0.06)
-    strip.quad([x, 0, 0], [edge, 0, 0], [edge, 0, 1], [x, 0, 1], '#ff8642')
-    for (const z of [0.27, 0.51, 0.75]) {
-      const tip = side * 0.46
-      strip.quad([tip, 0, z], [0, 0, z + 0.06], [0, 0, z + 0.09], [tip, 0, z + 0.03], '#ffdd87')
-    }
-  }
-  return strip.mesh(parent, 0, 0.09, 0, chargePaint, false)
-}
-function circle(parent, r) {
-  const m = new T.Mesh(new T.RingGeometry(r - 0.095, r, 42), warning)
-  parent.add(m)
-  m.rotation.x = -Math.PI / 2
-  m.position.y = 0.081
-  m.visible = false
-  return m
-}
-function lightning(parent) {
-  const m = new Cut()
-  const path = [[0, 0, 0], [-0.39, 1.34, 0], [0.23, 1.16, 0], [-0.24, 2.8, 0], [0.5, 2.47, 0], [0, 6, 0]]
-  for (let j = 1; j < path.length; j++) {
-    m.beam(path[j - 1], path[j], 0.12, '#53d9ff', 4)
-    m.beam(path[j - 1].with(2, 0.1), path[j].with(2, 0.1), 0.06, '#ffffd2', 4)
-  }
-  const bolt = m.mesh(parent, 0, 0, 0, 'light', false)
-  bolt.visible = false
-  return bolt
-}
-function windRings(parent) {
-  const trail = group(parent)
-  for (let j = 0; j < 3; j++) {
-    const ring = new T.Mesh(new T.RingGeometry(0.88, 1, 32, 2, j * 2, 5.3), swoosh)
-    trail.add(ring)
-  }
-  return (blast, range) => {
-    trail.visible = !!blast && !reduce
-    if (!trail.visible) return
-    trail.position.set(blast.x, 1, -blast.s)
-    trail.rotation.y = blast.angle
-    trail.children.forEach((ring, j) => {
-      const q = (blast.age - j * 0.05) / 0.26
-      ring.visible = q > 0 && q < 1
-      ring.position.z = q * range
-      ring.scale.setScalar(0.38 + q * 0.59)
-      ring.rotation.z = q * 3
-    })
-  }
-}
 
 export function makeView(p) {
   const i = p.zone,
@@ -196,19 +124,15 @@ export function makeView(p) {
   for (const o of items) o.model = prop(world, o, i)
   for (const f of foes(i)) {
     if (p.cleared[f.id]) continue
-    const actor = beast(world, f.type)
     const hp = enemyHealth(f.type, i)
     const { range } = tuning.enemies[f.type]
-    const ring = ['boar', 'bat', 'ram', 'roc', 'swift'].includes(f.type) ? chargePath(world) : circle(world, range)
     enemies.push({
       ...f,
-      ...actor,
+      ...makeEnemy(world, f.type, range),
+      boss: f.type === z.boss,
       hp,
       max: hp,
       range,
-      ring,
-      bolt: f.type === 'jelly' ? lightning(world) : null,
-      drawWind: f.type === 'ram' || f.type === 'roc' ? windRings(world) : null,
       bar: marker(true),
       walked: 0,
       cd: 0.4,
@@ -217,9 +141,7 @@ export function makeView(p) {
       flash: 0,
     })
   }
-  const heron = enemies.find((f) => f.type === 'heron')
-  const king = enemies.find((f) => f.type === 'king')
-  const drawRockfall = king && rockfallView(world)
+  const tall = enemies.find((f) => f.look.tall)
   const sparks = [],
     piece = new Cut()
   piece.blade([-0.039, -0.088, 0], [0.045, 0.083, 0], 0.045, cream)
@@ -238,44 +160,14 @@ export function makeView(p) {
       sparks.push({ m, vx: Math.sin(a) * d, vy: Math.random() * 4, vz: Math.cos(a) * d, age: 0 })
     }
   }
-  const gem = new Cut()
-  gem.rings(
-    0,
-    0,
-    0,
-    [
-      [-0.26, 0.01],
-      [0, 0.186],
-      [0.26, 0.01],
-    ],
-    5,
-    ['#fc3729', gold],
-  )
-  const bolt = gem.mesh(world, 0, 0, 0, 'light', false)
-  bolt.visible = false
-  const shots = { bolt }
+  const shots = { bolt: shotModels.bolt(world) }
+  shots.bolt.visible = false
   let bindings
   function shot(kind) {
-    if (kind === 'web' && !shots.web) {
-      shots.web = silk(world)
-      shots.web.visible = false
-      shots.web.rotation.x = -0.6
-      bindings = silk(hero.root, true)
-    }
     if (!shots[kind]) {
-      const m = new Cut()
-      if (kind === 'feather') {
-        m.blade([0, -0.43, 0], [0, 0.46, 0], 0.19, '#632bcf')
-        m.beam([0, -0.45, 0.04], [0, 0.37, 0.04], 0.045, gold)
-      } else if (kind === 'spore') {
-        m.rings(0, 0, 0, [[-0.23, 0.07], [0, 0.24], [0.23, 0.07]], 7, ['#ff4c27', gold])
-        for (let j = 0; j < 6; j++)
-          m.blade([0, 0, 0], [0.37 * Math.sin(j * TAU / 6), 0.37 * Math.cos(j * TAU / 6), 0], 0.07, cream)
-      } else {
-        m.rings(0, 0, 0, [[-0.43, 0.01], [0, 0.18], [0.43, 0.01]], 5, ['#ed59e2', '#fff3ff'])
-      }
-      shots[kind] = m.mesh(world, 0, 0, 0, 'light', false)
+      shots[kind] = shotModels[kind](world)
       shots[kind].visible = false
+      if (kind === 'web') bindings = silk(hero.root, true)
     }
     const obj = shots[kind].clone()
     obj.visible = true
@@ -285,6 +177,7 @@ export function makeView(p) {
   }
   let camX = p.x * 0.59 + center(i, p.s) * 0.41,
     camS = p.s
+  const inView = (f) => f.hp > 0 && f.s - p.s < 38 && (f.s > p.s - 5 || !!f.look.lingers?.(f))
   function draw(dt, t, player, target) {
     const follow = 1 - Math.exp(-dt * 10)
     camX += (p.x * 0.61 + center(i, p.s) * 0.39 - camX) * follow
@@ -298,8 +191,8 @@ export function makeView(p) {
     )
     camera.rotation.x = -0.127 - lift * 0.473
     // Keep the approaching crown below the boss bar as the combat camera rises.
-    if (heron?.hp) {
-      const gap = heron.s - p.s
+    if (tall?.hp) {
+      const gap = tall.s - p.s
       const framing = T.MathUtils.smoothstep(gap, 2, 8) * (1 - T.MathUtils.smoothstep(gap, 10, 14))
       camera.rotation.x += 0.12 * player.combat * framing
     }
@@ -310,7 +203,8 @@ export function makeView(p) {
       camera.near = near
       camera.updateProjectionMatrix()
     }
-    if (king) drawRockfall(king.rockfall, camera, reduce)
+    // Effects can shake the camera, so draw them before anything is projected onto the screen.
+    for (const f of enemies) f.drawEffects?.(f, { active: inView(f), camera, reduce })
     camera.updateMatrixWorld()
     const plunge = player.fall ? 1 - player.fall / tuning.hazards.plungeTime : 0
     hero.root.position.set(p.x, -6 * plunge ** 2, -p.s)
@@ -384,49 +278,22 @@ export function makeView(p) {
         )
     }
     for (const f of enemies) {
-      const active = f.hp > 0 && f.s - p.s < 38 && (f.s > p.s - 5 || !!f.charge || !!f.gust || !!f.strike || !!f.lightning)
+      const { look, ring } = f
+      const active = inView(f)
       f.root.visible = active
-      f.drawWind?.(f.hp && f.blast, f.range)
-      if (f.bolt) f.bolt.visible = active && !!f.lightning
-      f.ring.visible = false
+      if (ring) ring.visible = false
       f.bar.hidden = true
       if (!active) continue
       f.root.position.set(f.x, 0, -f.s)
       if (z.cloud) f.shadePatch.visible = !aboveHole(z, f.x, f.s)
-      const bat = f.type === 'bat'
-      if (!bat) {
-        const path = f.gust || f.charge
-        if (path) f.root.rotation.y = Math.atan2(path.x, -path.s)
-        else if ((f.type === 'cap' || f.volley) && f.wind > 0) f.root.rotation.y = Math.PI - f.aim
-        else f.root.rotation.y = Math.atan2(p.x - f.x, f.s - p.s)
-      }
-      if (f.walk) {
-        f.walk(f, dt, t, reduce)
-      } else {
-        f.shape.rotation.x = f.wind > 0 ? -0.25 : Math.sin(t * 4) * 0.025
-        f.shape.rotation.z = f.flash > 0 ? 0.31 : 0
-        f.shape.position.y = (f.type === 'moth' ? 0.34 : 0) + Math.sin(t * 4 + f.x) * 0.069
-      }
-      f.wings.forEach((w, n) => (w.rotation.z = (n ? 1 : -1) * Math.sin(t * 13) * 0.77))
-      if (bat) {
-        f.ring.visible = f.wind > 0 || (f.flight > 0 && f.flight < 0.8 && !f.spent)
-        f.ring.position.set(center(i, f.s) + f.side * f.span, 0.087, -f.s)
-        f.ring.rotation.y = -f.side * Math.PI / 2
-        f.ring.scale.z = f.span * 2
-      } else if (f.strike) {
-        f.ring.visible = true
-        f.ring.position.set(f.strike.x, 0.087, -f.strike.s)
-        f.bolt.position.copy(f.ring.position)
-      } else if (f.wind > 0 && f !== king && f.type !== 'moth' && f.type !== 'cap' && !f.spitting && !f.volley) {
-        f.ring.visible = true
-        f.ring.position.set(f.x, 0.087, -f.s)
-        if (f.charge || f.gust) {
-          f.ring.rotation.y = f.root.rotation.y
-          f.ring.scale.z = f.gust ? f.range : f.charge.length + 1.2
-        }
+      f.root.rotation.y = (look.face ?? faceKnight)(f, p)
+      f.walk(f, dt, t, reduce)
+      if (ring) {
+        ring.position.set(f.x, 0.087, -f.s)
+        ring.visible = look.placeWarning ? look.placeWarning(f, ring, i) : f.wind > 0
       }
       if (!f.boss && f.s - p.s < 12 && f.hp < f.max) {
-        project(f.bar, f.x, bat ? f.y + 0.93 : 2.2, f.s)
+        project(f.bar, f.x, look.barHeight?.(f) ?? 2.2, f.s)
         f.bar.firstChild.style.width = (f.hp / f.max) * 100 + '%'
       }
     }

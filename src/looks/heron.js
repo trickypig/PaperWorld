@@ -1,6 +1,6 @@
 import { CatmullRomCurve3, Vector3 } from 'three'
-import { Cut, shade, TAU, clamp } from './paper.js'
-import { heronStride, heronStrike, pawStep, legAngles } from './gait.js'
+import { Cut, shade, TAU, clamp } from '../paper.js'
+import { heronStride, heronStrike, pawStep, legAngles } from '../gait.js'
 
 const black = '#171526', slate = '#39364c', ivory = '#ffebc4', gilt = '#ffc353'
 const sides = [-1, 1]
@@ -176,7 +176,7 @@ function leg(root, side) {
   }
 }
 
-export function heron(root, body, breast) {
+function build(root, body, breast) {
   breast.rings(0, 0, 0, [
     [-0.58, 0.29, 0.42], [-0.24, 0.68, 0.82], [0.21, 0.78, 0.97],
     [0.51, 0.52, 0.65], [0.57, 0.19, 0.24],
@@ -223,3 +223,5 @@ export function heron(root, body, breast) {
     }
   }
 }
+
+export const heron = { shadow: 3, tall: true, build }

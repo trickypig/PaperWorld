@@ -1,6 +1,6 @@
 import * as T from 'three'
-import { Cut, group, TAU } from './paper.js'
-import { tuning } from './tuning.js'
+import { Cut, group, TAU } from '../paper.js'
+import { tuning } from '../tuning.js'
 
 const { rockfall } = tuning.enemies.king
 
