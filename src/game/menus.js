@@ -190,7 +190,7 @@ export function menu() {
     row('Move', 'WASD or arrows') +
       row('Speak or interact', 'E or Enter') +
       row('Swing sword', 'J or click') +
-      row('Dodge', 'Space') +
+      row('Dodge', 'K') +
       row('Drink tonic', 'H') +
       row('Map, satchel, journal', 'M, I, Q') +
       '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>' +

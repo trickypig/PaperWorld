@@ -109,7 +109,7 @@ try {
   await press('e')
   assert.match(await read('#toast'), /Ring the gate bell/)
   await page.keyboard.down('w')
-  await press('Space')
+  await press('k')
   await page.evaluate(async () => {
     for (let n = 0; n < 12; n++) await new Promise(requestAnimationFrame)
     window.dispatchEvent(new Event('blur'))

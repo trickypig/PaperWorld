@@ -28,4 +28,5 @@ const game = html
   )
 writeFileSync('dist/Paperworld.html', game)
 writeFileSync('dist/GeodeKing.html', '<!doctype html><meta charset="utf-8"><title>Geode King practice</title><meta http-equiv="refresh" content="0;url=Paperworld.html?practice=geode-king">')
+writeFileSync('dist/MosswaterMill.html', '<!doctype html><meta charset="utf-8"><title>Mosswater Mill</title><meta http-equiv="refresh" content="0;url=Paperworld.html?practice=mill">')
 console.log('Standalone game written to dist/Paperworld.html')

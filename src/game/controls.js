@@ -16,6 +16,7 @@ export function clearControls() {
 }
 
 export const swinging = () => held.has('KeyJ') || attacking
+export const jumping = () => held.has('Space') || held.has('touchJump')
 // The direction to walk in, from the keyboard and the joystick.
 export function movement() {
   let x =
@@ -41,7 +42,7 @@ function joystick(e) {
 }
 
 // `intercept(code)` returns true for keys that a menu used. `press(code)` handles the rest.
-export function bindControls({ intercept, press, paused, attack, dodge }) {
+export function bindControls({ intercept, press, paused, attack, dodge, jump }) {
   window.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.altKey || e.metaKey) return
     unlock()
@@ -58,13 +59,27 @@ export function bindControls({ intercept, press, paused, attack, dodge }) {
   for (const el of [$('#scene'), $('#hit')]) {
     el.addEventListener('pointerdown', (e) => {
       if (e.button !== 0 || paused()) return
+      e.preventDefault()
       el.setPointerCapture(e.pointerId)
       attacking = true
       attack()
     })
     el.addEventListener('lostpointercapture', () => (attacking = false))
   }
-  $('#roll').onpointerdown = dodge
+  $('#roll').onpointerdown = (e) => {
+    e.preventDefault()
+    dodge()
+  }
+  if (jump) {
+    const button = $('#jump')
+    button.onpointerdown = (e) => {
+      e.preventDefault()
+      button.setPointerCapture(e.pointerId)
+      held.add('touchJump')
+      jump()
+    }
+    button.onlostpointercapture = () => held.delete('touchJump')
+  }
   stick.onpointerdown = (e) => {
     stick.setPointerCapture(e.pointerId)
     joystick(e)

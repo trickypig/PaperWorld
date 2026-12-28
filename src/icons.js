@@ -23,6 +23,7 @@ export const icons = {
   ),
   sword: svg('<path d="m8 20 14-16 7-1-1 7-16 14M5 17l10 10M10 22l-7 7"/>'),
   dodge: svg('<path d="m6 5 11 11L6 27M15 5l11 11-11 11"/>'),
+  jump: svg('<path stroke-width="2.5" d="M6 15 16 4l10 11M16 5v18M7 28h18"/>'),
   marker: svg(
     '<path fill="#5b2820" stroke="#ffdb73" stroke-width="2" d="M16 1 29 16 16 31 3 16Z"/><path stroke-width="3" stroke="#ffe9a9" d="M16 9v8m0 5v.2"/>',
   ),

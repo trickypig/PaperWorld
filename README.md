@@ -15,12 +15,17 @@ Progress saves in the current browser. Opening the standalone file and playing o
 | Move | WASD or arrow keys |
 | Talk, ring a bell, open a chest, or travel | E or Enter |
 | Attack nearby enemies | J or left click, hold to repeat |
-| Dodge | Space and a direction |
+| Dodge | K and a direction |
+| Jump (Mosswater Mill only) | Space, hold to jump higher |
 | Drink a sun tonic | H |
 | Map, satchel, quest journal | M, I, Q |
 | Pause, options, help | Esc |
 
 Touch devices have a joystick, action buttons, and a contextual interaction prompt. Use the satchel for tonics and to spend gold on your blade and health. Red circles warn of an incoming strike. The gold ring shows when you are safe from damage.
+
+## Side-scrolling prototype
+
+Open **dist/MosswaterMill.html** after building or visit `/?practice=mill` on the dev server. Move with A/D or the left and right arrows, jump across the paddles and strike the bell with J or a click. On touchscreens, move with the stick and jump with the up-arrow button. The mill has its own coins and checkpoint and leaves your saved adventure alone.
 
 ## Difficulty
 

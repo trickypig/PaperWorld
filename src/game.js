@@ -8,36 +8,41 @@ import { enterArea, outcomes } from './game/journey.js'
 import { bindMenus, drinkTonic, menu, menuKey } from './game/menus.js'
 import { paused } from './game/panel.js'
 import { down, win } from './game/rewards.js'
-import { practice } from './game/save.js'
+import { millPractice, practice } from './game/save.js'
 import { save, session } from './game/session.js'
 import { toast } from './game/toast.js'
+import { startMill } from './mill/game.js'
 
 for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icons[el.dataset.icon]
-Object.assign(outcomes, { win, down })
-
 const attack = () => session.battle.attack()
 const dodge = () => session.battle.dodge(...movement())
 const interact = () => interactWith(session.near)
-const keys = { Space: dodge, KeyJ: attack, KeyH: drinkTonic, KeyE: interact, Enter: interact }
-bindMenus()
-bindControls({ intercept: menuKey, press: (code) => keys[code]?.(), paused, attack, dodge })
-$('#interact').onclick = (e) => {
-  e.currentTarget.blur()
-  interact()
-}
+const keys = { KeyK: dodge, KeyJ: attack, KeyH: drinkTonic, KeyE: interact, Enter: interact }
 
-window.addEventListener('blur', () => {
-  clearControls()
-  save()
-})
-window.addEventListener('pagehide', save)
-document.addEventListener('visibilitychange', () => {
-  if (document.hidden) {
+function startAdventure() {
+  Object.assign(outcomes, { win, down })
+  bindMenus()
+  bindControls({ intercept: menuKey, press: (code) => keys[code]?.(), paused, attack, dodge })
+  $('#interact').onclick = (e) => {
+    e.currentTarget.blur()
+    interact()
+  }
+  window.addEventListener('blur', () => {
     clearControls()
     save()
-    if (!paused()) menu()
-  }
-})
+  })
+  window.addEventListener('pagehide', save)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) {
+      clearControls()
+      save()
+      if (!paused()) menu()
+    }
+  })
+  enterArea()
+  if (practice) toast('Practice · Move forward to challenge the Geode King')
+  requestAnimationFrame(loop)
+}
 
 function simulate(dt) {
   const { battle } = session
@@ -68,6 +73,5 @@ function loop(now) {
   }
   requestAnimationFrame(loop)
 }
-enterArea()
-if (practice) toast('Practice · Move forward to challenge the Geode King')
-requestAnimationFrame(loop)
+if (millPractice) startMill()
+else startAdventure()

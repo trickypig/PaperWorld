@@ -20,6 +20,7 @@ export function fx(kind, freq) {
     crash: [137, 26, 0.36, 0.15, 'sawtooth'],
     hit: [104, 46, 0.164, 0.135, 'square'],
     roll: [320, 79, 0.218, 0.09, 'triangle'],
+    jump: [190, 540, 0.16, 0.068, 'triangle'],
     fall: [680, 60, 0.61, 0.13, 'sine'],
     gust: [115, 39, 0.38, 0.12, 'sawtooth'],
     pickup: [880, 1450, 0.144, 0.105, 'sine'],

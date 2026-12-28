@@ -1,7 +1,9 @@
 import { zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
 
 const storage = 'paperworld-1'
-export const practice = new URLSearchParams(globalThis.location?.search).get('practice') === 'geode-king'
+const mode = new URLSearchParams(globalThis.location?.search).get('practice')
+export const practice = mode === 'geode-king'
+export const millPractice = mode === 'mill'
 
 function practiceKnight() {
   const zone = zones.findIndex(z => z.boss === 'king')
@@ -38,6 +40,7 @@ export function restore(save) {
 }
 
 export function load() {
+  if (millPractice) return initial()
   if (practice) return practiceKnight()
   try {
     return restore(JSON.parse(localStorage.getItem(storage))) ?? initial()
@@ -49,7 +52,7 @@ export function load() {
 
 // Returns false if the browser refuses to store the save. Practice never writes one.
 export function store(p) {
-  if (practice) return true
+  if (practice || millPractice) return true
   try {
     localStorage.setItem(storage, JSON.stringify(p))
     return true

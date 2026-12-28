@@ -545,6 +545,9 @@ kbd {
     height: 50px;
     padding: 10px;
   }
+  #touch #jump {
+    bottom: 103px;
+  }
   #stick {
     left: 30px;
     width: 102px;

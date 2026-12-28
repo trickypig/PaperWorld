@@ -18,12 +18,12 @@ if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-perfo
   document.querySelector('#loading span').textContent = 'Enable WebGL 2 in your browser to play.'
   throw new Error('WebGL 2 unavailable')
 }
-const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+export const renderer = new T.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFShadowMap
-const camera = new T.PerspectiveCamera(44, 1, 0.055, 88)
+export const camera = new T.PerspectiveCamera(44, 1, 0.055, 88)
 const targets = document.querySelector('#targets')
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
+export const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches
 const vec = new T.Vector3()
 const context = renderer.getContext()
 const debug = context.getExtension('WEBGL_debug_renderer_info')

@@ -191,12 +191,12 @@ export function knightModel(parent) {
     // Dodges flip and lean the whole knight without disturbing the direction they face.
     tumble = group(pivot),
     body = group(tumble)
-  shadow(root, 0, 0, 1.69, 1.18)
+  const shadePatch = shadow(root, 0, 0, 1.69, 1.18)
   const head = hood(body)
   coat(body)
   const legs = makeLegs(tumble)
   const arms = makeArms(body)
   const sword = group(arms[0].elbow, -0.1, -0.233, 0.185)
   const tails = [ribbon(body, 1, false), ribbon(body, 1, true)]
-  return { root, pivot, tumble, body, head, legs, arms, sword, tails }
+  return { root, pivot, tumble, body, head, legs, arms, sword, tails, shadePatch }
 }

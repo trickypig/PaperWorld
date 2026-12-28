@@ -119,16 +119,26 @@ export function knight(parent) {
   return {
     root,
     pivot,
+    shadePatch: model.shadePatch,
     equip(damage) {
       if (blade) dispose(blade)
       blade = equipSword(sword, damage)
       upgraded = damage > 1
     },
-    animate(t, pace, running, attack, dodge, move, side, reduce) {
+    animate(t, pace, running, attack, dodge, move, side, reduce, airborne = 0) {
       poseLegsAndScarf(model, t, pace, running)
       const bend = poseBody(model, t, pace, running, attack, upgraded)
       poseSword(t, running, attack, bend)
       standUp(model)
+      if (airborne) {
+        // Draw up the leading knee and let the other boot trail behind.
+        model.legs.forEach(({ leg, knee }, i) => {
+          leg.rotation.x += ((i ? 0.28 : -1.17) - leg.rotation.x) * airborne
+          knee.rotation.x += ((i ? 0.72 : 1.32) - knee.rotation.x) * airborne
+        })
+        model.arms[1].arm.rotation.z = 0.68 * airborne
+        model.head.rotation.x -= 0.12 * airborne
+      }
       if (dodge) applyDodge(model, dodgePose(move, side, dodge, reduce), attack)
     },
   }
