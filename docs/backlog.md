@@ -10,7 +10,6 @@
 - **Bramble Boar**: Playtest the boar’s charge. Tune the knockback and check whether the 1.5 seconds it takes to recover is a fair opening for a counterattack.
 - **Layered backgrounds**: Build each backdrop from multiple images that move at different speeds, for more depth and movement. Today each area has one flat image that shifts slightly.
 - **Difficulty and reward balance**: Playtest Normal and Hard. Balance how hard each area is against the gold, experience and other rewards it gives, from the first trail to the Crowned Heron.
-- **Code restructuring**: Refactor and reorganize the code so it is easier to change and extend, starting with the largest files, `game.js` and `actors.js`. Nothing should change for the player.
 
 ## Roadmap
 

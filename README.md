@@ -69,7 +69,8 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 - `src/skies.js` holds the color, light and fog theme for each backdrop. `src/decor.js` builds what stands beside the road.
 - `src/tuning.js` holds the balance numbers: enemy stats and attack timings, knight stats, relic effects, rewards and shop prices. `src/difficulty.js` defines how Normal and Hard change them.
 - `src/game.js` starts the game and runs the main loop. `src/game/` holds the saves, controls, HUD, menus, quest marker, interactions and rewards, and `session.js` there keeps what is being played. `src/battle.js` handles movement and combat. `src/behaviors/` holds how each enemy fights, and its `index.js` explains how to add one. `src/looks/` holds the model, animation and warnings for each enemy, set up the same way.
-- `src/paper.js` builds folded geometry and paper textures. `src/actors.js`, `src/village.js`, `src/world.js` and `src/view.js` construct and animate the Three.js scenes.
+- `src/paper.js` builds folded geometry and paper textures. `src/village.js`, `src/world.js` and `src/view.js` construct and animate the Three.js scenes.
+- `src/actors/` holds the people. `knightModel.js` builds the knight, `knight.js` poses them as they run, strike and dodge, and `villagers.js` lists everyone they can meet.
 - `src/clouds.js` builds the floating paths, gaps and windmills.
 - [Landscape art and generation prompts](docs/landscapes.md) document the five background illustrations. The original concept art is not needed to run the game.
 - `scripts/standalone.mjs` packages the Vite output for offline play. Third-party notices are included with the build.

@@ -2,7 +2,7 @@ import * as T from 'three'
 import { Cut, group, cream, gold, red, ink, shade, random, choose, TAU, shadow, glow } from './paper.js'
 import { lantern, questLantern, banner, maple } from './village.js'
 import { zones, center, foes, roostHeight } from './story.js'
-import { badger } from './actors.js'
+import { villager, villagers } from './actors/villagers.js'
 import { caveEdge } from './cavern.js'
 import { cloudscape } from './clouds.js'
 import { decor } from './decor.js'
@@ -322,14 +322,8 @@ export function prop(parent, o, i) {
     o.open = 0
     o.halfWidth = zones[i].width * 0.75
     o.animateGate = questGate(g, o.halfWidth, zones[i].sky)
-  } else if (t === 'bram' || t === 'pip') {
-    const npc = badger(g, t === 'bram' ? '#476268' : '#819644')
-    npc.rotation.y = -Math.sign(o.x) * 0.48
-    if (t === 'bram') {
-      b.beam([0.501, 0.326, 0.199], [0.61, 1.152, 0.17], 0.052, '#883a25')
-      b.box(0.61, 1.15, 0.17, 0.51, 0.294, 0.24, '#3e3641', -0.128)
-      b.box(0.61, 1.15, 0.17, 0.092, 0.308, 0.264, gold, -0.128)
-    }
+  } else if (villagers[t]) {
+    villager(g, t, o.x)
   } else if (t === 'well') {
     fountain(g)
     g.scale.setScalar(zones[i].grandFountain ? 1 : 0.61)
