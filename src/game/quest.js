@@ -1,0 +1,68 @@
+import { dist } from '../battle.js'
+import { canOpenGate } from '../gate.js'
+import { bellOrder, count, destination, progress, zones } from '../story.js'
+import { session } from './session.js'
+
+// Point the quest marker at the closest thing that moves the current goal along.
+export function findTarget() {
+  const { p, world } = session,
+    i = p.zone,
+    type = progress(p)[2]
+  const options =
+    type === 'enemy' || zones[i].boss === type
+      ? world.enemies.filter((f) => f.hp && (type === 'enemy' ? f.type !== 'bat' : f.type === type))
+      : world.items.filter(
+          (o) =>
+            o.type === type &&
+            !p.flags[o.id] &&
+            (o.type !== 'chime' || o.n === bellOrder(i, count(p, 'chime'))),
+        )
+  session.target = options.sort((a, b) => dist(a, p) - dist(b, p))[0]
+}
+
+// Find the closest item in reach. Returns the prompt for it.
+export function findNear() {
+  const { p, world } = session,
+    i = p.zone,
+    type = progress(p)[2]
+  const verbs = {
+    bram: 'Talk to Bram',
+    pip: 'Talk to Pip',
+    bell: 'Ring bell',
+    well: 'Rest at fountain',
+    lamp: i === 6 ? 'Silence lantern' : 'Light lantern',
+    page: 'Read lost page',
+    chest: 'Open chest',
+    chime: 'Ring bell',
+    gate: 'Enter ' + zones[destination(i)]?.name,
+    letter: 'Take letter',
+    fork: 'Read blue signpost',
+    ember: 'Gather ember',
+  }
+  if (zones[i].from !== undefined)
+    verbs.gate = p.flags[zones[i].relic] ? 'Return to main road' : 'Claim relic'
+  if (!canOpenGate(p, type)) verbs.gate = 'Check locked gate'
+  session.near = world.items
+    .filter(
+      (o) =>
+        verbs[o.type] &&
+        (!p.flags[o.id] || o.type === 'bram' || o.type === 'pip') &&
+        dist(o, p) < (o.type === 'well' ? 3.2 : o.type === 'gate' ? zones[i].width : 2.55),
+    )
+    .sort((a, b) => dist(a, p) - dist(b, p))[0]
+  return verbs[session.near?.type]
+}
+
+// The way to the target, in words.
+export function directions() {
+  const { p, target } = session
+  if (!target) return p.flags['8heron'] && !p.finished ? 'Travel home using the map.' : ''
+  const delta = target.s - p.s
+  return Math.abs(delta) < 2.5
+    ? Math.abs(target.x - p.x) < 2
+      ? 'You’re here.'
+      : target.x > p.x
+        ? 'Look to your right.'
+        : 'Look to your left.'
+    : Math.round(Math.abs(delta)) + ' paces ' + (delta < 0 ? 'back toward the entrance.' : 'up the path.')
+}

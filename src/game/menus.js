@@ -1,0 +1,256 @@
+import { fx, unlock, sound } from '../audio.js'
+import { difficulties, difficultyOf, setDifficulty } from '../difficulty.js'
+import {
+  accessible,
+  caveEntrance,
+  cloudEntrance,
+  initial,
+  level,
+  lore,
+  maxHP,
+  pages,
+  power,
+  progress,
+  relics,
+  zones,
+} from '../story.js'
+import { swordDesign } from '../sword.js'
+import { tuning } from '../tuning.js'
+import { $ } from './dom.js'
+import { refresh } from './hud.js'
+import { travel } from './journey.js'
+import { append, button, close, continuePanel, dialogue, isShown, modal, onContinue, para, paused, row } from './panel.js'
+import { directions } from './quest.js'
+import { practice } from './save.js'
+import { save, session } from './session.js'
+
+const { shop } = tuning
+
+function showMap() {
+  const { p } = session
+  modal(
+    'The Folded Kingdom',
+    para(
+      'Travel to any place you have reached. Each journey starts at the entrance and restores your hearts.',
+    ),
+    'map',
+  )
+  const box = document.createElement('div')
+  box.className = 'places'
+  $('#panel').append(box)
+  zones.forEach((z, i) => {
+    if (i === caveEntrance || i === cloudEntrance) {
+      const heading = document.createElement('h3')
+      heading.textContent = i === cloudEntrance
+        ? accessible(p, i) ? 'Cloud Isles' : 'Cloud Isles · Defeat the Geode King to enter'
+        : p.flags['8heron'] ? 'Crystal Caves' : 'Crystal Caves · Defeat the Heron to enter'
+      box.append(heading)
+    }
+    button(
+      (i === p.zone ? '◆ ' : z.from !== undefined ? '✦ ' : (z.cave ?? z.cloud ?? i + 1) + '. ') + z.name,
+      () => travel(i),
+      box,
+      !accessible(p, i),
+    )
+  })
+  append(
+    '<p class="hint">Look for blue signposts in Lantern Wood, Sentinel Vale and Drowned Cloister to discover the three side routes.</p>',
+  )
+  button('Return to the trail', close)
+}
+
+export function showJournal() {
+  const { p } = session
+  const [title, goal] = progress(p)
+  modal(
+    'Quest journal',
+    '<h3>' +
+      title +
+      '</h3>' +
+      para(goal) +
+      para(directions()) +
+      '<h3>The lost pages</h3>' +
+      para('Recover a page from each region for Pip. ' + pages(p) + ' of 9 found.'),
+    'journal',
+  )
+  append(
+    '<h3>Hidden relics</h3>' +
+      para('Explore blue signposts to earn permanent gifts. ' + relics(p).length + ' of 3 found.'),
+  )
+  for (const z of relics(p))
+    append(para('<b>' + z.relic + '</b> · ' + z.effect))
+  lore.forEach((text, i) => {
+    if (p.flags[i + 'page'])
+      button(zones[i].name, () => dialogue(zones[i].name, text, 'Back to journal', showJournal))
+  })
+  button('World map', showMap)
+  button('Close', close)
+}
+
+export function drinkTonic() {
+  const { p } = session
+  if (!p.potions || p.hp >= maxHP(p)) return
+  p.potions--
+  p.hp = Math.min(maxHP(p), p.hp + shop.tonicHeal)
+  fx('save')
+  save()
+  refresh()
+}
+
+function purchase(cost, fn) {
+  const { p } = session
+  if (p.coins < cost) return
+  p.coins -= cost
+  fn()
+  save()
+  refresh()
+  fx('pickup')
+}
+
+export function showBag() {
+  const { p } = session
+  const cost = shop.sharpen * p.damage
+  modal(
+    'Knight’s satchel',
+    row('Level ' + level(p), p.xp + ' XP') +
+      row('Health', p.hp + ' / ' + maxHP(p)) +
+      row('Sword strength', swordDesign(p.damage).name + ' · ' + power(p)) +
+      row('Gold', p.coins) +
+      row('Lost pages', pages(p) + ' / 9') +
+      row('Sun tonics', p.potions),
+    'bag',
+  )
+  button(
+    'Drink tonic  ·  +' + shop.tonicHeal + ' hearts',
+    () => {
+      drinkTonic()
+      showBag()
+    },
+    undefined,
+    p.hp === maxHP(p) || !p.potions,
+  )
+  if (p.damage < shop.maxDamage)
+    button(
+      'Sharpen blade  ·  ' + cost + ' gold',
+      () => {
+        purchase(cost, () => p.damage++)
+        showBag()
+      },
+      undefined,
+      p.coins < cost,
+    )
+  if (p.hearts < shop.maxHearts)
+    button(
+      'Add a heart  ·  ' + shop.heart + ' gold',
+      () => {
+        purchase(shop.heart, () => {
+          p.hearts++
+          p.hp++
+        })
+        showBag()
+      },
+      undefined,
+      p.coins < shop.heart,
+    )
+  button(
+    'Buy tonic  ·  ' + shop.tonic + ' gold',
+    () => {
+      purchase(shop.tonic, () => p.potions++)
+      showBag()
+    },
+    undefined,
+    p.coins < shop.tonic,
+  )
+  button('Back to the trail', close)
+}
+
+export function chooseDifficulty(title, text, done) {
+  const { p } = session
+  const current = difficultyOf(p.difficulty)
+  modal(title, para(text), 'difficulty')
+  function choose(name) {
+    p.difficulty = name
+    // Areas without monsters, like the village, can change straight away.
+    if (!session.world.enemies.length) setDifficulty(name)
+    save()
+    done()
+  }
+  onContinue(() => choose(current))
+  for (const [name, { name: label, summary }] of Object.entries(difficulties)) {
+    const el = button((name === current ? '◆ ' : '') + label, () => choose(name))
+    el.insertAdjacentHTML('afterend', '<p class="hint">' + summary + '</p>')
+    if (name === current) el.focus({ preventScroll: true })
+  }
+}
+
+export function menu() {
+  const { p } = session
+  modal(
+    'Paperworld',
+    row('Move', 'WASD or arrows') +
+      row('Speak or interact', 'E or Enter') +
+      row('Swing sword', 'J or click') +
+      row('Dodge', 'Space') +
+      row('Drink tonic', 'H') +
+      row('Map, satchel, journal', 'M, I, Q') +
+      '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>' +
+      (zones[p.zone].cave ? '<p class="hint">Sidestep when a Cinder Cap swells. Roll as a Quartz Crab drops its claws, then strike between the shards. When the Geode King shakes the cave, get clear of the red circles before the stalactites land.</p>' : '') +
+      (zones[p.zone].cloud ? '<p class="hint">Walk around gaps. A fall costs one heart, even while rolling. Sidestep the Gale Ram’s gust and the Razor Swift’s dive. Leave the red circle before a Storm Jelly strikes. The Tempest Roc alternates gusts and volleys of feathers.</p>' : ''),
+    'menu',
+  )
+  button('Resume', close)
+  button('Sound effects  ·  ' + (sound.enabled ? 'On' : 'Off'), () => {
+    sound.enabled = !sound.enabled
+    try {
+      localStorage.setItem('pw-silent', sound.enabled ? '0' : '1')
+    } catch {
+      /* Keep the session setting. */
+    }
+    unlock()
+    menu()
+  })
+  if (practice) {
+    button('Restart Geode King practice', () => location.reload())
+    button('Return to saved adventure', () => location.assign(location.pathname))
+    return
+  }
+  button('Difficulty  ·  ' + difficulties[difficultyOf(p.difficulty)].name, () =>
+    chooseDifficulty('Difficulty', 'Monsters and treasure change the next time you enter an area.', menu),
+  )
+  button('Restart adventure', () => {
+    modal(
+      'Start again?',
+      para('This replaces your saved journey, including upgrades and lost pages.'),
+      'reset',
+    )
+    button('Keep playing', close)
+    button('Replace save', () => {
+      session.p = initial()
+      travel(0)
+    })
+  })
+}
+
+const panels = { map: showMap, menu, bag: showBag, journal: showJournal }
+const shortcuts = { KeyM: 'map', KeyI: 'bag', KeyQ: 'journal', Escape: 'menu' }
+
+export function bindMenus() {
+  for (const el of document.querySelectorAll('[data-panel]'))
+    el.onclick = () => {
+      fx('click')
+      panels[el.dataset.panel]()
+    }
+}
+
+// Returns true if the key opened, closed or worked a panel.
+export function menuKey(code) {
+  const name = shortcuts[code]
+  if (paused()) {
+    if (code === 'Escape' || (name && isShown(name))) close()
+    else if (code === 'KeyE' || code === 'Enter') continuePanel()
+    return true
+  }
+  if (!name) return false
+  panels[name]()
+  return true
+}

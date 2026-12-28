@@ -1,0 +1,59 @@
+import { zones, foes, center, initial, maxHP } from '../story.js'
+
+const storage = 'paperworld-1'
+export const practice = new URLSearchParams(globalThis.location?.search).get('practice') === 'geode-king'
+
+function practiceKnight() {
+  const zone = zones.findIndex(z => z.boss === 'king')
+  const enemies = foes(zone)
+  // Start just outside pursuit range so the player can get ready.
+  const s = enemies.find(f => f.type === 'king').s - 13.5
+  const knight = {
+    ...initial(), zone, s, check: s, x: center(zone, s), hearts: 3, xp: 2500, damage: 5,
+    flags: { '8heron': true }, marks: { [zone]: true },
+    cleared: Object.fromEntries(enemies.filter(f => f.type !== 'king').map(f => [f.id, true])),
+  }
+  knight.hp = maxHP(knight)
+  return knight
+}
+
+// Check a parsed save and bring it up to date. Returns null if it can't be played.
+export function restore(save) {
+  if (
+    !save ||
+    !zones[save.zone] ||
+    !save.flags ||
+    !(save.hp > 0) ||
+    !Number.isFinite(save.x) ||
+    !Number.isFinite(save.s)
+  )
+    return null
+  // Older saves recorded the first ember collected under one shared key.
+  if (save.flags['9ember']) {
+    save.flags['9ember0'] = true
+    delete save.flags['9ember']
+  }
+  // Saves from before difficulty levels keep the balance they were played with.
+  return { ...initial(), difficulty: 'easy', ...save }
+}
+
+export function load() {
+  if (practice) return practiceKnight()
+  try {
+    return restore(JSON.parse(localStorage.getItem(storage))) ?? initial()
+  } catch {
+    /* A malformed save can be replaced by starting in the village. */
+    return initial()
+  }
+}
+
+// Returns false if the browser refuses to store the save. Practice never writes one.
+export function store(p) {
+  if (practice) return true
+  try {
+    localStorage.setItem(storage, JSON.stringify(p))
+    return true
+  } catch {
+    return false
+  }
+}
