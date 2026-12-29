@@ -97,7 +97,19 @@ function river(parent, r) {
   return spray.mesh(parent, 0, 0, 0, 'light')
 }
 
-export function riverScenery(scene, { player, movers: paddles }) {
+function footbridge(scene, plank) {
+  const m = new Cut()
+  for (let j = 0; j < plank.width * 2; j++) {
+    const x = j * 0.5 + 0.25 - plank.width / 2
+    m.box(x, -0.11, 0, 0.48, 0.22, 1.4, j % 2 ? '#b96d46' : '#d0854c')
+    m.box(x, -0.03, 0.71, 0.48, 0.06, 0.04, cream)
+  }
+  return m.mesh(scene, plank.x, plank.y, 1.4)
+}
+
+export function riverScenery(scene, { player, movers: paddles, plank }) {
+  const walk = plank && footbridge(scene, plank)
+  let drop = player.won ? 1 : 0
   const r = random(783)
   const flow = river(scene, r)
   const rim = wheels.map(w => waterwheel(scene, w))
@@ -143,6 +155,11 @@ export function riverScenery(scene, { player, movers: paddles }) {
   const leaves = Array.from({ length: 52 }, () => leaf.mesh(scene, r() * 67 - 8, r() * 10, r() * 10 - 7))
   return (dt, reduce) => {
     const t = player.time
+    if (walk) {
+      walk.visible = player.won
+      if (player.won) drop = reduce ? 1 : Math.min(1, drop + dt * 3)
+      walk.rotation.x = (1 - drop * drop) * 1.54
+    }
     rim.forEach((mesh, i) => mesh.rotation.z = -t * wheels[i].speed)
     boards.forEach((mesh, i) => mesh.position.set(paddles[i].x, paddles[i].y, 0))
     if (reduce) return

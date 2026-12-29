@@ -232,6 +232,14 @@ const interactions = {
   },
   bram,
   pip,
+  grate() {
+    dialogue('Through the grate', 'The red silk runs tight around the axle. In the dark between two bars you can just make out the gold stitches. “FIRST PRIZE.”')
+    return true
+  },
+  starfall(o) {
+    session.p.flags[o.id] = true
+    dialogue('Starfall Cellar', 'A miller carved a line for each dawn. The last line trails off under a pair of wings. “I ground the stars as always. But when I opened the shutters, a shadow had stolen the sun’s next step.”')
+  },
   miller() {
     dialogue(
       'The miller',

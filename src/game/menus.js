@@ -26,7 +26,8 @@ import { directions } from './quest.js'
 import { practice, sidePractice } from './save.js'
 import { save, session } from './session.js'
 import { levels } from '../side/levels/index.js'
-import { paths, positions } from '../clearings/layout.js'
+import { mapLinks, positions } from '../clearings/layout.js'
+import { onSpillway } from '../side/levels/river/area.js'
 
 const { shop } = tuning
 
@@ -41,8 +42,7 @@ function showMap() {
   )
   const grid = document.createElement('div')
   grid.className = 'east-map'
-  for (const [id, a, b] of paths) {
-    if (!p.paths[id]) continue
+  for (const [, a, b] of mapLinks(p)) {
     const [x, y] = positions.get(a.zone), [u, v] = positions.get(b.zone)
     const line = document.createElement('i')
     line.style.gridArea = (y + v) / 2 + ' / ' + (x + u) / 2
@@ -150,6 +150,7 @@ export function showBag() {
       row('Sword strength', swordDesign(p.damage).name + ' · ' + p.damage) +
       row('Gold', p.coins) +
       (p.heartPieces ? row('Heart pieces', p.heartPieces) : '') +
+      (p.flags.pondPearl ? row('Sunken Shrine', 'River pearl') : '') +
       row('Lost pages', pages(p) + ' / ' + pageTotal) +
       row('Sun tonics', p.potions),
     'bag',
@@ -230,7 +231,9 @@ export function menu() {
       (sidePractice ? '' : row('Drink tonic', 'H') + row('Map, satchel, journal', 'M, I, Q')) +
       (sideView
         ? '<p class="hint">' + levels[sideView].hint + ' ' +
-          (sidePractice ? 'Practice leaves your saved adventure unchanged.' : 'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
+          (sidePractice ? 'Practice leaves your saved adventure unchanged.' :
+            onSpillway(p) ? 'Ring the spillway bell to drop a return plank. Press E on either bank to leave.' :
+              'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
         : '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>') +
       (region ? '<p class="hint">' + regions[region].hint + '</p>' : ''),
     'menu',

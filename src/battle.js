@@ -22,6 +22,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   const motion = z.clearing?.motion?.(hero)
   // Some clearings direct their own beasts, or answer to the sword.
   const routine = z.clearing?.routine?.({ p, hero, found: onFind })
+  const canStand = routine?.floor ?? ((x, s) => walkable(p.zone, x, s))
   // Directions follow the screen, even where the camera has turned.
   const steer = (x, s) => {
     const yaw = world.yaw ?? 0, sin = Math.sin(yaw), cos = Math.cos(yaw)
@@ -49,8 +50,8 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     if (o.post) s = clamp(s, o.post.s - 1.5, o.post.s + 1.5)
     if (z.diorama) {
       // Slide along walls and bridge rails, including during a roll.
-      if (walkable(p.zone, x, o.s)) o.x = x
-      if (walkable(p.zone, o.x, s)) o.s = Math.min(s, z.length + 0.8)
+      if (canStand(x, o.s)) o.x = x
+      if (canStand(o.x, s)) o.s = Math.min(s, z.length + 0.8)
     } else {
       const along = clamp(s, 0, z.length + 0.8),
         c = center(p.zone, along),

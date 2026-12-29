@@ -199,6 +199,8 @@ export const itemLooks = {
   bell: { stays: true, clears: true, build: bell },
   // Drawn with the clearing, because the wind works all of the doors.
   mailbox: { build() {} },
+  grate: { build() {} },
+  starfall: { build() {} },
 }
 
 export function makeItem(parent, o, i) {

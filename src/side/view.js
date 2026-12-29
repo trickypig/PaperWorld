@@ -30,7 +30,7 @@ export function sideView(name, run, knightState) {
     glow(coin, 0, 0, 0, 1.08)
     return coin
   })
-  let camX, height = p.y, pace = 0, runWeight = 0, airborne = 0
+  let camX, height = p.y, pace = 0, runWeight = 0, airborne = 0, depth = 0
   function draw(dt, dir) {
     if (blade !== knightState.damage) {
       blade = knightState.damage
@@ -40,7 +40,8 @@ export function sideView(name, run, knightState) {
     // Follow the deck, not the apex of each jump. Leave room ahead to plan takeoff.
     const span = Math.max(10.7, 9.4 / camera.aspect)
     const lead = Math.min(3.6, span * camera.aspect * 0.18)
-    const target = Math.min(p.x + lead, bell.x)
+    const returning = run.plank && p.won && p.facing < 0
+    const target = returning ? Math.max(p.x - lead, 0) : Math.min(p.x + lead, bell.x)
     camX ??= target
     camX += (target - camX) * (1 - Math.exp(-dt * 8))
     if (p.floor) height += (p.y - height) * (1 - Math.exp(-dt * 4))
@@ -67,7 +68,9 @@ export function sideView(name, run, knightState) {
       }
     })
     hero.root.visible = !p.fall
-    hero.root.position.set(p.x, p.y, 0)
+    const onBridge = run.plank && p.floor === run.plank
+    depth += ((onBridge ? 1.4 : 0) - depth) * (1 - Math.exp(-dt * 14))
+    hero.root.position.set(p.x, p.y, depth)
     hero.pivot.rotation.y = p.facing * 1.15
     const deck = run.below()
     hero.shadePatch.visible = !!deck

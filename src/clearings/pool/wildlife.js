@@ -1,6 +1,6 @@
 import { Cut, group, TAU, cream, ink, gold, clamp } from '../../paper.js'
 
-function pad(m, x, z, r, angle, bloom = false) {
+export function pad(m, x, z, r, angle, bloom = false) {
   for (let i = 0; i < 13; i++) {
     const edge = j => {
       const a = angle + TAU * j / 14
@@ -32,7 +32,7 @@ function ripple(parent, x, z, size, phase) {
   }
 }
 
-function frog(parent, x, z, size, angle) {
+export function frog(parent, x, z, size, angle) {
   const g = group(parent, x, -0.04, z), m = new Cut(), eyes = new Cut(), throat = new Cut()
   g.rotation.y = angle
   g.scale.setScalar(size)
@@ -98,7 +98,7 @@ function turtle(parent, x, z, size, angle, delay) {
   }
 }
 
-function dragonfly(parent, i) {
+export function dragonfly(parent, i) {
   const m = new Cut(), wings = new Cut()
   m.beam([0, 0, -0.55], [0, 0, 0.21], 0.036, '#413151', 6, 0.086)
   for (let j = 1; j <= 4; j++) m.tube(0, 0, -j * 0.1, 0.037, 0.064, '#ff802f', 5)

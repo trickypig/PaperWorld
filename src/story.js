@@ -2,6 +2,7 @@ import { tuning } from './tuning.js'
 import { endsOf, exits, passageOn } from './clearings/layout.js'
 import { passageCenter, rise, slope } from './passages.js'
 import { regions, zones } from './zones.js'
+import { onSpillway } from './side/levels/river/area.js'
 
 export { regions, zones }
 
@@ -57,7 +58,7 @@ export function arrive(p, i, s = 0, entrance = null) {
   p.x = door ? door.arrival.x : center(i, s)
   p.s = door ? door.arrival.s : s
   p.check = p.s
-  discover(p, i)
+  if (!onSpillway(p)) discover(p, i)
 }
 
 // Take a way out. A path with a passage is discovered on reaching its far end.
@@ -147,6 +148,9 @@ function objective(p) {
 export function progress(p) {
   const i = p.zone,
     z = zones[i]
+  if (onSpillway(p)) return p.flags.spillwayPlank
+    ? [z.title, 'Left to the pond · Right to the Underwheel', null]
+    : [z.title, 'Strike the bell to lower the return plank', 'bell']
   if (z.sideView) return p.flags[i + 'bell']
     ? [z.title, 'Enter ' + zones[destination(i)].name, 'gate']
     : [z.title, z.goal, 'bell']

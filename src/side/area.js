@@ -5,6 +5,8 @@ import { toast } from '../game/toast.js'
 import { points, zones } from '../story.js'
 import { tuning } from '../tuning.js'
 import { levels } from './levels/index.js'
+import { onSpillway } from './levels/river/area.js'
+import { returnPlank } from './levels/river/level.js'
 import { startRun } from './run.js'
 import { sideView } from './view.js'
 
@@ -14,10 +16,14 @@ export function sideArea(p, onDown) {
   const name = zones[p.zone].sideView
   const level = levels[name]
   const items = points(p.zone)
-  const bellId = items.find(o => o.type === 'bell').id
+  const district = onSpillway(p)
+  const bell = items.find(o => o.type === 'bell')
+  if (district) bell.id = 'spillwayPlank'
+  const bellId = bell.id
   const coinId = id => p.zone + 'coin' + id
   const run = startRun(level, {
     sound: fx,
+    plank: district ? returnPlank : null,
     check: p.check,
     won: !!p.flags[bellId],
     taken: id => !!p.flags[coinId(id)],
@@ -46,6 +52,7 @@ export function sideArea(p, onDown) {
     p.check = hero.check
     if (!won && hero.won) {
       p.flags[bellId] = true
+      if (district) toast('The return plank drops')
       fx('triumph')
     } else if (check !== hero.check) toast('Lantern lit · Checkpoint')
     if (!p.hp) onDown()

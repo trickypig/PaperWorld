@@ -6,6 +6,7 @@ import { session } from './session.js'
 import { sidePractice } from './save.js'
 import { jammed } from '../clearings/post/layout.js'
 import { levels } from '../side/levels/index.js'
+import { onSpillway } from '../side/levels/river/area.js'
 
 // Point the quest marker at the closest thing that moves the current goal along.
 export function findTarget() {
@@ -53,10 +54,20 @@ export function findNear() {
     apple: 'Eat golden apple',
     ember: 'Gather ember',
     mailbox: 'Look in mailbox',
+    grate: 'Inspect the sash',
+    starfall: 'Read the carving',
   }
   if (zones[i].from !== undefined)
     verbs.gate = p.flags[zones[i].relic] ? 'Return to main road' : 'Claim relic'
   if (zones[i].sideView) {
+    if (onSpillway(p)) {
+      const hero = session.battle.hero
+      const landing = p.s >= zones[i].length + 1.2 || (hero.won && session.battle.nearBell())
+      const path = p.s <= 1 ? 'spillway' : landing ? 'paddleLanding' : null
+      session.near = hero.floor && path ? world.items.find(o => o.path === path) : null
+      if (session.near) return 'Enter ' + beyond(session.near)
+      if (hero.won) return
+    }
     session.near = session.battle.nearBell() ? world.items.find(o => o.type === type) : null
     if (!session.near) return
     if (type === 'bell') return 'Strike the bell'
@@ -89,6 +100,7 @@ export function villageBearing(p, target) {
 // The way to the target, in words.
 export function directions() {
   const { p, target } = session
+  if (onSpillway(p)) return 'The pond is on the left and the mill is on the right. Ring the bell for a dry crossing.'
   const { sideView } = zones[p.zone]
   if (sideView) return levels[sideView].directions
   if (!target) return beaten(p, 'heron') && !p.finished ? 'Travel home using the map.' : ''
