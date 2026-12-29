@@ -1,6 +1,6 @@
 import { Cut, choose, group, random } from '../../paper.js'
-import { cart, grain, sack, windmill } from './farm.js'
-import { mill } from './mill.js'
+import { cart, grain, sack, windmill } from '../../clearings/west/farm.js'
+import { mill } from '../../clearings/west/mill.js'
 
 export const flour = {
   land: () => 0,

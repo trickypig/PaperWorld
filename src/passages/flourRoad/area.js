@@ -1,0 +1,17 @@
+export const flourRoad = {
+  id: 33,
+  kind: 'road',
+  phase: 1,
+  goal: 'Follow the flour carts between the fields and the mill.',
+  path: 'flourRoad',
+  name: 'Flour Cart Road',
+  length: 88,
+  width: 4.5,
+  surfaces: ['cart', 'cobbles'],
+  scenery: 'flour',
+  foes: [['fox', 1.2, 19], ['boar', -1.5, 36], ['moth', 1.3, 52], ['stone', 0, 69]],
+  houses: [[11, 59], [-12, 74], [10, 82]],
+  lamps: [[-4, 8], [4, 27], [-4, 48], [4, 66], [-4, 81]],
+  trees: [[9, 12], [-10, 28], [11, 39], [-9, 53], [9, 70], [-9, 87]],
+  fence: [[-1, -8, 26], [-1, 34, 46], [1, -8, 18], [1, 22, 46]],
+}

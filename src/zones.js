@@ -1,11 +1,12 @@
+import { millLevels } from './mosswater.js'
 import { clearings } from './clearings/layout.js'
 import { passages } from './passages.js'
 
 // Every area, as plain data.
 //
 // An area's position in this list is part of its save keys, such as `3chime0`, and `from`,
-// `exit` and forks refer to it. Append new clearings in clearings/layout.js and never reorder them.
-// Passages come last. Reloading one uses its origin and path, so its index can change.
+// `exit` and forks refer to it. Keep 0–19 in order. Later areas register by ID below.
+// An unfinished area reserves its ID without exposing a playable destination.
 //
 // Layout
 //   length, width      size of the road. `width` is measured from the middle to one side.
@@ -438,20 +439,7 @@ export const zones = [
     points: [['chest', -4, 33], ['well', -4, 56], ['chest', 4.2, 88]],
     exit: 0,
   },
-  {
-    name: 'Mosswater River',
-    sideView: 'river',
-    exit: 3,
-    length: 46,
-    width: 2.45,
-    straight: true,
-    sky: 'sunset',
-    title: 'Across the paddles',
-    goal: 'Strike the bell on the far bank',
-    target: 'bell',
-    enemies: [],
-    points: [['bell', 0, 46]],
-  },
+  millLevels.river,
   {
     name: 'The Sleeping Sentinel',
     sideView: 'sentinel',
@@ -466,7 +454,16 @@ export const zones = [
     enemies: [],
     points: [['bell', 0, 75]],
   },
-  ...clearings.map(clearing => ({
+]
+
+function register(id, zone) {
+  if (!Number.isInteger(id) || id < 0 || zones[id])
+    throw new Error('Invalid or duplicate area ID ' + id + ' for ' + zone.name)
+  zones[id] = zone
+}
+
+for (const [id, clearing] of clearings) {
+  register(id, {
     name: clearing.name,
     clearing,
     length: 18,
@@ -481,8 +478,10 @@ export const zones = [
     enemies: (clearing.guards ?? clearing.beasts ?? []).map(o => o.type),
     healthArea: 1,
     points: clearing.points,
-  })),
-  ...passages.map(passage => ({
+  })
+}
+for (const passage of passages) {
+  register(passage.id, {
     name: passage.name,
     passage,
     length: passage.length,
@@ -494,8 +493,32 @@ export const zones = [
     enemies: passage.foes.map(([type]) => type),
     healthArea: 1,
     points: [],
-  })),
-]
+  })
+}
+
+for (const level of Object.values(millLevels)) {
+  if (!level.planned) {
+    // The existing river already occupies its original campaign slot.
+    if (level.kind === 'side' && zones[level.id] !== level) register(level.id, level)
+    continue
+  }
+  // Keep draft scenery, enemies, pickups and practice links out of the live game.
+  register(level.id, {
+    name: level.name,
+    kind: level.kind,
+    goal: level.goal,
+    planned: true,
+    definition: level,
+    sky: 'sunset',
+    noGate: true,
+    target: 'explore',
+    enemies: [],
+    points: [],
+  })
+}
+for (let id = 0; id < zones.length; id++) {
+  if (!zones[id]) throw new Error('Missing area ID ' + id)
+}
 
 // Groups of areas that open once a boss falls. Each is entered at stage 1.
 export const regions = {

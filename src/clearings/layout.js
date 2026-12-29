@@ -7,16 +7,24 @@ import { pool } from './pool/layout.js'
 import { exits as lookouts, oak } from './oak/layout.js'
 import { boarRun } from './boar/area.js'
 import { exits as trackEnds } from './boar/layout.js'
-import { wheatfields, millYard } from './west/layout.js'
+import { millLevels } from '../mosswater.js'
 import { post } from './post/area.js'
 import { exits as postEnds } from './post/layout.js'
 import { laneEnd } from '../turning.js'
 import { exits as gaps } from './orchard/grove.js'
 
-// Array order is part of the save format. IDs 0–19 predate the eastern paths.
-export const clearings = [cider, birch, orchard, pool, oak, boarRun, post, wheatfields, millYard]
-const firstClearing = 20
-const [gate, bridge, apples, pond, hilltop, run, office, fields, yard] = clearings.map((_, j) => firstClearing + j)
+// Save IDs are independent of registration order.
+const gate = 20, bridge = 21, apples = 22, pond = 23, hilltop = 24, run = 25, office = 26
+export const clearings = new Map([
+  [gate, cider], [bridge, birch], [apples, orchard], [pond, pool],
+  [hilltop, oak], [run, boarRun], [office, post],
+])
+for (const level of Object.values(millLevels)) {
+  if (level.kind !== 'diorama' || level.planned) continue
+  if (clearings.has(level.id)) throw new Error('Duplicate clearing ID ' + level.id)
+  clearings.set(level.id, level)
+}
+const fields = millLevels.wheatfields.id, yard = millLevels.millYard.id
 const village = 0, wood = 1
 
 // Odd columns and rows hold destinations. Even ones hold the connecting lines.
@@ -70,10 +78,8 @@ for (const [path, a, b] of paths) {
   }
 }
 // The road walked along a path, if it has one. Otherwise its two exits lead straight to each other.
-const firstPassage = firstClearing + clearings.length
 export function passageOn(path) {
-  const j = passages.findIndex(o => o.path === path)
-  return j < 0 ? null : firstPassage + j
+  return passages.find(o => o.path === path)?.id ?? null
 }
 // The places at both ends of a passage.
 export function endsOf(passage) {
@@ -83,7 +89,7 @@ export function endsOf(passage) {
 
 // `origin` is the place the knight came from. Only a passage needs it.
 export function exits(i, origin) {
-  const passage = passages[i - firstPassage]
+  const passage = passages.find(o => o.id === i)
   if (!passage) return byZone.get(i) ?? []
   const [a, b] = endsOf(passage)
   return origin === b ? passageEnds(passage, b, a) : passageEnds(passage, a, b)
@@ -101,7 +107,8 @@ export function leaving(p, o, angle) {
 
 export function walkable(i, x, s) {
   if (i === village) return villageFloor(x, s)
-  const area = clearings[i - firstClearing]
+  const area = clearings.get(i)
+  if (!area) return false
   // A finished diorama brings its own boundaries.
   if (area.floor) return area.floor(x, s)
   if (Math.abs(x) > 12.5 || s < -0.5 || s > 18.5) return false

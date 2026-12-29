@@ -119,7 +119,7 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 
 ## Project guide
 
-- `src/zones.js` describes the areas. Keep existing IDs in order for save compatibility. The four eastern clearings occupy IDs 20–23.
+- `src/zones.js` registers areas by save ID. See [Building Mosswater Mill in parallel](docs/mosswater-levels.md) for the twelve level folders, reserved IDs and shared connections in `src/mosswater.js`.
 - `src/clearings/layout.js` pairs the entrances and defines map positions. Each clearing has its own layout and scenery files. [Starting map design](docs/superpowers/specs/2026-12-28-starting-map-design.md) describes the planned additions.
 - `src/passages.js` lists the unnamed roads walked between two places, and explains how to add one. `src/passageRoad.js` builds their scenery. They have no place on the map, and share the title of their region.
 - `src/story.js` turns that data into the rules of the journey, such as which areas are open, what the journal asks for, and where items and enemies stand.

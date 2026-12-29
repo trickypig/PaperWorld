@@ -164,7 +164,7 @@ test('falling or leaving partway returns to the sign the knight set out from', (
     const { arrival } = exits(from).find(o => o.path === 'market')
     assert.deepEqual([back.zone, back.x, back.s, back.origin], [from, arrival.x, arrival.s, null])
     assert.deepEqual([back.hp, back.coins, back.cleared], [2, 7, { 'market-0': true }])
-    // Later areas can move the passages along the list.
+    // Saves from before passage IDs were fixed still return to the correct origin.
     assert.equal(restore({ ...p, zone: 999 }).zone, from)
   }
 })

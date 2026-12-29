@@ -44,6 +44,7 @@ export function restore(save) {
   if (
     !save ||
     !zones[save.origin ?? save.zone] ||
+    zones[save.origin ?? save.zone].planned ||
     !save.flags ||
     !(save.hp > 0) ||
     !Number.isFinite(save.x) ||

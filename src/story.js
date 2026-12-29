@@ -6,7 +6,10 @@ import { regions, zones } from './zones.js'
 export { regions, zones }
 
 // The main road is the story from the village to Crown Hall. Side trails and regions branch off it.
-export const onMainRoad = (i) => zones[i].from === undefined && !zones[i].region && !zones[i].clearing && !zones[i].passage
+export function onMainRoad(i) {
+  const z = zones[i]
+  return z.from === undefined && !z.region && !z.clearing && !z.passage && !z.planned
+}
 export const entrance = (region) => zones.findIndex((z) => z.region === region && z.stage === 1)
 // The save flag for a boss, such as `8heron`.
 export const bossFlag = (boss) => zones.findIndex((z) => z.boss === boss) + boss
@@ -25,16 +28,18 @@ while (!zones[mainRoad.at(-1)].end) {
   if (!onMainRoad(next) || mainRoad.includes(next)) throw new Error('Invalid main road exit: ' + next)
   mainRoad.push(next)
 }
-export const mapOrder = [...mainRoad, ...zones.map((_, i) => i).filter(i => !onMainRoad(i) && !zones[i].passage)]
+const mappable = i => !zones[i].passage && !zones[i].planned
+export const mapOrder = [...mainRoad, ...zones.map((_, i) => i).filter(i => !onMainRoad(i) && mappable(i))]
 export const secrets = zones.filter((z) => z.from !== undefined)
 export const relics = (p) => secrets.filter((z) => p.flags[z.relic])
 export function accessible(p, i) {
+  if (!mappable(i)) return false
   const { region, stage } = zones[i]
   if (region) return beaten(p, regions[region].after) && (stage === 1 || !!p.marks[i])
   return onMainRoad(i) ? mainRoad.indexOf(p.unlocked) >= mainRoad.indexOf(i) : !!p.marks[i]
 }
 export function discover(p, i) {
-  if (zones[i].passage) return
+  if (!mappable(i)) return
   if (!onMainRoad(i)) p.marks[i] = true
   else if (!accessible(p, i)) p.unlocked = i
 }
@@ -42,6 +47,7 @@ export function discover(p, i) {
 // Position and discovery are shared by walking, map travel and checkpoint returns.
 // Only the latter two restore supplies, in game/journey.js.
 export function arrive(p, i, s = 0, entrance = null) {
+  if (zones[i].planned) throw new Error('Cannot enter a planned level: ' + zones[i].name)
   if (!zones[i].passage) p.origin = null
   const doors = exits(i, p.origin)
   const door = doors.find(o => o.path === entrance) ??
