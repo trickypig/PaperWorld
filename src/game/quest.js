@@ -52,10 +52,13 @@ export function findNear() {
     return sidePractice ? 'Cross again' : verbs.gate
   }
   if (!canOpenGate(p, type)) verbs.gate = 'Check locked gate'
+  // The chest below the bridge is in reach only from the landing.
+  const elevation = zones[i].clearing?.elevation
   session.near = world.items
     .filter(
       (o) =>
         verbs[o.type] &&
+        (!elevation || Math.abs(elevation(o.x, o.s) - elevation(p.x, p.s)) < 1) &&
         (!p.flags[o.id] || o.type === 'bram' || o.type === 'pip') &&
         dist(o, p) < (o.type === 'well' ? 3.2 : o.type === 'gate' ? (zones[i].gateWidth ?? zones[i].width) : 2.55),
     )

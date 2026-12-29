@@ -121,6 +121,7 @@ export function makeView(p) {
   const items = points(i),
     enemies = [],
     pin = marker()
+  const elevation = z.clearing?.elevation ?? (() => 0)
   if (z.diorama) {
     hero.root.scale.setScalar(1.2)
     if (i === 0) items.push(...villageCoins())
@@ -137,6 +138,7 @@ export function makeView(p) {
   }
   for (const o of items) {
     o.model = makeItem(world, o, i)
+    o.model.position.y += elevation(o.x, o.s)
     if (o.type === 'path') {
       o.label = document.createElement('div')
       o.label.className = 'path-label'
@@ -174,6 +176,7 @@ export function makeView(p) {
   base.visible = false
   const spark = (x, s, y = 0.68, n = 10) => {
     if (reduce) return
+    y += elevation(x, s)
     for (let j = 0; j < n; j++) {
       const m = base.clone()
       m.userData.shared = true
@@ -246,7 +249,7 @@ export function makeView(p) {
     camera.updateMatrixWorld()
     const plunge = player.fall ? 1 - player.fall / tuning.hazards.plungeTime : 0
     const height = player.height ?? 0
-    hero.root.position.set(p.x, height - 6 * plunge ** 2, -p.s)
+    hero.root.position.set(p.x, elevation(p.x, p.s) + height - 6 * plunge ** 2, -p.s)
     if (z.clearing?.motion) hero.shadePatch.position.y = (0.055 - height) / hero.root.scale.y
     hero.root.rotation.z = reduce ? 0 : plunge * 0.68
     hero.pivot.rotation.y = player.angle
@@ -283,7 +286,7 @@ export function makeView(p) {
       const height = moveItem(o, { p, z, t, dt, reduce, spark })
       if (o.label) {
         const gap = Math.abs(o.s - p.s)
-        if (o.model.visible && (z.diorama || gap < 9)) project(o.label, o.x, 2.85, o.s, 68, !z.diorama && gap < 3)
+        if (o.model.visible && (z.diorama || gap < 9)) project(o.label, o.x, 2.85 + elevation(o.x, o.s), o.s, 68, !z.diorama && gap < 3)
         else o.label.hidden = true
       } else if (o === target && o.model.visible) project(pin, o.x, height, o.s)
     }
@@ -296,7 +299,8 @@ export function makeView(p) {
       if (!active) continue
       f.root.position.set(f.x, 0, -f.s)
       if (z.holes) f.shadePatch.visible = !aboveHole(z, f.x, f.s)
-      f.root.rotation.y = (look.face ?? faceKnight)(f, p)
+      const returning = f.post && !z.clearing.defends(p.x, p.s) && Math.hypot(f.x - f.post.x, f.s - f.post.s) > 0.05
+      f.root.rotation.y = (look.face ?? faceKnight)(f, returning ? f.post : p)
       f.walk(f, dt, t, reduce)
       if (ring) {
         ring.position.set(f.x, 0.087, -f.s)

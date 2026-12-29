@@ -38,6 +38,7 @@ export function startBattle(p, world, onWin, onDown) {
     rollS
   function move(o, x, s) {
     const previousS = o.s
+    if (o.post) s = clamp(s, o.post.s - 1.5, o.post.s + 1.5)
     if (z.diorama) {
       // Slide along walls and bridge rails, including during a roll.
       if (walkable(p.zone, x, o.s)) o.x = x
@@ -107,6 +108,7 @@ export function startBattle(p, world, onWin, onDown) {
     for (const f of world.enemies) {
       const behavior = behaviors[f.type]
       if (!f.hp || behavior.outOfReach?.(f)) continue
+      if (f.post && !z.clearing.defends(p.x, p.s)) continue
       const d = dist(f, p)
       if (d < nearest) {
         hero.angle = Math.atan2(f.x - p.x, p.s - f.s)
@@ -225,6 +227,16 @@ export function startBattle(p, world, onWin, onDown) {
       if (f.swipeAge !== undefined) f.swipeAge += dt
       const behavior = behaviors[f.type]
       behavior.tick?.(f, dt)
+      if (f.post && !z.clearing.defends(p.x, p.s)) {
+        f.wind = 0
+        const d = dist(f, f.post)
+        if (d > 0.05 && f.stun <= 0) {
+          const step = Math.min(1, dt * tuning.enemies[f.type].speed / d)
+          move(f, f.x + (f.post.x - f.x) * step, f.s + (f.post.s - f.s) * step)
+          f.walked += step * d
+        }
+        continue
+      }
       if (behavior.patrol) {
         if (behavior.patrol(f, dt, arena)) engaged = 1
         continue

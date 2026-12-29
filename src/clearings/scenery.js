@@ -5,15 +5,13 @@ import { ciderScenery } from './cider/scenery.js'
 import { birchScenery } from './birch/scenery.js'
 import { orchardScenery } from './orchard/scenery.js'
 import { poolScenery } from './pool/scenery.js'
-import { cider } from './cider/layout.js'
 import { birch } from './birch/layout.js'
 import { orchard } from './orchard/layout.js'
 import { pool } from './pool/layout.js'
 
-const builders = new Map([[cider, ciderScenery], [birch, birchScenery]])
-
 // Paths, gaps in the fence and the destination signs all use the same exit coordinates.
 export function clearingScenery(parent, i, area) {
+  if (area === birch) return birchScenery(parent)
   if (area === orchard) return orchardScenery(parent)
   if (area === pool) return poolScenery(parent)
   const r = random(127 * i), m = new Cut(), doors = exits(i)
@@ -42,7 +40,6 @@ export function clearingScenery(parent, i, area) {
         const x = vertical ? side * 13 : j + .5
         const s = vertical ? j + .5 : 9 + side * 10
         if (doors.some(o => Math.hypot(x - o.x, s - o.s) < 2.1)) continue
-        if (area === birch && Math.abs(x) < 2.5) continue
         m.box(x, .42, -s, .15, .95, .15, '#714034')
         for (const h of [.32, .68]) m.box(x, h, -s, vertical ? .09 : 1.03, .12, vertical ? 1.03 : .09, '#975534')
       }
@@ -58,7 +55,7 @@ export function clearingScenery(parent, i, area) {
     shadow(parent, x, -s, 3)
     return tree(parent, x, -s, r, .56)
   })
-  builders.get(area)(parent, m, r, trees)
+  ciderScenery(parent, m, r, trees)
   m.mesh(parent)
   return (s, dt, x, reduce) => {
     trees.forEach((g, index) => {

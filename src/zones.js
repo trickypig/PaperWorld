@@ -475,7 +475,7 @@ export const zones = [
     title: 'The eastern paths',
     goal: clearing.goal,
     target: 'explore',
-    enemies: [],
+    enemies: clearing.guards?.map(o => o.type) ?? [],
     healthArea: 1,
     points: clearing.points,
   })),
