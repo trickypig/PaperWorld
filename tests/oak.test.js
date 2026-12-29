@@ -6,6 +6,19 @@ import {
   bench, climbed, deck, elevation, exits, land, nest, oak, oakFloor, platform, stairs, trunk,
 } from '../src/clearings/oak/layout.js'
 import { lookoutOak } from '../src/clearings/oak/diorama.js'
+import { distantOak } from '../src/clearings/oak/tree.js'
+import { random } from '../src/paper.js'
+
+test('the Hill Road oak has no unpainted white faces', () => {
+  const scene = new Group()
+  distantOak(scene, 0, 0, 0, random(2424))
+  scene.traverse(o => {
+    if (!o.isMesh) return
+    const colors = o.geometry.attributes.color
+    for (let i = 0; i < colors.count; i++)
+      assert.ok(colors.getX(i) < 1 || colors.getY(i) < 1 || colors.getZ(i) < 1)
+  })
+})
 
 // Everywhere the knight can reach from the southern path, in quarter-metre steps.
 const step = 0.25, key = (x, s) => Math.round(x / step) + ',' + Math.round(s / step)

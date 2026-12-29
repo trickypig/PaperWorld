@@ -147,10 +147,40 @@ const clumps = [
   [15.2, 4.6, 11.7, 1.25, 'nest'], [16.9, 4.4, 13.2, 1.35, 'nest'], [14.5, 4.9, 12.5, 0.95, 'nest'], [16.2, 4.9, 14.9, 1.3, 'nest'],
 ]
 
+function leafClump(m, x, y, z, size, angle) {
+  m.rings(x, y - size * 0.55, z, [[0, size * 0.6], [size * 0.42, size * 1.08], [size * 0.95, size * 0.86], [size * 1.35, size * 0.3]], 8, foliage, angle)
+}
+
+// From Hill Road the crown stays closed. Batch it with the static lookout and swing.
+export function distantOak(parent, x, y, s, r) {
+  const g = group(parent, x - trunk.x, y, trunk.s - s), m = new Cut()
+  wood(g, r)
+  steps(g, r)
+  for (const [u, h, v, size] of clumps) {
+    leafClump(m, u, h, -v, size, r() * TAU)
+    for (let i = 0; i < 5; i++) {
+      const a = (i - 2) * 0.67
+      maple(m, u + Math.sin(a) * size, h + (r() - 0.5) * size, -v + Math.cos(a) * size, 0.75, choose(r, leaves), r() * TAU)
+    }
+  }
+  const { west, east, south, north } = platform
+  const mid = (east + west) / 2
+  m.box(mid, deck - 0.13, -(north + south) / 2, east - west + 0.7, 0.26, north - south + 0.7, planks[0])
+  for (const u of [west, mid, east]) {
+    m.box(u, deck + 0.48, -south, 0.15, 1.1, 0.15, timber)
+    m.beam([u, deck - 0.2, -south], [trunk.x, 1, -trunk.s], 0.13, timber, 5)
+  }
+  m.box(mid, deck + 0.88, -south, east - west, 0.14, 0.14, red)
+  for (const side of [-1, 1])
+    m.beam([swing.x + side * 0.48, swing.bar, -swing.s], [swing.x + side * 0.48, swing.bar - swing.length, -swing.s], 0.045, '#d8a463', 5)
+  m.box(swing.x, swing.bar - swing.length, -swing.s, 1.3, 0.1, 0.46, red)
+  m.mesh(g)
+}
+
 function canopy(parent, r) {
   const parts = clumps.map(([x, y, s, size, kind], i) => {
     const g = group(parent, x, y, -s), m = new Cut()
-    m.rings(0, -size * 0.55, 0, [[0, size * 0.6], [size * 0.42, size * 1.08], [size * 0.95, size * 0.86], [size * 1.35, size * 0.3]], 8, foliage, r())
+    leafClump(m, 0, 0, 0, size, r())
     for (let k = 0; k < 24; k++) {
       const a = r() * TAU, h = r(), d = size * (0.72 + 0.36 * Math.sin(h * Math.PI))
       maple(m, Math.sin(a) * d, (h - 0.5) * size * 1.2, Math.cos(a) * d, 0.45 + r() * 0.45, choose(r, leaves), r() * TAU)

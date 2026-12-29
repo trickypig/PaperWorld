@@ -1,4 +1,5 @@
-import { TAU, Cut, choose, cream, gold, group, red } from './paper.js'
+import { TAU, Cut, choose, cream, gold, group, random, red } from './paper.js'
+import { distantOak } from './clearings/oak/tree.js'
 import { flour } from './passages/flourRoad/scenery.js'
 import { shelf } from './passages/quarryShelf/scenery.js'
 import { willow } from './passages/willowLane/scenery.js'
@@ -93,23 +94,6 @@ function hedge(parent, s, r) {
   m.mesh(parent)
 }
 
-// The great oak, filling the sky at the top of the hill.
-function greatOak(parent, x, y, s, r) {
-  const g = group(parent, x, y, -s), m = new Cut(), bark = '#54303a'
-  m.rings(0, -0.2, 0, [[0, 2.7], [0.9, 1.95], [3, 1.6], [6.4, 1.35]], 11, [bark, '#643a40'])
-  for (let i = 0; i < 8; i++) {
-    const a = (i * TAU) / 8 + 0.2, u = Math.sin(a), v = Math.cos(a)
-    m.beam([u * 1.3, 0.9, v * 1.3], [u * 3.6, -0.1, v * 3.2], 0.5, bark, 6, 0.1)
-    m.beam([u * 0.5, 5.2, v * 0.5], [u * 4.8, 8.2 + (i % 3) * 0.6, v * 3.8], 0.62, bark, 7, 0.2)
-  }
-  for (let i = 0; i < 26; i++) {
-    const a = i * 2.4, d = 1.25 * Math.sqrt(i), u = Math.sin(a) * d, v = Math.cos(a) * d * 0.8, size = 1.7 + r() * 0.7
-    m.rings(u, 7.6 + (26 - i) * 0.12 + r() * 0.5, v, [[0, size * 0.7], [size * 0.55, size * 1.15], [size * 1.25, size * 0.75], [size * 1.6, size * 0.2]], 8,
-      ['#a8482a', choose(r, ['#e08a2c', '#d2702a', '#eba33b']), choose(r, ['#f0ab3e', '#e8892f'])], r())
-  }
-  m.mesh(g)
-}
-
 const hill = {
   // The slope rises to the west and falls away to the woods in the east. The top stands clear on both sides.
   land(area, off, s) {
@@ -144,7 +128,7 @@ const hill = {
   },
   ends(parent, area, r) {
     hedge(parent, -6, r)
-    greatOak(parent, 2.6, area.climb.height, area.length + 15, r)
+    distantOak(parent, 2.6, area.climb.height, area.length + 15, random(2424))
   },
 }
 
