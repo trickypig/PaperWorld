@@ -459,11 +459,11 @@ export function appleOrchard(parent, heard = () => {}) {
 
   return (s, dt, x, reduce) => {
     time += dt
-    // Fold down whatever stands between the camera and the knight.
+    // Fold down whatever stands between the camera and the knight, or hangs over their head.
     const ease = reduce ? 1 : 1 - Math.exp(-dt * 13)
     for (const o of folding) {
       const behind = s - o.s
-      const fold = clamp((behind - 0.15) * 2, 0, 1) * clamp((4.4 - behind) * 1.5, 0, 1) * clamp((2.3 - Math.abs(x - o.x)) * 1.6, 0, 1)
+      const fold = clamp((behind + 1.8) * 2, 0, 1) * clamp((4.4 - behind) * 1.5, 0, 1) * clamp((2.3 - Math.abs(x - o.x)) * 1.6, 0, 1)
       o.g.scale.y += (o.size * (1 - 0.95 * fold) - o.g.scale.y) * ease
       if (o.limb) o.limb.scale.y = o.g.scale.y / o.size
     }
