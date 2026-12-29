@@ -23,7 +23,6 @@ See the [roadmap](roadmap.md) for the direction of the game and [brainstorming](
 - **A second exit** — Try linking one existing side trail to a different area while preserving the way back. Check both arrival points, map discovery and save recovery without granting access to every intervening area.
 - **The smith’s other letters** — Hide the second letter, on tempering, and the third, on the final edge, under red anvil seals. The Old Post holds the first. With all three, Pip binds the pattern and Bram forges a distinct sword. Decide where they go and what the sword does.
 - **Side trail turnings** — Ember Hollow, Windward Rise and Starlit Archive are still announced by blue signposts beside the road. Decide which should be an obvious fork built into the scene and which a secret with only a small clue. Update the map and journal hints that mention blue signposts.
-- **Secret way to Frog Pool** — Keep the exit from the right side of Lantern Wood hidden, with only faint light and a few leaves now. Playtest whether careful explorers find it, and consider one small clue such as wet frog prints or a reed among the leaves.
 - **Boar Run’s west exit** — The trail to Lookout Oak passes the foot of the ladder and stops at the edge of the rocks. Show it carrying on toward the oak.
 
 ## Roadmap

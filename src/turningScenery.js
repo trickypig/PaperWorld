@@ -13,6 +13,23 @@ const near = -4, far = 25, left = -34
 const birches = [[-4.3, 9.7], [-7.9, 10.6], [-11.6, 11.6], [-15.6, 11.1], [-20, 11.4], [-10.6, 4.3], [-14.6, 4.6], [-19, 4.9]]
 const behind = [[-6.2, 14], [-11, 15.2], [-16.5, 15], [-22.5, 14], [-25, 9.6], [-24.5, 6], [-23.5, 1.8], [-17, 0.4]]
 
+// Reeds and flat stones at the foot of the road, where the path comes up from Frog Pool.
+function waterside(parent, i, r) {
+  const m = new Cut()
+  for (let j = 0; j < 9; j++) {
+    const s = -4.2 + j * 0.62, x = center(i, s) + (j % 2 ? 0.75 : -0.75) + (r() - 0.5) * 0.4, size = 0.5 + r() * 0.2
+    m.rings(x, 0.02, -s, [[0, size, size * 0.8], [0.07, size * 0.93, size * 0.74]], 8, [choose(r, ['#7f9a94', '#92aaa0', '#6f8b88'])], r())
+    if (r() < 0.6) m.tube(x + 0.2, 0.08, -s, 0.13, 0.02, '#71872d', 6)
+  }
+  for (const side of [-1, 1])
+    for (let j = 0; j < 26; j++) {
+      const s = -4.5 + r() * 5.6, x = center(i, s) + side * (zones[i].width - 0.35 + r() * 0.7), h = 0.9 + r() * 0.9, lean = (r() - 0.5) * 0.35
+      m.blade([x, 0, -s], [x + lean, h, -s + (r() - 0.5) * 0.2], 0.05, choose(r, ['#4d793d', '#71872d', '#8a9440']))
+      if (r() < 0.4) m.beam([x, 0, -s], [x + lean * 0.6, h + 0.2, -s], 0.02, '#71872d', 4), m.tube(x + lean * 0.6, h + 0.1, -s, 0.065, 0.32, '#6b3b31', 6)
+    }
+  m.mesh(parent)
+}
+
 // The lane to Birch Bridge at the start of Lantern Wood. `chunks` are the stretches of the main
 // road, already built. Its maples give way to birches here, and one lamp post makes room for
 // the camera.
@@ -78,6 +95,7 @@ export function turning(parent, i, chunks) {
       details.box(px, 0.07, -ps, length * 0.92, 0.2 + r() * 0.06, 0.34, choose(r, ['#b0796a', '#a87060', '#bd8a72']), 0, 0, Math.atan2(v - s, u - x))
     }
   }
+  waterside(land, i, random(88))
   m.mesh(land, 0, 0, 0, undefined, false)
   details.mesh(land)
   for (const [x, s] of birches) {
