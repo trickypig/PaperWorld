@@ -25,6 +25,8 @@ export function fx(kind, freq) {
     gust: [115, 39, 0.38, 0.12, 'sawtooth'],
     pickup: [880, 1450, 0.144, 0.105, 'sine'],
     bell: [freq || 583, freq || 583, 1.76, 0.22, 'sine'],
+    cup: [freq, freq, 0.85, 0.1, 'triangle'],
+    frog: [freq, freq * 0.62, 0.17, 0.06, 'square'],
     click: [510, 810, 0.09, 0.063, 'sine'],
     triumph: [262, 1048, 0.6, 0.105, 'triangle'],
     save: [490, 736, 0.287, 0.094, 'sine'],
