@@ -2,6 +2,8 @@
 export const ditch = { s: 4, half: 0.9, crossing: 3, span: 1.2 }
 export const race = { s: 9, half: 1.7, crossing: 6, span: 1.65 }
 export const lane = x => 9 + 0.9 * Math.sin(x * Math.PI / 15)
+// A side track leaves the lane for the windmill, passing to its right.
+export const hillTrack = s => 0.5 + 0.05 * Math.max(0, s - 17)
 export const plank = -11.5
 export const pond = { x: -1, s: 0.7, width: 4.6, depth: 2.15 }
 export const pondDistance = (x, s) => Math.hypot((x - pond.x) / pond.width, (s - pond.s) / pond.depth)

@@ -57,12 +57,13 @@ export const loft = {
   ...moving('normal'),
   adjust: moving,
   bottom: -3,
+  twoWay: true,
   coins: [
     [5, 2.3], [11.3, 2.9], [15.5, 3.2], [19.7, 3.3], [26.3, 3.6], [30.5, 3.9],
     [41.3, 5.5], [41.9, 5.5], [42.5, 5.5],
     [45.6, 3], [48, 3], [50.4, 3], [55.3, 4.7], [58, 4.2],
   ],
   backdrop: { width: 0.5, height: 0.6, left: 0.2, top: 0, drift: 0.0006 },
-  directions: 'Head right along the rafters. Wait for each hanging sack to swing close, then jump and ride it across. Press K to roll under the swinging hook. Take the cargo hoist up to the bell. Falling costs a heart. The lantern marks your checkpoint.',
+  directions: 'The bell is at the right-hand end, beside the stairs to the Mill Yard. The window on the left leads to Quarry Shelf. Wait for each hanging sack to swing close, then jump and ride it across. Press K to roll under the swinging hook. Take the cargo hoist up to the bell. Falling costs a heart. The lantern marks your checkpoint.',
   hint: 'Jump as a sack swings toward you and roll under the hook with K. Falling costs a heart and returns you to the last lantern.',
 }

@@ -11,7 +11,7 @@ const standing = 1.75, ducking = 0.95, girth = 0.5
 
 // The movement and rules of a side-scrolling area, without any drawing. The fields of `level`
 // are described in levels/index.js. `check` is the x of the lantern or bell to resume at.
-export function startRun(level, { sound = () => {}, check = 0, won = false, taken = () => false, collect, fell } = {}) {
+export function startRun(level, { sound = () => {}, check = 0, won = false, facing = 1, taken = () => false, collect, fell } = {}) {
   const { bell, ledges, winds = [], bottom } = level
   const movers = (level.movers ?? []).map(m => ({ ...m }))
   const surfaces = [...ledges, ...movers]
@@ -22,7 +22,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, take
   const starts = [{ x: 0, ledge: ledges[0] }, ...ledges.filter(l => l.checkpoint).map(l => ({ x: l.x, ledge: l })), ending]
   let start = starts.find(s => s.x === check) ?? starts[0]
   const p = {
-    x: start.x, y: start.ledge.y, vy: 0, facing: 1, floor: start.ledge, time: 0, check: start.x,
+    x: start.x, y: start.ledge.y, vy: 0, facing, floor: start.ledge, time: 0, check: start.x,
     roll: 0, swing: 0, fall: 0, shove: 0, collected: coins.filter(c => c.taken).length, won,
   }
   let grace = 0, buffer = 0, cooldown = 0, footing = p.y, away = 0
@@ -143,7 +143,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, take
       if (!p.floor && p.vy < -2) sound('step')
       p.y = footing = floor.y
       p.vy = 0
-      if (floor.checkpoint && floor.x > start.x) {
+      if (floor.checkpoint && (level.twoWay ? floor !== start.ledge : floor.x > start.x)) {
         resumeFrom(starts.find(s => s.ledge === floor))
         sound('save')
       }

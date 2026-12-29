@@ -1,6 +1,7 @@
 import { Cut, TAU, choose, cream, glow, gold, group, ink, random, red } from '../../../paper.js'
 import { lantern } from '../../../village.js'
 import { sack } from '../../../clearings/west/farm.js'
+import { wayOut } from '../../../wayOut.js'
 import { ledges, loft, nook, ridge } from './level.js'
 
 const wood = '#673b30', beam = '#4a2836', oak = '#a85e34', rope = '#e6ab54'
@@ -166,11 +167,37 @@ function keepsakes(parent, r) {
   m.mesh(parent)
 }
 
+// Stairs down to the yard, past the end of the landing.
+function stairs(parent, r) {
+  const { x, y, width } = ledges.at(-1), m = new Cut()
+  for (let i = 0; i < 9; i++) m.box(0.25 + i * 0.45, -0.3 - i * 0.4, 0, 0.5, 0.14, 1.9, choose(r, boards))
+  for (const z of [-0.95, 0.95]) {
+    m.beam([0, -0.3, z], [4.1, -3.95, z], 0.13, wood, 4)
+    if (z > 0) continue
+    m.box(0, 0.6, z, 0.16, 1.3, 0.16, oak)
+    m.beam([0, 1.15, z], [4.1, -2.5, z], 0.08, oak, 4)
+    for (const u of [1.35, 2.7]) m.box(u, 0.3 - u * 0.89, z, 0.1, 1.1, 0.1, oak)
+  }
+  m.mesh(parent, x + width / 2, y)
+}
+
+// Leaves blow out through the window and down the stairs, as they do along every way out.
+function ends(scene) {
+  return [[-2.4, 0, -1], [65.6, loft.bell.y, 1]].map(([x, y, dx]) => {
+    const g = group(scene, x, y, 0), o = { x, s: 0, dx, ds: 0, quiet: true }
+    g.scale.setScalar(0.6)
+    wayOut(g, null, o)
+    return o
+  })
+}
+
 export function loftScenery(scene, { player, movers, hooks: swinging }) {
   const r = random(3909)
   shell(scene, r)
   for (const ledge of ledges) deck(scene, ledge, r)
   keepsakes(scene, r)
+  stairs(scene, random(3928))
+  const ways = ends(scene)
   for (const [x, y] of [[1.6, 0], [50.9, 2], [65.6, loft.bell.y]]) lantern(group(scene, x, y, -0.83), 0, 1.94, 0, 0.8, true)
   glow(scene, 20.9, 5, -4.6, 5)
   const loads = movers.map(o => {
@@ -202,6 +229,7 @@ export function loftScenery(scene, { player, movers, hooks: swinging }) {
       rope(o.x, o.y + 0.9, o.pivot, ridge)
     })
     if (reduce) return
+    for (const o of ways) o.drift(t)
     dust.position.set(Math.sin(t * 0.3) * 0.6, Math.sin(t * 0.21) * 0.4, 0)
     mice.forEach((g, i) => { g.scale.y = 1.5 + 0.12 * Math.max(0, Math.sin(t * 5 + i * 2)) })
   }

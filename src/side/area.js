@@ -20,6 +20,7 @@ export function sideArea(p, onDown) {
     sound: fx,
     check: p.check,
     won: !!p.flags[bellId],
+    facing: items.find(o => o.path === p.entrance)?.ds > 0 ? -1 : 1,
     taken: id => !!p.flags[coinId(id)],
     collect(id) {
       p.flags[coinId(id)] = true

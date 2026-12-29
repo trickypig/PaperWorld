@@ -1,6 +1,7 @@
 import { difficultyOf } from '../../difficulty.js'
 import { river } from './river/level.js'
 import { sentinel } from './sentinel/level.js'
+import { loft } from './sackLoft/level.js'
 
 // Every side-scrolling area, by the name its `sideView` gives in zones.js. To add one, make a
 // folder here with level.js and scenery.js, then list it here and in scenery.js beside this file.
@@ -18,11 +19,12 @@ import { sentinel } from './sentinel/level.js'
 //                      only movers, winds and hooks, since saves depend on the ledges and coins.
 //   coins              [x, y] of each. Never reorder them, because save keys use the position.
 //   bottom             the height at which a fall ends
+//   twoWay             can be crossed from either end, so a lantern counts from both sides
 //   safeFalls          falling costs no hearts
 //   backdrop           the part of the sky image to show, as shares of its size. `drift` is how
 //                      far it slides for each metre walked.
 //   directions, hint   help for the journal and the pause menu
-export const levels = { river, sentinel }
+export const levels = { river, sentinel, sackLoft: loft }
 
 // The level as played at a difficulty.
 export const tuned = (level, difficulty) =>

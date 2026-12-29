@@ -5,7 +5,14 @@ export const sackLoft = {
   name: 'Sack Loft',
   sideView: 'sackLoft',
   exit: 28,
+  offRoad: true,
+  noGate: true,
   length: 63,
+  // Arrive at the loading window, or at the top of the stairs beside the bell.
+  entrances: {
+    quarryShelf: { x: 0, s: 0, dx: 0, ds: -1, distance: 0 },
+    loftStairs: { x: 0, s: 63, dx: 0, ds: 1, distance: 0 },
+  },
   width: 2.45,
   straight: true,
   sky: 'sunset',
@@ -14,5 +21,4 @@ export const sackLoft = {
   target: 'bell',
   enemies: [],
   points: [['bell', 0, 63]],
-  planned: true,
 }

@@ -13,9 +13,9 @@ Start each level branch from the commit that reserves the district. Give each wo
 | 35 | `millersPond` | Miller's Pond | Diorama | Reserved | [clearings/millersPond](../src/clearings/millersPond/area.js) |
 | 18 | `river` | Mosswater River | Side view | Campaign | [side/levels/river](../src/side/levels/river/area.js) |
 | 36 | `underwheel` | The Underwheel | Diorama | Reserved | [clearings/underwheel](../src/clearings/underwheel/area.js) |
-| 37 | `windmillHill` | Windmill Hill | Diorama | Built, not connected | [clearings/windmillHill](../src/clearings/windmillHill/area.js) |
-| 38 | `quarryShelf` | Quarry Shelf | Road | Built, not connected | [passages/quarryShelf](../src/passages/quarryShelf/area.js) |
-| 39 | `sackLoft` | Sack Loft | Side view | Built, not connected | [side/levels/sackLoft](../src/side/levels/sackLoft/area.js) |
+| 37 | `windmillHill` | Windmill Hill | Diorama | Playable | [clearings/windmillHill](../src/clearings/windmillHill/area.js) |
+| 38 | `quarryShelf` | Quarry Shelf | Road | Playable | [passages/quarryShelf](../src/passages/quarryShelf/area.js) |
+| 39 | `sackLoft` | Sack Loft | Side view | Playable | [side/levels/sackLoft](../src/side/levels/sackLoft/area.js) |
 | 40 | `grindingFloor` | Grinding Floor | Diorama | Reserved | [clearings/grindingFloor](../src/clearings/grindingFloor/area.js) |
 | 41 | `gearworks` | Gearworks | Side view | Reserved | [side/levels/gearworks](../src/side/levels/gearworks/area.js) |
 
@@ -30,15 +30,15 @@ Start each level branch from the commit that reserves the district. Give each wo
 
 ## Previewing the northern route
 
-Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShelf` or `sackLoft`. Add `&from=sackLoft` to walk the shelf the other way, or `&difficulty=easy` or `hard`. Sack Loft's moving parts depend on the difficulty. The preview plays the real game without touching your save. The ways out of the hill stay shut until integration.
+Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShelf` or `sackLoft`. Add `&from=sackLoft` to walk the shelf the other way, or `&difficulty=easy` or `hard`. Sack Loft's moving parts depend on the difficulty. The preview plays the real game without touching your save.
 
-## Connecting the northern route
+## How the northern route connects
 
-- Register `hillScenery` in `clearings/scenery.js`, `shelf` in `roadsides`, and `loft` and `loftScenery` in `side/levels`. `previews/northernRoute.js` does the same at run time.
-- Take the hill's ends of `hillPasture` and `quarryShelf` from `exits` in its `layout.js`. Wheatfields still needs a way up.
-- Side views have no paths, only a gate to `exit`. The shelf needs a way in at the loft's window and back out of it. The loft's gate leads to the Mill Yard.
-- Keep Sack Loft off the main road. `onMainRoad` currently counts every side view that isn't planned.
-- The spur to the Old Quarry is blocked by a rockfall at `shelf.spur`. The prize sash is only scenery until the shared repair exists.
+- `hillPasture`, `quarryShelf` and `loftStairs` are live in `clearings/layout.js`. `millPath` reads both ends from `entrances` in the two levels' `area.js`.
+- `offRoad` keeps Sack Loft off the campaign road and opens it onto its paths. `side/exits.js` decides when the knight has reached an end. The bell is optional, and coming in by the stairs starts beside it.
+- `twoWay` in `level.js` lets the loft's lantern count from either side.
+- The spur to the Old Quarry is blocked by a rockfall at `shelf.spur`. The prize sash is only scenery until the shared repair exists. The hoist down to the Grinding Floor is still to come.
+- Run `node tests/highCountry.mjs` after a build to walk the joins in a browser.
 
 ## Integration
 

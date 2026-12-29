@@ -58,7 +58,7 @@ export function sideView(name, run, knightState) {
     scene.background.offset.set((1 - wide) * backdrop.left + camX * backdrop.drift, 1 - backdrop.top - tall)
 
     animate(dt, reduce)
-    for (const lamp of lamps) lamp.light(p.check >= lamp.x, t, reduce)
+    for (const lamp of lamps) lamp.light(level.twoWay ? p.check === lamp.x : p.check >= lamp.x, t, reduce)
     pieces.forEach((coin, i) => {
       coin.visible = !coins[i].taken
       if (!reduce) {

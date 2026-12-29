@@ -6,6 +6,7 @@ import { session } from './session.js'
 import { sidePractice } from './save.js'
 import { jammed } from '../clearings/post/layout.js'
 import { levels } from '../side/levels/index.js'
+import { sideExit } from '../side/exits.js'
 
 // Point the quest marker at the closest thing that moves the current goal along.
 export function findTarget() {
@@ -57,6 +58,15 @@ export function findNear() {
   if (zones[i].from !== undefined)
     verbs.gate = p.flags[zones[i].relic] ? 'Return to main road' : 'Claim relic'
   if (zones[i].sideView) {
+    const way = !sidePractice && session.battle.hero.floor && sideExit(i, p.s)
+    if (way) {
+      session.near = world.items.find(o => o.path === way.path)
+      return 'Enter ' + beyond(way)
+    }
+    if (sidePractice && zones[i].offRoad && session.battle.hero.won && session.battle.nearBell()) {
+      session.near = world.items.find(o => o.type === 'bell')
+      return 'Cross again'
+    }
     session.near = session.battle.nearBell() ? world.items.find(o => o.type === type) : null
     if (!session.near) return
     if (type === 'bell') return 'Strike the bell'

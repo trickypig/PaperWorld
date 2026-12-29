@@ -1,15 +1,38 @@
-import { Cut, TAU, choose, random } from '../../paper.js'
+import { Cut, TAU, choose, random, red } from '../../paper.js'
 import { house } from '../../village.js'
 import { pond, race } from '../west/layout.js'
 import { bird, oak, sack, wood } from '../west/farm.js'
 import { mill } from '../west/mill.js'
 import { landscape } from '../west/scenery.js'
 
+// Outside stairs climb the side of the mill to the loft. Their foot is on the right.
+function loftStairs(parent, r) {
+  const m = new Cut(), foot = 8.9, top = 3.5, height = 4.7, count = 13, z = -16.7
+  for (let i = 0; i < count; i++) {
+    const t = (i + 0.5) / count, x = foot + (top - foot) * t, y = height * (i + 1) / count
+    m.box(x, y - 0.07, z, 0.5, 0.14, 1.7, choose(r, ['#d79a5e', '#c98a52', '#e3aa6b']))
+    m.box(x, y - 0.05, z + 0.86, 0.5, 0.06, 0.03, '#fff1cf')
+  }
+  for (const side of [-1, 1]) {
+    const at = z + side * 0.78
+    m.beam([foot + 0.2, 0, at], [top, height - 0.25, at], 0.14, wood, 4)
+    m.beam([foot - 0.5, 1.45, at], [top, height + 1, at], 0.07, oak, 4)
+    for (let i = 0; i < 5; i++) {
+      const t = 0.09 + i * 0.22, x = foot + (top - foot) * t, y = height * t
+      m.box(x, (y + 1) / 2, at, 0.14, y + 1, 0.14, wood)
+    }
+  }
+  // A scrap of the prize sash marks the way up.
+  m.blade([foot - 0.45, 1.5, z + 0.9], [foot - 0.95, 0.85, z + 0.95], 0.14, red)
+  m.mesh(parent)
+}
+
 export function yardScenery(parent) {
   const r = random(927), m = new Cut()
   landscape(parent, race, r)
   const roof = parent.getObjectByName('bridgeRoof')
   const spray = mill(parent, r)
+  loftStairs(parent, random(3928))
   const cottage = house(parent, 12, -14, r)
   cottage.scale.setScalar(0.82)
   cottage.rotation.y = -0.14

@@ -12,6 +12,8 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 
 **The western road.** Walk west past the village chest and follow the cart tracks through the wheat. Take **Flour Cart Road** to **Mill Yard**. Cross the covered bridge to talk to the miller, or look under the flume for a second crossing. The [mill district design](docs/superpowers/specs/2026-12-29-mosswater-mill-design.md) describes the later repair quest and other approaches. The original Mosswater Mill combat road and river crossing are still part of the campaign from Lantern Wood.
 
+**The high country.** From Wheatfields, take the track north past the windmill to **Windmill Hill**. Climb the mill for a chest and a view of the ore cable, then follow **Quarry Shelf** down to the loading window of the **Sack Loft**. Jump between the hanging sacks and take the outside stairs down to Mill Yard. The loop works in both directions. The loft's moving platforms are slower and wider on Easy, and faster and narrower on Hard.
+
 | [Wheatfields](docs/wheatfields.jpg) | [Flour Cart Road](docs/flour-cart-road.jpg) | [Mill Yard](docs/mill-yard.jpg) |
 | --- | --- | --- |
 | ![Cart tracks past a scarecrow and farmhouse](docs/wheatfields.jpg) | ![A fox attacks between the wheat fields](docs/flour-cart-road.jpg) | ![The prize sash runs from the loft to the wheel](docs/mill-yard.jpg) |

@@ -219,7 +219,7 @@ export function chooseDifficulty(title, text, done) {
 
 export function menu() {
   const { p } = session
-  const { region, sideView } = zones[p.zone]
+  const { region, sideView, offRoad } = zones[p.zone]
   modal(
     sidePractice ? zones[p.zone].name : 'Paperworld',
     row('Move', sideView ? 'A / D or ← / →' : 'WASD or arrows') +
@@ -230,7 +230,7 @@ export function menu() {
       (sidePractice ? '' : row('Drink tonic', 'H') + row('Map, satchel, journal', 'M, I, Q')) +
       (sideView
         ? '<p class="hint">' + levels[sideView].hint + ' ' +
-          (sidePractice ? 'Practice leaves your saved adventure unchanged.' : 'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
+          (sidePractice ? 'Practice leaves your saved adventure unchanged.' : offRoad ? 'Press E at either end to leave.' : 'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
         : '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>') +
       (region ? '<p class="hint">' + regions[region].hint + '</p>' : ''),
     'menu',

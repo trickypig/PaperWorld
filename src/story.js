@@ -8,7 +8,7 @@ export { regions, zones }
 // The main road is the story from the village to Crown Hall. Side trails and regions branch off it.
 export function onMainRoad(i) {
   const z = zones[i]
-  return z.from === undefined && !z.region && !z.clearing && !z.passage && !z.planned
+  return z.from === undefined && !z.region && !z.clearing && !z.passage && !z.planned && !z.offRoad
 }
 export const entrance = (region) => zones.findIndex((z) => z.region === region && z.stage === 1)
 // The save flag for a boss, such as `8heron`.
@@ -51,11 +51,12 @@ export function arrive(p, i, s = 0, entrance = null) {
   if (!zones[i].passage) p.origin = null
   const doors = exits(i, p.origin)
   const door = doors.find(o => o.path === entrance) ??
-    (zones[i].clearing ? doors.find(o => p.paths[o.path]) ?? doors[0] : null)
+    (zones[i].clearing || zones[i].offRoad ? doors.find(o => p.paths[o.path]) ?? doors[0] : null)
   p.zone = i
   p.entrance = door?.path ?? null
   p.x = door ? door.arrival.x : center(i, s)
-  p.s = door ? door.arrival.s : s
+  // A lantern inside a side view keeps its place, whichever door it was entered by.
+  p.s = door && !(zones[i].offRoad && s) ? door.arrival.s : s
   p.check = p.s
   discover(p, i)
 }
@@ -147,6 +148,10 @@ function objective(p) {
 export function progress(p) {
   const i = p.zone,
     z = zones[i]
+  if (z.offRoad && p.flags[i + 'bell']) {
+    const [left, right] = exits(i).map(o => zones[passageOn(o.path) ?? o.to].name)
+    return [z.title, 'Left to ' + left + ' · Right to ' + right, null]
+  }
   if (z.sideView) return p.flags[i + 'bell']
     ? [z.title, 'Enter ' + zones[destination(i)].name, 'gate']
     : [z.title, z.goal, 'bell']

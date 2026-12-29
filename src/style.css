@@ -443,6 +443,10 @@ kbd {
   font-size: 17px;
   color: #814834;
 }
+/* Leave room for the longest place names. */
+#panel:has(.east-map) {
+  width: min(680px, 93vw);
+}
 #panel .east-map {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr) clamp(4px, 1.4vw, 12px)) minmax(0, 1fr);
@@ -455,6 +459,7 @@ kbd {
   padding: 6px 1px;
   font-size: clamp(12px, 2.4vw, 16px);
   overflow-wrap: anywhere;
+  hyphens: auto;
   line-height: 1.12;
 }
 #panel .east-map button[aria-current] {

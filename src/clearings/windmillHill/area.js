@@ -1,4 +1,4 @@
-import { aroundTower, elevation, hillFloor, outlook } from './layout.js'
+import { aroundTower, elevation, exits, hillFloor, outlook } from './layout.js'
 
 export const windmillHill = {
   id: 37,
@@ -8,6 +8,7 @@ export const windmillHill = {
   title: 'The high country',
   goal: 'Climb the abandoned windmill and find the ore cable',
   width: 16,
+  entrances: Object.fromEntries(exits.map(o => [o.path, o])),
   floor: hillFloor,
   elevation,
   outlook,
@@ -17,5 +18,4 @@ export const windmillHill = {
     ...[0.7, 1.2, 1.7].map(a => ['coin', ...aroundTower(a, 3.05)]),
     ['chest', ...aroundTower(2.95, 3.8)],
   ],
-  planned: true,
 }

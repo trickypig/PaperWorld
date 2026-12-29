@@ -17,5 +17,4 @@ export const quarryShelf = {
   trees: [],
   // Broken railings along the drop.
   fence: [[-1, 4, 20], [-1, 28, 40], [-1, 50, 54], [-1, 64, 88]],
-  planned: true,
 }

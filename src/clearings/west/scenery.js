@@ -1,12 +1,12 @@
 import { Cut, choose, cream, gold, group } from '../../paper.js'
 import { lantern, tree } from '../../village.js'
-import { besideWater, ditch, lane, plank, pondDistance } from './layout.js'
+import { besideWater, ditch, hillTrack, lane, plank, pondDistance } from './layout.js'
 import { grain, oak, wood } from './farm.js'
 
 export function landscape(parent, channel, r) {
   const m = new Cut(), plants = new Cut()
   const { s, half, crossing, span } = channel, farm = channel === ditch
-  const path = (x, t) => farm ? Math.abs(t - lane(x)) < 1.55 :
+  const path = (x, t) => farm ? Math.abs(t - lane(x)) < 1.55 || (t > 9 && Math.abs(x - hillTrack(t)) < 1.05) :
     Math.abs(t - 5) < 1.65 || (t > 11 && t < 14.6 && x > -0.4)
   m.box(0, -0.33, -s, 100, 0.1, 2 * half, '#2498a8')
   for (const side of [-1, 1]) {

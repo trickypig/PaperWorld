@@ -7,7 +7,7 @@ import { pool } from './pool/layout.js'
 import { exits as lookouts, oak } from './oak/layout.js'
 import { boarRun } from './boar/area.js'
 import { exits as trackEnds } from './boar/layout.js'
-import { millLevels } from '../mosswater.js'
+import { millLevels, millRoutes } from '../mosswater.js'
 import { post } from './post/area.js'
 import { exits as postEnds } from './post/layout.js'
 import { laneEnd } from '../turning.js'
@@ -29,6 +29,7 @@ const village = 0, wood = 1
 
 // Odd columns and rows hold destinations. Even ones hold the connecting lines.
 export const positions = new Map([
+  [millLevels.sackLoft.id, [1, 1]], [millLevels.windmillHill.id, [3, 1]],
   [hilltop, [7, 1]], [run, [9, 1]], [office, [11, 1]],
   [yard, [1, 3]], [fields, [3, 3]], [village, [5, 3]], [gate, [7, 3]], [bridge, [9, 3]], [wood, [11, 3]],
   [apples, [7, 5]], [pond, [9, 5]],
@@ -51,7 +52,12 @@ const [hillTrail, ridgeTrail] = lookouts, [railGap, oakTrail, trunk] = trackEnds
 const [trunkEnd, postTrail] = postEnds
 // A way out for the curious. Its hint is fainter.
 const quiet = exit => ({ ...exit, quiet: true })
-const at = (zone, { x, s, dx, ds }) => side(zone, x, s, dx, ds)
+const at = (zone, { x, s, dx, ds, distance }) => side(zone, x, s, dx, ds, distance)
+function millPath(key) {
+  const route = millRoutes[key]
+  const end = level => at(level.id, level.entrances[key])
+  return [key, end(millLevels[route[0]]), end(millLevels[route.at(-1)])]
+}
 const fromGate = exit => at(gate, exit)
 export const paths = [
   ['market', side(village, 13, 3.4, 1, 0), fromGate(villageRoad)],
@@ -66,6 +72,7 @@ export const paths = [
   ['ridge', at(hilltop, ridgeTrail), at(run, oakTrail)],
   ['westBridge', side(village, -17, 3.4, -1, 0, 4), side(fields, 15, 9, 1, 0)],
   ['flourRoad', side(fields, -15, 9, -1, 0), side(yard, 15, 5, 1, 0)],
+  millPath('hillPasture'), millPath('quarryShelf'), millPath('loftStairs'),
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
 ]
