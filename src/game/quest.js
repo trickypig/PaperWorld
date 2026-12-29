@@ -4,6 +4,7 @@ import { canOpenGate } from '../gate.js'
 import { beaten, bellOrder, count, destination, progress, zones } from '../story.js'
 import { session } from './session.js'
 import { sidePractice } from './save.js'
+import { jammed } from '../clearings/post/layout.js'
 import { levels } from '../side/levels/index.js'
 
 // Point the quest marker at the closest thing that moves the current goal along.
@@ -22,6 +23,9 @@ export function findTarget() {
         )
   session.target = options.sort((a, b) => dist(a, p) - dist(b, p))[0]
 }
+
+// Whether the smith's letter is lying in this mailbox, free to take.
+export const sealedLetter = (p, o) => o.n === jammed && p.flags.postbox && !p.flags.smithFold
 
 // The very next place along a path: the road it runs along, if it has one.
 const beyond = o => zones[(zones[session.p.zone].passage ? null : passageOn(o.path)) ?? o.to].name
@@ -46,6 +50,7 @@ export function findNear() {
     path: 'Enter',
     apple: 'Eat golden apple',
     ember: 'Gather ember',
+    mailbox: 'Look in mailbox',
   }
   if (zones[i].from !== undefined)
     verbs.gate = p.flags[zones[i].relic] ? 'Return to main road' : 'Claim relic'
@@ -69,6 +74,7 @@ export function findNear() {
     )
     .sort((a, b) => dist(a, p) - dist(b, p))[0]
   if (session.near?.type === 'path') return 'Enter ' + beyond(session.near)
+  if (session.near?.type === 'mailbox' && sealedLetter(p, session.near)) return 'Take the sealed letter'
   return verbs[session.near?.type]
 }
 

@@ -45,9 +45,15 @@ The Hill Road climbs here from Cider Gate, past foxes, a moth and a spider. Clim
 
 ![The boar patrolling between Lookout Oak and the hollow stump](docs/boar-run.jpg)
 
-Walk east from Lookout Oak, or take the River Road up from Birch Bridge. A wild boar waits near the top. In the clearing, line up the boar’s charge with the hollow stump and dodge for eight gold. You can fight it with the sword, but it comes back until the stump is broken. The trunk to Old Post is closed for now.
+Walk east from Lookout Oak, or take the River Road up from Birch Bridge. A wild boar waits near the top. In the clearing, line up the boar’s charge with the hollow stump and dodge for eight gold. You can fight it with the sword, but it comes back until the stump is broken. Cross the fallen trunk to reach the Old Post.
 
 To practice without changing your save, visit `/boar-run.html` on the dev server or run `node scripts/boar-run.mjs` and open **.playwright/BoarRun.html** offline. Use WASD or the arrow keys to move, K to dodge, C to change the view and R to restart. On touchscreens, drag to move and tap Dodge.
+
+## Old Post
+
+![The knight among the brass mailboxes outside the abandoned post office](docs/old-post.jpg)
+
+Cross the trunk from Boar Run to an abandoned post office. Nobody guards it. Watch what the wind does to the mailboxes, and use your sword when the moment is right. The Post Road winds down from here into Lantern Wood, past the first two foxes. Its scenery and puzzle are in `src/clearings/post/`.
 
 ## Mosswater River
 

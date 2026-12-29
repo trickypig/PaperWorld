@@ -7,18 +7,20 @@ import { pool } from './pool/layout.js'
 import { exits as lookouts, oak } from './oak/layout.js'
 import { boarRun } from './boar/area.js'
 import { exits as trackEnds } from './boar/layout.js'
+import { post } from './post/area.js'
+import { exits as postEnds } from './post/layout.js'
 import { laneEnd } from '../turning.js'
 import { exits as gaps } from './orchard/grove.js'
 
 // Array order is part of the save format. IDs 0–19 predate the eastern paths.
-export const clearings = [cider, birch, orchard, pool, oak, boarRun]
+export const clearings = [cider, birch, orchard, pool, oak, boarRun, post]
 const firstClearing = 20
-const [gate, bridge, apples, pond, hilltop, run] = clearings.map((_, j) => firstClearing + j)
+const [gate, bridge, apples, pond, hilltop, run, office] = clearings.map((_, j) => firstClearing + j)
 const village = 0, wood = 1
 
 // Odd columns and rows hold destinations. Even ones hold the connecting lines.
 export const positions = new Map([
-  [hilltop, [3, 1]], [run, [5, 1]],
+  [hilltop, [3, 1]], [run, [5, 1]], [office, [7, 1]],
   [village, [1, 3]], [gate, [3, 3]], [bridge, [5, 3]], [wood, [7, 3]],
   [apples, [3, 5]], [pond, [5, 5]],
 ])
@@ -36,7 +38,8 @@ const north = (i, x) => side(i, x, 18, 0, 1)
 
 const [orchardGate, orchardShore] = gaps
 const [villageRoad, bridgeRoad, orchardSteps, hedgeGate] = gateways
-const [hillTrail, ridgeTrail] = lookouts, [railGap, oakTrail] = trackEnds
+const [hillTrail, ridgeTrail] = lookouts, [railGap, oakTrail, trunk] = trackEnds
+const [trunkEnd, postTrail] = postEnds
 // A way out for the curious. Its hint is fainter.
 const quiet = exit => ({ ...exit, quiet: true })
 const at = (zone, { x, s, dx, ds }) => side(zone, x, s, dx, ds)
@@ -52,6 +55,8 @@ export const paths = [
   ['hillRoad', fromGate(hedgeGate), at(hilltop, hillTrail)],
   ['riverRoad', at(bridge, bank), at(run, railGap)],
   ['ridge', at(hilltop, ridgeTrail), at(run, oakTrail)],
+  ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
+  ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
 ]
 
 const byZone = new Map()

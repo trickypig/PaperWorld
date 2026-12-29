@@ -1,10 +1,12 @@
 import { fx } from '../audio.js'
 import { dist } from '../battle.js'
 import { canOpenGate } from '../gate.js'
-import { beaten, bellOrder, count, destination, maxHP, pages, pageTotal, progress, zones } from '../story.js'
+import { beaten, bellOrder, count, destination, maxHP, pages, pageTotal, progress, smithFound, smithTotal, zones } from '../story.js'
 import { tuning } from '../tuning.js'
 import { refresh } from './hud.js'
 import { followPath, travel } from './journey.js'
+import { jammed } from '../clearings/post/layout.js'
+import { sealedLetter } from './quest.js'
 import { chooseDifficulty, showBag, showJournal } from './menus.js'
 import { button, close, dialogue } from './panel.js'
 import { save, session } from './session.js'
@@ -60,6 +62,12 @@ function pip() {
       'Pip the bookbinder',
       '“Every page, all the way back to the first crease! I’ve folded a new edge for your blade. It will strike one point harder.”',
     )
+  } else if (smithFound(p).length && !f.pipSmith) {
+    f.pipSmith = true
+    dialogue(
+      'Pip the bookbinder',
+      '“A red anvil! I haven’t seen that seal since I was small. The old smith wrote three letters, and the post never got through. One tells how a blade is folded. Find the other two, and I can bind them into a pattern that Bram could forge.”',
+    )
   } else
     dialogue(
       'Pip the bookbinder',
@@ -110,6 +118,22 @@ function page(o) {
     f = p.flags
   f[o.id] = true
   dialogue('Lost page ' + (i + 1) + ' of ' + pageTotal, zones[i].lore)
+}
+
+// One mailbox hides a letter. Its door won't open by hand.
+function mailbox(o) {
+  const { p } = session
+  if (sealedLetter(p, o)) {
+    p.flags.smithFold = true
+    fx('pickup')
+    const { name, text } = smithFound(p).at(-1)
+    dialogue(name, text + ' You keep it in your journal. Smith’s letters: ' + smithFound(p).length + ' of ' + smithTotal + '.')
+    return
+  }
+  toast(o.n === jammed && !p.flags.postbox
+    ? 'Stuck fast. The door strains whenever the wind pulls at it'
+    : 'Empty, apart from a few leaves')
+  return true
 }
 
 function bell() {
@@ -214,6 +238,7 @@ const interactions = {
   page,
   bell,
   fork,
+  mailbox,
   lamp: collect,
   letter: collect,
   ember: collect,

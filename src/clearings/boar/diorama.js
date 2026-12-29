@@ -1,9 +1,8 @@
 import { Cut, TAU, choose, cream, glow, gold, group, random, shadow } from '../../paper.js'
 import { makeEnemy } from '../../looks/index.js'
 import { ridge } from './ridge.js'
-import { log, stump } from './layout.js'
+import { stump } from './layout.js'
 import { treasure } from './routine.js'
-import { hurdle } from '../hurdle.js'
 
 function hollowStump(parent, r) {
   const root = group(parent, stump.x, 0, -stump.s)
@@ -76,7 +75,6 @@ function hollowStump(parent, r) {
 // The land, the stump and the splinters from a charge, without the boar.
 export function boarLand(parent) {
   const r = random(121), landscape = ridge(parent), crack = hollowStump(parent, r)
-  hurdle(parent, { x: log.east + 1.9, s: log.s, dx: 1 }, r)
   const chips = Array.from({ length: 24 }, () => {
     const m = new Cut()
     m.box(0, 0, 0, 0.092, 0.19, 0.045, choose(r, ['#984429', '#ffc853', '#b97429', '#ed8a25']))

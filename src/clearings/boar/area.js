@@ -4,7 +4,7 @@ import { boarPatrol, treasure } from './routine.js'
 
 export const boarRun = {
   name: 'Boar Run',
-  goal: 'West to the oak · South to the bridge',
+  goal: 'West to the oak · East over the trunk · South to the bridge',
   width: 16,
   focus: { x: 1, s: 9 },
   floor: canStand,

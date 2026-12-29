@@ -3,6 +3,7 @@ import { preview } from 'vite'
 import assert from 'node:assert/strict'
 import { zones, points, initial, center, foes, destination } from '../src/story.js'
 import { levels } from '../src/side/levels/index.js'
+import { jammed, mailboxes } from '../src/clearings/post/layout.js'
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 4199 } })
 const browser = await chromium.launch({
@@ -142,7 +143,7 @@ try {
   assert.ok((await saved()).flags.bell)
   // Exercise the real prompts and saved arrivals on every path in both directions.
   let previous = { ...initial(), hp: 2, potions: 0 }
-  for (const to of [20, 21, 23, 22, 20, 0, 20, 22, 23, 1, 21, 1, 23, 21, 20, 24, 25, 21, 25, 24, 20]) {
+  for (const to of [20, 21, 23, 22, 20, 0, 20, 22, 23, 1, 21, 1, 23, 21, 20, 24, 25, 21, 25, 26, 1, 26, 25, 24, 20]) {
     const from = previous.zone
     const exit = points(from).find(o => o.to === to)
     await load(from, exit.s, { ...previous, x: exit.x, s: exit.s })
@@ -179,11 +180,37 @@ try {
     assert.deepEqual([previous.hp, previous.potions], [2, 0])
   }
   await press('m')
-  assert.equal(await page.locator('.east-map i').count(), 10)
+  assert.equal(await page.locator('.east-map i').count(), 12)
   assert.ok(await page.getByRole('button', { name: /Mosswater Mill/ }).isDisabled())
   await page.getByRole('button', { name: 'Frog Pool' }).click()
   assert.equal(await read('h1'), 'Frog Pool')
-  console.log('Village boundaries, ten two-way paths, map discovery and travel passed')
+  console.log('Village boundaries, twelve two-way paths, map discovery and travel passed')
+  // Knock open the jammed mailbox while the wind pulls at it, then show Pip the letter.
+  const [boxX, boxS] = mailboxes[jammed]
+  await load(26, boxS - 1.7, { x: boxX, flags: { bram: true } })
+  await press('e')
+  assert.match(await read('#toast'), /Stuck fast/)
+  for (let n = 0; n < 20 && !(await saved()).flags.postbox; n++) {
+    await press('j')
+    await page.waitForTimeout(1050)
+  }
+  assert.ok((await saved()).flags.postbox)
+  assert.equal(await page.locator('#interact').getAttribute('data-action'), 'Take the sealed letter')
+  await press('e')
+  assert.match(await read('#panel'), /first fold/)
+  await press('e')
+  const { flags: carried } = await saved()
+  assert.ok(carried.smithFold)
+  await press('q')
+  assert.match(await read('#panel'), /1 of 3 found/)
+  await press('Escape')
+  const binder = points(0).find(o => o.type === 'pip')
+  await load(0, binder.s - 1, { x: binder.x, flags: carried })
+  await press('e')
+  assert.match(await read('#panel'), /red anvil/)
+  await press('e')
+  assert.ok((await saved()).flags.pipSmith)
+  console.log('Jammed mailbox, smith’s letter, journal and Pip passed')
   for (const i of [1, 6]) {
     const lamp = points(i).find((o) => o.type === 'lamp')
     const cleared = Object.fromEntries(zones[i].enemies.map((_, n) => [i + '-' + n, true]))

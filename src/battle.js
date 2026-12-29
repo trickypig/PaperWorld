@@ -20,8 +20,8 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   const hero = { angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0, fall: 0 }
   const z = zones[p.zone]
   const motion = z.clearing?.motion?.(hero)
-  // Some clearings direct their own beasts.
-  const routine = z.clearing?.routine?.({ p, found: onFind })
+  // Some clearings direct their own beasts, or answer to the sword.
+  const routine = z.clearing?.routine?.({ p, hero, found: onFind })
   // Directions follow the screen, even where the camera has turned.
   const steer = (x, s) => {
     const yaw = world.yaw ?? 0, sin = Math.sin(yaw), cos = Math.cos(yaw)
@@ -137,6 +137,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       if (behavior.struck) behavior.struck(f, arena)
       else stagger(f)
     }
+    if (!hit && routine?.struck?.()) return
     fx(hit ? 'hit' : 'strike')
   }
   function fire(f, a, kind = 'bolt', size = 1) {
@@ -178,6 +179,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       return
     }
     hero.webbed = Math.max(0, hero.webbed - dt)
+    routine?.advance?.(dt)
     ;[x, s] = steer(x, s)
     const speed = Math.min(1, Math.hypot(x, s))
     const moving = !push && !hero.webbed && speed > 0.07
@@ -230,7 +232,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     if (settling && !moving && !dr) return
     settling = false
     let engaged = 0
-    routine?.settle(dt)
+    routine?.settle?.(dt)
     for (const f of world.enemies) {
       if (!f.hp) continue
       f.cd -= dt
