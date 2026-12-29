@@ -1,6 +1,6 @@
 // Play the reserved northern levels in the real game before they join the map.
 // Run `npm run dev` and open northern-route.html?level=windmillHill, quarryShelf or sackLoft.
-// Add &from=sackLoft to walk the shelf the other way. Ways out of the hill stay shut until integration.
+// Add &from=sackLoft to walk the shelf the other way, and &difficulty=easy or hard to change it. Ways out of the hill stay shut until integration.
 import { millLevels } from '../mosswater.js'
 
 const query = new URLSearchParams(location.search)
@@ -33,6 +33,7 @@ paths.push(['quarryShelf', { zone: windmillHill.id }, { zone: sackLoft.id }])
 await import('../game.js')
 const { travel, followPath } = await import('../game/journey.js')
 const { session } = await import('../game/session.js')
+session.p.difficulty = query.get('difficulty') ?? 'normal'
 if (key === 'quarryShelf') {
   const from = query.get('from') === 'sackLoft' ? sackLoft.id : windmillHill.id
   session.p.zone = from

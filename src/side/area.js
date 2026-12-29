@@ -4,7 +4,7 @@ import { save } from '../game/session.js'
 import { toast } from '../game/toast.js'
 import { points, zones } from '../story.js'
 import { tuning } from '../tuning.js'
-import { levels } from './levels/index.js'
+import { levels, tuned } from './levels/index.js'
 import { startRun } from './run.js'
 import { sideView } from './view.js'
 
@@ -12,7 +12,7 @@ import { sideView } from './view.js'
 // horizontal here, and only the run simulates height.
 export function sideArea(p, onDown) {
   const name = zones[p.zone].sideView
-  const level = levels[name]
+  const level = tuned(levels[name], p.difficulty)
   const items = points(p.zone)
   const bellId = items.find(o => o.type === 'bell').id
   const coinId = id => p.zone + 'coin' + id

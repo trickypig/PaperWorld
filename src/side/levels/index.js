@@ -1,3 +1,4 @@
+import { difficultyOf } from '../../difficulty.js'
 import { river } from './river/level.js'
 import { sentinel } from './sentinel/level.js'
 
@@ -13,6 +14,8 @@ import { sentinel } from './sentinel/level.js'
 //                      push is in m/s, lift in m/s² and strength from 0 to 1.
 //   hooks              { path(time) } for each swinging hook. It shoves a standing knight back, and
 //                      passes over a roll. Hang it about 1.3 above the ledge.
+//   adjust             optional. (difficulty) => fields to replace on 'easy', 'normal' or 'hard'. Change
+//                      only movers, winds and hooks, since saves depend on the ledges and coins.
 //   coins              [x, y] of each. Never reorder them, because save keys use the position.
 //   bottom             the height at which a fall ends
 //   safeFalls          falling costs no hearts
@@ -20,3 +23,7 @@ import { sentinel } from './sentinel/level.js'
 //                      far it slides for each metre walked.
 //   directions, hint   help for the journal and the pause menu
 export const levels = { river, sentinel }
+
+// The level as played at a difficulty.
+export const tuned = (level, difficulty) =>
+  level.adjust ? { ...level, ...level.adjust(difficultyOf(difficulty)) } : level

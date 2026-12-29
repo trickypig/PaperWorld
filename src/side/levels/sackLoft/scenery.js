@@ -1,16 +1,16 @@
 import { Cut, TAU, choose, cream, glow, gold, group, ink, random, red } from '../../../paper.js'
 import { lantern } from '../../../village.js'
 import { sack } from '../../../clearings/west/farm.js'
-import { hooks, ledges, loft, nook, ridge } from './level.js'
+import { ledges, loft, nook, ridge } from './level.js'
 
 const wood = '#673b30', beam = '#4a2836', oak = '#a85e34', rope = '#e6ab54'
 const boards = ['#d79a5e', '#c98a52', '#e3aa6b', '#bd7c48']
-const wall = { from: -20, to: 66, back: -5.2 }
+const wall = { from: -20, to: 86, back: -5.2 }
 
 // The back wall, its windows and the roof timbers.
 function shell(parent, r) {
   const m = new Cut(), light = new Cut()
-  const windows = [-3.9, 8.5, 20.9, 33.3, 45.7]
+  const windows = [-3.9, 8.5, 20.9, 33.3, 45.7, 58.1]
   for (let x = wall.from; x < wall.to; x += 0.7) {
     const near = windows.find(w => Math.abs(w - x - 0.35) < 1.05)
     const tone = choose(r, ['#5d3540', '#663a42', '#6f4245', '#573040'])
@@ -41,7 +41,7 @@ function shell(parent, r) {
   }
   // Flour sacks fill the storey below.
   m.box((wall.from + wall.to) / 2, loft.bottom - 1.2, -1.5, wall.to - wall.from, 0.3, 9, beam)
-  for (let i = 0; i < 140; i++) sack(m, wall.from + r() * (wall.to - wall.from), loft.bottom - 1.1 + r() * 0.5, -4.4 + r() * 5)
+  for (let i = 0; i < 175; i++) sack(m, wall.from + r() * (wall.to - wall.from), loft.bottom - 1.1 + r() * 0.5, -4.4 + r() * 5)
   m.mesh(parent)
   const shafts = light.mesh(parent, 0, 0, 0, 'light', false)
   shafts.material = shafts.material.clone()
@@ -76,7 +76,7 @@ function bundle(parent, width) {
   const m = new Cut()
   m.box(0, -0.08, 0, width, 0.16, 1.5, '#ffb842')
   m.box(0, -0.03, 0.76, width, 0.06, 0.03, '#fff4aa')
-  for (const x of [-0.52, 0.52]) sack(m, x, -1.04, 0.1)
+  for (const x of [-0.23, 0.23]) sack(m, x * width, -1.04, 0.1)
   sack(m, 0, -1.12, -0.3)
   m.box(0, -0.62, 0.48, width * 0.9, 0.08, 0.06, rope)
   return m.mesh(parent)
@@ -147,7 +147,7 @@ function keepsakes(parent, r) {
   m.box(-2.12, 0.93, -0.6, 0.3, 0.05, 0.06, cream, 0, 0, 0.6)
   m.box(-1.96, 0.93, -0.46, 0.26, 0.05, 0.06, cream, 0, 0, -0.5)
   // The prize sash runs the length of the loft to the hoist.
-  const sash = [[-3.9, 5.1], [3, 6.9], [10, 6.3], [17, 7.1], [25, 6.8], [32, 7.2], [38, 6.6], [42.8, 6]]
+  const sash = [[-3.9, 5.1], [3, 6.9], [10, 6.3], [17, 7.1], [25, 6.8], [32, 7.2], [40, 6.9], [48, 7.2], [55.5, 6.6], [61.8, 6]]
   for (let i = 1; i < sash.length; i++)
     for (let j = 0; j < 6; j++) {
       const at = t => [sash[i - 1][0] + (sash[i][0] - sash[i - 1][0]) * t, sash[i - 1][1] + (sash[i][1] - sash[i - 1][1]) * t - Math.sin(Math.PI * t) * 0.35]
@@ -171,7 +171,7 @@ export function loftScenery(scene, { player, movers, hooks: swinging }) {
   shell(scene, r)
   for (const ledge of ledges) deck(scene, ledge, r)
   keepsakes(scene, r)
-  for (const [x, y] of [[1.6, 0], [34.3, 2], [46.6, loft.bell.y]]) lantern(group(scene, x, y, -0.83), 0, 1.94, 0, 0.8, true)
+  for (const [x, y] of [[1.6, 0], [50.9, 2], [65.6, loft.bell.y]]) lantern(group(scene, x, y, -0.83), 0, 1.94, 0, 0.8, true)
   glow(scene, 20.9, 5, -4.6, 5)
   const loads = movers.map(o => {
     const lift = o.part === 'hoist'
@@ -181,9 +181,9 @@ export function loftScenery(scene, { player, movers, hooks: swinging }) {
     }
   })
   const irons = swinging.map(o => ({ o, mesh: hookMesh(scene), rope: strand(scene, '#55485c', 0) }))
-  const mice = [[24.9, 2.4, -0.7], [8.8, 5.39, -4.95], [28.9, 2, -0.75]].map(o => mouse(scene, ...o))
+  const mice = [[40.4, 2.4, -0.7], [8.8, 5.39, -4.95], [45.1, 2, -0.75]].map(o => mouse(scene, ...o))
   const flour = new Cut()
-  for (let i = 0; i < 150; i++) flour.box(r() * 58 - 6, r() * 9 - 2, r() * 5 - 4.6, 0.035, 0.035, 0.035, '#fff3d5', r(), r())
+  for (let i = 0; i < 200; i++) flour.box(r() * 78 - 6, r() * 9 - 2, r() * 5 - 4.6, 0.035, 0.035, 0.035, '#fff3d5', r(), r())
   const dust = flour.mesh(scene, 0, 0, 0, 'light')
   return (dt, reduce) => {
     const t = player.time
@@ -199,7 +199,7 @@ export function loftScenery(scene, { player, movers, hooks: swinging }) {
     }
     irons.forEach(({ o, mesh, rope }) => {
       mesh.position.set(o.x, o.y, 0)
-      rope(o.x, o.y + 0.9, hooks[0].x, ridge)
+      rope(o.x, o.y + 0.9, o.pivot, ridge)
     })
     if (reduce) return
     dust.position.set(Math.sin(t * 0.3) * 0.6, Math.sin(t * 0.21) * 0.4, 0)

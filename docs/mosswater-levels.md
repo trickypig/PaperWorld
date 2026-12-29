@@ -30,7 +30,7 @@ Start each level branch from the commit that reserves the district. Give each wo
 
 ## Previewing the northern route
 
-Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShelf` or `sackLoft`. Add `&from=sackLoft` to walk the shelf the other way. The preview plays the real game without touching your save. The ways out of the hill stay shut until integration.
+Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShelf` or `sackLoft`. Add `&from=sackLoft` to walk the shelf the other way, or `&difficulty=easy` or `hard`. Sack Loft's moving parts depend on the difficulty. The preview plays the real game without touching your save. The ways out of the hill stay shut until integration.
 
 ## Connecting the northern route
 

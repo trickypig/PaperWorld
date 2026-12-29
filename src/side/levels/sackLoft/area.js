@@ -5,7 +5,7 @@ export const sackLoft = {
   name: 'Sack Loft',
   sideView: 'sackLoft',
   exit: 28,
-  length: 44,
+  length: 63,
   width: 2.45,
   straight: true,
   sky: 'sunset',
@@ -13,6 +13,6 @@ export const sackLoft = {
   goal: 'Cross the rafters and hanging sacks to the cargo hoist',
   target: 'bell',
   enemies: [],
-  points: [['bell', 0, 44]],
+  points: [['bell', 0, 63]],
   planned: true,
 }

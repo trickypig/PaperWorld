@@ -1,44 +1,68 @@
 // Under the roof of the mill, from the loading window on the left to the hoist landing.
-const bell = { x: 44, y: 3.2 }
-// `part` picks what scenery.js builds under each ledge.
-export const nook = { part: 'eaves', x: 26.4, y: 4.5, width: 2.4 }
+const bell = { x: 63, y: 3.2 }
+// `part` picks what scenery.js builds under each ledge. The gaps with a sack or the hoist in them
+// are wider than any jump, even out of a roll.
+export const nook = { part: 'eaves', x: 41.9, y: 4.5, width: 2.4 }
 export const ledges = [
   { part: 'sill', x: -1, y: 0, width: 9 },
-  { part: 'rafter', x: 6.6, y: 0.9, width: 3 },
-  { part: 'rafter', x: 15.2, y: 1.6, width: 3.2 },
-  { part: 'floor', x: 23.6, y: 2.4, width: 5.2, checkpoint: true },
+  { part: 'rafter', x: 8, y: 0.8, width: 3 },
+  { part: 'rafter', x: 23, y: 1.6, width: 3 },
+  { part: 'floor', x: 39.1, y: 2.4, width: 5.2, checkpoint: true },
   nook,
-  { part: 'hooked', x: 31.6, y: 2, width: 7 },
-  { part: 'landing', x: 43.8, y: bell.y, width: 8 },
+  { part: 'hooked', x: 48, y: 2, width: 7 },
+  { part: 'landing', x: 63.1, y: bell.y, width: 8 },
 ]
 
 // Everything hangs from the ridge beam and swings like a pendulum.
 export const ridge = 9.4
-const hang = (x, y, reach, pace, start = 0) => time => {
-  const length = ridge - y, a = Math.asin(reach / length) * Math.sin(time * pace + start)
-  return [x + Math.sin(a) * length, ridge - Math.cos(a) * length]
+function hang(x, y, reach, pace, start = 0) {
+  const length = ridge - y, widest = Math.asin(reach / length)
+  return {
+    period: Math.PI * 2 / pace,
+    path(time) {
+      const a = widest * Math.sin(time * pace + start)
+      return [x + Math.sin(a) * length, ridge - Math.cos(a) * length]
+    },
+  }
 }
-export const sacks = [
-  { part: 'sack', x: 11, width: 2, path: hang(11, 1.3, 1.1, 1.3) },
-  { part: 'sack', x: 18.9, width: 2, path: hang(18.9, 2.1, 0.9, 1.5, 2) },
-]
-// Head height for a knight standing on the boards.
-const [boards] = ledges.filter(l => l.part === 'hooked')
-export const hooks = [{ x: boards.x, path: hang(boards.x, boards.y + 1.3, 1.9, 1.45) }]
-export const hoist = { part: 'hoist', width: 2.6, path: time => [37.5, 1.9 - 1.3 * Math.cos(time * 0.9)] }
+
+// How each difficulty sets the moving parts. Each sack swings out of reach and back, so a jump
+// has to be timed. A wider board that swings more slowly leaves longer to make it.
+//   board, pace     width of the board on each sack, and how fast it swings
+//   reach           how far each sack swings to each side
+//   sweep, hook     how far the hook swings to each side, and how fast
+//   cage, lift      width of the hoist, and how fast it goes up and down
+const settings = {
+  easy: { board: 2.9, pace: 0.85, reach: 1.8, sweep: 1.6, hook: 1.15, cage: 3, lift: 0.75 },
+  normal: { board: 2.3, pace: 1.1, reach: 1.8, sweep: 1.9, hook: 1.45, cage: 2.6, lift: 0.9 },
+  hard: { board: 1.5, pace: 1.7, reach: 2.1, sweep: 2.4, hook: 2, cage: 1.9, lift: 1.35 },
+}
+const boards = ledges.find(l => l.part === 'hooked')
+export function moving(difficulty) {
+  const { board, pace, reach, sweep, hook, cage, lift } = settings[difficulty]
+  return {
+    movers: [
+      { part: 'sack', width: board, ...hang(15.5, 1.3, reach, pace) },
+      { part: 'sack', width: board, ...hang(30.5, 2.1, reach, pace * 1.08, 2) },
+      { part: 'hoist', width: cage, path: time => [55.3, 1.9 - 1.3 * Math.cos(time * lift)] },
+    ],
+    // Head height for a knight standing on the boards.
+    hooks: [{ pivot: boards.x, ...hang(boards.x, boards.y + 1.3, sweep, hook) }],
+  }
+}
 
 export const loft = {
   bell,
   ledges,
-  movers: [...sacks, hoist],
-  hooks,
+  ...moving('normal'),
+  adjust: moving,
   bottom: -3,
   coins: [
-    [4.4, 2.4], [8.8, 2.9], [11, 3], [13, 3.4], [17, 3.6], [18.9, 3.8],
-    [25.8, 5.5], [26.4, 5.5], [27, 5.5],
-    [29.2, 3], [31.6, 3], [34, 3], [37.5, 4.7], [40.4, 4.2],
+    [5, 2.3], [11.3, 2.9], [15.5, 3.2], [19.7, 3.3], [26.3, 3.6], [30.5, 3.9],
+    [41.3, 5.5], [41.9, 5.5], [42.5, 5.5],
+    [45.6, 3], [48, 3], [50.4, 3], [55.3, 4.7], [58, 4.2],
   ],
-  backdrop: { width: 0.5, height: 0.6, left: 0.2, top: 0, drift: 0.0008 },
-  directions: 'Head right along the rafters and ride the hanging sacks. Press K to roll under the swinging hook. Take the cargo hoist up to the bell. Falling costs a heart. The lantern marks your checkpoint.',
-  hint: 'Jump between the hanging sacks and roll under the hook with K. Falling costs a heart and returns you to the last lantern.',
+  backdrop: { width: 0.5, height: 0.6, left: 0.2, top: 0, drift: 0.0006 },
+  directions: 'Head right along the rafters. Wait for each hanging sack to swing close, then jump and ride it across. Press K to roll under the swinging hook. Take the cargo hoist up to the bell. Falling costs a heart. The lantern marks your checkpoint.',
+  hint: 'Jump as a sack swings toward you and roll under the hook with K. Falling costs a heart and returns you to the last lantern.',
 }

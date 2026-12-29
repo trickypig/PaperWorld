@@ -252,7 +252,7 @@ export function menu() {
     return
   }
   button('Difficulty  ·  ' + difficulties[difficultyOf(p.difficulty)].name, () =>
-    chooseDifficulty('Difficulty', 'Monsters and treasure change the next time you enter an area.', menu),
+    chooseDifficulty('Difficulty', 'Monsters, treasure and some moving platforms change the next time you enter an area.', menu),
   )
   button('Restart adventure', () => {
     modal(
