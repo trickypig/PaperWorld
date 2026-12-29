@@ -1,7 +1,23 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { startRun } from '../src/side/run.js'
-import { banks, river, wheels } from '../src/side/levels/river/level.js'
+import { banks, returnPlank, river, wheels } from '../src/side/levels/river/level.js'
+
+test('the spillway bell drops a walkable return plank, including on reload', () => {
+  for (const won of [false, true]) {
+    const run = startRun(river, { check: river.bell.x, plank: returnPlank, won })
+    if (!won) run.attack()
+    for (let j = 0; j < 80; j++) run.step(1 / 120, 0)
+    assert.ok(run.player.won)
+    for (let j = 0; j < 1200 && run.player.x > 0; j++) {
+      run.step(1 / 120, -1)
+      if (run.player.x >= 2 && run.player.x < 44) assert.equal(run.player.floor, returnPlank)
+      assert.ok(!run.player.fall)
+    }
+    assert.ok(run.player.x <= 0)
+    assert.equal(run.player.floor, banks[0])
+  }
+})
 
 const lanternBank = banks.find(b => b.checkpoint)
 

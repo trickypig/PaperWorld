@@ -29,7 +29,8 @@ export function landscape(parent, channel, r) {
     for (let i = -52; i <= 52; i++) {
       const x = i * 0.52 + (j % 2) * 0.26
       if (!farm && pondDistance(x, t) < 1.04) continue
-      const walk = path(x, t) || (Math.abs(x - crossing) < span && t < (farm ? 9 : 14) && (farm || t > 4))
+      const walk = path(x, t) || (!farm && t > 5 && t < 14.5 && Math.abs(x - plank) < 0.98) ||
+        (Math.abs(x - crossing) < span && t < (farm ? 9 : 14) && (farm || t > 4))
       if (walk) {
         m.box(x, 0.009, -t, 0.54, 0.022, 0.51, choose(r, farm ?
           ['#ddac62', '#e0b26b', '#e6b568'] : ['#cf9861', '#d89d61', '#e6b977']), 0, 0, r() * 0.08)

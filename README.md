@@ -18,7 +18,13 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 | --- | --- | --- |
 | ![Cart tracks past a scarecrow and farmhouse](docs/wheatfields.jpg) | ![A fox attacks between the wheat fields](docs/flour-cart-road.jpg) | ![The prize sash runs from the loft to the wheel](docs/mill-yard.jpg) |
 
-Follow a path to the edge of the scene, where warm light lies on the ground and leaves drift outward. Face the way out and press **E**, **Enter** or the on-screen prompt. Follow the road over **Birch Bridge** to Lantern Wood, or turn south through **Apple Orchard** and cross the stones at **Frog Pool**. The riverbank connects the bridge and pool. For the high route, leave Cider Gate by the gap in the northern hedge and climb to **Lookout Oak**, then go east to **Boar Run** and down the river to Birch Bridge. From Boar Run you can also cross the trunk to **Old Post** and descend into Lantern Wood. All fourteen paths work both ways. The road camera returns in Lantern Wood, where the way back to Frog Pool is just past the first lamp.
+**The southern route.** Cross the little bridge south through Wheatfields and follow the paper boats along **Willow Lane** to **Miller’s Pond**. Try your sword on the beaver dam. On the west bank, enter **Mosswater River** and ride the paddles from right to left. Strike the spillway bell to drop a return plank. Press **E** on the far bank to enter **The Underwheel**. Look behind the waterfall or take the path north to Mill Yard. From Mill Yard, cross the narrow plank under the flume and enter the stone cellar at the upper left of the mill.
+
+| [Willow Lane](docs/willow-lane.jpg) | [Miller’s Pond](docs/millers-pond.jpg) | [The Underwheel](docs/underwheel.jpg) |
+| --- | --- | --- |
+| ![A dragonfly crosses the track beside the boats](docs/willow-lane.jpg) | ![An island chest between the fisherman and the sunken owl](docs/millers-pond.jpg) | ![Crabs guard the grate below the jammed wheel](docs/underwheel.jpg) |
+
+Follow a path to the edge of the scene, where warm light lies on the ground and leaves drift outward. Face the way out and press **E**, **Enter** or the on-screen prompt. Follow the road over **Birch Bridge** to Lantern Wood, or turn south through **Apple Orchard** and cross the stones at **Frog Pool**. The riverbank connects the bridge and pool. For the high route, leave Cider Gate by the gap in the northern hedge and climb to **Lookout Oak**, then go east to **Boar Run** and down the river to Birch Bridge. From Boar Run you can also cross the trunk to **Old Post** and descend into Lantern Wood. All these paths work both ways. The road camera returns in Lantern Wood, where the way back to Frog Pool is just past the first lamp.
 
 Walking between these areas preserves hearts and tonics. A golden apple hidden in the orchard restores your hearts once. The map fills in the routes you've walked. Rest at the fountain or use map travel to restore hearts.
 

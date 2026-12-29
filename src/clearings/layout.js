@@ -33,6 +33,7 @@ export const positions = new Map([
   [hilltop, [7, 1]], [run, [9, 1]], [office, [11, 1]],
   [yard, [1, 3]], [fields, [3, 3]], [village, [5, 3]], [gate, [7, 3]], [bridge, [9, 3]], [wood, [11, 3]],
   [apples, [7, 5]], [pond, [9, 5]],
+  [millLevels.underwheel.id, [1, 5]], [millLevels.millersPond.id, [3, 5]],
 ])
 
 // A crossing pairs two exits. Turn around on arrival to reverse the journey.
@@ -73,9 +74,18 @@ export const paths = [
   ['westBridge', side(village, -17, 3.4, -1, 0, 4), side(fields, 15, 9, 1, 0)],
   ['flourRoad', side(fields, -15, 9, -1, 0), side(yard, 15, 5, 1, 0)],
   millPath('hillPasture'), millPath('quarryShelf'), millPath('loftStairs'),
+  millPath('willowLane'), millPath('spillway'), millPath('paddleLanding'), millPath('waterside'),
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
 ]
+
+// The spillway is one line on the local map. The campaign keeps its own river button.
+export function mapLinks(p) {
+  const links = paths.filter(([key, a, b]) => p.paths[key] && positions.has(a.zone) && positions.has(b.zone))
+  if (p.paths.spillway && p.paths.paddleLanding)
+    links.push(['spillway', { zone: millLevels.millersPond.id }, { zone: millLevels.underwheel.id }])
+  return links
+}
 
 const byZone = new Map()
 for (const [path, a, b] of paths) {

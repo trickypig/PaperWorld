@@ -1,10 +1,10 @@
 import { Cut, TAU, choose, random, red } from '../../paper.js'
-import { house } from '../../village.js'
+import { house, lantern } from '../../village.js'
 import { duckGap, pond, race, swim } from '../west/layout.js'
 import { bird, oak, sack, wood } from '../west/farm.js'
 import { mill } from '../west/mill.js'
 import { landscape } from '../west/scenery.js'
-import { fountain } from './area.js'
+import { cellar, fountain } from './area.js'
 
 // Outside stairs climb the side of the mill to the loft. Their foot is on the right.
 function loftStairs(parent, r) {
@@ -28,12 +28,43 @@ function loftStairs(parent, r) {
   m.mesh(parent)
 }
 
+function backCellar(parent, m) {
+  const { x, s } = cellar, z = -s - 0.4, r = random(2814)
+  const stone = ['#77585a', '#957267', '#896866', '#a8806c']
+  // A low stone annex tucked against the mill, with an open arch facing the plank.
+  for (let row = 0; row < 7; row++) {
+    const n = row % 2 ? 6 : 5
+    for (let j = 0; j < n; j++)
+      m.box(x - 3 + (j + 0.5) * 6 / n, 0.25 + row * 0.5, z - 2, 6 / n - 0.018, 0.49, 4, choose(r, stone))
+  }
+  m.box(x, 3.54, z - 2, 6.4, 0.24, 4.42, wood)
+  for (let i = 0; i < 6; i++) for (let j = 0; j < 10; j++)
+    m.box(x - 2.97 + j * 0.66, 3.71 + i * 0.17, z + 0.1 - i * 0.8, 0.65, 0.16, 0.93,
+      choose(r, ['#386659', '#548052', '#718b49']), 0, 0.18)
+  m.box(x, 0.8, z + 0.04, 2.24, 1.6, 0.1, '#271c30')
+  for (let i = 0; i < 11; i++) {
+    const a = (i + 0.5) * Math.PI / 11
+    const arc = t => [x + 1.14 * Math.cos(t), 1.6 + 1.14 * Math.sin(t), z + 0.09]
+    m.triangle([x, 1.6, z + 0.09], arc(i * Math.PI / 11), arc((i + 1) * Math.PI / 11), '#271c30')
+    m.box(x + 1.33 * Math.cos(a), 1.6 + 1.33 * Math.sin(a), z + 0.16,
+      i === 5 ? 0.67 : 0.46, 0.37, 0.35, i === 5 ? '#f4c885' : '#d5aa86', a)
+  }
+  for (const sign of [-1, 1]) {
+    for (let j = 0; j < 4; j++) m.box(x + sign * 1.33, 0.2 + j * 0.4, z + 0.16, 0.46, 0.39, 0.35, '#d5aa86')
+    lantern(parent, x + sign * 2.04, 1.91, z + 0.34, 0.78)
+  }
+  for (let j = 0; j < 4; j++)
+    m.box(x, 0.11 + j * 0.13, z + 0.14, 2.17 - j * 0.18, 0.08, 0.12, choose(r, stone))
+  m.box(x, 0.04, z + 0.48, 2.48, 0.1, 0.65, '#c59a79')
+}
+
 export function yardScenery(parent) {
   const r = random(927), m = new Cut()
   landscape(parent, race, r)
   const roof = parent.getObjectByName('bridgeRoof')
   const spray = mill(parent, r)
   loftStairs(parent, random(3928))
+  backCellar(parent, m)
   const cottage = house(parent, 12, -14, r)
   cottage.scale.setScalar(0.82)
   cottage.rotation.y = -0.14

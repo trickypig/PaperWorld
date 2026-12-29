@@ -2,6 +2,10 @@ import { wheatfields } from './wheatfields/area.js'
 import { millYard } from './millYard/area.js'
 import { windmillHill } from './windmillHill/area.js'
 import { hillScenery } from './windmillHill/scenery.js'
+import { millersPond } from './millersPond/area.js'
+import { pondScenery } from './millersPond/scenery.js'
+import { underwheel } from './underwheel/area.js'
+import { underwheelScenery } from './underwheel/scenery.js'
 import { fieldsScenery } from './wheatfields/scenery.js'
 import { yardScenery } from './millYard/scenery.js'
 import { birchScenery } from './birch/scenery.js'
@@ -24,6 +28,7 @@ const builders = new Map([
   [oak, oakScenery], [boarRun, boarScenery], [post, postScenery],
   [wheatfields, fieldsScenery], [millYard, yardScenery],
   [windmillHill, hillScenery],
+  [millersPond, pondScenery], [underwheel, underwheelScenery],
 ])
 
 export const clearingScenery = (parent, i, area) => builders.get(area)(parent)

@@ -1,5 +1,6 @@
 // The river's surface. Falling in is free here, unlike in later areas.
 export const water = -1.65
+export const returnPlank = { x: 23, y: 1, width: 42 }
 const bell = { x: 46, y: 1 }
 export const banks = [
   { x: -2, y: 0, width: 11 },

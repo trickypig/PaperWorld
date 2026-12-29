@@ -11,7 +11,7 @@ const standing = 1.75, ducking = 0.95, girth = 0.5
 
 // The movement and rules of a side-scrolling area, without any drawing. The fields of `level`
 // are described in levels/index.js. `check` is the x of the lantern or bell to resume at.
-export function startRun(level, { sound = () => {}, check = 0, won = false, facing = 1, taken = () => false, collect, fell } = {}) {
+export function startRun(level, { sound = () => {}, check = 0, won = false, facing = 1, plank = null, taken = () => false, collect, fell } = {}) {
   const { bell, ledges, winds = [], bottom } = level
   const movers = (level.movers ?? []).map(m => ({ ...m }))
   const surfaces = [...ledges, ...movers]
@@ -80,7 +80,11 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
 
   // One-way tops. Compare both ends of the step so a rising platform can catch a boot.
   function surface(landing, oldY) {
-    let best = null
+    // The return walk is in front of the paddles. They cannot lift a knight off it.
+    const overPlank = plank && p.won && Math.abs(p.x - plank.x) <= plank.width / 2
+    if (overPlank && p.floor === plank) return plank
+    let best = overPlank && p.y >= plank.y && !landing ? plank : null
+    if (overPlank && landing && oldY >= plank.y && p.y <= plank.y) return plank
     for (const deck of surfaces) {
       if (Math.abs(p.x - deck.x) > deck.width / 2 + 0.085 || deck.y < bottom) continue
       if (landing && (oldY < (deck.previousY ?? deck.y) || p.y > deck.y)) continue
@@ -171,5 +175,5 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
     }
   }
 
-  return { level, player: p, movers, hooks, coins, jump, dodge, attack, step, nearBell, below: () => surface(false) }
+  return { level, player: p, movers, hooks, coins, plank, jump, dodge, attack, step, nearBell, below: () => surface(false) }
 }

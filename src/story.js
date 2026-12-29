@@ -2,6 +2,7 @@ import { tuning } from './tuning.js'
 import { endsOf, exits, passageOn, walkable } from './clearings/layout.js'
 import { passageCenter, rise, slope } from './passages.js'
 import { regions, zones } from './zones.js'
+import { onSpillway } from './side/levels/river/area.js'
 
 export { regions, zones }
 
@@ -60,7 +61,7 @@ export function arrive(p, i, s = 0, entrance = null) {
   // A lantern inside a side view keeps its place, whichever door it was entered by.
   p.s = door && !(zones[i].offRoad && s) ? door.arrival.s : s
   p.check = p.s
-  discover(p, i)
+  if (!onSpillway(p)) discover(p, i)
 }
 
 // Rest at a fountain. The knight wakes just below it after a fall, or above it if there is water below.
@@ -163,6 +164,9 @@ export function progress(p) {
     const [left, right] = exits(i).map(o => zones[passageOn(o.path) ?? o.to].name)
     return [z.title, 'Left to ' + left + ' · Right to ' + right, null]
   }
+  if (onSpillway(p)) return p.flags.spillwayPlank
+    ? [z.title, 'Left to the Underwheel · Right to the pond', null]
+    : [z.title, 'Strike the bell on the left bank to lower the plank', 'bell']
   if (z.sideView) return p.flags[i + 'bell']
     ? [z.title, 'Enter ' + zones[destination(i)].name, 'gate']
     : [z.title, z.goal, 'bell']

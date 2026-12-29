@@ -9,10 +9,10 @@ Start each level branch from the commit that reserves the district. Give each wo
 | 27 | `wheatfields` | Wheatfields | Diorama | Playable | [clearings/wheatfields](../src/clearings/wheatfields/area.js) |
 | 33 | `flourRoad` | Flour Cart Road | Road | Playable | [passages/flourRoad](../src/passages/flourRoad/area.js) |
 | 28 | `millYard` | Mill Yard | Diorama | Playable | [clearings/millYard](../src/clearings/millYard/area.js) |
-| 34 | `willowLane` | Willow Lane | Road | Reserved | [passages/willowLane](../src/passages/willowLane/area.js) |
-| 35 | `millersPond` | Miller's Pond | Diorama | Reserved | [clearings/millersPond](../src/clearings/millersPond/area.js) |
-| 18 | `river` | Mosswater River | Side view | Campaign | [side/levels/river](../src/side/levels/river/area.js) |
-| 36 | `underwheel` | The Underwheel | Diorama | Reserved | [clearings/underwheel](../src/clearings/underwheel/area.js) |
+| 34 | `willowLane` | Willow Lane | Road | Playable | [passages/willowLane](../src/passages/willowLane/area.js) |
+| 35 | `millersPond` | Miller's Pond | Diorama | Playable | [clearings/millersPond](../src/clearings/millersPond/area.js) |
+| 18 | `river` | Mosswater River | Side view | Campaign and southern route | [side/levels/river](../src/side/levels/river/area.js) |
+| 36 | `underwheel` | The Underwheel | Diorama | Playable | [clearings/underwheel](../src/clearings/underwheel/area.js) |
 | 37 | `windmillHill` | Windmill Hill | Diorama | Playable | [clearings/windmillHill](../src/clearings/windmillHill/area.js) |
 | 38 | `quarryShelf` | Quarry Shelf | Road | Playable | [passages/quarryShelf](../src/passages/quarryShelf/area.js) |
 | 39 | `sackLoft` | Sack Loft | Side view | Playable | [side/levels/sackLoft](../src/side/levels/sackLoft/area.js) |
@@ -41,6 +41,8 @@ Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShe
 - Run `node tests/highCountry.mjs` after a build to walk the joins in a browser.
 
 ## Integration
+
+The southern route uses the existing river at 18. Entering by `spillway` or `paddleLanding` keeps the knight in the mill district. The two approaches share coin IDs and the lantern, with separate `spillwayPlank` and campaign `18bell` flags. Walking across the spillway preserves supplies and campaign locks. The lower grate is inspectable pending the shared repair quest. After building, run `node tests/waterways.mjs` to check the southern loop in Chrome.
 
 One integration pass handles shared paths, map positions, scenery registration, side-view registration, campaign changes and shared quest flags. Connect an entrance only when the destination and return path both work. Remove the planned flag when the route can ship. The registry already reserves all twelve numbers. Do not append a second copy of a level to `zones`.
 

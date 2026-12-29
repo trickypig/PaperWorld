@@ -5,6 +5,8 @@ import { toast } from '../game/toast.js'
 import { points, zones } from '../story.js'
 import { tuning } from '../tuning.js'
 import { levels, tuned } from './levels/index.js'
+import { onSpillway } from './levels/river/area.js'
+import { returnPlank } from './levels/river/level.js'
 import { startRun } from './run.js'
 import { sideView } from './view.js'
 
@@ -14,10 +16,14 @@ export function sideArea(p, onDown) {
   const name = zones[p.zone].sideView
   const level = tuned(levels[name], p.difficulty)
   const items = points(p.zone)
-  const bellId = items.find(o => o.type === 'bell').id
+  const district = onSpillway(p)
+  const bell = items.find(o => o.type === 'bell')
+  if (district) bell.id = 'spillwayPlank'
+  const bellId = bell.id
   const coinId = id => p.zone + 'coin' + id
   const run = startRun(level, {
     sound: fx,
+    plank: district ? returnPlank : null,
     check: p.check,
     won: !!p.flags[bellId],
     facing: items.find(o => o.path === p.entrance)?.ds > 0 ? -1 : 1,
@@ -33,13 +39,15 @@ export function sideArea(p, onDown) {
       view.hurt()
     },
   })
-  const view = sideView(name, run, p)
+  // Keep saved distances measured from the pond, even when west is screen-left.
+  const direction = district ? -1 : 1
+  const view = sideView(name, run, p, direction)
   const hero = run.player
   let dir = 0
   p.s = hero.x
 
   function tick(dt, x, _forward, swinging) {
-    dir = x
+    dir = direction * x
     const { check, won, collected, fall } = hero
     const steps = Math.ceil(dt * 120)
     for (let i = 0; i < steps && p.hp; i++) run.step(dt / steps, dir, jumping(), swinging)
@@ -47,6 +55,7 @@ export function sideArea(p, onDown) {
     p.check = hero.check
     if (!won && hero.won) {
       p.flags[bellId] = true
+      if (district) toast('The return plank drops')
       fx('triumph')
     } else if (check !== hero.check) toast('Lantern lit · Checkpoint')
     if (!p.hp) onDown()
@@ -54,7 +63,7 @@ export function sideArea(p, onDown) {
   }
 
   return {
-    battle: { hero, tick, attack: run.attack, dodge: run.dodge, jump: run.jump, nearBell: run.nearBell },
+    battle: { hero, tick, attack: run.attack, dodge: x => run.dodge(direction * x), jump: run.jump, nearBell: run.nearBell },
     world: { items, enemies: [], draw: dt => view.draw(dt, dir), dispose: view.dispose, coins: run.coins },
   }
 }
