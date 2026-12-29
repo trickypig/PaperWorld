@@ -3,6 +3,39 @@ import assert from 'node:assert/strict'
 import { restore } from '../src/game/save.js'
 import { initial, zones } from '../src/story.js'
 
+test('the first western build keeps its discoveries, checkpoints and collected items', () => {
+  const save = {
+    ...initial(), zone: 30, x: 6, s: 12, entrance: 'flourRoad',
+    marks: { 29: true, 30: true }, paths: { westBridge: true, flourRoad: true },
+    flags: { '29chest': true, '30coin2': true, 'flourRoadcoin1-0': true },
+    cleared: { 'flourRoad-0': true },
+  }
+  const yard = restore(structuredClone(save))
+  assert.deepEqual([yard.zone, yard.x, yard.s], [28, 6, 12])
+  assert.deepEqual(yard.marks, { 27: true, 28: true })
+  assert.deepEqual(yard.flags, { '27chest': true, '28coin2': true, 'flourRoadcoin1-0': true })
+  assert.deepEqual(yard.cleared, save.cleared)
+  assert.deepEqual(restore(structuredClone(yard)), yard)
+  for (const origin of [29, 30]) {
+    const road = restore({ ...structuredClone(save), zone: 31, origin })
+    assert.equal(road.zone, origin - 2)
+    assert.equal(road.entrance, 'flourRoad')
+  }
+})
+
+test('old passage numbers alone never discover a clearing or move the smith’s letter', () => {
+  for (const [zone, origin, entrance] of [[26, 0, 'market'], [27, 20, 'hillRoad'], [28, 21, 'riverRoad'],
+    [29, 25, 'riverRoad'], [30, 26, 'postRoad']]) {
+    const restored = restore({
+      ...initial(), zone, origin, entrance, marks: { 26: true },
+      flags: { postbox: true, smithFold: true, '26coin0': true },
+    })
+    assert.equal(restored.zone, origin)
+    assert.deepEqual(restored.marks, { 26: true, ...(origin ? { [origin]: true } : {}) })
+    assert.deepEqual(restored.flags, { postbox: true, smithFold: true, '26coin0': true })
+  }
+})
+
 test('saves that cannot be played are rejected', () => {
   const broken = [null, 5, {}, { zone: zones.length }, { hp: 0 }, { hp: undefined }, { flags: null }, { x: null }, { s: NaN }]
   for (const change of broken)

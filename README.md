@@ -1,6 +1,6 @@
 # Paperworld · The Stolen Sun
 
-Play a red-hooded paper knight in a valley where the sun has stood still for seven days. Explore the eastern paths from Badger Village and find your way to the Crowned Heron.
+Play a red-hooded paper knight in a valley where the sun has stood still for seven days. Explore the countryside around Badger Village and find your way to the Crowned Heron.
 
 ![The knight, Pip and Bram around the fountain in Badger Village](docs/village-square.jpg)
 
@@ -8,9 +8,15 @@ Play a red-hooded paper knight in a valley where the sun has stood still for sev
 
 After building, open **dist/Paperworld.html** directly in Chrome or Edge. The single file includes all graphics, fonts and code. Use a browser with WebGL 2 enabled. You can also serve the contents of `dist/` with `index.html` as the entry point.
 
-Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross the western footbridge for treasure or head east past the stalls to **Cider Gate**. You can leave without talking to Bram or ringing the market bell.
+Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross the western footbridge to **Wheatfields** or head east past the stalls to **Cider Gate**. You can leave without talking to Bram or ringing the market bell.
 
-Follow a path to the edge of the scene, where warm light lies on the ground and leaves drift outward. Face the way out and press **E**, **Enter** or the on-screen prompt. Follow the road over **Birch Bridge** to Lantern Wood, or turn south through **Apple Orchard** and cross the stones at **Frog Pool**. The riverbank connects the bridge and pool. For the high route, leave Cider Gate by the gap in the northern hedge and climb to **Lookout Oak**, then go east to **Boar Run** and down the river to Birch Bridge. All ten paths work both ways. The road camera returns in Lantern Wood, where the way back to Frog Pool is just past the first lamp.
+**The western road.** Walk west past the village chest and follow the cart tracks through the wheat. Take **Flour Cart Road** to **Mill Yard**. Cross the covered bridge to talk to the miller, or look under the flume for a second crossing. The [mill district design](docs/superpowers/specs/2026-12-29-mosswater-mill-design.md) describes the later repair quest and other approaches. The original Mosswater Mill combat road and river crossing are still part of the campaign from Lantern Wood.
+
+| [Wheatfields](docs/wheatfields.jpg) | [Flour Cart Road](docs/flour-cart-road.jpg) | [Mill Yard](docs/mill-yard.jpg) |
+| --- | --- | --- |
+| ![Cart tracks past a scarecrow and farmhouse](docs/wheatfields.jpg) | ![A fox attacks between the wheat fields](docs/flour-cart-road.jpg) | ![The prize sash runs from the loft to the wheel](docs/mill-yard.jpg) |
+
+Follow a path to the edge of the scene, where warm light lies on the ground and leaves drift outward. Face the way out and press **E**, **Enter** or the on-screen prompt. Follow the road over **Birch Bridge** to Lantern Wood, or turn south through **Apple Orchard** and cross the stones at **Frog Pool**. The riverbank connects the bridge and pool. For the high route, leave Cider Gate by the gap in the northern hedge and climb to **Lookout Oak**, then go east to **Boar Run** and down the river to Birch Bridge. From Boar Run you can also cross the trunk to **Old Post** and descend into Lantern Wood. All fourteen paths work both ways. The road camera returns in Lantern Wood, where the way back to Frog Pool is just past the first lamp.
 
 Walking between these areas preserves hearts and tonics. A golden apple hidden in the orchard restores your hearts once. The map fills in the routes you've walked. Rest at the fountain or use map travel to restore hearts.
 
@@ -113,7 +119,7 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 
 ## Project guide
 
-- `src/zones.js` describes the areas. Keep existing IDs in order for save compatibility. The four eastern clearings occupy IDs 20–23.
+- `src/zones.js` registers areas by save ID. See [Building Mosswater Mill in parallel](docs/mosswater-levels.md) for the twelve level folders, reserved IDs and shared connections in `src/mosswater.js`.
 - `src/clearings/layout.js` pairs the entrances and defines map positions. Each clearing has its own layout and scenery files. [Starting map design](docs/superpowers/specs/2026-12-28-starting-map-design.md) describes the planned additions.
 - `src/passages.js` lists the unnamed roads walked between two places, and explains how to add one. `src/passageRoad.js` builds their scenery. They have no place on the map, and share the title of their region.
 - `src/story.js` turns that data into the rules of the journey, such as which areas are open, what the journal asks for, and where items and enemies stand.

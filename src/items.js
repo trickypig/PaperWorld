@@ -108,6 +108,7 @@ export const itemLooks = {
   },
   bram: { stays: true, marker: 2.58, build: (g, b, o) => villager(g, 'bram', o.x), move: breathe },
   pip: { stays: true, build: (g, b, o) => villager(g, 'pip', o.x), move: breathe },
+  miller: { stays: true, build: (g, b, o) => villager(g, 'miller', o.x), move: breathe },
   well: {
     stays: true,
     clears: true,

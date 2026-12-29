@@ -50,7 +50,7 @@ function showMap() {
     if (x !== u && y !== v) {
       // The path out of Frog Pool turns north at the woodland edge.
       line.className = 'corner'
-      line.style.gridArea = '4 / 6 / 6 / 8'
+      line.style.gridArea = [v + 1, x + 1, y + 1, u + 1].join(' / ')
     }
     grid.append(line)
   }

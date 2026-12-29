@@ -1,0 +1,17 @@
+export const river = {
+  id: 18,
+  kind: 'side',
+  phase: 2,
+  name: 'Mosswater River',
+  sideView: 'river',
+  exit: 3,
+  length: 46,
+  width: 2.45,
+  straight: true,
+  sky: 'sunset',
+  title: 'Across the paddles',
+  goal: 'Strike the bell on the far bank',
+  target: 'bell',
+  enemies: [],
+  points: [['bell', 0, 46]],
+}

@@ -1,9 +1,12 @@
+import { millLevels } from './mosswater.js'
+
 // The unnamed roads walked between two places on the map.
 //
 // A passage belongs to one of the `paths` in clearings/layout.js. Its layout is always the same,
 // measured from the first end of that path. Coming from the other end, the whole passage is
 // turned around, so the knight always sets out from the bottom of the screen.
 //
+//   id                 fixed area number, independent of the order of this list
 //   path               the connection it stands in, which is also its save key. Never rename it.
 //   length, width      size of the road. `width` is measured from the middle to one side.
 //   waves              how many times the road winds from side to side and back. One by default.
@@ -16,6 +19,7 @@
 // Every `x` is measured from the middle of the road.
 export const passages = [
   {
+    id: 29,
     path: 'market',
     name: 'The Eastern Paths',
     length: 64,
@@ -31,6 +35,7 @@ export const passages = [
     fence: [[1, -8, 22], [-1, 8, 27], [1, 34, 50], [-1, 48, 72]],
   },
   {
+    id: 30,
     path: 'hillRoad',
     name: 'The Hill Road',
     length: 80,
@@ -45,6 +50,7 @@ export const passages = [
     fence: [[1, -4, 20], [-1, -4, 14], [1, 30, 42], [1, 50, 62]],
   },
   {
+    id: 31,
     path: 'riverRoad',
     name: 'The River Road',
     length: 84,
@@ -59,6 +65,7 @@ export const passages = [
     fence: [[1, -2, 18], [1, 26, 38], [1, 54, 78]],
   },
   {
+    id: 32,
     path: 'postRoad',
     name: 'The Post Road',
     length: 88,
@@ -73,6 +80,7 @@ export const passages = [
     trees: [],
     fence: [[1, 24, 40], [1, 54, 66]],
   },
+  ...Object.values(millLevels).filter(level => level.kind === 'road' && !level.planned),
 ]
 
 // The height of the road above its first end. The slope eases in and out over a few steps.

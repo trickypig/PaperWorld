@@ -62,7 +62,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     if (gate) constrainAtGate(gate, o, previousS)
     if (o === p) {
       for (const a of world.items) {
-        if (!['well', 'bram', 'pip', 'bell', 'chime', 'lamp'].includes(a.type)) continue
+        if (!['well', 'bram', 'pip', 'miller', 'bell', 'chime', 'lamp'].includes(a.type)) continue
         const radius = a.type === 'well' ? (z.grandFountain ? 2.06 : 1.38) : 0.73,
           d = dist(a, p)
         if (d < radius) {

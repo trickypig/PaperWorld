@@ -1,4 +1,5 @@
 import { TAU, Cut, choose, cream, gold, group, red } from './paper.js'
+import { flour } from './passages/flourRoad/scenery.js'
 import { passageCenter, rise, slope } from './passages.js'
 import { lantern, tree } from './village.js'
 import { birch } from './clearings/birch/scenery.js'
@@ -293,4 +294,4 @@ const post = {
   },
 }
 
-export const roadsides = { hill, river, post }
+export const roadsides = { hill, river, post, flour }

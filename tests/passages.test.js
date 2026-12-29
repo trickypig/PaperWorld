@@ -19,6 +19,23 @@ function setOut(from, path = 'market') {
   return p
 }
 
+test('the post and western clearings have permanent IDs and separate roads', () => {
+  assert.deepEqual(zones.slice(26, 29).map(z => z.name), ['Old Post', 'Wheatfields', 'Mill Yard'])
+  assert.ok(passages.every(({ path }) => passageOn(path) > 28))
+  assert.equal(new Set([...positions.values()].map(cell => cell.join(','))).size, positions.size)
+})
+
+test('western travel reloads at the correct end', () => {
+  for (const from of [27, 28]) {
+    const p = setOut(from, 'flourRoad')
+    assert.equal(restore(structuredClone(p)).zone, from)
+    assert.ok(foes(p.zone, from).every(f => f.s > 15 && f.s < zones[p.zone].length - 15))
+    crossPath(p, exits(p.zone, from)[0])
+    assert.equal(p.zone, from)
+    assert.ok(!p.paths.flourRoad)
+  }
+})
+
 test('every passage joins two places and stays off the map', () => {
   for (const { path } of passages) {
     const i = passageOn(path)
@@ -147,7 +164,7 @@ test('falling or leaving partway returns to the sign the knight set out from', (
     const { arrival } = exits(from).find(o => o.path === 'market')
     assert.deepEqual([back.zone, back.x, back.s, back.origin], [from, arrival.x, arrival.s, null])
     assert.deepEqual([back.hp, back.coins, back.cleared], [2, 7, { 'market-0': true }])
-    // Later areas can move the passages along the list.
+    // Saves from before passage IDs were fixed still return to the correct origin.
     assert.equal(restore({ ...p, zone: 999 }).zone, from)
   }
 })

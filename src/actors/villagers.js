@@ -73,6 +73,7 @@ function hammer(m) {
 export const villagers = {
   bram: { color: '#476268', holds: hammer },
   pip: { color: '#819644' },
+  miller: { color: '#b76032' },
 }
 
 // Stand a villager beside the road, turned toward the middle. `x` is where they stand.
