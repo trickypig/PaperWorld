@@ -35,6 +35,14 @@ Touch devices have a joystick, action buttons, and a contextual interaction prom
 
 The fox guards the road from Cider Gate to Lantern Wood. Step off the road and it will return to its post. On the west bank, follow the steps down toward Frog Pool. The wooden landing turns back under the arch.
 
+## Boar Run preview
+
+![The boar patrolling between Lookout Oak and the hollow stump](docs/boar-run.jpg)
+
+Visit `/boar-run.html` on the dev server or run `node scripts/boar-run.mjs` and open **.playwright/BoarRun.html** offline. This standalone clearing leaves your adventure save untouched. The paths toward Lookout Oak, Birch Bridge and Old Post stop at the edge of the preview.
+
+Line up the charge with the hollow stump and dodge for eight gold. Use WASD or the arrow keys to move, K to dodge, C to change the view and R to restart. On touchscreens, drag to move and tap Dodge.
+
 ## Mosswater River
 
 After clearing Mosswater Mill, cross Mosswater River to reach The Long Bridge. Move with A/D or the left and right arrows, jump onto the paddles and ride them up. On touchscreens, move with the stick and jump with the up-arrow button. The lantern saves your checkpoint. Strike the bell on the far bank with J or a click, then press E to enter The Long Bridge.
