@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lookout Oak · Paperworld</title>
+  <link rel="icon" href="data:,">
+  <style>
+    body { margin: 0; background: #241525; color: #ffefbf; font: 700 18px 'Alegreya Sans', sans-serif; user-select: none }
+    canvas, #shade { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none }
+    #shade { pointer-events: none; background: radial-gradient(ellipse closest-side, transparent 62%, #2e102013 96%, #240e2366 144%) }
+    h1, #notice, footer { position: fixed; left: 50%; transform: translateX(-50%); margin: 0; white-space: nowrap; pointer-events: none; text-shadow: 0 2px 3px #2d101b }
+    h1 { top: 3%; font: 700 clamp(25px,4vh,38px) Alegreya, serif; padding: 4px 44px 8px; background: #582331ed; clip-path: polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%) }
+    h1::before, h1::after { content: '✦'; color: #f6bf54; font-size: 0.55em; vertical-align: middle; margin: 0 10px }
+    footer, #notice { bottom: 3%; background: #33172bdd; padding: 9px 18px; border-radius: 3px; font-size: clamp(14px,2.3vh,19px) }
+    kbd { color: #fff4d1; border: 1px solid #f6ce83; border-radius: 3px; padding: 1px 5px; font: inherit; font-size: 0.8em; margin: 0 4px 0 8px }
+    #notice { bottom: 16%; color: #ffd471 }
+    h1 { left: 2%; transform: none; padding-inline: 23px }
+    @media (max-width:420px) { h1 { font-size: 24px; padding-inline: 13px } }
+    #drag { display: none }
+    @media (pointer:coarse) { #drag { display: inline } #keyboard { display: none } }
+  </style>
+</head>
+<body>
+  <canvas aria-label="Lookout Oak diorama"></canvas>
+  <div id="shade"></div>
+  <h1>Lookout Oak</h1>
+  <p id="notice" role="status" hidden></p>
+  <footer><span id="keyboard"><kbd>WASD</kbd> Move</span><span id="drag">Drag to move</span></footer>
+  <script type="module" src="./src/clearings/oak/preview.js"></script>
+</body>
+</html>

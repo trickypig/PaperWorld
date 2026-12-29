@@ -35,6 +35,12 @@ Touch devices have a joystick, action buttons, and a contextual interaction prom
 
 The fox guards the road from Cider Gate to Lantern Wood. Step off the road and it will return to its post. On the west bank, follow the steps down toward Frog Pool. The wooden landing turns back under the arch.
 
+## Lookout Oak
+
+![The knight on the oak's platform, watching the boar in front of the post office with Birch Bridge below](docs/lookout-oak.jpg)
+
+This diorama isn't connected to the journey yet. Run `npm run dev` and open `/lookout-oak.html` to explore it. Climb the steps around the trunk for the view, then look for something hidden in the branches. Nothing you collect is saved. Its scenery and boundaries are in `src/clearings/oak/`.
+
 ## Mosswater River
 
 After clearing Mosswater Mill, cross Mosswater River to reach The Long Bridge. Move with A/D or the left and right arrows, jump onto the paddles and ride them up. On touchscreens, move with the stick and jump with the up-arrow button. The lantern saves your checkpoint. Strike the bell on the far bank with J or a click, then press E to enter The Long Bridge.
