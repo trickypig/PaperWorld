@@ -1,21 +1,25 @@
 import { villageFloor } from '../villageLayout.js'
 import { passageEnds, passages } from '../passages.js'
 import { cider, exits as gateways } from './cider/layout.js'
-import { birch } from './birch/layout.js'
+import { birch, uphill as bank } from './birch/layout.js'
 import { orchard } from './orchard/layout.js'
 import { pool } from './pool/layout.js'
+import { exits as lookouts, oak } from './oak/layout.js'
+import { boarRun } from './boar/area.js'
+import { exits as trackEnds } from './boar/layout.js'
 import { exits as gaps } from './orchard/grove.js'
 
 // Array order is part of the save format. IDs 0–19 predate the eastern paths.
-export const clearings = [cider, birch, orchard, pool]
+export const clearings = [cider, birch, orchard, pool, oak, boarRun]
 const firstClearing = 20
-const [gate, bridge, apples, pond] = clearings.map((_, j) => firstClearing + j)
+const [gate, bridge, apples, pond, hilltop, run] = clearings.map((_, j) => firstClearing + j)
 const village = 0, wood = 1
 
 // Odd columns and rows hold destinations. Even ones hold the connecting lines.
 export const positions = new Map([
-  [village, [1, 1]], [gate, [3, 1]], [bridge, [5, 1]], [wood, [7, 1]],
-  [apples, [3, 3]], [pond, [5, 3]],
+  [hilltop, [3, 1]], [run, [5, 1]],
+  [village, [1, 3]], [gate, [3, 3]], [bridge, [5, 3]], [wood, [7, 3]],
+  [apples, [3, 5]], [pond, [5, 5]],
 ])
 
 // A crossing pairs two signs. Walk back to the sign to reverse the journey.
@@ -30,8 +34,10 @@ const south = (i, x) => side(i, x, 0, 0, -1)
 const north = (i, x) => side(i, x, 18, 0, 1)
 
 const [orchardGate, orchardShore] = gaps
-const [villageRoad, bridgeRoad, orchardSteps] = gateways
-const fromGate = ({ x, s, dx, ds }) => side(gate, x, s, dx, ds)
+const [villageRoad, bridgeRoad, orchardSteps, hedgeGate] = gateways
+const [hillTrail, ridgeTrail] = lookouts, [railGap, oakTrail] = trackEnds
+const at = (zone, { x, s, dx, ds }) => side(zone, x, s, dx, ds)
+const fromGate = exit => at(gate, exit)
 export const paths = [
   ['market', side(village, 13, 3.4, 1, 0), fromGate(villageRoad)],
   ['cartRoad', fromGate(bridgeRoad), west(bridge)],
@@ -40,6 +46,9 @@ export const paths = [
   ['orchardLane', side(apples, orchardShore.x, orchardShore.s, 1, 0), west(pond)],
   ['lanterns', east(bridge), side(wood, -3, 1, -1, 0)],
   ['flatStones', east(pond), side(wood, 4.5, 18.5, 1, 0)],
+  ['hillRoad', fromGate(hedgeGate), at(hilltop, hillTrail)],
+  ['riverRoad', at(bridge, bank), at(run, railGap)],
+  ['ridge', at(hilltop, ridgeTrail), at(run, oakTrail)],
 ]
 
 const byZone = new Map()

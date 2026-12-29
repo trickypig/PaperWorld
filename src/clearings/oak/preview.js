@@ -4,10 +4,12 @@ import '@fontsource/alegreya-sans/latin-700.css'
 import { knight } from '../../actors/knight.js'
 import { fx, unlock } from '../../audio.js'
 import { makeItem, moveItem } from '../../items.js'
+import { lookoutCamera } from '../camera.js'
 import { lookoutOak } from './diorama.js'
-import { climbed, elevation, oak, oakFloor, outlook } from './layout.js'
+import { oakSounds } from './scenery.js'
+import { climbed, elevation, oak, oakFloor } from './layout.js'
 
-// Walk around Lookout Oak on its own, before it joins the journey. Nothing here is saved.
+// Walk around Lookout Oak on its own. Nothing here is saved.
 // Start somewhere else with ?x=7&s=12.
 const canvas = document.querySelector('canvas'), notice = document.querySelector('#notice')
 const at = new URLSearchParams(location.search)
@@ -34,8 +36,7 @@ const haze = '#f3b088'
 scene.background = new T.Color(haze)
 scene.fog = new T.Fog(haze, 30, 120)
 
-const sounds = { owl: () => fx('cup', 294), birds: () => fx('gust'), leaves: () => fx('roll') }
-const draw = lookoutOak(scene, kind => sounds[kind]()), hero = knight(scene)
+const draw = lookoutOak(scene, kind => oakSounds[kind]()), hero = knight(scene)
 hero.equip(1)
 hero.root.scale.setScalar(1.2)
 const items = oak.points.map(([type, x, s], i) => {
@@ -104,7 +105,7 @@ function walk(dt, across, up, yaw) {
 
 const held = (a, b) => Number(keys.has(a) || keys.has(b))
 let t = 0, last, run = 0, until = 0, facing = p.angle
-const eye = { x: p.x, s: p.s, y: elevation(p.x, p.s), ...outlook(p.x, p.s) }
+const eye = lookoutCamera(oak, p.x, p.s)
 function frame(now) {
   const dt = Math.min(0.05, (now - (last ?? now)) / 1000)
   last = now
@@ -133,14 +134,7 @@ function frame(now) {
   hero.animate(t, p.pace, run, 0, 0, 0, 0, reduce.matches, 0)
   draw(p.s, dt, p.x, reduce.matches)
 
-  const goal = { x: p.x, s: p.s, y, ...outlook(p.x, p.s) }
-  for (const key in goal) eye[key] += (goal[key] - eye[key]) * (1 - Math.exp(-dt * (key in p ? 9 : 3.2)))
-  const narrow = camera.aspect < 1 ? 0.35 : 1, sin = Math.sin(eye.yaw), cos = Math.cos(eye.yaw)
-  const aside = eye.aside * narrow
-  const lookX = eye.x + sin * eye.ahead + cos * aside, lookS = eye.s + cos * eye.ahead - sin * aside
-  const back = eye.distance * Math.cos(eye.tilt)
-  camera.position.set(lookX - sin * back, eye.y * 0.85 + eye.distance * Math.sin(eye.tilt), -(lookS - cos * back))
-  camera.rotation.set(-eye.tilt, -eye.yaw, 0, 'YXZ')
+  eye.follow(camera, p.x, p.s, dt)
   const view = climbed(p.x, p.s)
   document.body.dataset.climbed = view.toFixed(2)
   renderer.render(scene, camera)

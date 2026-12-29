@@ -1,3 +1,9 @@
+// Boar Run, on the high bank north of Birch Bridge. Positive s is north.
+// The way out to each neighbour, facing dx, ds. A hurdle closes the trunk to Old Post for now.
+export const exits = [
+  { to: 'Birch Bridge', x: -2, s: -0.6, dx: 0, ds: -1 },
+  { to: 'Lookout Oak', x: -12, s: 9, dx: -1, ds: 0 },
+]
 export const stump = { x: 4, s: 10.5 }
 export const log = { west: 7, east: 13, s: 7.5 }
 export const gap = { x: -2, s: 2.75 }

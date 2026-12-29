@@ -45,7 +45,7 @@ test('no open ground is cut off, and the boundary holds', () => {
     for (let j = -10; j <= 82; j++)
       if (ciderFloor(i * step, j * step) && !seen.has(i + ',' + j)) pockets.push([i * step, j * step])
   assert.deepEqual(pockets, [])
-  for (const [x, s] of [[-17, 7.5], [17, 14.5], [0, -1.1], [6, -0.5], [hedgeGap.x, hedgeGap.s], [15.8, 6.5], [mill.x, mill.s], [merchant.x, merchant.s],
+  for (const [x, s] of [[-17, 7.5], [17, 14.5], [0, -1.1], [6, -0.5], [hedgeGap.x - 1.2, hedgeGap.s], [hedgeGap.x, hedgeGap.s + 0.5], [15.8, 6.5], [mill.x, mill.s], [merchant.x, merchant.s],
     [(pasture.west + pasture.east) / 2, 14.5]]) assert.ok(!ciderFloor(x, s), x + ',' + s)
 })
 

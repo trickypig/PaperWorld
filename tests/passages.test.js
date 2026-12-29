@@ -6,7 +6,9 @@ import { startBattle } from '../src/battle.js'
 import { exits, passageOn, paths, positions } from '../src/clearings/layout.js'
 import { restore } from '../src/game/save.js'
 import { passages } from '../src/passages.js'
-import { accessible, center, checkpoint, crossPath, foes, initial, mapOrder, points, progress, roadCoins, zones } from '../src/story.js'
+import { accessible, center, checkpoint, crossPath, foes, ground, incline, initial, mapOrder, points, progress, roadCoins, zones } from '../src/story.js'
+import { makeEnemy } from '../src/looks/index.js'
+import { drape } from '../src/slopes.js'
 import { scenery } from '../src/world.js'
 
 const village = 0, cider = 20, road = passageOn('market')
@@ -78,6 +80,59 @@ test('both directions share one layout, turned around', () => {
   })
   const [a, b] = land.map(g => g.localToWorld(new Vector3(1.5, 0, -10)))
   assert.ok(Math.abs(a.x + b.x) < 1e-9 && Math.abs(a.z + b.z + length) < 1e-9)
+})
+
+test('the northern roads climb going up, descend coming back and are level at both ends', () => {
+  for (const [path, low, high] of [['hillRoad', cider, 24], ['riverRoad', 21, 25]]) {
+    const i = passageOn(path), { length, passage } = zones[i], { height } = passage.climb
+    for (let s = 0; s < length; s++) {
+      assert.ok(incline(i, s, low) >= 0 && incline(i, s, high) <= 0)
+      assert.ok(ground(i, s + 1, low) >= ground(i, s, low) && ground(i, s + 1, high) <= ground(i, s, high))
+      assert.ok(Math.abs(ground(i, s, low) - ground(i, length - s, high)) < 1e-9)
+      // The slope matches the ground.
+      const measured = (ground(i, s + 0.01, low) - ground(i, s - 0.01, low)) / 0.02
+      assert.ok(Math.abs(measured - incline(i, s, low)) < 1e-3)
+    }
+    for (const s of [0, 5, length - 5, length]) assert.ok([0, height].includes(ground(i, s, low)))
+    assert.ok(foes(i, low).length > foes(road, village).length)
+    for (const from of [low, high]) {
+      const p = setOut(from, path)
+      for (const f of foes(i, from)) {
+        assert.ok(Math.hypot(f.x - p.x, f.s - p.s) > 15, path + ' ' + f.type)
+        assert.ok(Math.abs(f.x - center(i, f.s)) < zones[i].width - 0.73)
+      }
+      const [, on] = exits(i, from)
+      const battle = startBattle(p, { items: points(i, from), enemies: [] })
+      for (let n = 0; n < 2600 && Math.hypot(on.x - p.x, on.s - p.s) > 2.4; n++)
+        battle.tick(0.033, Math.max(-1, Math.min(1, center(i, p.s + 1) - p.x)), 1, false)
+      crossPath(p, on)
+      assert.equal(p.zone, from === low ? high : low)
+      const back = restore({ ...setOut(from, path), s: 40 })
+      assert.deepEqual([back.zone, back.origin], [from, null])
+    }
+  }
+  assert.equal(ground(road, 40, village), 0)
+})
+
+test('the climbing roads build in both directions, and warnings lie on the slope', () => {
+  for (const path of ['hillRoad', 'riverRoad'])
+    for (const turned of [false, true]) {
+      const draw = scenery(new Group(), passageOn(path), turned)
+      for (const s of [2, 40, 78]) draw(s, 0.033, 0, false)
+    }
+  const { ring } = makeEnemy(new Group(), 'boar', 1.6)
+  ring.position.set(1, 5, -30)
+  ring.rotation.y = 0.7
+  ring.scale.z = 8
+  const floor = (x, s) => s * s * 0.01
+  ring.position.y = floor(1, 30) + 0.087
+  drape(ring, floor)
+  ring.updateMatrixWorld(true)
+  const at = new Vector3(), { position } = ring.geometry.attributes
+  for (let n = 0; n < position.count; n++) {
+    at.fromBufferAttribute(position, n).applyMatrix4(ring.matrixWorld)
+    assert.ok(Math.abs(at.y - floor(at.x, -at.z) - 0.087) < 1e-3)
+  }
 })
 
 test('falling or leaving partway returns to the sign the knight set out from', () => {

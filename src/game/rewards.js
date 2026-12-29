@@ -1,9 +1,11 @@
+import { fx } from '../audio.js'
 import { checkpoint, entrance, maxHP } from '../story.js'
 import { tuning } from '../tuning.js'
 import { travel } from './journey.js'
 import { button, dialogue, modal, onContinue, para } from './panel.js'
 import { practice } from './save.js'
 import { save, session } from './session.js'
+import { toast } from './toast.js'
 
 // The panel shown when each boss falls.
 const victories = {
@@ -40,6 +42,8 @@ export function win(f) {
   const { p } = session
   const { gold } = tuning.enemies[f.type]
   const { emberVictories, emberHeal } = tuning.relics
+  // A beast that comes back pays only once.
+  if (p.cleared[f.id]) return
   p.cleared[f.id] = true
   p.coins += gold
   if (p.flags['Ember brooch'] && Object.keys(p.cleared).length % emberVictories === 0)
@@ -48,6 +52,13 @@ export function win(f) {
     p.flags[p.zone + f.type] = true
     victories[f.type](gold)
   }
+  save()
+}
+
+// Something of value turned up during a fight. The clearing has already paid for it.
+export function found(gold) {
+  fx('pickup')
+  toast('Hollow stump  ·  ' + gold + ' gold')
   save()
 }
 

@@ -10,7 +10,7 @@ After building, open **dist/Paperworld.html** directly in Chrome or Edge. The si
 
 Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross the western footbridge for treasure or head east past the stalls to **Cider Gate**. You can leave without talking to Bram or ringing the market bell.
 
-Walk up to a red sign and press **E**, **Enter** or the on-screen prompt. Follow the road over **Birch Bridge** to Lantern Wood, or turn south through **Apple Orchard** and cross the stones at **Frog Pool**. The riverbank connects the bridge and pool. All seven paths work both ways. The road camera returns in Lantern Wood, where the way back to Frog Pool is just past the first lamp.
+Walk up to a red sign and press **E**, **Enter** or the on-screen prompt. Follow the road over **Birch Bridge** to Lantern Wood, or turn south through **Apple Orchard** and cross the stones at **Frog Pool**. The riverbank connects the bridge and pool. For the high route, leave Cider Gate by the gap in the northern hedge and climb to **Lookout Oak**, then go east to **Boar Run** and down the river to Birch Bridge. All ten paths work both ways. The road camera returns in Lantern Wood, where the way back to Frog Pool is just past the first lamp.
 
 Walking between these areas preserves hearts and tonics. A golden apple hidden in the orchard restores your hearts once. The map fills in the routes you've walked. Rest at the fountain or use map travel to restore hearts.
 
@@ -39,15 +39,15 @@ The fox guards the road from Cider Gate to Lantern Wood. Step off the road and i
 
 ![The knight on the oak's platform, watching the boar in front of the post office with Birch Bridge below](docs/lookout-oak.jpg)
 
-This diorama isn't connected to the journey yet. Run `npm run dev` and open `/lookout-oak.html` to explore it. Climb the steps around the trunk for the view, then look for something hidden in the branches. Nothing you collect is saved. Its scenery and boundaries are in `src/clearings/oak/`.
+The Hill Road climbs here from Cider Gate, past foxes, a moth and a spider. Climb the steps around the trunk for the view, then look for something hidden in the branches. To explore it without changing your save, run `npm run dev` and open `/lookout-oak.html`. Its scenery and boundaries are in `src/clearings/oak/`.
 
-## Boar Run preview
+## Boar Run
 
 ![The boar patrolling between Lookout Oak and the hollow stump](docs/boar-run.jpg)
 
-Visit `/boar-run.html` on the dev server or run `node scripts/boar-run.mjs` and open **.playwright/BoarRun.html** offline. This standalone clearing leaves your adventure save untouched. The paths toward Lookout Oak, Birch Bridge and Old Post stop at the edge of the preview.
+Walk east from Lookout Oak, or take the River Road up from Birch Bridge. A wild boar waits near the top. In the clearing, line up the boar’s charge with the hollow stump and dodge for eight gold. You can fight it with the sword, but it comes back until the stump is broken. The trunk to Old Post is closed for now.
 
-Line up the charge with the hollow stump and dodge for eight gold. Use WASD or the arrow keys to move, K to dodge, C to change the view and R to restart. On touchscreens, drag to move and tap Dodge.
+To practice without changing your save, visit `/boar-run.html` on the dev server or run `node scripts/boar-run.mjs` and open **.playwright/BoarRun.html** offline. Use WASD or the arrow keys to move, K to dodge, C to change the view and R to restart. On touchscreens, drag to move and tap Dodge.
 
 ## Mosswater River
 

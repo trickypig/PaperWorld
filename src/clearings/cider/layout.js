@@ -8,6 +8,7 @@ export const exits = [
   { to: 'Badger Village', x: -16, s: 7.5, dx: -1, ds: 0 },
   { to: 'Birch Bridge', x: 16, s: 14.5, dx: 1, ds: 0 },
   { to: 'Apple Orchard', x: 0, s: 0, dx: 0, ds: -1 },
+  { to: 'Lookout Oak', x: 0.8, s: 18.2, dx: 0, ds: 1 },
 ]
 
 // The gate stands across the road where it climbs northeast, so the bridge shows through it.
@@ -18,7 +19,7 @@ export const gatePosts = [-1, 1].map(side => ({
   s: gate.s + side * gate.half * Math.sin(gate.angle),
 }))
 
-// A gap in the northern hedge, closed for now. The path to Lookout Oak can open it later.
+// The path to Lookout Oak leaves through a gap in the northern hedge.
 export const hedgeGap = { x: 0.8, s: 18.7, half: 1.15 }
 
 export const road = [
@@ -58,7 +59,7 @@ export function ciderFloor(x, s) {
   const inside = Math.abs(x) < 15.4 && s > 0.3 && s < 17.7
   const lane = exits.some(o => o.dx
     ? Math.abs(s - o.s) < 1.3 && x * o.dx > 15 && x * o.dx < 16.8
-    : Math.abs(x - o.x) < 1.2 && s < 2.5 && s > o.s - 0.8)
+    : Math.abs(x - o.x) < (o.ds > 0 ? 0.95 : 1.2) && (s - o.s) * o.ds > -2.5 && (s - o.s) * o.ds < 0.8)
   if (!inside && !lane) return false
   if (x < pasture.east + 0.45 && s > pasture.front - 0.45) return false
   return !solids.some(([a, b, radius]) => Math.hypot(a - x, b - s) < radius)
@@ -66,7 +67,7 @@ export function ciderFloor(x, s) {
 
 export const cider = {
   name: 'Cider Gate',
-  goal: 'East to the bridge · South to the orchard',
+  goal: 'East to the bridge · South to the orchard · North to the oak',
   width: 17,
   floor: ciderFloor,
   trees,

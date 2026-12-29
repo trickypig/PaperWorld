@@ -11,9 +11,9 @@ import { refresh } from './hud.js'
 import { close, showGame } from './panel.js'
 import { save, session } from './session.js'
 
-// What happens when an enemy or the knight falls. game.js fills these in, because the
+// What happens when an enemy or the knight falls, or a fight turns up treasure. game.js fills these in, because the
 // victory and defeat panels need to travel too.
-export const outcomes = { win() {}, down() {} }
+export const outcomes = { win() {}, down() {}, found() {} }
 
 // Build the area the knight is in.
 export function enterArea() {
@@ -25,7 +25,7 @@ export function enterArea() {
   if (side) Object.assign(session, sideArea(p, () => outcomes.down()))
   else {
     session.world = makeView(p)
-    session.battle = startBattle(p, session.world, outcomes.win, outcomes.down)
+    session.battle = startBattle(p, session.world, outcomes.win, outcomes.down, outcomes.found)
   }
   $('#move-keys').textContent = side ? 'A D' : 'WASD'
   $('#jump-guide').hidden = $('#jump').hidden = !session.battle.jump

@@ -20,9 +20,9 @@ function encounter(x, s) {
   return { p, fox, battle, tick }
 }
 
-test('the three paths and existing bridge coins keep their save keys', () => {
+test('the four paths and existing bridge coins keep their save keys', () => {
   assert.deepEqual(exits(zone).map(o => [o.path, o.to, o.x, o.s]), [
-    ['cartRoad', 20, -12, 9], ['riverbank', 23, -5, 0], ['lanterns', 1, 12, 9],
+    ['cartRoad', 20, -12, 9], ['riverbank', 23, -5, 0], ['lanterns', 1, 12, 9], ['riverRoad', 25, -5.3, 18],
   ])
   assert.deepEqual(points(zone).filter(o => o.type === 'coin').map(o => o.id), ['21coin0', '21coin1', '21coin2'])
   for (const { arrival } of exits(zone)) assert.ok(bridgeFloor(arrival.x, arrival.s))

@@ -1,8 +1,8 @@
-import { Cut, TAU, choose, cream, gold, group, random, red, shadow } from '../../paper.js'
+import { Cut, TAU, choose, cream, gold, group, random, shadow } from '../../paper.js'
 import { lantern, tree } from '../../village.js'
 import { trailDistance } from '../trail.js'
 import {
-  bench, boulders, brow, climbed, deck, exits, lamps, land, platform, trailAt, trails, trunk,
+  bench, boulders, brow, climbed, deck, lamps, land, platform, trailAt, trails, trunk,
 } from './layout.js'
 import { acorn, greatOak } from './tree.js'
 import { valley } from './valley.js'
@@ -81,22 +81,6 @@ function hilltop(parent, r) {
   shadow(parent, trunk.x, -trunk.s, 8.5)
 }
 
-// Wattle hurdles stand across both paths until they lead somewhere.
-function hurdles(parent, r) {
-  for (const { x, s, dx, ds } of exits) {
-    const g = group(parent, x + dx * 0.95, land(x + dx, s + ds), -(s + ds * 0.95)), m = new Cut(), half = 1.15
-    g.rotation.y = dx ? Math.PI / 2 : 0
-    for (const side of [-1, 1]) m.box(side * half, 0.55, 0, 0.16, 1.25, 0.16, '#6b3b31', side * 0.05)
-    for (let i = 0; i < 6; i++)
-      for (let j = 0; j < 6; j++) {
-        const u = -half + (j * half) / 3, bow = (j + i) % 2 ? 0.07 : -0.07
-        m.beam([u, 0.17 + i * 0.13, -bow], [u + half / 3, 0.17 + i * 0.13, bow], 0.055, choose(r, ['#a87646', '#956139', '#b98852']), 4)
-      }
-    m.triangle([half, 1.14, 0.12], [half + 0.08, 0.8, 0.14], [half + 0.6, 0.9, 0.12], red)
-    m.mesh(g)
-  }
-}
-
 // Starlings line the rail, then burst out over the valley as the knight comes up.
 function starlings(parent, r, heard) {
   const wing = side => {
@@ -148,7 +132,6 @@ export function lookoutOak(parent, heard = () => {}) {
   const r = random(815)
   const boar = valley(parent, r)
   hilltop(parent, r)
-  hurdles(parent, r)
   const oak = greatOak(parent, r, heard), flock = starlings(parent, r, heard)
   for (const [x, s] of lamps) lantern(parent, x, 2.05, -s, 0.74, true)
   // Trees crowd the western rim, out of reach.

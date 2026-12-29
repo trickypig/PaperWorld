@@ -1,8 +1,9 @@
 import { Cut, TAU, choose, cream, glow, gold, group, random, shadow } from '../../paper.js'
 import { makeEnemy } from '../../looks/index.js'
 import { ridge } from './ridge.js'
-import { stump } from './layout.js'
-import { treasure } from './visit.js'
+import { log, stump } from './layout.js'
+import { treasure } from './routine.js'
+import { hurdle } from '../hurdle.js'
 
 function hollowStump(parent, r) {
   const root = group(parent, stump.x, 0, -stump.s)
@@ -72,9 +73,10 @@ function hollowStump(parent, r) {
   }
 }
 
-export function boarRun(parent) {
+// The land, the stump and the splinters from a charge, without the boar.
+export function boarLand(parent) {
   const r = random(121), landscape = ridge(parent), crack = hollowStump(parent, r)
-  const { root, walk, ring, look } = makeEnemy(parent, 'boar')
+  hurdle(parent, { x: log.east + 1.9, s: log.s, dx: 1 }, r)
   const chips = Array.from({ length: 24 }, () => {
     const m = new Cut()
     m.box(0, 0, 0, 0.092, 0.19, 0.045, choose(r, ['#984429', '#ffc853', '#b97429', '#ed8a25']))
@@ -82,15 +84,10 @@ export function boarRun(parent) {
   })
   let time = 0
   return (run, dt, reduce) => {
-    const { f, impact } = run
+    const { impact } = run
     if (!reduce) time += dt
     landscape(run.p, time, dt, reduce)
     crack(run, time, reduce)
-    root.position.set(f.x, 0.04, -f.s)
-    root.rotation.y = f.angle
-    walk(f, dt, time, reduce)
-    ring.position.set(f.x, 0.092, -f.s)
-    ring.visible = look.placeWarning({ ...f, root }, ring)
     chips.forEach((chip, j) => {
       chip.visible = !reduce && !!impact && impact.age < 0.61
       if (!chip.visible) return
@@ -99,5 +96,21 @@ export function boarRun(parent) {
         -impact.s + d * Math.sin(j * 2.4))
       chip.rotation.set(j + q * 8, j, q * 11)
     })
+  }
+}
+
+// The whole preview. In the game, view.js draws the boar like any other enemy.
+export function boarRun(parent) {
+  const land = boarLand(parent), { root, walk, ring, look } = makeEnemy(parent, 'boar')
+  let time = 0
+  return (run, dt, reduce) => {
+    const { f } = run
+    if (!reduce) time += dt
+    land(run, dt, reduce)
+    root.position.set(f.x, 0.04, -f.s)
+    root.rotation.y = f.angle
+    walk(f, dt, time, reduce)
+    ring.position.set(f.x, 0.092, -f.s)
+    ring.visible = look.placeWarning({ ...f, root }, ring)
   }
 }

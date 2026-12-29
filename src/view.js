@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Cut, group, TAU, random, dispose, cream } from './paper.js'
-import { zones, points, foes, center, aboveHole, roadCoins, turned } from './story.js'
+import { zones, points, foes, center, aboveHole, gone, ground, incline, roadCoins, turned } from './story.js'
 import { scenery } from './world.js'
 import { sky } from './backdrop.js'
 import { makeItem, moveItem } from './items.js'
@@ -13,6 +13,8 @@ import { silk } from './looks/spider.js'
 import { tuning, enemyHealth } from './tuning.js'
 import { swordDesign } from './sword.js'
 import { icons } from './icons.js'
+import { layFlat, drape } from './slopes.js'
+import { lookoutCamera } from './clearings/camera.js'
 import { villageCoins } from './villageLayout.js'
 const canvas = document.querySelector('#scene')
 if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })) {
@@ -121,14 +123,15 @@ export function makeView(p) {
   const items = points(i, p.origin),
     enemies = [],
     pin = marker()
-  const elevation = z.clearing?.elevation ?? (() => 0)
+  const climbs = !!z.passage?.climb
+  const elevation = z.clearing?.elevation ?? (climbs ? (x, s) => ground(i, s, p.origin) : () => 0)
   if (z.diorama) {
     hero.root.scale.setScalar(1.2)
     if (i === 0) items.push(...villageCoins())
   } else items.push(...roadCoins(i, p.origin))
   for (const o of items) {
-    o.model = makeItem(world, o, i)
-    o.model.position.y += elevation(o.x, o.s)
+    // Items bob and flutter relative to the ground they stand on.
+    o.model = makeItem(group(world, 0, elevation(o.x, o.s), 0), o, i)
     if (o.type === 'path') {
       o.label = document.createElement('div')
       o.label.className = 'path-label'
@@ -140,7 +143,7 @@ export function makeView(p) {
     if (z.diorama && ['bram', 'pip', 'page', 'chest'].includes(o.type)) o.model.scale.setScalar(1.2)
   }
   for (const f of foes(i, p.origin)) {
-    if (p.cleared[f.id]) continue
+    if (gone(p, f)) continue
     const hp = enemyHealth(f.type, z.healthArea ?? i)
     const { range } = tuning.enemies[f.type]
     enemies.push({
@@ -196,15 +199,29 @@ export function makeView(p) {
   let camX = z.diorama ? p.x : p.x * 0.59 + center(i, p.s) * 0.41,
     camS = p.s
   const inView = (f) => f.hp > 0 && (z.diorama || (f.s - p.s < 38 && (f.s > p.s - 5 || !!f.look.lingers?.(f))))
+  const lookout = z.clearing?.outlook && lookoutCamera(z.clearing, p.x, p.s)
+  camera.rotation.order = lookout ? 'YXZ' : 'XYZ'
+  camera.rotation.set(0, 0, 0)
+  camera.far = z.clearing?.light?.reach ?? 88
+  camera.updateProjectionMatrix()
+  // Where the camera stands on a hill. It leans with the slope, but not all the way, so that
+  // going up looks up and going down looks out over the road below.
+  function footing() {
+    const here = ground(i, camS, p.origin), behind = ground(i, camS - 7, p.origin)
+    const pitch = Math.atan(incline(i, camS + 2, p.origin))
+    return { y: here + (behind - here) * (behind > here ? 0.85 : 0.3), pitch: pitch * (pitch > 0 ? 0.62 : 1.1) }
+  }
+  let stand = { y: 0, pitch: 0 }
   function roadCamera(player) {
     const narrow = camera.aspect < 1
+    stand = footing()
     const lift = z.holes ? Math.max(0.31 * T.MathUtils.smoothstep(camS, 1, 8), player.combat) : player.combat
     camera.position.set(
       camX,
-      2.64 + lift * 4.76,
+      2.64 + lift * 4.76 + stand.y,
       -camS + (narrow ? 6.44 : 6.94) + lift * 1.46,
     )
-    camera.rotation.x = -0.127 - lift * 0.473
+    camera.rotation.x = -0.127 - lift * 0.473 + stand.pitch
     // Keep the approaching crown below the boss bar as the combat camera rises.
     if (tall?.hp) {
       const gap = tall.s - p.s
@@ -217,7 +234,8 @@ export function makeView(p) {
     const focusX = z.diorama ? p.x : p.x * 0.61 + center(i, p.s) * 0.39
     camX += (focusX - camX) * follow
     camS += (p.s - camS) * follow
-    if (z.diorama) {
+    if (lookout) lookout.follow(camera, p.x, p.s, dt)
+    else if (z.diorama) {
       const distance = camera.aspect < 1 ? 22 : 21.5
       const tilt = 0.75
       const ahead = z.clearing ? 0.7 : T.MathUtils.clamp(3.9 - camS * 0.32, 0, 3.9)
@@ -241,6 +259,11 @@ export function makeView(p) {
     const height = player.height ?? 0
     hero.root.position.set(p.x, elevation(p.x, p.s) + height - 6 * plunge ** 2, -p.s)
     if (z.clearing?.motion) hero.shadePatch.position.y = (0.055 - height) / hero.root.scale.y
+    if (climbs) {
+      const tilt = Math.atan(incline(i, p.s, p.origin))
+      layFlat(hero.shadePatch, tilt)
+      ward.rotation.x = tilt - Math.PI / 2
+    }
     hero.root.rotation.z = reduce ? 0 : plunge * 0.68
     hero.pivot.rotation.y = player.angle
     ward.visible = player.safe > 0.01
@@ -267,9 +290,10 @@ export function makeView(p) {
     )
     slash.visible = !!player.attack
     slash.rotation.set(Math.PI / 2 - 0.19, player.attack * 2.6 - 2.75, 0, 'YXZ')
-    land(p.s, dt, p.x, reduce, player)
-    skybox.update(camX, p.s, camera.aspect)
-    air.position.set(camX, 0, -camS)
+    land(p.s, dt, p.x, reduce, player, p)
+    const rise = climbs ? ground(i, camS, p.origin) : 0
+    skybox.update(camX, p.s, camera.aspect, rise, stand.pitch)
+    air.position.set(camX, rise, -camS)
     leaves(dt, t)
     pin.hidden = true
     for (const o of items) {
@@ -278,7 +302,7 @@ export function makeView(p) {
         const gap = Math.abs(o.s - p.s)
         if (o.model.visible && (z.diorama || gap < 9)) project(o.label, o.x, 2.85 + elevation(o.x, o.s), o.s, 68, !z.diorama && gap < 3)
         else o.label.hidden = true
-      } else if (o === target && o.model.visible) project(pin, o.x, height, o.s)
+      } else if (o === target && o.model.visible) project(pin, o.x, height + elevation(o.x, o.s), o.s)
     }
     for (const f of enemies) {
       const { look, ring } = f
@@ -287,17 +311,20 @@ export function makeView(p) {
       if (ring) ring.visible = false
       f.bar.hidden = true
       if (!active) continue
-      f.root.position.set(f.x, 0, -f.s)
+      const floor = elevation(f.x, f.s)
+      f.root.position.set(f.x, floor, -f.s)
       if (z.holes) f.shadePatch.visible = !aboveHole(z, f.x, f.s)
       const returning = f.post && !z.clearing.defends(p.x, p.s) && Math.hypot(f.x - f.post.x, f.s - f.post.s) > 0.05
-      f.root.rotation.y = (look.face ?? faceKnight)(f, returning ? f.post : p)
+      f.root.rotation.y = f.angle ?? (look.face ?? faceKnight)(f, returning ? f.post : p)
+      if (climbs) layFlat(f.shadePatch, Math.atan(incline(i, f.s, p.origin)), f.root.rotation.y)
       f.walk(f, dt, t, reduce)
       if (ring) {
-        ring.position.set(f.x, 0.087, -f.s)
+        ring.position.set(f.x, 0.087 + floor, -f.s)
         ring.visible = look.placeWarning ? look.placeWarning(f, ring, i) : f.wind > 0
+        if (climbs && ring.visible) drape(ring, elevation)
       }
       if (!f.boss && f.s - p.s < 12 && f.hp < f.max) {
-        project(f.bar, f.x, look.barHeight?.(f) ?? 2.2, f.s)
+        project(f.bar, f.x, (look.barHeight?.(f) ?? 2.2) + floor, f.s)
         f.bar.firstChild.style.width = (f.hp / f.max) * 100 + '%'
       }
     }
@@ -320,11 +347,18 @@ export function makeView(p) {
     items,
     gate: items.find((o) => o.type === 'gate'),
     enemies,
+    elevation,
+    // How far the camera has turned from north toward the east.
+    get yaw() { return lookout?.yaw ?? 0 },
     draw,
     spark,
     shot,
     hurt: flashHurt,
     dispose() {
+      // Side-scrolling areas share this camera and expect it facing north.
+      camera.rotation.set(0, 0, 0, 'XYZ')
+      camera.far = 88
+      camera.updateProjectionMatrix()
       skybox.dispose()
       slash.material.dispose()
       dispose(world)

@@ -154,7 +154,7 @@ function fences(parent, r) {
   m.mesh(parent)
 }
 
-// A clipped hedge along the north side, and a wattle hurdle across the gap.
+// A clipped hedge along the north side, with a gap for the path to Lookout Oak.
 function hedge(parent, r) {
   const m = new Cut()
   for (let x = pasture.east + 0.7; x < 19; x += 0.72) {
@@ -170,18 +170,7 @@ function hedge(parent, r) {
   }
   const { x, s, half } = hedgeGap, z = -s
   for (const side of [-1, 1]) m.box(x + side * half, 0.72, z, 0.16, 1.46, 0.16, post, side * 0.05)
-  for (let i = 0; i < 7; i++) {
-    const u = x - half + 0.18 + i * ((half * 2 - 0.36) / 6)
-    m.beam([u, 0.05, z], [u, 1.12, z], 0.045, timber, 5)
-  }
-  for (let i = 0; i < 8; i++) {
-    const y = 0.17 + i * 0.12
-    for (let j = 0; j < 6; j++) {
-      const u = x - half + (j * half) / 3, bow = (j + i) % 2 ? 0.07 : -0.07
-      m.beam([u, y, z - bow], [u + half / 3, y, z + bow], 0.05, choose(r, ['#a87646', '#956139', '#b98852']), 4)
-    }
-  }
-  // A scrap of red cloth marks the way for later.
+  // A scrap of red cloth marks the way.
   m.triangle([x + half, 1.32, z + 0.12], [x + half + 0.09, 0.96, z + 0.14], [x + half + 0.66, 1.05, z + 0.12], red)
   m.mesh(parent)
 }

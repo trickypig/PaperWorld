@@ -3,9 +3,11 @@
 export const landing = -2.45
 export const water = -3.05
 export const trees = [
-  [-10.8, 12.7], [-6, 16.5], [-4.8, 17.7], [-11.6, 2.4], [-8.8, 3.4],
+  [-10.8, 12.7], [-7.4, 17.4], [-3.75, 16.9], [-11.6, 2.4], [-8.8, 3.4],
   [5, 15], [6.1, 16.5], [9.5, 13.4], [11.5, 2.3], [7.5, 3.1],
 ]
+// The trail up the bank to Boar Run.
+export const uphill = { x: -5.3, s: 18, dx: 0, ds: 1 }
 export const cart = { x: -8.25, s: 14.4 }
 export const angler = { x: -3.5, s: 13.5 }
 export const guard = { type: 'fox', x: 2.5, s: 9 }
@@ -36,7 +38,7 @@ export function bridgeFloor(x, s) {
 
 export const birch = {
   name: 'Birch Bridge',
-  goal: 'East to Lantern Wood · South to the pool',
+  goal: 'East to Lantern Wood · South to the pool · North up the bank',
   focus: { x: 0, s: 8 },
   floor: bridgeFloor,
   elevation,

@@ -135,20 +135,21 @@ try {
   assert.ok((await saved()).flags.bell)
   // Exercise the real prompts and saved arrivals on every path in both directions.
   let previous = { ...initial(), hp: 2, potions: 0 }
-  for (const to of [20, 21, 23, 22, 20, 0, 20, 22, 23, 1, 21, 1, 23, 21, 20]) {
+  for (const to of [20, 21, 23, 22, 20, 0, 20, 22, 23, 1, 21, 1, 23, 21, 20, 24, 25, 21, 25, 24, 20]) {
     const from = previous.zone
     const exit = points(from).find(o => o.to === to)
     await load(from, exit.s, { ...previous, x: exit.x, s: exit.s })
     assert.equal(await page.locator('#interact').getAttribute('data-action'), 'Enter ' + zones[to].name)
     if (from === 22) await page.locator('#interact').click()
     else await press('e')
-    if (zones.some(z => z.passage?.path === exit.path)) {
-      assert.equal(await read('h1'), 'The Eastern Paths')
+    const road = zones.find(z => z.passage?.path === exit.path)?.name
+    if (road) {
+      assert.equal(await read('h1'), road)
       const { hp, potions } = await saved()
       assert.deepEqual([hp, potions], [2, 0])
       // The unnamed road stays off the map, and leaving returns the knight to the last sign.
       await press('m')
-      assert.equal(await page.getByRole('button', { name: /Eastern Paths/ }).count(), 0)
+      assert.equal(await page.getByRole('button', { name: road }).count(), 0)
       await press('Escape')
       await page.evaluate(() => sessionStorage.removeItem('seed'))
       await page.reload()
@@ -166,11 +167,11 @@ try {
     assert.deepEqual([previous.hp, previous.potions], [2, 0])
   }
   await press('m')
-  assert.equal(await page.locator('.east-map i').count(), 7)
+  assert.equal(await page.locator('.east-map i').count(), 10)
   assert.ok(await page.getByRole('button', { name: /Mosswater Mill/ }).isDisabled())
   await page.getByRole('button', { name: 'Frog Pool' }).click()
   assert.equal(await read('h1'), 'Frog Pool')
-  console.log('Village boundaries, seven two-way paths, map discovery and travel passed')
+  console.log('Village boundaries, ten two-way paths, map discovery and travel passed')
   for (const i of [1, 6]) {
     const lamp = points(i).find((o) => o.type === 'lamp')
     const cleared = Object.fromEntries(zones[i].enemies.map((_, n) => [i + '-' + n, true]))

@@ -6,7 +6,9 @@
 //
 //   path               the connection it stands in, which is also its save key. Never rename it.
 //   length, width      size of the road. `width` is measured from the middle to one side.
-//   surfaces           what is underfoot at the first end and at the second: 'cobbles' or 'cart'
+//   surfaces           what is underfoot at the first end and at the second: 'cobbles', 'cart' or 'trail'
+//   climb              { from, to, height } if the second end is uphill. Keep both ends level.
+//   scenery            what else lines the road, from passageScenery.js
 //   foes               [type, x, s]. Leave at least 15 clear at both ends.
 //   houses, lamps, trees   [x, s] beside the road
 //   fence              [side, from, to] stretches along the verge
@@ -27,7 +29,47 @@ export const passages = [
     ],
     fence: [[1, -8, 22], [-1, 8, 27], [1, 34, 50], [-1, 48, 72]],
   },
+  {
+    path: 'hillRoad',
+    name: 'The Hill Road',
+    length: 80,
+    width: 4.3,
+    surfaces: ['cart', 'trail'],
+    climb: { from: 14, to: 60, height: 9 },
+    scenery: 'hill',
+    foes: [['fox', 1.2, 22], ['moth', -1.4, 34], ['spider', 1.3, 47], ['fox', -1, 61]],
+    houses: [],
+    lamps: [[-4, 7], [4, 27], [-4, 44], [4, 68]],
+    trees: [],
+    fence: [[1, -4, 20], [-1, -4, 14], [1, 30, 42], [1, 50, 62]],
+  },
+  {
+    path: 'riverRoad',
+    name: 'The River Road',
+    length: 84,
+    width: 4.3,
+    surfaces: ['trail', 'trail'],
+    climb: { from: 16, to: 64, height: 8 },
+    scenery: 'river',
+    foes: [['fox', -1.2, 22], ['moth', 1.4, 35], ['fox', -1, 49], ['boar', 0.6, 65]],
+    houses: [],
+    lamps: [[-4, 6], [-4, 29], [4, 46], [-4, 73]],
+    trees: [],
+    fence: [[1, -2, 18], [1, 26, 38], [1, 54, 78]],
+  },
 ]
+
+// The height of the road above its first end. The slope eases in and out over a few steps.
+const easing = 6
+const eased = u => (u <= 0 ? 0 : u < easing ? u * u / (2 * easing) : u - easing / 2)
+export const rise = ({ climb }, s) =>
+  climb ? (climb.height * (eased(s - climb.from) - eased(s - climb.to))) / (climb.to - climb.from) : 0
+// How steeply it climbs at `s`, in metres per metre.
+export function slope({ climb }, s) {
+  if (!climb) return 0
+  const t = u => Math.max(0, Math.min(1, u / easing))
+  return (climb.height * (t(s - climb.from) - t(s - climb.to))) / (climb.to - climb.from)
+}
 
 // One full wave. It looks the same from both ends, so a passage can turn around in place.
 export const passageCenter = (length, s) => Math.sin((s * 2 * Math.PI) / length) * 2.8

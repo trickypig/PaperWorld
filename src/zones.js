@@ -14,7 +14,7 @@ import { passages } from './passages.js'
 //   enemies, boss      spread evenly along the road, with the boss near the end
 //   holes              gaps to fall through. `w` and `d` are half the width and depth.
 //   diorama            open area with its own scenery and movement boundaries
-//   clearing           one of the four eastern layouts in clearings/layout.js
+//   clearing           one of the eastern layouts in clearings/layout.js
 //   passage            an unnamed road between two places, from passages.js. It is left off the map.
 //   noGate             walk to path signs instead of using a single quest gate
 //   healthArea         use this area's enemy health scaling instead of the save ID
@@ -478,7 +478,7 @@ export const zones = [
     title: 'The eastern paths',
     goal: clearing.goal,
     target: 'explore',
-    enemies: clearing.guards?.map(o => o.type) ?? [],
+    enemies: (clearing.guards ?? clearing.beasts ?? []).map(o => o.type),
     healthArea: 1,
     points: clearing.points,
   })),

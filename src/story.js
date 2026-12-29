@@ -1,6 +1,6 @@
 import { tuning } from './tuning.js'
 import { endsOf, exits, passageOn } from './clearings/layout.js'
-import { passageCenter } from './passages.js'
+import { passageCenter, rise, slope } from './passages.js'
 import { regions, zones } from './zones.js'
 
 export { regions, zones }
@@ -73,6 +73,11 @@ export const checkpoint = p => p.origin === null ? [p.zone, p.check, p.entrance]
 // A knight who comes from the far end walks the same passage the other way around.
 export const turned = (i, origin) => !!zones[i].passage && origin === endsOf(zones[i].passage)[1]
 const facing = (i, origin, o) => turned(i, origin) ? { ...o, x: -o.x, s: zones[i].length - o.s } : o
+// The height of a road, and how steeply it climbs ahead of a knight who came from `origin`.
+const along = (i, s, origin) => (turned(i, origin) ? zones[i].length - s : s)
+export const ground = (i, s, origin) => (zones[i].passage ? rise(zones[i].passage, along(i, s, origin)) : 0)
+export const incline = (i, s, origin) =>
+  zones[i].passage ? slope(zones[i].passage, along(i, s, origin)) * (turned(i, origin) ? -1 : 1) : 0
 // The number of the bell to ring at each step. Bell 1 is the lowest.
 export const bellOrder = (i, step) => (zones[i].highBellFirst ? 3 - step : 1 + step)
 // The middle of the road at a distance `s` from the entrance.
@@ -175,12 +180,17 @@ export function roadCoins(i, origin) {
   }
   return coins
 }
+// Whether a beaten enemy stays away.
+export const gone = (p, f) => !!p.cleared[f.id] && (!f.until || !!p.flags[f.until])
 export const roostHeight = 4
 export function foes(i, origin) {
   const z = zones[i]
   if (z.passage)
     return z.passage.foes.map(([type, x, s], n) =>
       facing(i, origin, { type, x: x + center(i, s), s, id: z.passage.path + '-' + n }))
+  // Its beasts come back until the treasure they lead to is found.
+  if (z.clearing?.beasts)
+    return z.clearing.beasts.map((o, n) => ({ ...o, id: i + '-' + n, until: i + z.clearing.treasure }))
   if (z.clearing?.guards)
     return z.clearing.guards.map((post, n) => ({ ...post, post, id: i + '-' + n }))
   const set = z.enemies.map((type, n) => {

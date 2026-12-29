@@ -7,7 +7,7 @@ import { collectPickups, interactWith } from './game/interactions.js'
 import { enterArea, outcomes } from './game/journey.js'
 import { bindMenus, drinkTonic, menu, menuKey } from './game/menus.js'
 import { paused } from './game/panel.js'
-import { down, win } from './game/rewards.js'
+import { down, found, win } from './game/rewards.js'
 import { practice } from './game/save.js'
 import { save, session } from './game/session.js'
 import { toast } from './game/toast.js'
@@ -20,7 +20,7 @@ const interact = () => interactWith(session.near)
 const keys = { Space: jump, KeyK: dodge, KeyJ: attack, KeyH: drinkTonic, KeyE: interact, Enter: interact }
 
 function startAdventure() {
-  Object.assign(outcomes, { win, down })
+  Object.assign(outcomes, { win, down, found })
   bindMenus()
   bindControls({ intercept: menuKey, press: (code) => keys[code]?.(), paused, attack, dodge, jump })
   $('#interact').onclick = (e) => {

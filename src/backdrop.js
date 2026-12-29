@@ -6,9 +6,10 @@ import { skies } from './skies.js'
 export function sky(scene, index) {
   const z = zones[index],
     theme = skies[z.sky]
+  const light = z.clearing?.light
   let texture
   if (z.diorama) {
-    scene.fog = new T.Fog('#e79985', 26, 44)
+    scene.fog = light ? new T.Fog(light.haze, light.near, light.far) : new T.Fog('#e79985', 26, 44)
     scene.background = scene.fog.color
   } else {
     scene.fog = new T.Fog(z.fog ?? theme.fog, theme.near, theme.far)
@@ -26,23 +27,29 @@ export function sky(scene, index) {
     new T.HemisphereLight(theme.above, theme.below, theme.glow),
   )
   sun.castShadow = true
-  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 14, bottom: -14, near: 0.4, far: 55 })
+  const span = light?.span ?? 14
+  Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: 0.4, far: 60 })
   sun.shadow.mapSize.set(2048, 2048)
   sun.shadow.bias = -0.00032
   sun.shadow.normalBias = 0.018
   sun.shadow.radius = 2
   return {
-    update(x, s, aspect) {
+    update(x, s, aspect, y = 0, pitch = 0) {
+      if (light) {
+        sun.position.set(...light.sun)
+        sun.target.position.set(...light.target)
+        return
+      }
       if (z.diorama) {
         sun.target.position.set(x, 0, -s - 2)
         sun.position.set(x - 12, 21, -s - 10)
         return
       }
-      sun.target.position.set(x, 0, -s - 6)
-      sun.position.set(x - 9, 16, -s - 14)
-      const span = Math.min(0.967, aspect * theme.span)
-      texture.repeat.set(span, theme.tall)
-      texture.offset.set((1 - span) * 0.54 + x * 0.002, theme.drop)
+      sun.target.position.set(x, y, -s - 6)
+      sun.position.set(x - 9, y + 16, -s - 14)
+      const crop = Math.min(0.967, aspect * theme.span)
+      texture.repeat.set(crop, theme.tall)
+      texture.offset.set((1 - crop) * 0.54 + x * 0.002, theme.drop + pitch * 0.9)
     },
     dispose() {
       texture?.dispose()

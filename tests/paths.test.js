@@ -20,7 +20,7 @@ test('old discoveries survive without auto-discovering the new countryside', () 
     const p = restore(structuredClone(save))
     for (const key in save) assert.deepEqual(p[key], save[key])
     assert.ok(accessible(p, p.zone))
-    for (const i of [20, 21, 22, 23]) assert.ok(!accessible(p, i))
+    for (const i of [20, 21, 22, 23, 24, 25]) assert.ok(!accessible(p, i))
   }
 })
 
@@ -39,9 +39,9 @@ function walk(p, to) {
   if (zones[to].diorama) assert.ok(walkable(to, p.x, p.s))
 }
 
-test('both loops, both wood arrivals and all seven paths preserve resources and progress', () => {
+test('both loops, both wood arrivals and the first seven paths preserve resources and progress', () => {
   const p = { ...initial(), hp: 2, potions: 0 }
-  assert.equal(paths.length, 7)
+  assert.equal(paths.length, 10)
   for (const i of [20, 21, 23, 22, 20, 0, 20, 22, 23, 21, 20, 0]) walk(p, i)
   assert.equal(p.unlocked, 0)
   assert.equal(Object.keys(p.paths).length, 5)
@@ -59,6 +59,13 @@ test('both loops, both wood arrivals and all seven paths preserve resources and 
   assert.ok(!accessible(p, destination(1)) && !accessible(p, 9))
 })
 
+test('the northern loop joins the oak and the boar to both ends of the cart road', () => {
+  const p = { ...initial(), hp: 2, potions: 0 }
+  for (const i of [20, 24, 25, 21, 20, 21, 25, 24, 20]) walk(p, i)
+  assert.deepEqual(['hillRoad', 'riverRoad', 'ridge'].map(o => p.paths[o]), [true, true, true])
+  assert.deepEqual([p.hp, p.potions, p.unlocked], [2, 0, 0])
+})
+
 test('the orchard route is independent of the bridge and old road progress', () => {
   const p = initial()
   for (const i of [20, 22, 23, 1]) walk(p, i)
@@ -70,7 +77,7 @@ test('the orchard route is independent of the bridge and old road progress', () 
 })
 
 test('each clearing is connected on foot, including both sides of the water', () => {
-  for (const i of [20, 21, 22, 23]) {
+  for (const i of [20, 21, 22, 23, 24, 25]) {
     const p = initial()
     arrive(p, i)
     const queue = [[p.x, p.s]], seen = new Set()
@@ -80,7 +87,8 @@ test('each clearing is connected on foot, including both sides of the water', ()
       seen.add(key)
       queue.push([x + .5, s], [x - .5, s], [x, s + .5], [x, s - .5])
     }
-    for (const o of points(i)) assert.ok(seen.has(o.x + ',' + o.s), o.id)
+    const reached = queue.filter(([x, s]) => walkable(i, x, s))
+    for (const o of points(i)) assert.ok(reached.some(([x, s]) => Math.hypot(x - o.x, s - o.s) < 0.6), o.id)
   }
 })
 

@@ -78,7 +78,7 @@ function ground(parent, r) {
   m.mesh(parent, 0, 0, 0, undefined, false)
 }
 
-function birch(parent, r) {
+export function birch(parent, r) {
   const m = new Cut(), bark = '#fff4d5'
   m.rings(0, 0, 0, [[0, 0.52], [0.52, 0.31], [3, 0.25, 0.25, 0.11], [5.3, 0.13]], 9, bark)
   for (let i = 0; i < 26; i++) {

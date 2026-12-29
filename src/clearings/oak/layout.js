@@ -1,13 +1,13 @@
 import { trailDistance } from '../trail.js'
 
 // Lookout Oak, on the hill north of Cider Gate. Positive s is north.
-// It isn't part of the journey yet. Everything the knight can bump into is listed here,
+// Everything the knight can bump into is listed here,
 // so the scenery and the movement always agree.
 
 const clamp = t => Math.max(0, Math.min(1, t))
 const smooth = t => clamp(t) ** 2 * (3 - 2 * clamp(t))
 
-// Where the paths will leave for each neighbour, facing dx, ds. Hurdles close both for now.
+// The way out to each neighbour, facing dx, ds.
 export const exits = [
   { to: 'Cider Gate', x: 0, s: -1.6, dx: 0, ds: -1 },
   { to: 'Boar Run', x: 13.2, s: 4.3, dx: 1, ds: 0 },
@@ -100,9 +100,12 @@ export function oakFloor(x, s) {
 export const oak = {
   name: 'Lookout Oak',
   goal: 'Climb above the trees',
-  width: 16,
+  width: 17,
   floor: oakFloor,
   elevation,
+  outlook,
+  // Evening light from the southwest, and haze far enough off to see the whole valley.
+  light: { haze: '#f3b088', near: 30, far: 120, sun: [-11, 23, 5], target: [1, 0, -7], span: 24, reach: 150 },
   // Coins lead up the steps. The chest is in the nest.
   points: [
     ...[0.75, 1.4, 2.05].map(a => ['coin', trunk.x - 3.05 * Math.cos(a), trunk.s - 3.05 * Math.sin(a)]),

@@ -28,10 +28,12 @@ const chargePaint = new T.MeshBasicMaterial({
 function lane(parent) {
   const strip = new Cut()
   const r = tuning.hazards.chargeRadius
-  strip.quad([-r, 0, 0], [r, 0, 0], [r, 0, 1], [-r, 0, 1], '#cc1424')
+  // Cut in short lengths so that it can bend over a hill.
+  const lengths = Array.from({ length: 12 }, (_, i) => [i / 12, (i + 1) / 12])
+  for (const [a, b] of lengths) strip.quad([-r, 0, a], [r, 0, a], [r, 0, b], [-r, 0, b], '#cc1424')
   for (const side of [-1, 1]) {
     const x = side * r, edge = side * (r - 0.06)
-    strip.quad([x, 0, 0], [edge, 0, 0], [edge, 0, 1], [x, 0, 1], '#ff8642')
+    for (const [a, b] of lengths) strip.quad([x, 0, a], [edge, 0, a], [edge, 0, b], [x, 0, b], '#ff8642')
     for (const z of [0.27, 0.51, 0.75]) {
       const tip = side * 0.46
       strip.quad([tip, 0, z], [0, 0, z + 0.06], [0, 0, z + 0.09], [tip, 0, z + 0.03], '#ffdd87')

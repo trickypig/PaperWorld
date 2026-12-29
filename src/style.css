@@ -459,7 +459,7 @@ kbd {
 #panel .east-map {
   display: grid;
   grid-template-columns: 1fr 12px 1fr 12px 1fr 12px 1fr;
-  grid-template-rows: auto 16px auto;
+  grid-template-rows: auto 16px auto 16px auto;
   margin: 18px 0;
 }
 #panel .east-map button:not(.close) {

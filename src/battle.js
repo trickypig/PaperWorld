@@ -14,11 +14,18 @@ export { dist }
 const { clamp } = MathUtils
 const { hazards, knight, relics } = tuning
 
-export function startBattle(p, world, onWin, onDown) {
+export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   const projectiles = []
   const hero = { angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0, fall: 0 }
   const z = zones[p.zone]
   const motion = z.clearing?.motion?.(hero)
+  // Some clearings direct their own beasts.
+  const routine = z.clearing?.routine?.({ p, found: onFind })
+  // Directions follow the screen, even where the camera has turned.
+  const steer = (x, s) => {
+    const yaw = world.yaw ?? 0, sin = Math.sin(yaw), cos = Math.cos(yaw)
+    return [x * cos + s * sin, s * cos - x * sin]
+  }
   function jump() {
     if (!pose && !swing && motion.jump()) fx('jump')
   }
@@ -65,13 +72,13 @@ export function startBattle(p, world, onWin, onDown) {
   }
   function dodge(x, s) {
     if (cool > 0 || hero.webbed > 0 || hero.fall || hero.height || push?.gust) return
-    const len = Math.hypot(x, s)
-    rollX = len ? x / len : Math.sin(hero.angle)
-    rollS = len ? s / len : -Math.cos(hero.angle)
+    const len = Math.hypot(x, s), [dx, ds] = steer(x, s)
+    rollX = len ? dx / len : Math.sin(hero.angle)
+    rollS = len ? ds / len : -Math.cos(hero.angle)
     // Rolls lead with the head. Hops and sidesteps keep watching the road ahead.
     hero.move = len ? dodgeMove(x, s) : 'roll'
     hero.side = Math.sign(x)
-    facing = hero.move === 'roll' ? Math.atan2(rollX, -rollS) : Math.PI
+    facing = hero.move === 'roll' ? Math.atan2(rollX, -rollS) : Math.PI - (world.yaw ?? 0)
     hero.safe = knight.dodgeSafe
     roll = knight.dodgeTravel
     pose = dodgeTime
@@ -168,6 +175,7 @@ export function startBattle(p, world, onWin, onDown) {
       return
     }
     hero.webbed = Math.max(0, hero.webbed - dt)
+    ;[x, s] = steer(x, s)
     const speed = Math.min(1, Math.hypot(x, s))
     const moving = !push && !hero.webbed && speed > 0.07
     const approach = 1 - Math.exp(-dt * 14)
@@ -219,6 +227,7 @@ export function startBattle(p, world, onWin, onDown) {
     if (settling && !moving && !dr) return
     settling = false
     let engaged = 0
+    routine?.settle(dt)
     for (const f of world.enemies) {
       if (!f.hp) continue
       f.cd -= dt
@@ -235,6 +244,10 @@ export function startBattle(p, world, onWin, onDown) {
           move(f, f.x + (f.post.x - f.x) * step, f.s + (f.post.s - f.s) * step)
           f.walked += step * d
         }
+        continue
+      }
+      if (routine) {
+        if (routine.tick(f, dt, arena)) engaged = 1
         continue
       }
       if (behavior.patrol) {
@@ -254,13 +267,14 @@ export function startBattle(p, world, onWin, onDown) {
         if (f.wind <= 0) behavior.strike(f, d, arena)
       } else if (f.cd > 0 || !behavior.prepare(f, d, dt, arena)) pursue(f, d, dt)
     }
+    if (routine) hero.impact = routine.impact
     hero.combat += (engaged - hero.combat) * (1 - Math.exp(-dt * 3))
     for (let j = projectiles.length - 1; j >= 0; j--) {
       const a = projectiles[j]
       a.life -= dt
       a.x += a.vx * dt
       a.s += a.vs * dt
-      a.model.position.set(a.x, 1, -a.s)
+      a.model.position.set(a.x, 1 + (world.elevation?.(a.x, a.s) ?? 0), -a.s)
       a.model.rotation.z += dt * 6
       if (dist(a, p) < 0.57 * a.size) {
         if (a.kind === 'web') {
