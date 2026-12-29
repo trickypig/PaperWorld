@@ -16,7 +16,7 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 | --- | --- | --- |
 | ![Cart tracks past a scarecrow and farmhouse](docs/wheatfields.jpg) | ![A fox attacks between the wheat fields](docs/flour-cart-road.jpg) | ![The prize sash runs from the loft to the wheel](docs/mill-yard.jpg) |
 
-**The southern route.** Cross the little bridge south through Wheatfields and follow the paper boats along **Willow Lane** to **Miller’s Pond**. Try your sword on the beaver dam. On the west bank, enter **Mosswater River** and ride the paddles to the right. Strike the spillway bell to drop a return plank. Press **E** on the far bank to enter **The Underwheel**. Look behind the waterfall or take the path north to Mill Yard. You can also start from the yard, just west of the duck pond.
+**The southern route.** Cross the little bridge south through Wheatfields and follow the paper boats along **Willow Lane** to **Miller’s Pond**. Try your sword on the beaver dam. On the west bank, enter **Mosswater River** and ride the paddles to the right. Strike the spillway bell to drop a return plank. Press **E** on the far bank to enter **The Underwheel**. Look behind the waterfall or take the path north to Mill Yard. From Mill Yard, cross the narrow plank under the flume and enter the stone cellar at the upper left of the mill.
 
 | [Willow Lane](docs/willow-lane.jpg) | [Miller’s Pond](docs/millers-pond.jpg) | [The Underwheel](docs/underwheel.jpg) |
 | --- | --- | --- |

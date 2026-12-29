@@ -8,7 +8,7 @@ import { itemLooks } from '../src/items.js'
 import { passageOn, walkable } from '../src/clearings/layout.js'
 import { startBattle } from '../src/battle.js'
 
-test('the miller has solid footing and the treasure has its own plank', () => {
+test('the miller has solid footing and the plank leads to the cellar', () => {
   const p = { ...initial(), zone: 28, x: 6, s: 13 }
   const battle = startBattle(p, { items: points(28), enemies: [] })
   for (let n = 0; n < 20; n++) battle.tick(0.025, -1, 0, false)

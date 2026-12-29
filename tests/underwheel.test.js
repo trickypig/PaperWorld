@@ -12,7 +12,10 @@ test('the Underwheel has safe landings on both routes and crabs away from the st
   const draw = underwheelScenery(new Group())
   const p = initial()
   const yard = points(28).find(o => o.path === 'waterside')
-  for (let s = yard.s; s <= yard.arrival.s; s += 0.1) assert.ok(walkable(28, yard.x, s))
+  assert.ok(!points(28).some(o => o.type === 'chest'))
+  assert.ok(yard.x < -9 && yard.s >= 14 && yard.ds === 1 && yard.arrival.s < yard.s)
+  for (let s = 5; s <= yard.s; s += 0.1) assert.ok(walkable(28, yard.x, s))
+  assert.ok(!walkable(28, yard.x, yard.s + 0.5))
   for (const entrance of ['waterside', 'paddleLanding']) {
     arrive(p, 36, 0, entrance)
     assert.ok(walkable(36, p.x, p.s) && !underwheel.defends(p.x, p.s))

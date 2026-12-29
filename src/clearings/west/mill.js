@@ -37,7 +37,8 @@ export function mill(parent, r) {
   sack(m, 1, 3.56, -9.96)
   for (let j = 0; j < 10; j++) m.box(-0.9 + j * 0.43, 0.31, -11.57, 0.41, 0.22, 1.6, oak)
   for (const x of [-0.7, 0.08, 2.65]) sack(m, x, 0.42, -11.66)
-  for (let x = -19; x < -6; x += 3) {
+  // Leave the cellar arch visible between the two supports by the plank.
+  for (const x of [-19, -16, -13.5, -8.8, -7]) {
     m.box(x, 3.2, -10.81, 0.39, 6.4, 0.42, wood)
     m.beam([x, 4.6, -10.8], [x + 1.31, 6.2, -10.8], 0.15, oak, 4)
   }
