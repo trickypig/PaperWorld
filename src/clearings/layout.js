@@ -66,7 +66,7 @@ export const paths = [
   ['riverbank', south(bridge, -5), north(pond, -5)],
   ['orchardLane', side(apples, orchardShore.x, orchardShore.s, 1, 0), west(pond)],
   ['lanterns', east(bridge), at(wood, laneEnd)],
-  ['flatStones', east(pond), quiet(side(wood, 6.3, 18.5, 1, 0))],
+  ['flatStones', east(pond), { ...side(wood, 0, 0.8, 0, -1, 2.2), half: 4.3 }],
   ['hillRoad', fromGate(hedgeGate), at(hilltop, hillTrail)],
   ['riverRoad', at(bridge, bank), at(run, railGap)],
   ['ridge', at(hilltop, ridgeTrail), at(run, oakTrail)],
@@ -106,7 +106,7 @@ export function exits(i, origin) {
 // They arrive a little further in, and can turn straight back from there.
 const reach = 2.4, justInside = 1.2
 export function leaving(p, o, angle) {
-  if (Math.sin(angle) * o.dx - Math.cos(angle) * o.ds < 0.5) return false
+  if (Math.sin(angle) * o.dx - Math.cos(angle) * o.ds < 0.6) return false
   if (p.entrance === o.path && Math.hypot(p.x - o.arrival?.x, p.s - o.arrival?.s) < justInside) return true
   const x = o.x - p.x, s = o.s - p.s
   return Math.abs(x * o.dx + s * o.ds) < reach && Math.abs(x * o.ds - s * o.dx) < (o.half ?? 2.2)

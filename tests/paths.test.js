@@ -50,9 +50,9 @@ test('both loops, both wood arrivals and the first seven paths preserve resource
   assert.equal(p.unlocked, 0)
   assert.equal(Object.keys(p.paths).length, 5)
   for (const i of [20, 21, 1]) walk(p, i)
-  const road = p.s
   for (const i of [23, 1]) walk(p, i)
-  assert.ok(p.s > road + 10)
+  // The pool's path comes up at the foot of the road.
+  assert.ok(p.s < 4 && Math.abs(p.x) < 1)
   const { x, s, entrance } = p
   arrive(p, 1, p.check, entrance)
   assert.deepEqual([p.x, p.s], [x, s])
@@ -77,6 +77,17 @@ test('the ridge leads over the trunk to the Old Post and down behind the foxes',
   assert.equal(p.unlocked, 0 + 1)
   for (const i of [26, 25]) walk(p, i)
   assert.deepEqual([p.hp, p.potions], [2, 0])
+})
+
+test('the foot of Lantern Wood leads down to Frog Pool, but only when facing it', () => {
+  const [exit] = exits(1).filter(o => o.to === 23)
+  const p = initial()
+  arrive(p, 1)
+  // Setting out from the map, the knight half faces the camera.
+  const { hero } = startBattle(p, { items: points(1), enemies: [] })
+  assert.ok(!leaving(p, exit, hero.angle) && !leaving(p, exit, Math.PI))
+  for (const x of [-3, 0, 3]) assert.ok(leaving({ x, s: 0.5 }, exit, 0))
+  assert.ok(!leaving({ x: 0, s: 6 }, exit, 0))
 })
 
 test('the orchard route is independent of the bridge and old road progress', () => {
