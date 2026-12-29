@@ -1,4 +1,5 @@
 import { villageFloor } from '../villageLayout.js'
+import { passageEnds, passages } from '../passages.js'
 import { cider, exits as gateways } from './cider/layout.js'
 import { birch } from './birch/layout.js'
 import { orchard } from './orchard/layout.js'
@@ -48,7 +49,25 @@ for (const [path, a, b] of paths) {
     byZone.get(from.zone).push({ ...from, path, to: to.zone, type: 'path', id: from.zone + 'path-' + path })
   }
 }
-export const exits = i => byZone.get(i) ?? []
+// The road walked along a path, if it has one. Otherwise its two signs lead straight to each other.
+const firstPassage = firstClearing + clearings.length
+export function passageOn(path) {
+  const j = passages.findIndex(o => o.path === path)
+  return j < 0 ? null : firstPassage + j
+}
+// The places at both ends of a passage.
+export function endsOf(passage) {
+  const [, a, b] = paths.find(([path]) => path === passage.path)
+  return [a.zone, b.zone]
+}
+
+// `origin` is the place the knight came from. Only a passage needs it.
+export function exits(i, origin) {
+  const passage = passages[i - firstPassage]
+  if (!passage) return byZone.get(i) ?? []
+  const [a, b] = endsOf(passage)
+  return origin === b ? passageEnds(passage, b, a) : passageEnds(passage, a, b)
+}
 
 export function walkable(i, x, s) {
   if (i === village) return villageFloor(x, s)

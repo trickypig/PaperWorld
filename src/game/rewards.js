@@ -1,4 +1,4 @@
-import { entrance, maxHP } from '../story.js'
+import { checkpoint, entrance, maxHP } from '../story.js'
 import { tuning } from '../tuning.js'
 import { travel } from './journey.js'
 import { button, dialogue, modal, onContinue, para } from './panel.js'
@@ -62,7 +62,7 @@ export function down() {
   const rise = () => {
     p.hp = maxHP(p)
     p.potions = Math.max(p.potions, tuning.shop.entranceTonics)
-    travel(p.zone, p.check, p.entrance)
+    travel(...checkpoint(p))
   }
   onContinue(rise)
   button('Rise at the last checkpoint', rise).focus()

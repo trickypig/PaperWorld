@@ -1,4 +1,4 @@
-import { arrive, zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
+import { arrive, checkpoint, zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
 
 const storage = 'paperworld-1'
 const mode = new URLSearchParams(globalThis.location?.search).get('practice')
@@ -25,7 +25,7 @@ function practiceKnight() {
 export function restore(save) {
   if (
     !save ||
-    !zones[save.zone] ||
+    !zones[save.origin ?? save.zone] ||
     !save.flags ||
     !(save.hp > 0) ||
     !Number.isFinite(save.x) ||
@@ -46,6 +46,8 @@ export function restore(save) {
   }
   // Saves from before difficulty levels keep the balance they were played with.
   const p = { ...initial(), difficulty: 'easy', ...save }
+  // Leaving the game partway along a passage returns the knight to the sign that led to it.
+  if (p.origin !== null) arrive(p, ...checkpoint(p))
   // Older clearing layouts allowed standing where there are now trunks or deep water.
   const floor = zones[p.zone].clearing?.floor
   if (floor && !floor(p.x, p.s)) arrive(p, p.zone, p.check, p.entrance)

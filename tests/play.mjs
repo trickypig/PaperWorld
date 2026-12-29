@@ -142,6 +142,23 @@ try {
     assert.equal(await page.locator('#interact').getAttribute('data-action'), 'Enter ' + zones[to].name)
     if (from === 22) await page.locator('#interact').click()
     else await press('e')
+    if (zones.some(z => z.passage?.path === exit.path)) {
+      assert.equal(await read('h1'), 'The Eastern Paths')
+      const { hp, potions } = await saved()
+      assert.deepEqual([hp, potions], [2, 0])
+      // The unnamed road stays off the map, and leaving returns the knight to the last sign.
+      await press('m')
+      assert.equal(await page.getByRole('button', { name: /Eastern Paths/ }).count(), 0)
+      await press('Escape')
+      await page.evaluate(() => sessionStorage.removeItem('seed'))
+      await page.reload()
+      await page.waitForSelector('#loading', { state: 'hidden' })
+      assert.equal(await read('h1'), zones[from].name)
+      previous = { ...await saved(), zone: to, paths: { ...previous.paths, [exit.path]: true } }
+      const { arrival } = points(to).find(o => o.path === exit.path)
+      Object.assign(previous, { x: arrival.x, s: arrival.s, check: arrival.s, entrance: exit.path, origin: null })
+      continue
+    }
     assert.equal(await read('h1'), zones[to].name)
     previous = await saved()
     assert.equal(previous.zone, to)

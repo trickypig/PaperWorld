@@ -1,6 +1,6 @@
 import * as T from 'three'
 import { Cut, group, TAU, random, dispose, cream } from './paper.js'
-import { zones, points, foes, center, aboveHole } from './story.js'
+import { zones, points, foes, center, aboveHole, roadCoins, turned } from './story.js'
 import { scenery } from './world.js'
 import { sky } from './backdrop.js'
 import { makeItem, moveItem } from './items.js'
@@ -105,7 +105,7 @@ export function makeView(p) {
     world = group(scene),
     hero = knight(world)
   const skybox = sky(scene, i),
-    land = scenery(world, i),
+    land = scenery(world, i, turned(i, p.origin)),
     air = group(world),
     leaves = fallingLeaves(air, z.sky)
   let swordTier
@@ -118,24 +118,14 @@ export function makeView(p) {
   hero.root.add(ward)
   ward.rotation.x = -Math.PI / 2
   ward.position.y = 0.084
-  const items = points(i),
+  const items = points(i, p.origin),
     enemies = [],
     pin = marker()
   const elevation = z.clearing?.elevation ?? (() => 0)
   if (z.diorama) {
     hero.root.scale.setScalar(1.2)
     if (i === 0) items.push(...villageCoins())
-  } else {
-    for (let j = 0; j < z.length / 9; j++) {
-      const s = 10 + j * 9
-      if (s >= z.length - 3) continue
-      for (let q = 0; q < 3; q++) {
-        const x = center(i, s + q) + Math.sin(j * 2.15 + q * 0.22) * 2.7
-        if (aboveHole(z, x, s + q, 0.8)) continue
-        items.push({ type: 'coin', s: s + q, x, id: i + 'coin' + j + '-' + q })
-      }
-    }
-  }
+  } else items.push(...roadCoins(i, p.origin))
   for (const o of items) {
     o.model = makeItem(world, o, i)
     o.model.position.y += elevation(o.x, o.s)
@@ -144,12 +134,12 @@ export function makeView(p) {
       o.label.className = 'path-label'
       // A narrow road camera can crop the return sign just after arrival.
       const name = zones[o.to].name
-      o.label.textContent = z.diorama ? name : o.dx < 0 ? '← ' + name : name + ' →'
+      o.label.textContent = z.diorama ? name : !o.dx ? (o.ds < 0 ? '↓ ' : '↑ ') + name : o.dx < 0 ? '← ' + name : name + ' →'
       targets.append(o.label)
     }
     if (z.diorama && ['bram', 'pip', 'page', 'chest'].includes(o.type)) o.model.scale.setScalar(1.2)
   }
-  for (const f of foes(i)) {
+  for (const f of foes(i, p.origin)) {
     if (p.cleared[f.id]) continue
     const hp = enemyHealth(f.type, z.healthArea ?? i)
     const { range } = tuning.enemies[f.type]

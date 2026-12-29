@@ -1,9 +1,11 @@
 import { clearings } from './clearings/layout.js'
+import { passages } from './passages.js'
 
 // Every area, as plain data.
 //
 // An area's position in this list is part of its save keys, such as `3chime0`, and `from`,
-// `exit` and forks refer to it. Add new areas at the end and never reorder the list.
+// `exit` and forks refer to it. Add new areas after the clearings and never reorder the list.
+// Passages always come last. Nothing saved refers to their position.
 //
 // Layout
 //   length, width      size of the road. `width` is measured from the middle to one side.
@@ -13,6 +15,7 @@ import { clearings } from './clearings/layout.js'
 //   holes              gaps to fall through. `w` and `d` are half the width and depth.
 //   diorama            open area with its own scenery and movement boundaries
 //   clearing           one of the four eastern layouts in clearings/layout.js
+//   passage            an unnamed road between two places, from passages.js. It is left off the map.
 //   noGate             walk to path signs instead of using a single quest gate
 //   healthArea         use this area's enemy health scaling instead of the save ID
 //   gateWidth          half-width of the arch when independent of the road
@@ -478,6 +481,19 @@ export const zones = [
     enemies: clearing.guards?.map(o => o.type) ?? [],
     healthArea: 1,
     points: clearing.points,
+  })),
+  ...passages.map(passage => ({
+    name: passage.name,
+    passage,
+    length: passage.length,
+    width: passage.width,
+    noGate: true,
+    sky: 'sunset',
+    title: 'On the road',
+    target: 'explore',
+    enemies: passage.foes.map(([type]) => type),
+    healthArea: 1,
+    points: [],
   })),
 ]
 

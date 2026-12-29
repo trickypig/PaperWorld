@@ -6,12 +6,14 @@ import { decor } from './decor.js'
 import { batRoost, makeRoad } from './road.js'
 import { skies } from './skies.js'
 import { villageSquare } from './villageSquare.js'
+import { passageRoad } from './passageRoad.js'
 import { clearingScenery } from './clearings/scenery.js'
 
 // The land for a whole area. Returns a function that shows the stretch around the knight.
-export function scenery(parent, i) {
+export function scenery(parent, i, turned = false) {
   const z = zones[i]
   if (z.clearing) return clearingScenery(parent, i, z.clearing)
+  if (z.passage) return passageRoad(parent, z.passage, turned)
   if (z.diorama) return villageSquare(parent)
   if (z.sky === 'clouds') return cloudscape(parent, z)
   const theme = skies[z.sky],

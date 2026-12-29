@@ -28,6 +28,8 @@ function walk(p, to) {
   const exit = exits(p.zone).find(o => o.to === to)
   assert.ok(exit, 'Missing path from ' + p.zone + ' to ' + to)
   crossPath(p, exit)
+  // Some paths have a road to walk first. Its second sign leads on.
+  if (zones[p.zone].passage) crossPath(p, exits(p.zone, p.origin)[1])
   assert.equal(p.zone, to)
   assert.ok(accessible(p, to))
   assert.ok(p.paths[exit.path])
