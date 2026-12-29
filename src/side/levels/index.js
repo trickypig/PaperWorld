@@ -11,6 +11,8 @@ import { sentinel } from './sentinel/level.js'
 //   movers             { width, path(time) } for each moving platform. path returns [x, y].
 //   winds              { from, to, push, lift, strength(time) } for wind that carries a jump.
 //                      push is in m/s, lift in m/s² and strength from 0 to 1.
+//   hooks              { path(time) } for each swinging hook. It shoves a standing knight back, and
+//                      passes over a roll. Hang it about 1.3 above the ledge.
 //   coins              [x, y] of each. Never reorder them, because save keys use the position.
 //   bottom             the height at which a fall ends
 //   safeFalls          falling costs no hearts

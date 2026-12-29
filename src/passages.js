@@ -11,7 +11,7 @@ import { millLevels } from './mosswater.js'
 //   length, width      size of the road. `width` is measured from the middle to one side.
 //   waves              how many times the road winds from side to side and back. One by default.
 //   surfaces           what is underfoot at the first end and at the second: 'cobbles', 'cart' or 'trail'
-//   climb              { from, to, height } if the second end is uphill. Keep both ends level.
+//   climb              { from, to, height } if the second end is uphill, or a negative height if it is downhill. Keep both ends level.
 //   scenery            what else lines the road, from passageScenery.js
 //   foes               [type, x, s]. Leave at least 15 clear at both ends.
 //   houses, lamps, trees   [x, s] beside the road

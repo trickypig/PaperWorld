@@ -17,7 +17,7 @@ import { orchard } from './orchard/layout.js'
 import { pool } from './pool/layout.js'
 import { post } from './post/area.js'
 
-const builders = new Map([
+export const builders = new Map([
   [cider, ciderScenery], [birch, birchScenery], [orchard, orchardScenery], [pool, poolScenery],
   [oak, oakScenery], [boarRun, boarScenery], [post, postScenery],
   [wheatfields, fieldsScenery], [millYard, yardScenery],

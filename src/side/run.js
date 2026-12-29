@@ -5,6 +5,9 @@ const { knight } = tuning
 const gravity = 26
 // End a long drop early, so a slip from a high ledge doesn't leave the knight falling for seconds.
 const longestDrop = 6
+// A swinging hook shoves the knight back for this long, at this speed. Rolling ducks under it.
+const shoveTime = 0.3, shoveSpeed = 5.5
+const standing = 1.75, ducking = 0.95, girth = 0.5
 
 // The movement and rules of a side-scrolling area, without any drawing. The fields of `level`
 // are described in levels/index.js. `check` is the x of the lantern or bell to resume at.
@@ -12,6 +15,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, take
   const { bell, ledges, winds = [], bottom } = level
   const movers = (level.movers ?? []).map(m => ({ ...m }))
   const surfaces = [...ledges, ...movers]
+  const hooks = (level.hooks ?? []).map(h => ({ ...h }))
   const coins = level.coins.map(([x, y], id) => ({ x, y, id, taken: taken(id) }))
   // A saved crossing resumes on a safe ledge, even when saved in midair.
   const ending = { x: bell.x, ledge: ledges.at(-1) }
@@ -19,9 +23,9 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, take
   let start = starts.find(s => s.x === check) ?? starts[0]
   const p = {
     x: start.x, y: start.ledge.y, vy: 0, facing: 1, floor: start.ledge, time: 0, check: start.x,
-    roll: 0, swing: 0, fall: 0, collected: coins.filter(c => c.taken).length, won,
+    roll: 0, swing: 0, fall: 0, shove: 0, collected: coins.filter(c => c.taken).length, won,
   }
-  let grace = 0, buffer = 0, cooldown = 0, footing = p.y
+  let grace = 0, buffer = 0, cooldown = 0, footing = p.y, away = 0
   placeMovers()
 
   function placeMovers() {
@@ -31,6 +35,20 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, take
       [deck.x, deck.y] = deck.path(p.time)
       if (deck === p.floor) p.x += deck.x - oldX
     }
+    for (const hook of hooks) [hook.x, hook.y] = hook.path(p.time)
+  }
+
+  // Its rope reaches the roof, so jumping over is no way past.
+  function shoved() {
+    const reach = p.roll ? ducking : standing
+    const hook = hooks.find(h => Math.abs(h.x - p.x) < girth && h.y < p.y + reach)
+    if (!hook) return
+    away = Math.sign(p.x - hook.x) || -1
+    p.shove = shoveTime
+    p.vy = 4.5
+    p.floor = null
+    p.roll = grace = buffer = 0
+    sound('hurt')
   }
 
   function resumeFrom(next) {
@@ -39,11 +57,11 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, take
   }
 
   function jump() {
-    if (!p.fall) buffer = 0.14
+    if (!p.fall && !p.shove) buffer = 0.14
   }
 
   function dodge(dir) {
-    if (!p.floor || p.fall || cooldown) return
+    if (!p.floor || p.fall || p.shove || cooldown) return
     p.facing = Math.sign(dir) || p.facing
     p.roll = dodgeTime
     cooldown = knight.dodgeCooldown
@@ -89,11 +107,14 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, take
     }
     cooldown = Math.max(0, cooldown - dt)
     p.swing = Math.max(0, p.swing - dt)
+    p.shove = Math.max(0, p.shove - dt)
+    if (!p.shove) shoved()
     if (swinging) attack()
     const rolling = p.roll > dodgeTime - knight.dodgeTravel
     p.roll = Math.max(0, p.roll - dt)
     if (!rolling && dir) p.facing = Math.sign(dir)
     let speed = rolling ? p.facing * knight.dodgeSpeed : dir * knight.speed
+    if (p.shove) speed = away * shoveSpeed
     let pull = gravity
     if (!p.floor)
       for (const wind of winds) {
@@ -131,7 +152,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, take
     if (p.y <= Math.max(bottom, footing - longestDrop)) {
       p.fall = 0.58
       p.floor = null
-      p.vy = p.roll = p.swing = grace = buffer = cooldown = 0
+      p.vy = p.roll = p.swing = p.shove = grace = buffer = cooldown = 0
       sound('fall')
       return
     }
@@ -150,5 +171,5 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, take
     }
   }
 
-  return { level, player: p, movers, coins, jump, dodge, attack, step, nearBell, below: () => surface(false) }
+  return { level, player: p, movers, hooks, coins, jump, dodge, attack, step, nearBell, below: () => surface(false) }
 }
