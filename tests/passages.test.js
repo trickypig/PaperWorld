@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import './fakeCanvas.js'
 import { Group, Vector3 } from 'three'
 import { startBattle } from '../src/battle.js'
-import { exits, passageOn, paths, positions } from '../src/clearings/layout.js'
+import { exits, leaving, passageOn, paths, positions } from '../src/clearings/layout.js'
 import { restore } from '../src/game/save.js'
 import { passages } from '../src/passages.js'
 import { accessible, center, checkpoint, crossPath, foes, ground, incline, initial, mapOrder, points, progress, roadCoins, zones } from '../src/story.js'
@@ -41,7 +41,10 @@ test('walk up the screen from either end, and turn back without discovering the 
     assert.deepEqual([back.to, on.to], [from, to])
     assert.ok(back.s < 2 && on.s > zones[road].length - 2)
     for (const o of [...points(road, from), ...foes(road, from)])
-      assert.ok(Math.hypot(o.x - p.x, o.s - p.s) > (o.type === 'path' ? 2.55 : 15))
+      if (o.type === 'path') assert.ok(!leaving(p, o, Math.PI))
+      else assert.ok(Math.hypot(o.x - p.x, o.s - p.s) > 15)
+    // Turning around on the spot is enough to go back.
+    assert.ok(leaving(p, back, 0) && !leaving(p, on, 0))
     const battle = startBattle(p, { items: points(road, from), enemies: [] })
     assert.equal(battle.hero.angle, Math.PI)
     // Steer along the middle of the road, away from the camera.

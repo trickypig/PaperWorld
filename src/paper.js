@@ -243,6 +243,17 @@ export function shadow(parent, x, z, w, d = w) {
   parent.add(m)
   return m
 }
+// Warm light lying on the ground.
+const sunlit = [0.3, 0.62].map(opacity => new T.MeshBasicMaterial({
+  map: halo.map, blending: T.AdditiveBlending, transparent: true, depthWrite: false, fog: false, color: 0xffc266, opacity,
+}))
+export function lightPool(parent, w, d, faint = false) {
+  const m = new T.Mesh(plane, sunlit[faint ? 0 : 1])
+  m.position.y = 0.08
+  m.rotation.x = -Math.PI / 2
+  m.scale.set(w, d, 1)
+  parent.add(m)
+}
 export function dispose(group) {
   group.traverse((obj) => {
     if (obj.isMesh && obj.geometry !== plane && !obj.userData.shared) obj.geometry.dispose()

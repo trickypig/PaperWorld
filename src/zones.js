@@ -16,7 +16,7 @@ import { passages } from './passages.js'
 //   diorama            open area with its own scenery and movement boundaries
 //   clearing           one of the eastern layouts in clearings/layout.js
 //   passage            an unnamed road between two places, from passages.js. It is left off the map.
-//   noGate             walk to path signs instead of using a single quest gate
+//   noGate             walk out along its paths instead of using a single quest gate
 //   healthArea         use this area's enemy health scaling instead of the save ID
 //   gateWidth          half-width of the arch when independent of the road
 //   grandFountain      a full-sized fountain

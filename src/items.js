@@ -1,5 +1,6 @@
 import { Cut, cream, glow, gold, group, ink, red, shadow, TAU } from './paper.js'
 import { questLantern } from './village.js'
+import { wayOut } from './wayOut.js'
 import { questGate } from './arches.js'
 import { villager } from './actors/villagers.js'
 import { healingApple } from './clearings/orchard/diorama.js'
@@ -88,19 +89,7 @@ function breathe(o, { t }) {
 //
 // `scene` has p (the save), z (the area), t, dt, done (already used), reduce (less motion) and spark().
 export const itemLooks = {
-  path: {
-    clears: true,
-    build(g, b, { dx, ds }) {
-      b.box(0, 1.08, 0, 0.16, 2.16, 0.16, '#683732')
-      b.tube(0, 2.16, 0, 0.18, 0.2, gold, 5, 0.03)
-      b.box(0, 1.65, 0, 1.48, 0.8, 0.16, '#76343a')
-      b.box(0, 1.65, 0.09, 1.38, 0.7, 0.04, '#b42639')
-      b.box(-dx * 0.12, 1.65 - ds * 0.09, 0.13, dx ? 0.64 : 0.12, dx ? 0.14 : 0.34, 0.04, cream)
-      const arrow = (x, y) => [dx * x - ds * y, 1.65 + (ds * x + dx * y) * (dx ? 1 : 0.6), 0.16]
-      b.triangle(arrow(0.53, 0), arrow(0.06, 0.35), arrow(0.06, -0.35), gold)
-      shadow(g, 0, 0, 1.4)
-    },
-  },
+  path: { build: wayOut, move: (o, { t, reduce }) => o.drift(reduce ? 0 : t) },
   gate: {
     build(g, b, o, i) {
       o.open = 0

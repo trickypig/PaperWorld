@@ -22,7 +22,7 @@ export const positions = new Map([
   [apples, [3, 5]], [pond, [5, 5]],
 ])
 
-// A crossing pairs two signs. Walk back to the sign to reverse the journey.
+// A crossing pairs two exits. Turn around on arrival to reverse the journey.
 // Coordinates are absolute even on curved roads. Face into the new area.
 const side = (zone, x, s, dx, ds, distance = 3.5) => ({
   zone, x, s, dx, ds,
@@ -36,6 +36,8 @@ const north = (i, x) => side(i, x, 18, 0, 1)
 const [orchardGate, orchardShore] = gaps
 const [villageRoad, bridgeRoad, orchardSteps, hedgeGate] = gateways
 const [hillTrail, ridgeTrail] = lookouts, [railGap, oakTrail] = trackEnds
+// A way out for the curious. Its hint is fainter.
+const quiet = exit => ({ ...exit, quiet: true })
 const at = (zone, { x, s, dx, ds }) => side(zone, x, s, dx, ds)
 const fromGate = exit => at(gate, exit)
 export const paths = [
@@ -44,8 +46,8 @@ export const paths = [
   ['hedge', fromGate(orchardSteps), side(apples, orchardGate.x, orchardGate.s, 0, 1)],
   ['riverbank', south(bridge, -5), north(pond, -5)],
   ['orchardLane', side(apples, orchardShore.x, orchardShore.s, 1, 0), west(pond)],
-  ['lanterns', east(bridge), side(wood, -3, 1, -1, 0)],
-  ['flatStones', east(pond), side(wood, 4.5, 18.5, 1, 0)],
+  ['lanterns', east(bridge), quiet(side(wood, -3.4, 1, -1, 0))],
+  ['flatStones', east(pond), quiet(side(wood, 6.3, 18.5, 1, 0))],
   ['hillRoad', fromGate(hedgeGate), at(hilltop, hillTrail)],
   ['riverRoad', at(bridge, bank), at(run, railGap)],
   ['ridge', at(hilltop, ridgeTrail), at(run, oakTrail)],
@@ -58,7 +60,7 @@ for (const [path, a, b] of paths) {
     byZone.get(from.zone).push({ ...from, path, to: to.zone, type: 'path', id: from.zone + 'path-' + path })
   }
 }
-// The road walked along a path, if it has one. Otherwise its two signs lead straight to each other.
+// The road walked along a path, if it has one. Otherwise its two exits lead straight to each other.
 const firstPassage = firstClearing + clearings.length
 export function passageOn(path) {
   const j = passages.findIndex(o => o.path === path)
@@ -76,6 +78,16 @@ export function exits(i, origin) {
   if (!passage) return byZone.get(i) ?? []
   const [a, b] = endsOf(passage)
   return origin === b ? passageEnds(passage, b, a) : passageEnds(passage, a, b)
+}
+
+// Whether the knight stands in a way out and faces it. `angle` is the way they face.
+// They arrive a little further in, and can turn straight back from there.
+const reach = 2.4, justInside = 1.2
+export function leaving(p, o, angle) {
+  if (Math.sin(angle) * o.dx - Math.cos(angle) * o.ds < 0.5) return false
+  if (p.entrance === o.path && Math.hypot(p.x - o.arrival?.x, p.s - o.arrival?.s) < justInside) return true
+  const x = o.x - p.x, s = o.s - p.s
+  return Math.abs(x * o.dx + s * o.ds) < reach && Math.abs(x * o.ds - s * o.dx) < (o.half ?? 2.2)
 }
 
 export function walkable(i, x, s) {

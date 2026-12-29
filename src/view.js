@@ -88,13 +88,13 @@ function marker(bar = false) {
   targets.append(el)
   return el
 }
-function project(el, x, y, s, inset = 0, keepAtEdge = false) {
+function project(el, x, y, s) {
   vec.set(x, y, -s).project(camera)
-  el.hidden = vec.z > 1 || vec.z < 0 || (!keepAtEdge && Math.abs(vec.x) > 1) || Math.abs(vec.y) > 1
+  el.hidden = vec.z > 1 || vec.z < 0 || Math.abs(vec.x) > 1 || Math.abs(vec.y) > 1
   if (!el.hidden)
     el.style.transform =
       'translate(' +
-      T.MathUtils.clamp(((vec.x + 1) * innerWidth) / 2, inset, innerWidth - inset) +
+      ((vec.x + 1) * innerWidth) / 2 +
       'px,' +
       ((1 - vec.y) * innerHeight) / 2 +
       'px) translate(-50%,-50%)'
@@ -132,14 +132,6 @@ export function makeView(p) {
   for (const o of items) {
     // Items bob and flutter relative to the ground they stand on.
     o.model = makeItem(group(world, 0, elevation(o.x, o.s), 0), o, i)
-    if (o.type === 'path') {
-      o.label = document.createElement('div')
-      o.label.className = 'path-label'
-      // A narrow road camera can crop the return sign just after arrival.
-      const name = zones[o.to].name
-      o.label.textContent = z.diorama ? name : !o.dx ? (o.ds < 0 ? '↓ ' : '↑ ') + name : o.dx < 0 ? '← ' + name : name + ' →'
-      targets.append(o.label)
-    }
     if (z.diorama && ['bram', 'pip', 'page', 'chest'].includes(o.type)) o.model.scale.setScalar(1.2)
   }
   for (const f of foes(i, p.origin)) {
@@ -298,11 +290,8 @@ export function makeView(p) {
     pin.hidden = true
     for (const o of items) {
       const height = moveItem(o, { p, z, t, dt, reduce, spark })
-      if (o.label) {
-        const gap = Math.abs(o.s - p.s)
-        if (o.model.visible && (z.diorama || gap < 9)) project(o.label, o.x, 2.85 + elevation(o.x, o.s), o.s, 68, !z.diorama && gap < 3)
-        else o.label.hidden = true
-      } else if (o === target && o.model.visible) project(pin, o.x, height + elevation(o.x, o.s), o.s)
+      // Ways out show themselves in the scene. The quest text points to them.
+      if (o.type !== 'path' && o === target && o.model.visible) project(pin, o.x, height + elevation(o.x, o.s), o.s)
     }
     for (const f of enemies) {
       const { look, ring } = f

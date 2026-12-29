@@ -21,11 +21,14 @@ See the [roadmap](roadmap.md) for the direction of the game and [brainstorming](
 - **Hidden heart pieces** — Hide a trial set of four pieces around existing areas. Show partial progress, award one permanent heart for a set and verify that revisiting or reloading cannot award it twice.
 - **Earn sword sharpening** — Try moving the first blade upgrade from the satchel to Bram. Require a visit or a small quest, show the price and preview, and preserve existing upgrades and Pip’s reward.
 - **A second exit** — Try linking one existing side trail to a different area while preserving the way back. Check both arrival points, map discovery and save recovery without granting access to every intervening area.
+- **Lantern Wood junction to Birch Bridge** — This is the main road back west, but the knight leaves through the side of the road where there is only an earth bank. Build a visible fork: a gap in the bank, birch leaves and paving that bends away to the left.
+- **Side trail turnings** — Ember Hollow, Windward Rise and Starlit Archive are still announced by blue signposts beside the road. Decide which should be an obvious fork built into the scene and which a secret with only a small clue. Update the map and journal hints that mention blue signposts.
+- **Secret way to Frog Pool** — Keep the exit from the right side of Lantern Wood hidden, with only faint light and a few leaves now. Playtest whether careful explorers find it, and consider one small clue such as wet frog prints or a reed among the leaves.
+- **Boar Run’s west exit** — The trail to Lookout Oak passes the foot of the ladder and stops at the edge of the rocks. Show it carrying on toward the oak.
 
 ## Roadmap
 
-- **Remove XP and character levels** — Replace level-derived hearts and attack power with earned improvements. Cover old saves, rewards, the HUD, satchel, boss practice and prepared test saves. Keep the difficulty settings.
-- **Branching paths** — Connect a village, roads and a destination that can be reached in different orders. Let the journal, map and dialogue reflect early discoveries and persistent changes such as opening a shortcut.
+- **Branching paths** — Let the journal and dialogue reflect early discoveries and persistent changes, such as opening a shortcut, now that areas can be reached in different orders.
 - **Equipment and blessings** — Support two active weapons or tools, limited relic slots, quick loadout changes and permanent blessings. Test changing movement gear beyond an obstacle without stranding the knight.
-- **Views of the valley** — Connect a playable village diorama to a familiar combat road and a world map. Try a side-view mill challenge and a close-up forge interior before expanding those views.
+- **Views of the valley** — Try a close-up forge interior in Badger Village, alongside the existing diorama, map and side views.
 - **Procedurally generated maps** — Explore generating areas instead of laying each one out by hand. Decide where this would preserve the landmarks and shortcuts players need to remember.

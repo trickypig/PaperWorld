@@ -46,7 +46,7 @@ export function restore(save) {
   }
   // Saves from before difficulty levels keep the balance they were played with.
   const p = { ...initial(), difficulty: 'easy', ...save }
-  // Leaving the game partway along a passage returns the knight to the sign that led to it.
+  // Leaving the game partway along a passage returns the knight to the exit that led to it.
   if (p.origin !== null) arrive(p, ...checkpoint(p))
   // Older clearing layouts allowed standing where there are now trunks or deep water.
   const floor = zones[p.zone].clearing?.floor

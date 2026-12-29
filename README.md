@@ -10,7 +10,7 @@ After building, open **dist/Paperworld.html** directly in Chrome or Edge. The si
 
 Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross the western footbridge for treasure or head east past the stalls to **Cider Gate**. You can leave without talking to Bram or ringing the market bell.
 
-Walk up to a red sign and press **E**, **Enter** or the on-screen prompt. Follow the road over **Birch Bridge** to Lantern Wood, or turn south through **Apple Orchard** and cross the stones at **Frog Pool**. The riverbank connects the bridge and pool. For the high route, leave Cider Gate by the gap in the northern hedge and climb to **Lookout Oak**, then go east to **Boar Run** and down the river to Birch Bridge. All ten paths work both ways. The road camera returns in Lantern Wood, where the way back to Frog Pool is just past the first lamp.
+Follow a path to the edge of the scene, where warm light lies on the ground and leaves drift outward. Face the way out and press **E**, **Enter** or the on-screen prompt. Follow the road over **Birch Bridge** to Lantern Wood, or turn south through **Apple Orchard** and cross the stones at **Frog Pool**. The riverbank connects the bridge and pool. For the high route, leave Cider Gate by the gap in the northern hedge and climb to **Lookout Oak**, then go east to **Boar Run** and down the river to Birch Bridge. All ten paths work both ways. The road camera returns in Lantern Wood, where the way back to Frog Pool is just past the first lamp.
 
 Walking between these areas preserves hearts and tonics. A golden apple hidden in the orchard restores your hearts once. The map fills in the routes you've walked. Rest at the fountain or use map travel to restore hearts.
 

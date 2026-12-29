@@ -15,6 +15,9 @@ export const posts = [
   [2.85, -2.5], [-1.95, -2.5], [-2.4, 14.3], [2.4, 14.3], [12.8, 1.3],
 ]
 
+// The road sign, on the grass beside the east lane.
+export const roadSign = { x: 13.1, s: 5.8 }
+
 // Preserve the five trios of coins and their original save IDs on the new lanes.
 export function villageCoins() {
   const coins = []
@@ -44,5 +47,6 @@ export function villageFloor(x, s) {
     if (Math.abs(u) < 2.7 * shop.size + 0.42 &&
         v > front * shop.size - 0.42 && v < 5.3 * shop.size + 0.42) return false
   }
+  if (Math.hypot(roadSign.x - x, roadSign.s - s) < 0.45) return false
   return !posts.some(([px, ps]) => Math.hypot(px - x, ps - s) < 0.48)
 }

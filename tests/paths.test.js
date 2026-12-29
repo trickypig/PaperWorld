@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { accessible, initial, points, zones, crossPath, arrive, foes, destination } from '../src/story.js'
 import { restore } from '../src/game/save.js'
-import { paths, exits, walkable } from '../src/clearings/layout.js'
+import { paths, exits, leaving, walkable } from '../src/clearings/layout.js'
 import { paths as orchardPaths } from '../src/clearings/orchard/grove.js'
 import { orchardPath as ciderPath, road } from '../src/clearings/cider/layout.js'
 import { startBattle } from '../src/battle.js'
@@ -28,13 +28,17 @@ function walk(p, to) {
   const exit = exits(p.zone).find(o => o.to === to)
   assert.ok(exit, 'Missing path from ' + p.zone + ' to ' + to)
   crossPath(p, exit)
-  // Some paths have a road to walk first. Its second sign leads on.
+  // Some paths have a road to walk first. Its far end leads on.
   if (zones[p.zone].passage) crossPath(p, exits(p.zone, p.origin)[1])
   assert.equal(p.zone, to)
   assert.ok(accessible(p, to))
   assert.ok(p.paths[exit.path])
   assert.deepEqual(restore(JSON.parse(JSON.stringify(p))), p)
-  assert.ok(exits(to).every(o => Math.hypot(o.x - p.x, o.s - p.s) > 2.55))
+  // Nothing is offered on arrival, until the knight turns around.
+  const { arrival } = exits(to).find(o => o.path === p.entrance)
+  const offered = angle => exits(to).filter(o => leaving(p, o, angle)).map(o => o.path)
+  assert.deepEqual(offered(arrival.angle), [])
+  assert.deepEqual(offered(arrival.angle + Math.PI), [p.entrance])
   assert.ok(foes(to).every(o => Math.hypot(o.x - p.x, o.s - p.s) > 4))
   if (zones[to].diorama) assert.ok(walkable(to, p.x, p.s))
 }
@@ -119,9 +123,9 @@ test('walk the entire loop both ways with the game movement and collision rules'
     }
     assert.fail('Blocked in ' + zones[p.zone].name + ' at ' + p.x + ', ' + p.s)
   }
-  // The trodden path runs on past both signs, so stop just short of them.
+  // The trodden path runs on past both exits, so stop just short of them.
   const orchardPath = [[-6, 17], ...orchardPaths[0].slice(1, -1), [16.5, 4]]
-  // Cider Gate's road, cut short of the signs, and its fork to the orchard.
+  // Cider Gate's road, cut short of the exits, and its fork to the orchard.
   const ciderRoad = [[-15, 7.5], ...road.filter(([x]) => Math.abs(x) < 14), [15, 14.5]]
   const fork = ciderRoad.findIndex(([x]) => x > -4)
   const ciderFork = [...ciderPath.slice(1, -2), [0, 1]]

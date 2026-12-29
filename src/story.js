@@ -54,7 +54,7 @@ export function arrive(p, i, s = 0, entrance = null) {
   discover(p, i)
 }
 
-// Follow a sign. A path with a passage is discovered on reaching its far end.
+// Take a way out. A path with a passage is discovered on reaching its far end.
 export function crossPath(p, exit) {
   const { path, to } = exit
   const road = zones[p.zone].passage ? null : passageOn(path)
@@ -67,7 +67,7 @@ export function crossPath(p, exit) {
   arrive(p, to, 0, path)
 }
 
-// Where to wake after a fall. A passage has no checkpoint, so return to the sign that led to it.
+// Where to wake after a fall. A passage has no checkpoint, so return to the exit that led to it.
 export const checkpoint = p => p.origin === null ? [p.zone, p.check, p.entrance] : [p.origin, 0, p.entrance]
 
 // A knight who comes from the far end walks the same passage the other way around.
@@ -145,7 +145,7 @@ export function progress(p) {
     if (beaten(p, 'heron')) return ['The Sun Returns', 'Bring the crown to Bram in Badger Village', 'bram']
   }
   if (i === 0) return p.flags.bram
-    ? [z.title, 'East to Cider Gate', 'path']
+    ? [z.title, 'East to Lantern Wood', 'path']
     : [z.title, 'Meet Bram or explore east', 'bram']
   if (z.clearing) return [z.title, z.goal, null]
   if (z.passage) return [z.title, 'To ' + zones[exits(i, p.origin)[1].to].name, null]

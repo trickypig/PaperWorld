@@ -1,6 +1,7 @@
 import { Cut, choose, clamp, cream, gold, random, red, shadow } from './paper.js'
 import { gableBunting, house, lantern, tree } from './village.js'
-import { bank, bridge, posts, shops, stream } from './villageLayout.js'
+import { signpost } from './signpost.js'
+import { bank, bridge, posts, roadSign, shops, stream } from './villageLayout.js'
 
 const paving = ['#dc9972', '#ca886a', '#cf9178', '#e5aa82', '#cb8c73']
 const grass = ['#877331', '#d2af36', '#a59832', '#cc6926', '#718333']
@@ -102,6 +103,7 @@ export function villageSquare(parent) {
     lantern(parent, x, 1.53, -s, 0.91, true)
     shadow(parent, x, -s, 0.9)
   }
+  signpost(parent, roadSign.x, roadSign.s, ['Lantern', 'Wood'])
   const buildings = shops.map(({ x, s, size, angle, stall }) => {
     const g = house(parent, x, -s, r, stall)
     g.rotation.y = angle
@@ -114,7 +116,7 @@ export function villageSquare(parent) {
   ]) house(parent, x, -s, r, stall).rotation.y = angle
   const flags = gableBunting(parent, buildings[0], buildings[1])
   for (const [x, s, size] of [
-    [-13.8, 10, 0.82], [-8.7, 12.6, 0.6], [10.3, 17.9, 0.73], [16.4, 1.4, 0.72],
+    [-13.8, 10, 0.82], [-8.7, 12.6, 0.6], [10.3, 17.9, 0.73], [19.4, -0.6, 0.72],
     [-7.1, -5.8, 0.59], [7.8, -5.8, 0.59], [-20, 2, 0.7], [-20, 11, 1.12],
     [15, 15, 1], [-12, -8, 0.94], [10, -9, 0.95], [-4.8, -9, 0.7], [19, -4, 1],
     [-13.5, -5.7, 0.58], [11.7, 18.4, 0.87], [-8, 18.4, 0.83],

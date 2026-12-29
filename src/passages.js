@@ -74,14 +74,14 @@ export function slope({ climb }, s) {
 // One full wave. It looks the same from both ends, so a passage can turn around in place.
 export const passageCenter = (length, s) => Math.sin((s * 2 * Math.PI) / length) * 2.8
 
-// The signs at both ends, as seen by a knight who came from `origin`. Coordinates follow the
+// The ways out at both ends, as seen by a knight who came from `origin`. Coordinates follow the
 // direction of travel: the way back is at the bottom and the way on is at the top.
-export function passageEnds({ path, length }, origin, onward) {
-  const sign = (to, x, s, ds) => ({
-    type: 'path', path, to, id: path + '-path-' + to, x: x + passageCenter(length, s), s, dx: 0, ds,
+export function passageEnds({ path, length, width }, origin, onward) {
+  const end = (to, s, ds) => ({
+    type: 'path', path, to, id: path + '-path-' + to, x: passageCenter(length, s), s, dx: 0, ds, half: width,
   })
   return [
-    { ...sign(origin, -2.2, 1, -1), arrival: { x: 0.8, s: 2.5, angle: Math.PI } },
-    sign(onward, 2.2, length - 1, 1),
+    { ...end(origin, 1, -1), arrival: { x: 0.8, s: 2.5, angle: Math.PI } },
+    end(onward, length - 1, 1),
   ]
 }

@@ -318,19 +318,6 @@ kbd {
   bottom: 17%;
   white-space: nowrap;
 }
-.path-label {
-  position: absolute;
-  left: 0;
-  top: 0;
-  padding: 2px 9px;
-  background: #422035ed;
-  border: 1px solid #f3c278;
-  color: #ffedbf;
-  border-radius: 4px;
-  font: bold clamp(13px, 1.15vw, 18px) Alegreya, serif;
-  white-space: nowrap;
-  pointer-events: none;
-}
 .marker,
 .bar {
   position: absolute;

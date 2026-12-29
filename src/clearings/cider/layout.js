@@ -3,7 +3,7 @@ import { trailDistance } from '../trail.js'
 // Cider Gate, between Badger Village and Birch Bridge. Positive s is north.
 // Everything the knight can bump into is listed here, so the scenery and the movement always agree.
 
-// The way out to each neighbour, facing dx, ds. The ground ends just past the sign.
+// The way out to each neighbour, facing dx, ds. The ground ends just past it.
 export const exits = [
   { to: 'Badger Village', x: -16, s: 7.5, dx: -1, ds: 0 },
   { to: 'Birch Bridge', x: 16, s: 14.5, dx: 1, ds: 0 },

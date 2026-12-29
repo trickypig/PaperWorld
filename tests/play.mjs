@@ -51,6 +51,13 @@ try {
     await page.waitForSelector('#loading', { state: 'hidden' })
     assert.equal(await read('h1'), zones[zone].name)
   }
+  // Turn the knight toward a way out until its prompt shows.
+  async function face({ dx, ds }) {
+    const key = dx ? (dx > 0 ? 'd' : 'a') : ds > 0 ? 'w' : 's'
+    await page.keyboard.down(key)
+    await page.waitForSelector('#interact:not([hidden])')
+    await page.keyboard.up(key)
+  }
   for (const [name, title, hearts] of [['river', 'Mosswater River', false], ['sentinel', 'The Sleeping Sentinel', true]]) {
     await page.goto(server.resolvedUrls.local[0] + '?practice=' + name)
     await page.waitForSelector('#loading', { state: 'hidden' })
@@ -76,7 +83,7 @@ try {
   await page.reload()
   await page.waitForSelector('#loading', { state: 'hidden' })
   assert.equal(await read('#coins'), '8')
-  assert.match(await read('#quest'), /Cider Gate/)
+  assert.match(await read('#quest'), /Lantern Wood/)
   await press('Escape')
   await page.getByRole('button', { name: /Difficulty.*Hard/ }).click()
   await page.getByRole('button', { name: 'Easy' }).click()
@@ -139,15 +146,20 @@ try {
     const from = previous.zone
     const exit = points(from).find(o => o.to === to)
     await load(from, exit.s, { ...previous, x: exit.x, s: exit.s })
-    assert.equal(await page.locator('#interact').getAttribute('data-action'), 'Enter ' + zones[to].name)
+    const road = zones.find(z => z.passage?.path === exit.path)?.name
+    await face(exit)
+    assert.equal(await page.locator('#interact').getAttribute('data-action'), 'Enter ' + (road ?? zones[to].name))
     if (from === 22) await page.locator('#interact').click()
     else await press('e')
-    const road = zones.find(z => z.passage?.path === exit.path)?.name
     if (road) {
       assert.equal(await read('h1'), road)
+      // Turn around on the spot to go back.
+      assert.ok(await page.locator('#interact').isHidden())
+      await face({ dx: 0, ds: -1 })
+      assert.equal(await page.locator('#interact').getAttribute('data-action'), 'Enter ' + zones[from].name)
       const { hp, potions } = await saved()
       assert.deepEqual([hp, potions], [2, 0])
-      // The unnamed road stays off the map, and leaving returns the knight to the last sign.
+      // The unnamed road stays off the map, and leaving returns the knight to the last exit.
       await press('m')
       assert.equal(await page.getByRole('button', { name: road }).count(), 0)
       await press('Escape')

@@ -1,4 +1,5 @@
 import { dist } from '../battle.js'
+import { leaving, passageOn } from '../clearings/layout.js'
 import { canOpenGate } from '../gate.js'
 import { beaten, bellOrder, count, destination, progress, zones } from '../story.js'
 import { session } from './session.js'
@@ -22,6 +23,9 @@ export function findTarget() {
   session.target = options.sort((a, b) => dist(a, p) - dist(b, p))[0]
 }
 
+// The very next place along a path: the road it runs along, if it has one.
+const beyond = o => zones[(zones[session.p.zone].passage ? null : passageOn(o.path)) ?? o.to].name
+
 // Find the closest item in reach. Returns the prompt for it.
 export function findNear() {
   const { p, world } = session,
@@ -39,7 +43,7 @@ export function findNear() {
     gate: 'Enter ' + zones[destination(i)]?.name,
     letter: 'Take letter',
     fork: 'Read blue signpost',
-    path: 'Follow path',
+    path: 'Enter',
     apple: 'Eat golden apple',
     ember: 'Gather ember',
   }
@@ -60,10 +64,11 @@ export function findNear() {
         verbs[o.type] &&
         (!elevation || Math.abs(elevation(o.x, o.s) - elevation(p.x, p.s)) < 1) &&
         (!p.flags[o.id] || o.type === 'bram' || o.type === 'pip') &&
-        dist(o, p) < (o.type === 'well' ? 3.2 : o.type === 'gate' ? (zones[i].gateWidth ?? zones[i].width) : 2.55),
+        (o.type === 'path' ? leaving(p, o, session.battle.hero.angle) :
+          dist(o, p) < (o.type === 'well' ? 3.2 : o.type === 'gate' ? (zones[i].gateWidth ?? zones[i].width) : 2.55)),
     )
     .sort((a, b) => dist(a, p) - dist(b, p))[0]
-  if (session.near?.type === 'path') return 'Enter ' + zones[session.near.to].name
+  if (session.near?.type === 'path') return 'Enter ' + beyond(session.near)
   return verbs[session.near?.type]
 }
 
