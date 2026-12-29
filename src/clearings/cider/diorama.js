@@ -318,10 +318,6 @@ function bigGate(parent, r) {
     update(dt, x, s, reduce) {
       time += dt
       const distance = Math.hypot(x - gate.x, s - gate.s)
-      // The roof covers the road just behind the gate, so fold it while the knight is there.
-      const behind = s - gate.s - (x - gate.x) * Math.tan(gate.angle)
-      const fold = clamp((behind - 1.1) * 2, 0, 1) * clamp((6.2 - behind) * 1.5, 0, 1) * clamp((3.9 - Math.abs(x - gate.x)) * 1.6, 0, 1)
-      g.scale.y += (1 - 0.9 * fold - g.scale.y) * (reduce ? 1 : 1 - Math.exp(-dt * 13))
       const target = distance < 5.2 ? 1.72 : 0.5
       open += (target - open) * (reduce ? 1 : 1 - Math.exp(-dt * 5))
       for (const { door, side } of doors) door.rotation.y = -side * open
