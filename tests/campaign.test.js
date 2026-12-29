@@ -58,7 +58,7 @@ test('every encounter and collectible lies on a playable trail', () => {
       ids.add(obj.id)
     }
     assert.equal(points(i).filter((o) => o.type === 'page').length, i < 9 ? 1 : 0)
-    assert.equal(points(i).filter((o) => o.type === 'gate').length, i === 8 || zone.diorama ? 0 : 1)
+    assert.equal(points(i).filter((o) => o.type === 'gate').length, i === 8 || zone.noGate ? 0 : 1)
   })
 })
 test('Ember Hollow counts each pickup once and opens the arch after all three', () => {

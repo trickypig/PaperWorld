@@ -101,6 +101,7 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 
 - `src/zones.js` describes the areas. Keep existing IDs in order for save compatibility. The four eastern clearings occupy IDs 20–23.
 - `src/clearings/layout.js` pairs the entrances and defines map positions. Each clearing has its own layout and scenery files. [Starting map design](docs/superpowers/specs/2026-12-28-starting-map-design.md) describes the planned additions.
+- `src/passages.js` lists the unnamed roads walked between two places, and explains how to add one. `src/passageRoad.js` builds their scenery. They have no place on the map, and share the title of their region.
 - `src/story.js` turns that data into the rules of the journey, such as which areas are open, what the journal asks for, and where items and enemies stand.
 - `src/skies.js` holds the color, light and fog theme for each backdrop. `src/decor.js` builds what stands beside the road.
 - `src/tuning.js` holds the balance numbers: enemy stats and attack timings, knight stats, relic effects, rewards and shop prices. `src/difficulty.js` defines how Normal and Hard change them.

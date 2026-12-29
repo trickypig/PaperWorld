@@ -22,7 +22,7 @@ export function startBattle(p, world, onWin, onDown) {
   function jump() {
     if (!pose && !swing && motion.jump()) fx('jump')
   }
-  const arrival = exits(p.zone).find(o => o.path === p.entrance)?.arrival
+  const arrival = exits(p.zone, p.origin).find(o => o.path === p.entrance)?.arrival
   if (arrival) hero.angle = arrival.angle
   let settling = arrival && p.x === arrival.x && p.s === arrival.s
   const footing = aboveHole(z, p.x, p.s) ? { x: 0, s: p.check } : { x: p.x, s: p.s }

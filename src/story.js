@@ -1,11 +1,12 @@
 import { tuning } from './tuning.js'
-import { exits } from './clearings/layout.js'
+import { endsOf, exits, passageOn } from './clearings/layout.js'
+import { passageCenter } from './passages.js'
 import { regions, zones } from './zones.js'
 
 export { regions, zones }
 
 // The main road is the story from the village to Crown Hall. Side trails and regions branch off it.
-export const onMainRoad = (i) => zones[i].from === undefined && !zones[i].region && !zones[i].clearing
+export const onMainRoad = (i) => zones[i].from === undefined && !zones[i].region && !zones[i].clearing && !zones[i].passage
 export const entrance = (region) => zones.findIndex((z) => z.region === region && z.stage === 1)
 // The save flag for a boss, such as `8heron`.
 export const bossFlag = (boss) => zones.findIndex((z) => z.boss === boss) + boss
@@ -24,7 +25,7 @@ while (!zones[mainRoad.at(-1)].end) {
   if (!onMainRoad(next) || mainRoad.includes(next)) throw new Error('Invalid main road exit: ' + next)
   mainRoad.push(next)
 }
-export const mapOrder = [...mainRoad, ...zones.map((_, i) => i).filter(i => !onMainRoad(i))]
+export const mapOrder = [...mainRoad, ...zones.map((_, i) => i).filter(i => !onMainRoad(i) && !zones[i].passage)]
 export const secrets = zones.filter((z) => z.from !== undefined)
 export const relics = (p) => secrets.filter((z) => p.flags[z.relic])
 export function accessible(p, i) {
@@ -33,6 +34,7 @@ export function accessible(p, i) {
   return onMainRoad(i) ? mainRoad.indexOf(p.unlocked) >= mainRoad.indexOf(i) : !!p.marks[i]
 }
 export function discover(p, i) {
+  if (zones[i].passage) return
   if (!onMainRoad(i)) p.marks[i] = true
   else if (!accessible(p, i)) p.unlocked = i
 }
@@ -40,7 +42,8 @@ export function discover(p, i) {
 // Position and discovery are shared by walking, map travel and checkpoint returns.
 // Only the latter two restore supplies, in game/journey.js.
 export function arrive(p, i, s = 0, entrance = null) {
-  const doors = exits(i)
+  if (!zones[i].passage) p.origin = null
+  const doors = exits(i, p.origin)
   const door = doors.find(o => o.path === entrance) ??
     (zones[i].clearing ? doors.find(o => p.paths[o.path]) ?? doors[0] : null)
   p.zone = i
@@ -51,15 +54,31 @@ export function arrive(p, i, s = 0, entrance = null) {
   discover(p, i)
 }
 
+// Follow a sign. A path with a passage is discovered on reaching its far end.
 export function crossPath(p, exit) {
-  p.paths[exit.path] = true
-  arrive(p, exit.to, 0, exit.path)
+  const { path, to } = exit
+  const road = zones[p.zone].passage ? null : passageOn(path)
+  if (road !== null) {
+    p.origin = p.zone
+    arrive(p, road, 0, path)
+    return
+  }
+  if (to !== p.origin) p.paths[path] = true
+  arrive(p, to, 0, path)
 }
+
+// Where to wake after a fall. A passage has no checkpoint, so return to the sign that led to it.
+export const checkpoint = p => p.origin === null ? [p.zone, p.check, p.entrance] : [p.origin, 0, p.entrance]
+
+// A knight who comes from the far end walks the same passage the other way around.
+export const turned = (i, origin) => !!zones[i].passage && origin === endsOf(zones[i].passage)[1]
+const facing = (i, origin, o) => turned(i, origin) ? { ...o, x: -o.x, s: zones[i].length - o.s } : o
 // The number of the bell to ring at each step. Bell 1 is the lowest.
 export const bellOrder = (i, step) => (zones[i].highBellFirst ? 3 - step : 1 + step)
 // The middle of the road at a distance `s` from the entrance.
 export function center(i, s) {
-  const { straight, bend } = zones[i]
+  const { straight, bend, passage, length } = zones[i]
+  if (passage) return passageCenter(length, s)
   if (straight) return 0
   if (bend) return Math.sin(Math.max(0, s - bend.start) * bend.rate) * bend.width
   return Math.sin(s * 0.102) * 2.8
@@ -80,6 +99,8 @@ export const initial = () => ({
   marks: {},
   paths: {},
   entrance: null,
+  // The place the knight set out from while walking a passage.
+  origin: null,
   check: 0,
   difficulty: 'normal',
 })
@@ -109,7 +130,7 @@ export function progress(p) {
     ? [z.title, 'Enter ' + zones[destination(i)].name, 'gate']
     : [z.title, z.goal, 'bell']
   if (z.relic && p.flags[z.relic]) return [z.relic, 'Return to ' + zones[z.from].name, 'gate']
-  if (onMainRoad(i) || z.clearing) {
+  if (onMainRoad(i) || z.clearing || z.passage) {
     if (p.finished)
       return [
         'Keeper of Dawn',
@@ -122,10 +143,11 @@ export function progress(p) {
     ? [z.title, 'East to Cider Gate', 'path']
     : [z.title, 'Meet Bram or explore east', 'bram']
   if (z.clearing) return [z.title, z.goal, null]
+  if (z.passage) return [z.title, 'To ' + zones[exits(i, p.origin)[1].to].name, null]
   const goal = z.relic ? 'Claim the ' + z.relic + ' at the arch' : 'Travel to ' + zones[destination(i)].name
   return objective(p) ?? [z.title, goal, 'gate']
 }
-export function points(i) {
+export function points(i, origin) {
   const z = zones[i],
     list = z.points.map(([type, x, s, n]) => ({ type, x: x + center(i, s), s, n }))
   if (!z.end && !z.noGate) list.push({ type: 'gate', x: center(i, z.length), s: z.length })
@@ -136,11 +158,29 @@ export function points(i) {
       o.id = i + type + (matches.length > 1 ? j : '')
     })
   }
-  return list.concat(exits(i).map(o => ({ ...o })))
+  return list.concat(exits(i, origin).map(o => ({ ...o })))
+}
+// Trios of coins that weave along a road.
+export function roadCoins(i, origin) {
+  const z = zones[i], coins = []
+  for (let j = 0; j < z.length / 9; j++) {
+    const s = 10 + j * 9
+    if (s >= z.length - 3) continue
+    for (let q = 0; q < 3; q++) {
+      const x = center(i, s + q) + Math.sin(j * 2.15 + q * 0.22) * 2.7
+      if (aboveHole(z, x, s + q, 0.8)) continue
+      const id = (z.passage?.path ?? i) + 'coin' + j + '-' + q
+      coins.push(facing(i, origin, { type: 'coin', s: s + q, x, id }))
+    }
+  }
+  return coins
 }
 export const roostHeight = 4
-export function foes(i) {
+export function foes(i, origin) {
   const z = zones[i]
+  if (z.passage)
+    return z.passage.foes.map(([type, x, s], n) =>
+      facing(i, origin, { type, x: x + center(i, s), s, id: z.passage.path + '-' + n }))
   if (z.clearing?.guards)
     return z.clearing.guards.map((post, n) => ({ ...post, post, id: i + '-' + n }))
   const set = z.enemies.map((type, n) => {
