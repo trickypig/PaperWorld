@@ -32,13 +32,15 @@ function shell(parent, r) {
     // Dusty sunlight slants in from each window.
     light.quad([x - 0.95, 5.2, wall.back + 0.3], [x + 0.95, 5.2, wall.back + 0.3], [x + 3.1, -2.6, -1.6], [x + 0.9, -2.6, -1.6], '#ffd98a')
   }
-  // Trusses, with the ridge beam that everything hangs from.
+  // The braces and rafters meet at the wall plate below the ridge.
+  const plate = ridge - 1.3, postZ = wall.back + 0.4
+  m.box((wall.from + wall.to) / 2, plate, postZ, wall.to - wall.from, 0.42, 0.5, beam)
   m.box((wall.from + wall.to) / 2, ridge + 0.15, -0.2, wall.to - wall.from, 0.36, 0.5, beam)
   for (let x = -19.4; x < wall.to; x += 6.2) {
-    m.box(x, 6, wall.back + 0.4, 0.42, 20, 0.42, beam)
-    m.beam([x, 5.8, wall.back + 0.4], [x, ridge + 0.1, -0.4], 0.2, wood, 4)
-    m.beam([x, 4.2, wall.back + 0.6], [x + 2.2, 6.7, wall.back + 0.5], 0.13, oak, 4)
-    m.beam([x, 4.2, wall.back + 0.6], [x - 2.2, 6.7, wall.back + 0.5], 0.13, oak, 4)
+    m.box(x, (plate - 4) / 2, postZ, 0.42, plate + 4, 0.42, beam)
+    m.beam([x, plate, postZ], [x, ridge + 0.1, -0.4], 0.2, wood, 4)
+    for (const side of [-1, 1])
+      m.beam([x, plate - 2.5, postZ], [x + side * 2.2, plate, postZ], 0.13, oak, 4)
   }
   // Flour sacks fill the storey below.
   m.box((wall.from + wall.to) / 2, loft.bottom - 1.2, -1.5, wall.to - wall.from, 0.3, 9, beam)
