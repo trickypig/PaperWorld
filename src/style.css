@@ -445,7 +445,7 @@ kbd {
 }
 #panel .east-map {
   display: grid;
-  grid-template-columns: 1fr 12px 1fr 12px 1fr 12px 1fr;
+  grid-template-columns: repeat(5, minmax(0, 1fr) clamp(4px, 1.4vw, 12px)) minmax(0, 1fr);
   grid-template-rows: auto 16px auto 16px auto;
   margin: 18px 0;
 }
@@ -453,7 +453,8 @@ kbd {
   min-width: 0;
   margin: 0;
   padding: 6px 1px;
-  font-size: clamp(13px, 3.6vw, 17px);
+  font-size: clamp(12px, 2.4vw, 16px);
+  overflow-wrap: anywhere;
   line-height: 1.12;
 }
 #panel .east-map button[aria-current] {

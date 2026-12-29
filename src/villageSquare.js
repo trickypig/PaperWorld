@@ -9,7 +9,7 @@ const grass = ['#877331', '#d2af36', '#a59832', '#cc6926', '#718333']
 // Join the four paths to a round plaza. Keep the small lanes behind the market narrow.
 function onPath(x, s) {
   return Math.hypot(x, s - 4) < 5.4 ||
-    (Math.abs(s - bridge.s - 0.38 * Math.sin(x * 0.43)) < 1.75 && x > -17) ||
+    (Math.abs(s - bridge.s - 0.38 * Math.sin(x * 0.43)) < 1.75) ||
     Math.abs(x - 0.48 * Math.cos(s * 0.57)) < (s > 6 ? 1.85 : 1.48) ||
     (Math.abs(x - 8.9) < 1 && s > 4 && s < 15) ||
     (Math.abs(s - 14.8) < 1.05 && x > -7.5 && x < 9.5) ||
@@ -96,7 +96,8 @@ export function villageSquare(parent) {
   fence(wood, 14, -3.2, 5, true)
   fence(wood, 14, 5, 12, true)
   fence(wood, -18, -0.4, 6)
-  fence(wood, -18, -0.4, 8, true)
+  fence(wood, -18, -0.4, 2, true)
+  fence(wood, -18, 5.2, 3, true)
   fence(wood, -8, 17, 22)
   wood.mesh(parent)
   for (const [x, s] of posts) {
@@ -112,12 +113,12 @@ export function villageSquare(parent) {
   })
   for (const [x, s, angle, stall] of [
     [-5.9, 18.4, 0.22], [6.8, 19.2, -0.25, true], [16.8, -6.5, -1.6],
-    [-16, -10, 1.63, true], [19.5, 10, -0.86], [-22, 3, 1.13],
+    [-16, -10, 1.63, true], [19.5, 10, -0.86], [-22, 8, 1.13],
   ]) house(parent, x, -s, r, stall).rotation.y = angle
   const flags = gableBunting(parent, buildings[0], buildings[1])
   for (const [x, s, size] of [
     [-13.8, 10, 0.82], [-8.7, 12.6, 0.6], [10.3, 17.9, 0.73], [19.4, -0.6, 0.72],
-    [-7.1, -5.8, 0.59], [7.8, -5.8, 0.59], [-20, 2, 0.7], [-20, 11, 1.12],
+    [-7.1, -5.8, 0.59], [7.8, -5.8, 0.59], [-20, 0, 0.7], [-20, 11, 1.12],
     [15, 15, 1], [-12, -8, 0.94], [10, -9, 0.95], [-4.8, -9, 0.7], [19, -4, 1],
     [-13.5, -5.7, 0.58], [11.7, 18.4, 0.87], [-8, 18.4, 0.83],
     [-21.5, -4, 0.92], [-24, 8, 1.23], [-18.2, -5.7, 0.67], [-23, 16, 1.4],

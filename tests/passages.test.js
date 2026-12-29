@@ -19,6 +19,18 @@ function setOut(from, path = 'market') {
   return p
 }
 
+test('western travel leaves existing IDs intact and reloads at the correct end', () => {
+  assert.deepEqual(['market', 'hillRoad', 'riverRoad', 'flourRoad'].map(passageOn), [26, 27, 28, 31])
+  for (const from of [29, 30]) {
+    const p = setOut(from, 'flourRoad')
+    assert.equal(restore(structuredClone(p)).zone, from)
+    assert.ok(foes(p.zone, from).every(f => f.s > 15 && f.s < zones[p.zone].length - 15))
+    crossPath(p, exits(p.zone, from)[0])
+    assert.equal(p.zone, from)
+    assert.ok(!p.paths.flourRoad)
+  }
+})
+
 test('every passage joins two places and stays off the map', () => {
   for (const { path } of passages) {
     const i = passageOn(path)

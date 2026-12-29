@@ -17,6 +17,7 @@ export function findTarget() {
       : world.items.filter(
           (o) =>
             o.type === type &&
+            (i !== 0 || type !== 'path' || o.path === 'market') &&
             !p.flags[o.id] &&
             (o.type !== 'chime' || o.n === bellOrder(i, count(p, 'chime'))),
         )
@@ -34,6 +35,7 @@ export function findNear() {
   const verbs = {
     bram: 'Talk to Bram',
     pip: 'Talk to Pip',
+    miller: 'Talk to the miller',
     bell: 'Ring bell',
     well: 'Rest at fountain',
     lamp: zones[i].inkLamps ? 'Silence lantern' : 'Light lantern',

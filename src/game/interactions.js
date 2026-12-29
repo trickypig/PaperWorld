@@ -208,6 +208,13 @@ const interactions = {
   },
   bram,
   pip,
+  miller() {
+    dialogue(
+      'The miller',
+      '“First prize for the baker’s pie! I hung the sash out of the loft to celebrate. One gust and the wheel ate the whole thing. Have any of my apologies reached the village? I’ve folded twelve so far.”',
+    )
+    return true
+  },
   well,
   chest,
   apple,

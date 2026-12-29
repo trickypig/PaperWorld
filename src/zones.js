@@ -1,11 +1,9 @@
-import { clearings } from './clearings/layout.js'
-import { passages } from './passages.js'
+import { countryside } from './clearings/layout.js'
 
 // Every area, as plain data.
 //
 // An area's position in this list is part of its save keys, such as `3chime0`, and `from`,
-// `exit` and forks refer to it. Add new areas after the clearings and never reorder the list.
-// Passages always come last. Nothing saved refers to their position.
+// `exit` and forks refer to it. Append new countryside areas in clearings/layout.js.
 //
 // Layout
 //   length, width      size of the road. `width` is measured from the middle to one side.
@@ -14,7 +12,7 @@ import { passages } from './passages.js'
 //   enemies, boss      spread evenly along the road, with the boss near the end
 //   holes              gaps to fall through. `w` and `d` are half the width and depth.
 //   diorama            open area with its own scenery and movement boundaries
-//   clearing           one of the eastern layouts in clearings/layout.js
+//   clearing           one of the diorama layouts in clearings/layout.js
 //   passage            an unnamed road between two places, from passages.js. It is left off the map.
 //   noGate             walk out along its paths instead of using a single quest gate
 //   healthArea         use this area's enemy health scaling instead of the save ID
@@ -60,7 +58,7 @@ export const zones = [
       ['bram', 4.2, 4.9],
       ['well', 0, 4.7],
       ['pip', -4.6, 4.6],
-      ['chest', -15.9, 3],
+      ['chest', -15.9, 1.68],
       ['page', 6.4, 14.5],
       ['bell', -1.6, 10.2],
     ],
@@ -466,7 +464,11 @@ export const zones = [
     enemies: [],
     points: [['bell', 0, 75]],
   },
-  ...clearings.map(clearing => ({
+  ...countryside.map(area => area.path ? passageZone(area) : clearingZone(area)),
+]
+
+function clearingZone(clearing) {
+  return {
     name: clearing.name,
     clearing,
     length: 18,
@@ -475,14 +477,17 @@ export const zones = [
     straight: true,
     noGate: true,
     sky: 'sunset',
-    title: 'The eastern paths',
+    title: clearing.title ?? 'The eastern paths',
     goal: clearing.goal,
     target: 'explore',
     enemies: (clearing.guards ?? clearing.beasts ?? []).map(o => o.type),
     healthArea: 1,
     points: clearing.points,
-  })),
-  ...passages.map(passage => ({
+  }
+}
+
+function passageZone(passage) {
+  return {
     name: passage.name,
     passage,
     length: passage.length,
@@ -494,8 +499,8 @@ export const zones = [
     enemies: passage.foes.map(([type]) => type),
     healthArea: 1,
     points: [],
-  })),
-]
+  }
+}
 
 // Groups of areas that open once a boss falls. Each is entered at stage 1.
 export const regions = {

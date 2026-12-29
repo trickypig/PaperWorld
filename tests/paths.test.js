@@ -45,7 +45,7 @@ function walk(p, to) {
 
 test('both loops, both wood arrivals and the first seven paths preserve resources and progress', () => {
   const p = { ...initial(), hp: 2, potions: 0 }
-  assert.equal(paths.length, 10)
+  assert.equal(paths.length, 12)
   for (const i of [20, 21, 23, 22, 20, 0, 20, 22, 23, 21, 20, 0]) walk(p, i)
   assert.equal(p.unlocked, 0)
   assert.equal(Object.keys(p.paths).length, 5)
@@ -80,8 +80,16 @@ test('the orchard route is independent of the bridge and old road progress', () 
   assert.equal(p.unlocked, 4)
 })
 
+test('the western round trip preserves supplies and leaves the campaign alone', () => {
+  const p = { ...initial(), hp: 2, potions: 0 }
+  for (const i of [29, 30, 29, 0]) walk(p, i)
+  assert.deepEqual([p.hp, p.potions, p.unlocked], [2, 0, 0])
+  assert.ok(!accessible(p, 1) && !accessible(p, 2))
+  assert.deepEqual(Object.keys(p.paths), ['westBridge', 'flourRoad'])
+})
+
 test('each clearing is connected on foot, including both sides of the water', () => {
-  for (const i of [20, 21, 22, 23, 24, 25]) {
+  for (const i of [20, 21, 22, 23, 24, 25, 29, 30]) {
     const p = initial()
     arrive(p, i)
     const queue = [[p.x, p.s]], seen = new Set()

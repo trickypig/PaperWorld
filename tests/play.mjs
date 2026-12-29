@@ -55,7 +55,7 @@ try {
   async function face({ dx, ds }) {
     const key = dx ? (dx > 0 ? 'd' : 'a') : ds > 0 ? 'w' : 's'
     await page.keyboard.down(key)
-    await page.waitForSelector('#interact:not([hidden])')
+    await page.waitForSelector('#interact[data-action^="Enter "]:not([hidden])')
     await page.keyboard.up(key)
   }
   for (const [name, title, hearts] of [['river', 'Mosswater River', false], ['sentinel', 'The Sleeping Sentinel', true]]) {
@@ -140,16 +140,23 @@ try {
   await load(0, bell.s - 1, { x: bell.x, flags: { bram: true } })
   await press('e')
   assert.ok((await saved()).flags.bell)
+  await load(0, 3.4, { x: -13, flags: { bram: true } })
+  assert.match(await read('#quest'), /East to Lantern Wood\s*→/)
+  await load(30, 12, { x: 6, unlocked: 0 })
+  await press('e')
+  assert.equal(await read('#caption'), 'The miller')
+  await press('e')
   // Exercise the real prompts and saved arrivals on every path in both directions.
-  let previous = { ...initial(), hp: 2, potions: 0 }
-  for (const to of [20, 21, 23, 22, 20, 0, 20, 22, 23, 1, 21, 1, 23, 21, 20, 24, 25, 21, 25, 24, 20]) {
+  const clearedRoad = Object.fromEntries(foes(31, 29).map(f => [f.id, true]))
+  let previous = { ...initial(), hp: 2, potions: 0, cleared: clearedRoad }
+  for (const to of [29, 30, 29, 0, 20, 21, 23, 22, 20, 0, 20, 22, 23, 1, 21, 1, 23, 21, 20, 24, 25, 21, 25, 24, 20]) {
     const from = previous.zone
     const exit = points(from).find(o => o.to === to)
     await load(from, exit.s, { ...previous, x: exit.x, s: exit.s })
     const road = zones.find(z => z.passage?.path === exit.path)?.name
     await face(exit)
     assert.equal(await page.locator('#interact').getAttribute('data-action'), 'Enter ' + (road ?? zones[to].name))
-    if (from === 22) await page.locator('#interact').click()
+    if (from === 22 || from === 29) await page.locator('#interact').click()
     else await press('e')
     if (road) {
       assert.equal(await read('h1'), road)
@@ -163,6 +170,17 @@ try {
       await press('m')
       assert.equal(await page.getByRole('button', { name: road }).count(), 0)
       await press('Escape')
+      if (exit.path === 'flourRoad') {
+        await page.keyboard.down('w')
+        await page.waitForSelector('#interact[data-action="Enter ' + zones[to].name + '"]:not([hidden])')
+        await page.keyboard.up('w')
+        await press('e')
+        previous = await saved()
+        assert.equal(previous.zone, to)
+        assert.ok(previous.paths.flourRoad && previous.marks[to])
+        assert.deepEqual([previous.hp, previous.potions, previous.unlocked], [2, 0, 0])
+        continue
+      }
       await page.evaluate(() => sessionStorage.removeItem('seed'))
       await page.reload()
       await page.waitForSelector('#loading', { state: 'hidden' })
@@ -179,11 +197,11 @@ try {
     assert.deepEqual([previous.hp, previous.potions], [2, 0])
   }
   await press('m')
-  assert.equal(await page.locator('.east-map i').count(), 10)
+  assert.equal(await page.locator('.east-map i').count(), 12)
   assert.ok(await page.getByRole('button', { name: /Mosswater Mill/ }).isDisabled())
   await page.getByRole('button', { name: 'Frog Pool' }).click()
   assert.equal(await read('h1'), 'Frog Pool')
-  console.log('Village boundaries, ten two-way paths, map discovery and travel passed')
+  console.log('Village boundaries, twelve two-way paths, map discovery and travel passed')
   for (const i of [1, 6]) {
     const lamp = points(i).find((o) => o.type === 'lamp')
     const cleared = Object.fromEntries(zones[i].enemies.map((_, n) => [i + '-' + n, true]))
