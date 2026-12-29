@@ -141,6 +141,8 @@ export function points(i) {
 export const roostHeight = 4
 export function foes(i) {
   const z = zones[i]
+  if (z.clearing?.guards)
+    return z.clearing.guards.map((post, n) => ({ ...post, post, id: i + '-' + n }))
   const set = z.enemies.map((type, n) => {
     const slot = 12 + ((z.length - (z.boss ? 50 : 24)) * n) / Math.max(1, z.enemies.length - 1)
     if (type === 'bat') {

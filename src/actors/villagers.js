@@ -1,6 +1,6 @@
 import { Cut, group, cream, gold, ink, shadow } from '../paper.js'
 
-function badger(parent, color) {
+export function badger(parent, color) {
   const root = group(parent),
     b = new Cut(),
     stripe = '#332531',

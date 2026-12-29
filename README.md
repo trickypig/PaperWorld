@@ -29,6 +29,12 @@ Progress saves in the current browser. Opening the standalone file and playing o
 
 Touch devices have a joystick, action buttons, and a contextual interaction prompt. Use the satchel for tonics and to spend gold on your blade and health. Red circles warn of an incoming strike. The gold ring shows when you are safe from damage.
 
+## Birch Bridge
+
+![The knight at the river steps below Birch Bridge, with the fox on the crossing and a fisherman by the falls](docs/birch-bridge.jpg)
+
+The fox guards the road from Cider Gate to Lantern Wood. Step off the road and it will return to its post. On the west bank, follow the steps down toward Frog Pool. The wooden landing turns back under the arch.
+
 ## Mosswater River
 
 After clearing Mosswater Mill, cross Mosswater River to reach The Long Bridge. Move with A/D or the left and right arrows, jump onto the paddles and ride them up. On touchscreens, move with the stick and jump with the up-arrow button. The lantern saves your checkpoint. Strike the bell on the far bank with J or a click, then press E to enter The Long Bridge.
