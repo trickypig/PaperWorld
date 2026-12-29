@@ -15,7 +15,7 @@ import { swordDesign } from './sword.js'
 import { icons } from './icons.js'
 import { layFlat, drape } from './slopes.js'
 import { lookoutCamera } from './clearings/camera.js'
-import { villageCoins } from './villageLayout.js'
+import { villageCoins, villageElevation } from './villageLayout.js'
 const canvas = document.querySelector('#scene')
 if (!canvas.getContext('webgl2', { antialias: true, powerPreference: 'high-performance' })) {
   document.querySelector('#loading span').textContent = 'Enable WebGL 2 in your browser to play.'
@@ -124,7 +124,8 @@ export function makeView(p) {
     enemies = [],
     pin = marker()
   const climbs = !!z.passage?.climb
-  const elevation = z.clearing?.elevation ?? (climbs ? (x, s) => ground(i, s, p.origin) : () => 0)
+  const elevation = i === 0 ? villageElevation :
+    z.clearing?.elevation ?? (climbs ? (x, s) => ground(i, s, p.origin) : () => 0)
   if (z.diorama) {
     hero.root.scale.setScalar(1.2)
     if (i === 0) items.push(...villageCoins())

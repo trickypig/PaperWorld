@@ -3,7 +3,20 @@ import assert from 'node:assert/strict'
 import { startBattle } from '../src/battle.js'
 import { restore } from '../src/game/save.js'
 import { initial, points, zones } from '../src/story.js'
-import { bridge, villageCoins, villageFloor } from '../src/villageLayout.js'
+import { bridge, roadSigns, villageCoins, villageElevation, villageFloor } from '../src/villageLayout.js'
+
+test('the fingerposts stand clear of both lanes and the deck clears the banks', () => {
+  assert.deepEqual(roadSigns.map(o => [o.label, o.direction]), [['Lantern Wood', 1], ['Mosswater Mill', -1]])
+  for (const { x, s } of roadSigns) {
+    assert.ok(!villageFloor(x, s))
+    assert.ok(villageFloor(x, bridge.s))
+  }
+  assert.ok(bridge.top > 0.068)
+  for (const side of [-1, 1]) {
+    assert.equal(villageElevation(bridge.x + side * 2, bridge.s), bridge.top)
+    assert.equal(villageElevation(bridge.x + side * 3, bridge.s), 0)
+  }
+})
 
 function walk(x, s) {
   const p = { ...initial(), x, s }

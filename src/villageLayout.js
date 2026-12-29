@@ -1,5 +1,7 @@
 // Village coordinates match the knight's save. Positive s is north, toward the gate.
-export const bridge = { x: -10.5, s: 3.4, length: 5.8, width: 3.4 }
+export const bridge = { x: -10.5, s: 3.4, length: 5.8, width: 3.4, top: 0.11 }
+export const villageElevation = (x, s) =>
+  Math.abs(x - bridge.x) <= bridge.length / 2 && Math.abs(s - bridge.s) <= bridge.width / 2 ? bridge.top : 0
 export const stream = s => bridge.x - 0.83 * Math.sin((s - bridge.s) * 0.48)
 export const bank = s => 1.64 + 0.18 * Math.cos(s * 0.65)
 
@@ -15,8 +17,10 @@ export const posts = [
   [2.85, -2.5], [-1.95, -2.5], [-2.4, 14.3], [2.4, 14.3], [12.8, 1.3],
 ]
 
-// The road sign, on the grass beside the east lane.
-export const roadSign = { x: 13.1, s: 5.8 }
+export const roadSigns = [
+  { x: 12.4, s: 5.55, direction: 1, label: 'Lantern Wood' },
+  { x: -15.8, s: 5.6, direction: -1, label: 'Mosswater Mill' },
+]
 
 // Preserve the five trios of coins and their original save IDs on the new lanes.
 export function villageCoins() {
@@ -47,6 +51,6 @@ export function villageFloor(x, s) {
     if (Math.abs(u) < 2.7 * shop.size + 0.42 &&
         v > front * shop.size - 0.42 && v < 5.3 * shop.size + 0.42) return false
   }
-  if (Math.hypot(roadSign.x - x, roadSign.s - s) < 0.45) return false
+  if (roadSigns.some(post => Math.hypot(post.x - x, post.s - s) < 0.45)) return false
   return !posts.some(([px, ps]) => Math.hypot(px - x, ps - s) < 0.48)
 }

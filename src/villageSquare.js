@@ -1,7 +1,7 @@
 import { Cut, choose, clamp, cream, gold, random, red, shadow } from './paper.js'
 import { gableBunting, house, lantern, tree } from './village.js'
 import { signpost } from './signpost.js'
-import { bank, bridge, posts, roadSign, shops, stream } from './villageLayout.js'
+import { bank, bridge, posts, roadSigns, shops, stream } from './villageLayout.js'
 
 const paving = ['#dc9972', '#ca886a', '#cf9178', '#e5aa82', '#cb8c73']
 const grass = ['#877331', '#d2af36', '#a59832', '#cc6926', '#718333']
@@ -66,7 +66,7 @@ function ground(parent, r) {
 function footbridge(m, r) {
   const { x, s, width, length } = bridge
   for (let i = 0; i < 14; i++)
-    m.box(x + length * ((i + 0.5) / 14 - 0.5), -0.06, -s, length / 14 - 0.013, 0.19, width + r() * 0.1,
+    m.box(x + length * ((i + 0.5) / 14 - 0.5), bridge.top - 0.095, -s, length / 14 - 0.013, 0.19, width + r() * 0.1,
       choose(r, ['#ad633b', '#bf7645', '#ca7640', '#985334']))
   for (const side of [-1, 1]) {
     const z = -s + side * width / 2
@@ -104,7 +104,7 @@ export function villageSquare(parent) {
     lantern(parent, x, 1.53, -s, 0.91, true)
     shadow(parent, x, -s, 0.9)
   }
-  signpost(parent, roadSign.x, roadSign.s, ['Lantern', 'Wood'])
+  for (const sign of roadSigns) signpost(parent, sign)
   const buildings = shops.map(({ x, s, size, angle, stall }) => {
     const g = house(parent, x, -s, r, stall)
     g.rotation.y = angle

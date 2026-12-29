@@ -1,60 +1,88 @@
+import * as T from 'three'
 import { Cut, group, shadow } from './paper.js'
 
-// Brush strokes for each painted letter. A capital is 1 tall and the first number is its width.
-const bowl = [[0.22, 0.6], [0.05, 0.42], [0.06, 0.14], [0.22, 0], [0.4, 0.14], [0.41, 0.44], [0.22, 0.6]]
-const letters = {
-  L: [0.5, [[0.05, 1], [0.03, 0.02], [0.45, 0.06]]],
-  W: [0.9, [[0, 1], [0.2, 0.02], [0.42, 0.72], [0.62, 0.02], [0.86, 1.04]]],
-  a: [0.52, [[0.42, 0.52], [0.25, 0.6], [0.06, 0.42], [0.05, 0.15], [0.2, 0], [0.38, 0.16], [0.42, 0.58]], [[0.41, 0.3], [0.5, 0.02]]],
-  d: [0.5, bowl, [[0.44, 1.02], [0.43, 0.01]]],
-  e: [0.46, [[0.06, 0.3], [0.4, 0.36], [0.34, 0.56], [0.18, 0.6], [0.05, 0.38], [0.08, 0.1], [0.24, 0], [0.42, 0.1]]],
-  n: [0.46, [[0.05, 0.6], [0.06, 0]], [[0.06, 0.38], [0.2, 0.58], [0.36, 0.52], [0.39, 0.02]]],
-  o: [0.47, bowl],
-  r: [0.38, [[0.05, 0.6], [0.07, 0]], [[0.07, 0.36], [0.2, 0.56], [0.36, 0.55]]],
-  t: [0.44, [[0.2, 0.92], [0.19, 0.15], [0.28, 0], [0.4, 0.06]], [[0.02, 0.6], [0.4, 0.65]]],
-}
-const spacing = 0.13
-const widthOf = word => [...word].reduce((w, c) => w + letters[c][0] + spacing, -spacing)
+const labels = new Map()
 
-// Paint a word with its middle at x, standing on y. No two letters sit quite level.
-function paint(m, word, x, y, z, size) {
-  let at = x - (widthOf(word) * size) / 2
-  for (const [j, c] of [...word].entries()) {
-    const [width, ...strokes] = letters[c]
-    const lift = 0.028 * Math.sin(j * 2.3 + word.length), lean = 0.06 * Math.sin(j * 1.7 + 1)
-    for (const line of strokes) {
-      const points = line.map(([u, v]) => [at + (u + v * lean) * size, y + lift + v * size, z])
-      for (let i = 1; i < points.length; i++) m.beam(points[i - 1], points[i], 0.036, '#38202a', 5, 0.03)
+// Hand-painted small capitals. Each line is a single pass of the brush.
+const strokes = {
+  A: ['1,10 4,0 7,10', '2,6 6,6'],
+  D: ['1,0 1,10', '1,0 5,1 7,4 7,6 5,9 1,10'],
+  E: ['6,0 1,0 1,10 6,10', '1,5 5,4.7'],
+  I: ['2,0 2,10'],
+  L: ['1,0 1,10 6,9.5'],
+  M: ['1,10 1,0 4.5,6 8,0 8,10'],
+  N: ['1,10 1,0 7,10 7,0'],
+  O: ['4,0 1,2 1,7 3,10 6,9 7,6 7,2 4,0'],
+  R: ['1,10 1,0 5,0 7,2 6,4 2,5 7,10'],
+  S: ['6,1 4,0 1,2 1,4 6,6 6,8 4,10 1,9'],
+  T: ['0,0 7,0', '3.5,0 3,10'],
+  W: ['0,0 2,10 4.5,4 7,10 9,0'],
+}
+
+function paint(ctx, label) {
+  const letters = [...label].map(c => {
+    const lines = strokes[c.toUpperCase()]?.map(line => line.split(' ').map(point => point.split(',').map(Number)))
+    const width = lines ? Math.max(...lines.flat().map(([x]) => x)) + 2.6 : 4
+    return { lines, width, capital: c === c.toUpperCase() }
+  })
+  ctx.scale(980 / letters.reduce((sum, c) => sum + c.width, 0), 13)
+  ctx.strokeStyle = '#412119'
+  ctx.lineJoin = 'round'
+  ctx.lineCap = 'round'
+  let x = 2
+  letters.forEach(({ lines, width, capital }, i) => {
+    ctx.save()
+    ctx.translate(x, (capital ? 1 : 2.6) + 0.3 * Math.sin(i * 4))
+    ctx.rotate(0.055 * Math.cos(i * 2))
+    ctx.scale(1, capital ? 1.2 : 1)
+    ctx.lineWidth = 1.85 + 0.14 * Math.sin(i * 3.7)
+    for (const line of lines ?? []) {
+      ctx.beginPath()
+      for (const [u, v] of line) ctx.lineTo(u, v)
+      ctx.stroke()
     }
-    at += (width + spacing) * size
-  }
+    ctx.restore()
+    x += width
+  })
 }
 
-// An old road sign: a crooked post and a plank sawn to a point, aimed east.
-export function signpost(parent, x, s, lines) {
-  const g = group(parent, x, 0, -s), m = new Cut()
-  m.box(0, 1.1, -0.1, 0.2, 2.5, 0.19, '#6b4433', 0.045)
-  m.box(-0.06, 2.37, -0.1, 0.25, 0.1, 0.24, '#8b6047', 0.045)
-  for (const [px, pz, size] of [[-0.24, 0.06, 0.19], [0.2, 0.1, 0.15], [0.05, 0.2, 0.12]])
-    m.tube(px, 0, pz, size, size * 0.9, '#8f8078', 6, size * 0.6)
-  m.mesh(g)
-  const board = group(g, 0.12, 1.55, 0.06), p = new Cut()
-  // Lean back a little, toward the light.
-  board.rotation.set(-0.2, 0, -0.045)
-  const left = -1.22, right = 0.95, tip = 1.72, depth = 0.1
-  // Two weathered boards nailed side by side share the arrowhead.
-  for (const [low, high, color] of [[-0.6, -0.012, '#d0a26c'], [0.012, 0.6, '#ddb27c']]) {
-    const inner = Math.abs(low) < 0.1 ? low : high, outer = inner === low ? high : low
-    const start = left + (outer > 0 ? 0.05 : 0)
-    p.box((start + right) / 2, (low + high) / 2, 0, right - start, high - low, depth, color)
-    for (const z of [-depth / 2, depth / 2]) p.triangle([right, outer, z], [right, inner, z], [tip, inner, z], color)
-    p.quad([right, outer, -depth / 2], [tip, inner, -depth / 2], [tip, inner, depth / 2], [right, outer, depth / 2], '#8a5f40')
-    p.box((left + right) / 2 - 0.2, (low + high) / 2 + 0.1, depth / 2 + 0.002, 1.3, 0.016, 0.006, '#a17448', 0.012)
+// Mirror the plank, keeping the painted lettering readable in either direction.
+function lettering(label) {
+  if (!labels.has(label)) {
+    const sheet = document.createElement('canvas')
+    sheet.width = 1024
+    sheet.height = 192
+    const ctx = sheet.getContext('2d')
+    paint(ctx, label)
+    const map = new T.CanvasTexture(sheet)
+    map.colorSpace = T.SRGBColorSpace
+    labels.set(label, new T.MeshBasicMaterial({ map, transparent: true, depthWrite: false }))
   }
-  for (const y of [-0.42, 0.42]) p.tube(-0.08, y, depth / 2, 0.035, 0.03, '#4a3a3c', 6)
-  p.mesh(board)
-  const ink = new Cut()
-  lines.forEach((word, j) => paint(ink, word, -0.08, j ? -0.49 : 0.09, depth / 2 + 0.02, 0.44))
-  ink.mesh(board, 0, 0, 0, undefined, false)
-  shadow(g, 0, 0, 1.3)
+  return labels.get(label)
+}
+
+export function signpost(parent, { x, s, direction, label }) {
+  const post = group(parent, x, 0, -s), m = new Cut()
+  post.scale.setScalar(0.88)
+  post.rotation.y = -direction * 0.23
+  m.box(0, 0.87, 0, 0.18, 1.74, 0.18, '#814631')
+  m.mesh(post)
+  shadow(post, 0, 0, 0.74)
+
+  const board = group(post, 0, 1.34, 0.15), face = new Cut()
+  board.rotation.x = -0.4
+  const pine = '#e2a45e'
+  face.box(0, 0, 0, 2.42, 0.66, 0.12, pine)
+  for (const z of [-0.06, 0.06])
+    face.triangle([1.21, -0.33, z], [1.21, 0.33, z], [1.61, 0, z], pine)
+  for (const side of [-1, 1]) {
+    const y = side * 0.33
+    face.quad([1.21, y, -0.06], [1.61, 0, -0.06], [1.61, 0, 0.06], [1.21, y, 0.06], '#a86235')
+    face.beam([0, side * 0.25, 0.06], [0, side * 0.25, 0.08], 0.028, '#593627', 6)
+    face.box(side * 0.72, side * 0.26, 0.062, 0.69, 0.014, 0.005, '#bd783f')
+  }
+  face.mesh(board).scale.x = direction
+  const name = new T.Mesh(new T.PlaneGeometry(2.34, 0.51), lettering(label))
+  name.position.z = 0.068
+  board.add(name)
 }
