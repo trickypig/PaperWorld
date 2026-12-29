@@ -19,7 +19,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
   const coins = level.coins.map(([x, y], id) => ({ x, y, id, taken: taken(id) }))
   // A saved crossing resumes on a safe ledge, even when saved in midair.
   const ending = { x: bell.x, ledge: ledges.at(-1) }
-  const starts = [{ x: 0, ledge: ledges[0] }, ...ledges.filter(l => l.checkpoint).map(l => ({ x: l.x, ledge: l })), ending]
+  const landings = (level.arrivals ?? []).map(x => ({ x, ledge: ending.ledge }))
+  const starts = [{ x: 0, ledge: ledges[0] }, ...ledges.filter(l => l.checkpoint).map(l => ({ x: l.x, ledge: l })), ...landings, ending]
   let start = starts.find(s => s.x === check) ?? starts[0]
   const p = {
     x: start.x, y: start.ledge.y, vy: 0, facing, floor: start.ledge, time: 0, check: start.x,

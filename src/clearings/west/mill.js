@@ -33,10 +33,12 @@ export function mill(parent, r) {
   m.box(1, 1.38, -12.23, 1.7, 2.8, 0.26, dark)
   m.box(1, 6.44, -12.23, 1.45, 1.47, 0.26, dark)
   m.box(1, 7.21, -11.4, 0.26, 0.29, 3.5, wood)
-  m.tube(1, 4.37, -9.96, 0.036, 2.8, '#e6ab54')
-  sack(m, 1, 3.56, -9.96)
+  // Hoisted clear of a knight on the dock.
+  m.tube(1, 5.5, -9.96, 0.036, 1.67, '#e6ab54')
+  sack(m, 1, 4.69, -9.96)
   for (let j = 0; j < 10; j++) m.box(-0.9 + j * 0.43, 0.31, -11.57, 0.41, 0.22, 1.6, oak)
-  for (const x of [-0.7, 0.08, 2.65]) sack(m, x, 0.42, -11.66)
+  // The boards in front of the door stay clear.
+  for (const [x, y] of [[-0.8, 0.42], [-0.12, 0.42], [-0.46, 1.1]]) sack(m, x, y, -11.72)
   // Leave the cellar arch visible between the two supports by the plank.
   for (const x of [-19, -16, -13.5, -8.8, -7]) {
     m.box(x, 3.2, -10.81, 0.39, 6.4, 0.42, wood)

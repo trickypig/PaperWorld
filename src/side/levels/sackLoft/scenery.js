@@ -6,6 +6,7 @@ import { ledges, loft, nook, ridge } from './level.js'
 
 const wood = '#673b30', beam = '#4a2836', oak = '#a85e34', rope = '#e6ab54'
 const boards = ['#d79a5e', '#c98a52', '#e3aa6b', '#bd7c48']
+const shaft = loft.movers.find(o => o.part === 'hoist').path(0)[0]
 const wall = { from: -20, to: 86, back: -5.2 }
 
 // The back wall, its windows and the roof timbers.
@@ -44,7 +45,17 @@ function shell(parent, r) {
   }
   // Flour sacks fill the storey below.
   m.box((wall.from + wall.to) / 2, loft.bottom - 1.2, -1.5, wall.to - wall.from, 0.3, 9, beam)
-  for (let i = 0; i < 175; i++) sack(m, wall.from + r() * (wall.to - wall.from), loft.bottom - 1.1 + r() * 0.5, -4.4 + r() * 5)
+  for (let i = 0; i < 175; i++) {
+    const x = wall.from + r() * (wall.to - wall.from), y = loft.bottom - 1.1 + r() * 0.5, z = -4.4 + r() * 5
+    if (Math.abs(x - shaft) > 2.1) sack(m, x, y, z)
+  }
+  // Light from the Grinding Floor shines up the hoist's shaft.
+  for (const side of [-1, 1]) {
+    m.box(shaft + side * 1.65, loft.bottom - 0.85, -0.9, 0.24, 0.5, 3.4, oak)
+    m.box(shaft, loft.bottom - 0.85, -0.9 + side * 1.6, 3.5, 0.5, 0.24, oak)
+  }
+  light.box(shaft, loft.bottom - 1, -0.9, 3.1, 0.08, 3, '#ffd98a')
+  light.quad([shaft - 1.5, loft.bottom - 0.9, -1], [shaft + 1.5, loft.bottom - 0.9, -1], [shaft + 0.9, 2.2, -1], [shaft - 0.9, 2.2, -1], '#ffd98a')
   m.mesh(parent)
   const shafts = light.mesh(parent, 0, 0, 0, 'light', false)
   shafts.material = shafts.material.clone()
@@ -202,6 +213,7 @@ export function loftScenery(scene, { player, movers, hooks: swinging }) {
   const ways = ends(scene)
   for (const [x, y] of [[1.6, 0], [50.9, 2], [65.6, loft.bell.y]]) lantern(group(scene, x, y, -0.83), 0, 1.94, 0, 0.8, true)
   glow(scene, 20.9, 5, -4.6, 5)
+  glow(scene, shaft, loft.bottom - 0.4, 0.2, 5.5)
   const loads = movers.map(o => {
     const lift = o.part === 'hoist'
     return {

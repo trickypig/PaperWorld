@@ -29,11 +29,12 @@ const village = 0, wood = 1
 
 // Odd columns and rows hold destinations. Even ones hold the connecting lines.
 export const positions = new Map([
-  [millLevels.sackLoft.id, [1, 1]], [millLevels.windmillHill.id, [3, 1]],
-  [hilltop, [7, 1]], [run, [9, 1]], [office, [11, 1]],
-  [yard, [1, 3]], [fields, [3, 3]], [village, [5, 3]], [gate, [7, 3]], [bridge, [9, 3]], [wood, [11, 3]],
-  [apples, [7, 5]], [pond, [9, 5]],
-  [millLevels.underwheel.id, [1, 5]], [millLevels.millersPond.id, [3, 5]],
+  [millLevels.sackLoft.id, [3, 1]], [millLevels.windmillHill.id, [5, 1]],
+  [hilltop, [9, 1]], [run, [11, 1]], [office, [13, 1]],
+  [millLevels.grindingFloor.id, [1, 3]],
+  [yard, [3, 3]], [fields, [5, 3]], [village, [7, 3]], [gate, [9, 3]], [bridge, [11, 3]], [wood, [13, 3]],
+  [apples, [9, 5]], [pond, [11, 5]],
+  [millLevels.underwheel.id, [3, 5]], [millLevels.millersPond.id, [5, 5]],
 ])
 
 // A crossing pairs two exits. Turn around on arrival to reverse the journey.
@@ -56,7 +57,10 @@ const quiet = exit => ({ ...exit, quiet: true })
 const at = (zone, { x, s, dx, ds, distance }) => side(zone, x, s, dx, ds, distance)
 function millPath(key) {
   const route = millRoutes[key]
-  const end = level => at(level.id, level.entrances[key])
+  const end = level => {
+    const { ride } = level.entrances[key], exit = at(level.id, level.entrances[key])
+    return ride ? { ...exit, ride } : exit
+  }
   return [key, end(millLevels[route[0]]), end(millLevels[route.at(-1)])]
 }
 const fromGate = exit => at(gate, exit)
@@ -74,6 +78,7 @@ export const paths = [
   ['westBridge', side(village, -17, 3.4, -1, 0, 4), side(fields, 15, 9, 1, 0)],
   ['flourRoad', side(fields, -15, 9, -1, 0), side(yard, 15, 5, 1, 0)],
   millPath('hillPasture'), millPath('quarryShelf'), millPath('loftStairs'),
+  millPath('loadingDock'), millPath('hoist'),
   millPath('willowLane'), millPath('spillway'), millPath('paddleLanding'), millPath('waterside'),
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],

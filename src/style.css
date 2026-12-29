@@ -445,19 +445,19 @@ kbd {
 }
 /* Leave room for the longest place names. */
 #panel:has(.east-map) {
-  width: min(680px, 93vw);
+  width: min(760px, 95vw);
 }
 #panel .east-map {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr) clamp(4px, 1.4vw, 12px)) minmax(0, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr) clamp(4px, 1.4vw, 12px)) minmax(0, 1fr);
   grid-template-rows: auto 16px auto 16px auto;
-  margin: 18px 0;
+  margin: 18px min(0px, 12vw - 62px);
 }
 #panel .east-map button:not(.close) {
   min-width: 0;
   margin: 0;
   padding: 6px 1px;
-  font-size: clamp(12px, 2.4vw, 16px);
+  font-size: clamp(10px, 2.1vw, 15px);
   overflow-wrap: anywhere;
   hyphens: auto;
   line-height: 1.12;
@@ -481,6 +481,12 @@ kbd {
   align-self: stretch;
   margin-right: calc(50% - 6px);
   margin-bottom: 22px;
+}
+.east-map i.corner.down {
+  border: none;
+  border-left: 3px dotted #8a4928;
+  border-top: 3px dotted #8a4928;
+  margin: 22px 0 0 calc(50% - 6px);
 }
 #panel .places {
   display: grid;

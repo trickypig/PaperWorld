@@ -4,7 +4,7 @@ import { duckGap, pond, race, swim } from '../west/layout.js'
 import { bird, oak, sack, wood } from '../west/farm.js'
 import { mill } from '../west/mill.js'
 import { landscape } from '../west/scenery.js'
-import { cellar, fountain } from './area.js'
+import { cellar, dock, fountain } from './area.js'
 
 // Outside stairs climb the side of the mill to the loft. Their foot is on the right.
 function loftStairs(parent, r) {
@@ -26,6 +26,16 @@ function loftStairs(parent, r) {
   // A scrap of the prize sash marks the way up.
   m.blade([foot - 0.45, 1.5, z + 0.9], [foot - 0.95, 0.85, z + 0.95], 0.14, red)
   m.mesh(parent)
+}
+
+// Two steps from the bank to the loading dock, and a lamp by its door.
+function dockSteps(parent, m) {
+  const { right, step, height } = dock
+  for (let i = 0; i < 2; i++) {
+    const h = height * (2 - i) / 3
+    m.box(right + step * (i + 0.5) / 2, h / 2, -11.55, step / 2, h, 1.5, i ? oak : '#bc7542')
+  }
+  lantern(parent, 2.25, 2.1, -12.05, 0.66)
 }
 
 function backCellar(parent, m) {
@@ -65,6 +75,7 @@ export function yardScenery(parent) {
   const spray = mill(parent, r)
   loftStairs(parent, random(3928))
   backCellar(parent, m)
+  dockSteps(parent, m)
   const cottage = house(parent, 12, -14, r)
   cottage.scale.setScalar(0.82)
   cottage.rotation.y = -0.14

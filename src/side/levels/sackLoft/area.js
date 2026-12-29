@@ -1,3 +1,5 @@
+import { landing } from './level.js'
+
 export const sackLoft = {
   id: 39,
   kind: 'side',
@@ -11,6 +13,8 @@ export const sackLoft = {
   // Arrive at the loading window, or at the top of the stairs beside the bell.
   entrances: {
     quarryShelf: { x: 0, s: 0, dx: 0, ds: -1, distance: 0 },
+    // Up from the Grinding Floor beside the shaft. Leave by riding the hoist.
+    hoist: { x: 0, s: landing, dx: 0, ds: -1, distance: 0, ride: 'hoist' },
     loftStairs: { x: 0, s: 63, dx: 0, ds: 1, distance: 0 },
   },
   width: 2.45,

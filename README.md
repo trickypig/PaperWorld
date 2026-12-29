@@ -12,11 +12,13 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 
 **The western road.** Walk west past the village chest and follow the cart tracks through the wheat. Take **Flour Cart Road** to **Mill Yard**. Rest at the fountain in the duck pond, then cross the covered bridge to talk to the miller, or look under the flume for a second crossing. The [mill district design](docs/superpowers/specs/2026-12-29-mosswater-mill-design.md) describes the later repair quest and other approaches. The original Mosswater Mill combat road and river crossing are still part of the campaign from Lantern Wood.
 
-**The high country.** From Wheatfields, take the track north past the windmill to **Windmill Hill**. Climb the mill for a chest and a view of the ore cable, then follow **Quarry Shelf** down to the loading window of the **Sack Loft**. Jump between the hanging sacks and take the outside stairs down to Mill Yard. The loop works in both directions. The loft's moving platforms are slower and wider on Easy, and faster and narrower on Hard.
+**The high country.** From Wheatfields, take the track north past the windmill to **Windmill Hill**. Climb the mill for a chest and a view of the ore cable, then follow **Quarry Shelf** down to the loading window of the **Sack Loft**. Jump between the hanging sacks and take the outside stairs down to Mill Yard. The loop works in both directions. From the yard's loading dock, step inside to the **Grinding Floor**, talk to the miller and give the star stones' spout a knock. The cargo hoist at the back rides up to the loft. To go down, press **E** while standing on it. The loft's moving platforms are slower and wider on Easy, and faster and narrower on Hard.
 
 | [Wheatfields](docs/wheatfields.jpg) | [Flour Cart Road](docs/flour-cart-road.jpg) | [Mill Yard](docs/mill-yard.jpg) |
 | --- | --- | --- |
 | ![Cart tracks past a scarecrow and farmhouse](docs/wheatfields.jpg) | ![A fox attacks between the wheat fields](docs/flour-cart-road.jpg) | ![The prize sash runs from the loft to the wheel](docs/mill-yard.jpg) |
+
+![The miller among the millstones, with the star stones at the back](docs/grinding-floor.jpg)
 
 **The southern route.** Cross the little bridge south through Wheatfields and follow the paper boats along **Willow Lane** to **Miller’s Pond**. Try your sword on the beaver dam. On the west bank, enter **Mosswater River** and ride the paddles from right to left. Strike the spillway bell to drop a return plank. Press **E** on the far bank to enter **The Underwheel**. Look behind the waterfall or take the path north to Mill Yard. From Mill Yard, cross the narrow plank under the flume and enter the stone cellar at the upper left of the mill.
 

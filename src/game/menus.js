@@ -51,12 +51,19 @@ function showMap() {
       // The path out of Frog Pool turns north at the woodland edge.
       line.className = 'corner'
       line.style.gridArea = [v + 1, x + 1, y + 1, u + 1].join(' / ')
+      // The hoist drops from the loft to the floor on its left.
+      if (v > y) {
+        line.className = 'corner down'
+        line.style.gridArea = [y, u, v, x].join(' / ')
+      }
     }
     grid.append(line)
   }
   for (const [i, [x, y]] of positions) {
     const known = accessible(p, i)
     const el = button(known ? zones[i].name : '?', () => travel(i), grid, !known)
+    // Long names break between their words where the columns are narrow.
+    if (known) el.innerHTML = zones[i].name.replace(/Wheat(?=fields)|Under(?=wheel)/, '$&<wbr>')
     el.style.gridArea = y + ' / ' + x
     if (i === p.zone) el.setAttribute('aria-current', 'location')
   }
@@ -233,7 +240,7 @@ export function menu() {
         ? '<p class="hint">' + levels[sideView].hint + ' ' +
           (sidePractice ? 'Practice leaves your saved adventure unchanged.' :
             onSpillway(p) ? 'Ring the spillway bell to drop a return plank. Press E on either bank to leave.' :
-              offRoad ? 'Press E at either end to leave.' : 'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
+              offRoad ? 'Press E at either end, or on the cargo hoist, to leave.' : 'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
         : '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>') +
       (region ? '<p class="hint">' + regions[region].hint + '</p>' : ''),
     'menu',

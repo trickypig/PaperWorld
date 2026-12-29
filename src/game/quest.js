@@ -61,7 +61,7 @@ export function findNear() {
   if (zones[i].from !== undefined)
     verbs.gate = p.flags[zones[i].relic] ? 'Return to main road' : 'Claim relic'
   if (zones[i].sideView) {
-    const way = !sidePractice && session.battle.hero.floor && sideExit(i, p.s)
+    const way = !sidePractice && session.battle.hero.floor && sideExit(i, p.s, session.battle.hero.floor)
     if (way) {
       session.near = world.items.find(o => o.path === way.path)
       return 'Enter ' + beyond(way)

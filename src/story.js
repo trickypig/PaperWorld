@@ -161,7 +161,7 @@ export function progress(p) {
   const i = p.zone,
     z = zones[i]
   if (z.offRoad && p.flags[i + 'bell']) {
-    const [left, right] = exits(i).map(o => zones[passageOn(o.path) ?? o.to].name)
+    const [left, right] = exits(i).filter(o => !o.ride).map(o => zones[passageOn(o.path) ?? o.to].name)
     return [z.title, 'Left to ' + left + ' · Right to ' + right, null]
   }
   if (onSpillway(p)) return p.flags.spillwayPlank

@@ -5,6 +5,7 @@ import { beaten, bellOrder, count, destination, maxHP, pages, pageTotal, progres
 import { tuning } from '../tuning.js'
 import { refresh } from './hud.js'
 import { followPath, travel } from './journey.js'
+import { millLevels } from '../mosswater.js'
 import { jammed } from '../clearings/post/layout.js'
 import { sealedLetter } from './quest.js'
 import { chooseDifficulty, showBag, showJournal } from './menus.js'
@@ -238,6 +239,15 @@ const interactions = {
     dialogue('Starfall Cellar', 'A miller carved a line for each dawn. The last line trails off under a pair of wings. “I ground the stars as always. But when I opened the shutters, a shadow had stolen the sun’s next step.”')
   },
   miller() {
+    if (session.p.zone === millLevels.grindingFloor.id) {
+      dialogue(
+        'The miller',
+        session.p.flags['40stardust']
+          ? '“So that’s where the last one went! We used to sweep up a barrowful every autumn. My grandmother ground them into gold, and by morning it was in every sunrise from here to the sea.”'
+          : '“Quiet, isn’t it? With the wheel stuck, nothing turns. These middle stones used to grind fallen stars into gold. None have come down the chute since the sun stopped, but something still rattles in the spout. Give it a good knock.”',
+      )
+      return true
+    }
     dialogue(
       'The miller',
       '“First prize for the baker’s pie! I hung the sash out of the loft to celebrate. One gust and the wheel ate the whole thing. Have any of my apologies reached the village? I’ve folded twelve so far.”',

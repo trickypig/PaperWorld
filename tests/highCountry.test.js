@@ -102,5 +102,5 @@ test('the bell is still the goal of the loft, and afterwards both ends are named
 })
 
 test('the map places the hill above the fields and the loft above the yard', () => {
-  assert.deepEqual([positions.get(hill), positions.get(attic)], [[3, 1], [1, 1]])
+  assert.deepEqual([positions.get(hill), positions.get(attic)], [[5, 1], [3, 1]])
 })

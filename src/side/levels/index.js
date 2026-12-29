@@ -19,6 +19,7 @@ import { loft } from './sackLoft/level.js'
 //                      only movers, winds and hooks, since saves depend on the ledges and coins.
 //   coins              [x, y] of each. Never reorder them, because save keys use the position.
 //   bottom             the height at which a fall ends
+//   arrivals           x of other places on the last ledge to start from
 //   twoWay             can be crossed from either end, so a lantern counts from both sides
 //   safeFalls          falling costs no hearts
 //   backdrop           the part of the sky image to show, as shares of its size. `drift` is how
