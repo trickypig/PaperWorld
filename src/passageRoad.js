@@ -16,9 +16,9 @@ const step = 8
 export const wear = (length, s) => Math.max(0, Math.min(1, (s / length - 0.33) * 3))
 
 function stretch(parent, area, start, r) {
-  const { length, surfaces, width } = area, sides = roadsides[area.scenery]
+  const { length, surfaces, width, waves } = area, sides = roadsides[area.scenery]
   const m = new Cut(), details = new Cut()
-  const mid = s => passageCenter(length, s)
+  const mid = s => passageCenter(length, s, waves)
   const y = s => rise(area, s)
   // Turn a box to face `yaw` and lie flush with the slope, even where the road bends across it.
   const flat = (s, yaw) => [Math.atan(slope(area, s) * Math.sin(yaw)), Math.atan(slope(area, s) * Math.cos(yaw)), yaw]

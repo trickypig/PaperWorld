@@ -12,6 +12,8 @@ import {
   regions,
   relics,
   secrets,
+  smithFound,
+  smithTotal,
   zones,
 } from '../story.js'
 import { swordDesign } from '../sword.js'
@@ -108,6 +110,13 @@ export function showJournal() {
     if (lore && p.flags[i + 'page'])
       button(name, () => dialogue(name, lore, 'Back to journal', showJournal))
   })
+  const letters = smithFound(p)
+  if (letters.length) {
+    append('<h3>Smith’s letters</h3>' + para('Red anvil seals. ' + letters.length + ' of ' + smithTotal + ' found.' +
+      (p.flags.pipSmith ? '' : ' Pip in Badger Village knows old paper.')))
+    for (const { name, text } of letters)
+      button(name, () => dialogue(name, text, 'Back to journal', showJournal))
+  }
   button('World map', showMap)
   button('Close', close)
 }

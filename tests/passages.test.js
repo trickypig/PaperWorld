@@ -19,9 +19,14 @@ function setOut(from, path = 'market') {
   return p
 }
 
-test('western travel leaves existing IDs intact and reloads at the correct end', () => {
-  assert.deepEqual(['market', 'hillRoad', 'riverRoad', 'flourRoad'].map(passageOn), [26, 27, 28, 31])
-  for (const from of [29, 30]) {
+test('the post and western clearings have permanent IDs and separate roads', () => {
+  assert.deepEqual(zones.slice(26, 29).map(z => z.name), ['Old Post', 'Wheatfields', 'Mill Yard'])
+  assert.ok(passages.every(({ path }) => passageOn(path) > 28))
+  assert.equal(new Set([...positions.values()].map(cell => cell.join(','))).size, positions.size)
+})
+
+test('western travel reloads at the correct end', () => {
+  for (const from of [27, 28]) {
     const p = setOut(from, 'flourRoad')
     assert.equal(restore(structuredClone(p)).zone, from)
     assert.ok(foes(p.zone, from).every(f => f.s > 15 && f.s < zones[p.zone].length - 15))
@@ -98,7 +103,7 @@ test('both directions share one layout, turned around', () => {
 })
 
 test('the northern roads climb going up, descend coming back and are level at both ends', () => {
-  for (const [path, low, high] of [['hillRoad', cider, 24], ['riverRoad', 21, 25]]) {
+  for (const [path, low, high] of [['hillRoad', cider, 24], ['riverRoad', 21, 25], ['postRoad', 1, 26]]) {
     const i = passageOn(path), { length, passage } = zones[i], { height } = passage.climb
     for (let s = 0; s < length; s++) {
       assert.ok(incline(i, s, low) >= 0 && incline(i, s, high) <= 0)
@@ -130,10 +135,10 @@ test('the northern roads climb going up, descend coming back and are level at bo
 })
 
 test('the climbing roads build in both directions, and warnings lie on the slope', () => {
-  for (const path of ['hillRoad', 'riverRoad'])
+  for (const path of ['hillRoad', 'riverRoad', 'postRoad'])
     for (const turned of [false, true]) {
       const draw = scenery(new Group(), passageOn(path), turned)
-      for (const s of [2, 40, 78]) draw(s, 0.033, 0, false)
+      for (const s of [2, 40, 78, 86]) draw(s, 0.033, 0, false)
     }
   const { ring } = makeEnemy(new Group(), 'boar', 1.6)
   ring.position.set(1, 5, -30)

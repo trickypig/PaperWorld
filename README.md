@@ -16,7 +16,7 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 | --- | --- | --- |
 | ![Cart tracks past a scarecrow and farmhouse](docs/wheatfields.jpg) | ![A fox attacks between the wheat fields](docs/flour-cart-road.jpg) | ![The prize sash runs from the loft to the wheel](docs/mill-yard.jpg) |
 
-Follow a path to the edge of the scene, where warm light lies on the ground and leaves drift outward. Face the way out and press **E**, **Enter** or the on-screen prompt. Follow the road over **Birch Bridge** to Lantern Wood, or turn south through **Apple Orchard** and cross the stones at **Frog Pool**. The riverbank connects the bridge and pool. For the high route, leave Cider Gate by the gap in the northern hedge and climb to **Lookout Oak**, then go east to **Boar Run** and down the river to Birch Bridge. All ten paths work both ways. The road camera returns in Lantern Wood, where the way back to Frog Pool is just past the first lamp.
+Follow a path to the edge of the scene, where warm light lies on the ground and leaves drift outward. Face the way out and press **E**, **Enter** or the on-screen prompt. Follow the road over **Birch Bridge** to Lantern Wood, or turn south through **Apple Orchard** and cross the stones at **Frog Pool**. The riverbank connects the bridge and pool. For the high route, leave Cider Gate by the gap in the northern hedge and climb to **Lookout Oak**, then go east to **Boar Run** and down the river to Birch Bridge. From Boar Run you can also cross the trunk to **Old Post** and descend into Lantern Wood. All fourteen paths work both ways. The road camera returns in Lantern Wood, where the way back to Frog Pool is just past the first lamp.
 
 Walking between these areas preserves hearts and tonics. A golden apple hidden in the orchard restores your hearts once. The map fills in the routes you've walked. Rest at the fountain or use map travel to restore hearts.
 
@@ -51,9 +51,15 @@ The Hill Road climbs here from Cider Gate, past foxes, a moth and a spider. Clim
 
 ![The boar patrolling between Lookout Oak and the hollow stump](docs/boar-run.jpg)
 
-Walk east from Lookout Oak, or take the River Road up from Birch Bridge. A wild boar waits near the top. In the clearing, line up the boar’s charge with the hollow stump and dodge for eight gold. You can fight it with the sword, but it comes back until the stump is broken. The trunk to Old Post is closed for now.
+Walk east from Lookout Oak, or take the River Road up from Birch Bridge. A wild boar waits near the top. In the clearing, line up the boar’s charge with the hollow stump and dodge for eight gold. You can fight it with the sword, but it comes back until the stump is broken. Cross the fallen trunk to reach the Old Post.
 
 To practice without changing your save, visit `/boar-run.html` on the dev server or run `node scripts/boar-run.mjs` and open **.playwright/BoarRun.html** offline. Use WASD or the arrow keys to move, K to dodge, C to change the view and R to restart. On touchscreens, drag to move and tap Dodge.
+
+## Old Post
+
+![The knight among the brass mailboxes outside the abandoned post office](docs/old-post.jpg)
+
+Cross the trunk from Boar Run to an abandoned post office. Nobody guards it. Watch what the wind does to the mailboxes, and use your sword when the moment is right. The Post Road winds down from here into Lantern Wood, past the first two foxes. Its scenery and puzzle are in `src/clearings/post/`.
 
 ## Mosswater River
 

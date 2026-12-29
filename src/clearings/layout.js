@@ -7,25 +7,21 @@ import { pool } from './pool/layout.js'
 import { exits as lookouts, oak } from './oak/layout.js'
 import { boarRun } from './boar/area.js'
 import { exits as trackEnds } from './boar/layout.js'
+import { wheatfields, millYard } from './west/layout.js'
+import { post } from './post/area.js'
+import { exits as postEnds } from './post/layout.js'
 import { laneEnd } from '../turning.js'
 import { exits as gaps } from './orchard/grove.js'
-import { wheatfields, millYard } from './west/layout.js'
 
 // Array order is part of the save format. IDs 0–19 predate the eastern paths.
-const [market, hillRoad, riverRoad, flourRoad] = passages
-export const countryside = [
-  cider, birch, orchard, pool, oak, boarRun, market, hillRoad, riverRoad,
-  wheatfields, millYard, flourRoad,
-]
+export const clearings = [cider, birch, orchard, pool, oak, boarRun, post, wheatfields, millYard]
 const firstClearing = 20
-const areaId = area => firstClearing + countryside.indexOf(area)
-const [gate, bridge, apples, pond, hilltop, run, fields, yard] =
-  [cider, birch, orchard, pool, oak, boarRun, wheatfields, millYard].map(areaId)
+const [gate, bridge, apples, pond, hilltop, run, office, fields, yard] = clearings.map((_, j) => firstClearing + j)
 const village = 0, wood = 1
 
 // Odd columns and rows hold destinations. Even ones hold the connecting lines.
 export const positions = new Map([
-  [hilltop, [7, 1]], [run, [9, 1]],
+  [hilltop, [7, 1]], [run, [9, 1]], [office, [11, 1]],
   [yard, [1, 3]], [fields, [3, 3]], [village, [5, 3]], [gate, [7, 3]], [bridge, [9, 3]], [wood, [11, 3]],
   [apples, [7, 5]], [pond, [9, 5]],
 ])
@@ -43,7 +39,8 @@ const north = (i, x) => side(i, x, 18, 0, 1)
 
 const [orchardGate, orchardShore] = gaps
 const [villageRoad, bridgeRoad, orchardSteps, hedgeGate] = gateways
-const [hillTrail, ridgeTrail] = lookouts, [railGap, oakTrail] = trackEnds
+const [hillTrail, ridgeTrail] = lookouts, [railGap, oakTrail, trunk] = trackEnds
+const [trunkEnd, postTrail] = postEnds
 // A way out for the curious. Its hint is fainter.
 const quiet = exit => ({ ...exit, quiet: true })
 const at = (zone, { x, s, dx, ds }) => side(zone, x, s, dx, ds)
@@ -61,6 +58,8 @@ export const paths = [
   ['ridge', at(hilltop, ridgeTrail), at(run, oakTrail)],
   ['westBridge', side(village, -17, 3.4, -1, 0, 4), side(fields, 15, 9, 1, 0)],
   ['flourRoad', side(fields, -15, 9, -1, 0), side(yard, 15, 5, 1, 0)],
+  ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
+  ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
 ]
 
 const byZone = new Map()
@@ -71,9 +70,10 @@ for (const [path, a, b] of paths) {
   }
 }
 // The road walked along a path, if it has one. Otherwise its two exits lead straight to each other.
+const firstPassage = firstClearing + clearings.length
 export function passageOn(path) {
-  const road = passages.find(o => o.path === path)
-  return road ? areaId(road) : null
+  const j = passages.findIndex(o => o.path === path)
+  return j < 0 ? null : firstPassage + j
 }
 // The places at both ends of a passage.
 export function endsOf(passage) {
@@ -83,8 +83,8 @@ export function endsOf(passage) {
 
 // `origin` is the place the knight came from. Only a passage needs it.
 export function exits(i, origin) {
-  const passage = countryside[i - firstClearing]
-  if (!passage?.path) return byZone.get(i) ?? []
+  const passage = passages[i - firstPassage]
+  if (!passage) return byZone.get(i) ?? []
   const [a, b] = endsOf(passage)
   return origin === b ? passageEnds(passage, b, a) : passageEnds(passage, a, b)
 }
@@ -101,7 +101,7 @@ export function leaving(p, o, angle) {
 
 export function walkable(i, x, s) {
   if (i === village) return villageFloor(x, s)
-  const area = countryside[i - firstClearing]
+  const area = clearings[i - firstClearing]
   // A finished diorama brings its own boundaries.
   if (area.floor) return area.floor(x, s)
   if (Math.abs(x) > 12.5 || s < -0.5 || s > 18.5) return false

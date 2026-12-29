@@ -21,6 +21,24 @@ function practiceKnight() {
   return knight
 }
 
+// The first western build placed Wheatfields and Mill Yard after three roads.
+// Main used 29 and 30 for passages, which never receive discovery marks.
+function migrateWesternRoad(p) {
+  if (!p.paths?.westBridge || !p.marks?.[29] || p.marks[27]) return
+  for (const [old, current] of [[29, 27], [30, 28]]) {
+    if (!p.marks[old]) continue
+    p.marks[current] = true
+    delete p.marks[old]
+    if (p.origin === old) p.origin = current
+    if (p.origin === null && p.zone === old) p.zone = current
+    for (const item of ['chest', 'coin0', 'coin1', 'coin2']) {
+      if (!p.flags[old + item]) continue
+      p.flags[current + item] = true
+      delete p.flags[old + item]
+    }
+  }
+}
+
 // Check a parsed save and bring it up to date. Returns null if it can't be played.
 export function restore(save) {
   if (
@@ -46,6 +64,7 @@ export function restore(save) {
   }
   // Saves from before difficulty levels keep the balance they were played with.
   const p = { ...initial(), difficulty: 'easy', ...save }
+  migrateWesternRoad(p)
   // Leaving the game partway along a passage returns the knight to the exit that led to it.
   if (p.origin !== null) arrive(p, ...checkpoint(p))
   // Older clearing layouts allowed standing where there are now trunks or deep water.

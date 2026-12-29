@@ -6,6 +6,7 @@
 //
 //   path               the connection it stands in, which is also its save key. Never rename it.
 //   length, width      size of the road. `width` is measured from the middle to one side.
+//   waves              how many times the road winds from side to side and back. One by default.
 //   surfaces           what is underfoot at the first end and at the second: 'cobbles', 'cart' or 'trail'
 //   climb              { from, to, height } if the second end is uphill. Keep both ends level.
 //   scenery            what else lines the road, from passageScenery.js
@@ -58,6 +59,21 @@ export const passages = [
     fence: [[1, -2, 18], [1, 26, 38], [1, 54, 78]],
   },
   {
+    path: 'postRoad',
+    name: 'The Post Road',
+    length: 88,
+    width: 4.3,
+    waves: 2,
+    surfaces: ['trail', 'cart'],
+    climb: { from: 14, to: 70, height: 9 },
+    scenery: 'post',
+    foes: [['fox', 1.2, 22], ['spider', -1.2, 38], ['moth', 1.4, 52], ['fox', -1, 67]],
+    houses: [],
+    lamps: [[4, 7], [-4, 45], [4, 79]],
+    trees: [],
+    fence: [[1, 24, 40], [1, 54, 66]],
+  },
+  {
     path: 'flourRoad',
     name: 'Flour Cart Road',
     length: 88,
@@ -84,14 +100,14 @@ export function slope({ climb }, s) {
   return (climb.height * (t(s - climb.from) - t(s - climb.to))) / (climb.to - climb.from)
 }
 
-// One full wave. It looks the same from both ends, so a passage can turn around in place.
-export const passageCenter = (length, s) => Math.sin((s * 2 * Math.PI) / length) * 2.8
+// Whole waves look the same from both ends, so a passage can turn around in place.
+export const passageCenter = (length, s, waves = 1) => Math.sin((s * waves * 2 * Math.PI) / length) * 2.8
 
 // The ways out at both ends, as seen by a knight who came from `origin`. Coordinates follow the
 // direction of travel: the way back is at the bottom and the way on is at the top.
-export function passageEnds({ path, length, width }, origin, onward) {
+export function passageEnds({ path, length, width, waves }, origin, onward) {
   const end = (to, s, ds) => ({
-    type: 'path', path, to, id: path + '-path-' + to, x: passageCenter(length, s), s, dx: 0, ds, half: width,
+    type: 'path', path, to, id: path + '-path-' + to, x: passageCenter(length, s, waves), s, dx: 0, ds, half: width,
   })
   return [
     { ...end(origin, 1, -1), arrival: { x: 0.8, s: 2.5, angle: Math.PI } },

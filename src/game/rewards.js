@@ -56,9 +56,9 @@ export function win(f) {
 }
 
 // Something of value turned up during a fight. The clearing has already paid for it.
-export function found(gold) {
+export function found(gold, text = 'Hollow stump  ·  ' + gold + ' gold') {
   fx('pickup')
-  toast('Hollow stump  ·  ' + gold + ' gold')
+  toast(text)
   save()
 }
 

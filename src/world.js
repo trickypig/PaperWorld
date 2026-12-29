@@ -2,6 +2,7 @@ import { Cut, group, random, choose } from './paper.js'
 import { zones, center, foes } from './story.js'
 import { arch } from './arches.js'
 import { cloudscape } from './clouds.js'
+import { mailbox } from './clearings/post/mailbox.js'
 import { decor } from './decor.js'
 import { batRoost, makeRoad } from './road.js'
 import { skies } from './skies.js'
@@ -38,6 +39,8 @@ export function scenery(parent, i, turned = false) {
   }
   if (!z.edge) for (const bat of bats) batRoost(parent, i, bat)
   const fork = i === 1 && turning(parent, i, chunks)
+  // All that shows of the Post Road from the wood.
+  if (i === 1) mailbox(parent, center(i, 31.6) - 5.35, 0.1, -31.6, r)
   const water = new Cut()
   water.box(0, -0.61, -z.length * 0.5, 100, 0.17, z.length + 62, theme.water)
   for (let k = 0; k < 600; k++)

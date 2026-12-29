@@ -1,9 +1,11 @@
-import { countryside } from './clearings/layout.js'
+import { clearings } from './clearings/layout.js'
+import { passages } from './passages.js'
 
 // Every area, as plain data.
 //
 // An area's position in this list is part of its save keys, such as `3chime0`, and `from`,
-// `exit` and forks refer to it. Append new countryside areas in clearings/layout.js.
+// `exit` and forks refer to it. Append new clearings in clearings/layout.js and never reorder them.
+// Passages come last. Reloading one uses its origin and path, so its index can change.
 //
 // Layout
 //   length, width      size of the road. `width` is measured from the middle to one side.
@@ -464,11 +466,7 @@ export const zones = [
     enemies: [],
     points: [['bell', 0, 75]],
   },
-  ...countryside.map(area => area.path ? passageZone(area) : clearingZone(area)),
-]
-
-function clearingZone(clearing) {
-  return {
+  ...clearings.map(clearing => ({
     name: clearing.name,
     clearing,
     length: 18,
@@ -483,11 +481,8 @@ function clearingZone(clearing) {
     enemies: (clearing.guards ?? clearing.beasts ?? []).map(o => o.type),
     healthArea: 1,
     points: clearing.points,
-  }
-}
-
-function passageZone(passage) {
-  return {
+  })),
+  ...passages.map(passage => ({
     name: passage.name,
     passage,
     length: passage.length,
@@ -499,8 +494,8 @@ function passageZone(passage) {
     enemies: passage.foes.map(([type]) => type),
     healthArea: 1,
     points: [],
-  }
-}
+  })),
+]
 
 // Groups of areas that open once a boss falls. Each is entered at stage 1.
 export const regions = {

@@ -3,6 +3,8 @@ import { flour } from './clearings/west/road.js'
 import { passageCenter, rise, slope } from './passages.js'
 import { lantern, tree } from './village.js'
 import { birch } from './clearings/birch/scenery.js'
+import { mailbox } from './clearings/post/mailbox.js'
+import { creeper, office } from './clearings/post/office.js'
 import { crossing } from './clearings/birch/crossing.js'
 import { apple, appleTree } from './clearings/orchard/diorama.js'
 
@@ -241,4 +243,55 @@ const river = {
   },
 }
 
-export const roadsides = { hill, river, flour }
+// The old carriers' road through the woods. It cuts across the hill, with a bank to the west.
+const letters = [cream, '#fff2c2', '#efd9a4']
+const post = {
+  land(area, off, s) {
+    const y = rise(area, s), t = climbed(area, s)
+    if (off < 0) return y + (1.1 + 1.7 * Math.sin(Math.PI * t)) * smooth((-off - 5.5) / 5)
+    return y - y * 0.85 * smooth((off - 6) / 14)
+  },
+  turf: (off, s, area) => (climbed(area, s) < 0.35 ? '#a27a3c' : off < -9 ? '#7f8638' : '#95983f'),
+  bare: () => false,
+  stretch(tools) {
+    const { parent, area, start, step, r, m, details, mid, y, land } = tools
+    steps(tools, 2.7)
+    const t = climbed(area, start + step / 2)
+    for (let i = 0; i < 6; i++) {
+      const s = start + r() * step, off = (r() < 0.5 ? -1 : 1) * (5.3 + r() * 3)
+      if (r() < 0.6) rock(details, mid(s) + off, land(off, s), -s, 0.25 + r() * 0.4, r)
+    }
+    // Letters that never got through, blown against the verge.
+    for (let i = 0; i < 2 + t * 5; i++) {
+      const s = start + r() * step, off = (r() < 0.5 ? -1 : 1) * (2.6 + r() * 3.4)
+      m.box(mid(s) + off, y(s) + 0.07, -s, 0.36, 0.025, 0.25, choose(r, letters), (r() - 0.5) * 0.3, 0, r() * TAU)
+    }
+    // A mailbox at every other bend of the way, under its own ivy.
+    if (start >= 8 && start < area.length - 8 && (start / step) % 2) {
+      const side = (start / step) % 4 === 1 ? -1 : 1, s = start + 3, off = side * 4.9
+      mailbox(parent, mid(s) + off, land(off, s), -s, r)
+      creeper(details, [mid(s) + off, y(s), -s + 0.15], [mid(s) + off, y(s) + 1.5, -s + 0.4], r, 26)
+    }
+    scatter(tools, 80, t < 0.45 ? [red, '#c31f32', '#e95c19', gold] : leaves, 7)
+    grove(tools, [[-1, 7.6, 10.5, 4.6], [-1, 12, 22, 2.8], [1, 7.6, 10, 6], [1, 13, 24, 3.4]], (t, r, off) => {
+      // Gaps on the downhill side look out over the wood.
+      if (off > 0 && t > 0.5 && r() < 0.55) return null
+      return r() < 0.25 + t * 0.6 ? 'pine' : 'maple'
+    })
+    if (start > 30) canopy(tools, 9, 20)
+  },
+  ends(parent, area, r) {
+    office(parent, passageCenter(area.length, area.length + 13, area.waves) - 4.5, area.climb.height, -area.length - 15, r)
+    for (let i = 0; i < 4; i++) mailbox(parent, 2.4 + i * 1.7, area.climb.height, -area.length - 9.5 - (i % 2) * 0.6, r)
+    // The paved road through Lantern Wood crosses the foot of the hill.
+    const m = new Cut()
+    m.box(0, 0.01, 11, 60, 0.05, 6, '#754747')
+    for (let row = 0; row < 11; row++)
+      for (let x = -20 - r(); x < 20; x += 0.9)
+        m.box(x, 0.06, 8.4 + row * 0.52, 0.84, 0.05, 0.47, choose(r, ['#c08c77', '#ce9577', '#cd9380', '#b58171', '#ad7b70']), 0, 0, (r() - 0.5) * 0.06)
+    m.mesh(parent, 0, 0, 0, undefined, false)
+    for (const x of [-4, 4]) lantern(parent, x, 1.98, 7.9, 0.74, true)
+  },
+}
+
+export const roadsides = { hill, river, post, flour }

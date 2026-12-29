@@ -83,7 +83,7 @@ export const bellOrder = (i, step) => (zones[i].highBellFirst ? 3 - step : 1 + s
 // The middle of the road at a distance `s` from the entrance.
 export function center(i, s) {
   const { straight, bend, passage, length } = zones[i]
-  if (passage) return passageCenter(length, s)
+  if (passage) return passageCenter(length, s, passage.waves)
   if (straight) return 0
   if (bend) return Math.sin(Math.max(0, s - bend.start) * bend.rate) * bend.width
   return Math.sin(s * 0.102) * 2.8
@@ -112,6 +112,16 @@ export const initial = () => ({
 export const maxHP = (p) => tuning.knight.hearts + p.hearts
 export const pageTotal = zones.filter((z) => z.lore).length
 export const pages = (p) => zones.filter((_, i) => p.flags[i + 'page']).length
+// Three letters from an old smith, each under a red anvil seal. The knight can find them in any order.
+export const smithTotal = 3
+const smithLetters = [
+  {
+    flag: 'smithFold',
+    name: 'The first fold',
+    text: '“To whoever keeps the forge after me. Steel is only paper that has forgotten how to bend. Lay the sheet flat and fold it once, toward the cold side. Do it slowly. Every blade I ever made remembers that first fold.” The seal is a red anvil.',
+  },
+]
+export const smithFound = (p) => smithLetters.filter((o) => p.flags[o.flag])
 export const count = (p, t) => [0, 1, 2].filter((n) => p.flags[p.zone + t + n]).length
 const guardsLeft = (p) =>
   zones[p.zone].enemies.filter((type, n) => type !== 'bat' && !p.cleared[p.zone + '-' + n]).length
