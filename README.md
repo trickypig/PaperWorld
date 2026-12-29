@@ -1,6 +1,6 @@
 # Paperworld · The Stolen Sun
 
-Play a red-hooded paper knight in a valley where the sun has stood still for seven days. Start at the market in Badger Village, talk to Bram, and follow the road to the Crowned Heron.
+Play a red-hooded paper knight in a valley where the sun has stood still for seven days. Explore the eastern paths from Badger Village and find your way to the Crowned Heron.
 
 ![The knight, Pip and Bram around the fountain in Badger Village](docs/village-square.jpg)
 
@@ -8,7 +8,11 @@ Play a red-hooded paper knight in a valley where the sun has stood still for sev
 
 After building, open **dist/Paperworld.html** directly in Chrome or Edge. The single file includes all graphics, fonts and code. Use a browser with WebGL 2 enabled. You can also serve the contents of `dist/` with `index.html` as the entry point.
 
-Badger Village opens as a playable diorama. Move up and right to meet Bram beside the fountain, cross the western footbridge for treasure, or explore behind the market stalls. Ring the bell north of the fountain and enter Lantern Wood to switch to the road camera. If you've already left town, choose Badger Village on the map to return.
+Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross the western footbridge for treasure or head east past the stalls to **Cider Gate**. You can leave without talking to Bram or ringing the market bell.
+
+Walk up to a red sign and press **E**, **Enter** or the on-screen prompt. Follow the road over **Birch Bridge** to Lantern Wood, or turn south through **Apple Orchard** and cross the stones at **Frog Pool**. The riverbank connects the bridge and pool. All seven paths work both ways. The road camera returns in Lantern Wood, where the way back to Frog Pool is just past the first lamp.
+
+Walking between these areas preserves hearts and tonics. A golden apple hidden in the orchard restores your hearts once. The map fills in the routes you've walked. Rest at the fountain or use map travel to restore hearts.
 
 Progress saves in the current browser. Opening the standalone file and playing on a web server use separate saves. A fountain restores hearts and tonics and sets a respawn point. Use the map to revisit discovered areas, including the three blue signpost trails. Each trail rewards a different permanent ability.
 
@@ -18,7 +22,7 @@ Progress saves in the current browser. Opening the standalone file and playing o
 | Talk, ring a bell, open a chest, or travel | E or Enter |
 | Attack nearby enemies | J or left click, hold to repeat |
 | Dodge | K and a direction |
-| Jump (side-scrolling areas) | Space, hold to jump higher |
+| Jump | Space at Frog Pool or in side-scrolling areas. Hold to jump higher in side-scrolling areas. |
 | Drink a sun tonic | H |
 | Map, satchel, quest journal | M, I, Q |
 | Pause, options, help | Esc |
@@ -83,7 +87,8 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 
 ## Project guide
 
-- `src/zones.js` describes every area as plain data: its road, items, enemies, goal, route and look. The comment at the top explains each field. To add an area, add an entry at the end and point an `exit`, `from` or fork at it. Never reorder the list, because save keys use each area's position.
+- `src/zones.js` describes the areas. Keep existing IDs in order for save compatibility. The four eastern clearings occupy IDs 20–23.
+- `src/clearings/layout.js` pairs the entrances and defines map positions. Each clearing has its own layout and scenery files. [Starting map design](docs/superpowers/specs/2026-12-28-starting-map-design.md) describes the planned additions.
 - `src/story.js` turns that data into the rules of the journey, such as which areas are open, what the journal asks for, and where items and enemies stand.
 - `src/skies.js` holds the color, light and fog theme for each backdrop. `src/decor.js` builds what stands beside the road.
 - `src/tuning.js` holds the balance numbers: enemy stats and attack timings, knight stats, relic effects, rewards and shop prices. `src/difficulty.js` defines how Normal and Hard change them.

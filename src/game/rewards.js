@@ -62,7 +62,7 @@ export function down() {
   const rise = () => {
     p.hp = maxHP(p)
     p.potions = Math.max(p.potions, tuning.shop.entranceTonics)
-    travel(p.zone, p.check)
+    travel(p.zone, p.check, p.entrance)
   }
   onContinue(rise)
   button('Rise at the last checkpoint', rise).focus()

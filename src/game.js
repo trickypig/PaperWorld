@@ -3,7 +3,7 @@ import { icons } from './icons.js'
 import { bindControls, clearControls, movement, swinging } from './game/controls.js'
 import { $ } from './game/dom.js'
 import { hidePrompt, refresh } from './game/hud.js'
-import { collectCoins, interactWith } from './game/interactions.js'
+import { collectPickups, interactWith } from './game/interactions.js'
 import { enterArea, outcomes } from './game/journey.js'
 import { bindMenus, drinkTonic, menu, menuKey } from './game/menus.js'
 import { paused } from './game/panel.js'
@@ -52,7 +52,7 @@ function simulate(dt) {
     hidePrompt()
     return
   }
-  collectCoins()
+  collectPickups()
   refresh()
   if (session.time - session.lastSave > 2.2) save()
 }

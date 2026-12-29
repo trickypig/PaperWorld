@@ -1,7 +1,7 @@
 import { fx } from '../audio.js'
 import { startBattle } from '../battle.js'
 import { setDifficulty } from '../difficulty.js'
-import { center, discover, maxHP, zones } from '../story.js'
+import { arrive, crossPath, maxHP, zones } from '../story.js'
 import { sideArea } from '../side/area.js'
 import { tuning } from '../tuning.js'
 import { makeView } from '../view.js'
@@ -28,7 +28,7 @@ export function enterArea() {
     session.battle = startBattle(p, session.world, outcomes.win, outcomes.down)
   }
   $('#move-keys').textContent = side ? 'A D' : 'WASD'
-  $('#jump-guide').hidden = $('#jump').hidden = !side
+  $('#jump-guide').hidden = $('#jump').hidden = !session.battle.jump
   $('#scene').ariaLabel = side
     ? 'Move with A and D or arrows. Space to jump, K to dodge, J to swing.'
     : '3D adventure. Move with WASD or arrows. Press Escape for controls.'
@@ -38,17 +38,23 @@ export function enterArea() {
   refresh()
 }
 
-export function travel(i, s = 0) {
-  const { p } = session
-  close()
-  p.zone = i
-  p.s = s
-  p.x = center(i, s)
-  discover(p, i)
-  p.check = s
-  p.hp = maxHP(p)
-  if (s === 0) p.potions = Math.max(tuning.shop.entranceTonics, p.potions)
+function finishTravel() {
   enterArea()
   fx('save')
   save()
+}
+
+export function followPath(exit) {
+  close()
+  crossPath(session.p, exit)
+  finishTravel()
+}
+
+export function travel(i, s = 0, entrance = null) {
+  const { p } = session
+  close()
+  arrive(p, i, s, entrance)
+  p.hp = maxHP(p)
+  if (s === 0) p.potions = Math.max(tuning.shop.entranceTonics, p.potions)
+  finishTravel()
 }

@@ -39,6 +39,8 @@ export function findNear() {
     gate: 'Enter ' + zones[destination(i)]?.name,
     letter: 'Take letter',
     fork: 'Read blue signpost',
+    path: 'Follow path',
+    apple: 'Eat golden apple',
     ember: 'Gather ember',
   }
   if (zones[i].from !== undefined)
@@ -58,6 +60,7 @@ export function findNear() {
         dist(o, p) < (o.type === 'well' ? 3.2 : o.type === 'gate' ? (zones[i].gateWidth ?? zones[i].width) : 2.55),
     )
     .sort((a, b) => dist(a, p) - dist(b, p))[0]
+  if (session.near?.type === 'path') return 'Enter ' + zones[session.near.to].name
   return verbs[session.near?.type]
 }
 

@@ -318,6 +318,19 @@ kbd {
   bottom: 17%;
   white-space: nowrap;
 }
+.path-label {
+  position: absolute;
+  left: 0;
+  top: 0;
+  padding: 2px 9px;
+  background: #422035ed;
+  border: 1px solid #f3c278;
+  color: #ffedbf;
+  border-radius: 4px;
+  font: bold clamp(13px, 1.15vw, 18px) Alegreya, serif;
+  white-space: nowrap;
+  pointer-events: none;
+}
 .marker,
 .bar {
   position: absolute;
@@ -442,6 +455,39 @@ kbd {
 #panel .hint {
   font-size: 17px;
   color: #814834;
+}
+#panel .east-map {
+  display: grid;
+  grid-template-columns: 1fr 12px 1fr 12px 1fr 12px 1fr;
+  grid-template-rows: auto 16px auto;
+  margin: 18px 0;
+}
+#panel .east-map button:not(.close) {
+  min-width: 0;
+  margin: 0;
+  padding: 6px 1px;
+  font-size: clamp(13px, 3.6vw, 17px);
+  line-height: 1.12;
+}
+#panel .east-map button[aria-current] {
+  outline: 3px solid #dd8323;
+}
+.east-map i {
+  border-top: 3px dotted #8a4928;
+  align-self: center;
+}
+.east-map i.vertical {
+  border: none;
+  border-left: 3px dotted #8a4928;
+  place-self: stretch center;
+}
+.east-map i.corner {
+  border: none;
+  border-right: 3px dotted #8a4928;
+  border-bottom: 3px dotted #8a4928;
+  align-self: stretch;
+  margin-right: calc(50% - 6px);
+  margin-bottom: 22px;
 }
 #panel .places {
   display: grid;

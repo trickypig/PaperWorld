@@ -2,7 +2,7 @@ import { accessible, destination, onMainRoad, progress, zones } from './story.js
 
 // After the Heron falls, the journal tracks Bram or missing pages on every main road.
 export function canOpenGate(p, objective = progress(p)[2]) {
-  if (zones[p.zone].end) return false
+  if (zones[p.zone].end || zones[p.zone].noGate) return false
   return objective === 'gate' || (onMainRoad(p.zone) && !zones[p.zone].sideView && accessible(p, destination(p.zone)))
 }
 

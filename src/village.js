@@ -140,6 +140,7 @@ export function tree(parent, x, z, r, size = 1, pine = false) {
   }
   m.mesh(g)
   shadow(g, 0, 0, 3)
+  return g
 }
 export function banner(m, x, y, z, s = 1) {
   m.box(x, y, z, s * 1.24, 0.069, 0.09, copper)

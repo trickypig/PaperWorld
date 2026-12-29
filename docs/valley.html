@@ -1,0 +1,459 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Paperworld · The roads out of Badger Village</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#222035;color:#fff0ca;font:17px/1.42 "Segoe UI",sans-serif}
+main{max-width:1530px;margin:auto;padding:0 2vw}
+header,nav,footer,.key{display:flex;align-items:center;gap:12px}
+header{padding:18px 0;justify-content:space-between}
+h1,h2,button,.key{font-family:Georgia,serif;font-weight:bold}
+h1{font-size:clamp(21px,2.3vw,34px);margin:0;display:flex;align-items:center;gap:12px}
+h1 svg{width:39px}
+button{cursor:pointer;color:inherit;font-size:16px;background:none;border:0;padding:10px 14px}
+button:hover{color:#ffce69;text-decoration:underline}
+button:focus-visible{outline:3px solid #f39a23;outline-offset:1px}
+nav{gap:0}
+nav button[aria-pressed=true]{background:#8b253e;color:#fff2cc;box-shadow:inset 0 -3px #ffbd42}
+nav button:last-child{margin-left:12px;border-left:1px solid #856177}
+article{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26vw,384px);border:2px solid #d9a34e;background:#1f5962;box-shadow:0 8px 20px #110c2244}
+figure{margin:0;align-self:center}
+#map{width:100%;display:block}
+.key{justify-content:center;gap:2em;font-size:14px;padding:10px 0 13px}
+.key span{display:flex;gap:8px;align-items:center}
+.key span:before{content:"";width:26px;border-top:4px solid #ffe49c}
+.key span+span:before{border-top:4px dotted #813d35;background:#ffebad}
+.key span:last-child:before{border-top:4px dashed #aa2643}
+aside{background:#fff0cc;color:#412435;border-left:3px solid #dfa85d;padding:clamp(16px,1.65vw,26px)}
+h2{font-size:clamp(24px,2vw,33px);line-height:1.08;margin:0 0 12px}
+p{margin:0 0 15px}
+#story{font-family:Georgia,serif;line-height:1.5}
+#action:empty{display:none}
+#action button{width:100%;background:#8b253e;color:#fff4d3;border-bottom:3px solid #571d34;margin-bottom:13px}
+#roads button{display:block;text-align:left;border-top:1px solid #bf975c88;width:100%;padding:9px 0;color:#73243e}
+#roads button:before{content:"◆";font-size:12px;margin-right:8px;color:#ab5433}
+small{display:block;color:#544043;font:15px/1.35 "Segoe UI",sans-serif;margin:3px 0 0 20px}
+#log{font-size:15px;margin:16px 0 0;color:#674b35}
+footer{padding:12px 0;color:#eed8b0;font-size:15px;justify-content:space-between}
+footer button{padding:4px}
+.stop text{font:700 19px Georgia,serif;fill:#fff4cf;pointer-events:none}
+.stop.link{cursor:pointer}
+.link:hover .tag,.link:focus .tag{stroke:white;stroke-width:4;fill:#882543}
+@media(max-width:940px){
+ article{display:block} aside{border:0;border-top:2px solid #d9a34e}
+ #roads{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+ header{flex-wrap:wrap;gap:8px;padding:12px 0}nav button{padding:7px;font-size:clamp(12px,3.4vw,15px)}
+ nav{display:grid;grid-template-columns:repeat(4,auto);width:100%}nav button{padding:7px 3px}nav button:last-child{margin-left:0}
+ .key{gap:16px;font-size:13px}
+}
+@media(max-width:600px){
+ main{padding:0}header,footer{padding:10px 12px}h1{font-size:clamp(16px,4.6vw,21px)}h1 svg{width:25px}
+ article{border-width:2px 0}.key span:before{width:15px}.key{padding:6px 0;gap:10px}
+ .stop text{font-size:23px}#roads small{margin-left:0}#roads button:before{display:none}
+ footer{font-size:13px}aside{font-size:16px}
+}
+</style>
+<main>
+<header>
+<h1><svg viewBox="0 0 40 50" aria-hidden="true"><path fill="#9b243c" stroke="#ffc765" stroke-width="2" d="M2 2H38V36L20 48L2 36Z"/><path fill="#ffce67" d="M20 7L24 15L20 21L16 15ZM9 15L18 21V27L9 22ZM31 15L22 21V27L31 22ZM9 25L18 30V36L9 31ZM31 25L22 30V36L31 31Z"/></svg>Paperworld · The starting valley</h1>
+<nav aria-label="Map scale"><button id="east">East road</button><button id="near">Near home</button><button id="far">Whole valley</button><button id="reset">↺ Start over</button></nav>
+</header>
+<article>
+<figure>
+<svg id="map" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 675" aria-label="Map of the valley. Choose a gold-edged place, or use the list of roads.">
+<defs>
+ <pattern id="waves" width="75" height="41" patternUnits="userSpaceOnUse"><path d="M7 10h16m24 20h10" stroke="#7ec6bf" stroke-width="2" opacity=".38"/></pattern>
+ <pattern id="grass" width="61" height="57" patternUnits="userSpaceOnUse"><path d="M8 7l3 6 3-7m28 29 3 5 4-7" fill="none" stroke="#456549" stroke-width="2" opacity=".26"/></pattern>
+ <filter id="lift" x="-50%" y="-50%" width="200%" height="220%"><feDropShadow dx="1" dy="5" stdDeviation="2" flood-opacity=".27" flood-color="#321930"/></filter>
+ <filter id="grain"><feTurbulence baseFrequency=".6" numOctaves="3" stitchTiles="stitch"/></filter>
+ <g id="pine"><path fill="#533f31" d="M-3 0v-17h6V0Z"/><path fill="#185451" d="M0-59L-14-30H-9L-19-11L0-5L18-11L9-30H14Z"/><path fill="#357566" d="M0-59L-14-30H-9L-19-11L0-5Z"/></g>
+ <g id="oak"><path fill="#5e3b3a" d="M-3 0v-22h6V0Z"/><path fill="#a82941" d="M0-9L-21-16L-24-32L-12-52L1-58L19-47L26-27L19-15Z"/><path fill="#d94538" d="M0-9L-21-16L-24-32L-12-52L1-58L12-40Z"/><path fill="#f77a38" d="M-24-32L-12-52L1-58L12-40L-4-46Z"/></g>
+ <g id="peak"><path fill="#607186" d="M-74 0L-12-98L7-108L73-9L24 4Z"/><path fill="#939eac" d="M-74 0L-12-98L7-108L-10-36L-24-13Z"/><path fill="#fff2d8" d="M-40-54L-12-98L7-108L40-59L22-64L12-47L-2-68L-22-46L-22-61Z"/></g>
+ <g id="house">
+ <path fill="#ecaa52" d="M-29-42H28V-4L-12 1L-29-5Z"/>
+ <path fill="#fff0b8" d="M-29-42L-10-68L8-42V-3L-12 1L-29-5Z"/>
+ <path fill="#983049" d="M-38-35L-11-75L22-76L42-39L7-34L-11-61L-29-35Z"/>
+ <path fill="#d73e35" d="M-11-75L22-76L42-39L11-38Z"/>
+ <path fill="#5c3140" d="M-18 0v-23q7-12 14 0V0ZM-16-43h10v10h-10Zm30 15h9v13h-9Z"/>
+ <path fill="#ffd959" d="M-14-41h6v6h-6Zm30 15h5v9h-5Z"/></g>
+ <g id="wheel"><circle r="27" fill="#753e34" stroke="#45273a" stroke-width="6"/><circle r="21" fill="#4b2e38" stroke="#e5973d" stroke-width="4"/>
+ <path d="M-24 0H24M0-24V24M-17-17L17 17M17-17L-17 17" stroke="#e5973d" stroke-width="4"/><circle r="6" fill="#ffdb74"/></g>
+ <g id="crystal"><path fill="#8655b2" d="M0 0L-12-17L-9-49L0-65L13-44L11-13Z"/><path fill="#e8b7f1" d="M0 0L-12-17L-9-49L0-65L4-40Z"/></g>
+ <g id="reed"><path stroke="#536a38" stroke-width="4" d="M0 0l-3-33M6 0l7-25M-6 0l-8-18"/><path stroke="#8f4830" stroke-width="6" d="M-3-27l-1-12M12-20l2-10"/></g>
+ <g id="bell"><path fill="#713c39" d="M-34 0V-54H-42V-62H42V-54H34V0H26V-50H-26V0Z"/><path fill="#e13138" d="M-48-58L-24-76H24L48-58Z"/><circle cy="-14" r="6" fill="#ae6632"/><path fill="#ffbe3d" stroke="#7b4738" stroke-width="3" d="M-20-16Q-13-22-14-32Q0-59 14-32Q13-22 20-16Z"/></g>
+ <g id="knight">
+ <path fill="#fff4cc" stroke="#633040" stroke-width="3" d="M0 0L-14-16A29 29 0 1 1 14-16Z"/>
+ <path fill="#a31839" d="M-19-21L-12-52L6-63L21-29L14-20Z"/><path fill="#de3740" d="M-19-21L-12-52L6-63L-3-26Z"/>
+ <path fill="#342036" d="M-10-32Q-2-55 13-42L15-30L3-26Z"/><path stroke="#ffdf79" stroke-width="3" d="M0-40v7M9-41v7"/>
+ </g>
+</defs>
+<g id="drawing"></g>
+</svg>
+<figcaption class="key"><span>Open road</span><span>Closed shortcut</span><span>Your trail</span></figcaption>
+</figure>
+<aside>
+<div aria-live="polite"><h2 id="place"></h2><p id="story"></p></div>
+<div id="action"></div><div id="roads"></div>
+<p id="log"></p>
+</aside>
+</article>
+<footer><span>Route study · Choose a gold-edged stop or a road to walk there.</span><button id="undo">← Undo</button></footer>
+</main>
+<script>
+const $ = id => document.getElementById(id)
+// Each entry has a name, a valley position and, for the opening circuit, a detail position.
+const places = {
+ home:['Badger Village',[493,366],[490,325]],
+ mill:['Mosswater Mill',[259,332],[149,309]],
+ pit:['Old Quarry',[374,211],[360,121]],
+ wood:['Lantern Wood',[712,355],[843,311]],
+ marsh:['Reedlands',[517,544],[512,555]],
+ river:['Mosswater River',[304,474],[202,515]],
+ ford:['Postman’s Ford',[767,511],[808,520]],
+ fox:['Fox Shrine',[610,219],[668,129]],
+ cave:['Crystal Caves',[183,116]],
+ frost:['Frostpeak',[511,94]],
+ fire:['Volcano',[839,100]],
+ hollow:['Ember Hollow',[877,237]],
+ bridge:['Long Bridge',[112,429]],
+ vale:['Sentinel Vale',[117,558]],
+ hall:['Crown Hall',[306,600]],
+ sky:['Cloud Isles',[102,263]],
+ gate:['Cider Gate'],birch:['Birch Bridge'],oak:['Lookout Oak'],boar:['Boar Run'],
+ post:['Old Post'],orchard:['Orchard'],pool:['Frog Pool'],stones:['Flat Stones']
+}
+const eastPos = {
+ home:[111,336],gate:[340,324],birch:[615,318],wood:[891,332],
+ oak:[206,131],boar:[486,117],post:[797,129],
+ orchard:[248,522],pool:[512,556],stones:[799,515]
+}
+const eastRoads = [
+ ['home','gate','East · Follow the lanterns','Walk home past Bram’s forge',16],
+ ['gate','birch','Follow the painted lanterns','Follow the cart tracks',-12],
+ ['birch','wood','Follow the first lit lantern','Take the signed road',17],
+ ['gate','oak','Duck through a gap in the hedge','Follow the smell of apples',-22],
+ ['oak','boar','Follow the deep hoofprints','Climb to the lookout',-19],
+ ['boar','post','Slip past the boar and cross the fallen trunk','Follow the broken branches',21],
+ ['boar','birch','Descend to the road','Climb beside the splintered rail',21],
+ ['post','wood','Drop down the upper bank','Climb the bank past the mailboxes',-16],
+ ['gate','orchard','Follow the rolling apples','Climb over the stile',18],
+ ['orchard','pool','Walk towards the croaking','Climb into the apple trees',-20],
+ ['pool','birch','Follow the water upstream','Take the steps down to the pool',-17],
+ ['pool','stones','Look for a shallow crossing','Follow the dragonflies',12],
+ ['stones','wood','Follow the glow under the trees','Come down to the shallows',23]
+]
+const letterSites = {post:'First fold',ford:'Tempering',cave:'Final edge'}
+const letters = s=>Object.keys(letterSites).filter(id=>s[id])
+// A bend offsets the midpoint of a road from the straight line between endpoints.
+const roads = [
+ ['home','mill','West · Take the flour cart road','Walk home past the carts',-30],
+ ['home','pit','North · Follow the ore buckets','Descend behind the market',-20],
+ ['home','wood','East · Follow the lanterns','Head back past Bram’s forge',18],
+ ['home','marsh','South · Follow the whistle','Climb the steps to the fountain',-26],
+ ['mill','pit','Take the high shelf','Slip past the stone guard to the loft',-32],
+ ['pit','fox','Follow the red roof','Climb through the pines',15],
+ ['fox','wood','Take the long way around the pool','Read the leaves by the pool',-20],
+ ['wood','ford','Cross the guarded bridge','Come up behind the fox',-28],
+ ['ford','marsh','Trace the line of red seals','Look for dry stepping stones',-20],
+ ['marsh','river','Follow the spillway','Walk the reed beds',22],
+ ['river','mill','Ride the paddles to the grate','Climb down to the paddles',-24],
+ ['marsh','mill','Ride the towboat','Ride the towboat',53,'wheel'],
+ ['pit','cave','Brave the grotto','Go up to the ore buckets',-16],
+ ['cave','frost','Follow the miner’s path','Climb down the mine shaft',-20],
+ ['fox','frost','Climb to the frozen lake','Follow the shrine bells',16],
+ ['wood','hollow','Take the ember trail','Return through the maples',-15],
+ ['hollow','fire','Climb the cinder cone','Descend by the hearth',15],
+ ['frost','fire','Cross the high pass','Cross the high pass',12,'pass'],
+ ['mill','bridge','Follow the delivery road','Head back to the mill yard',22],
+ ['bridge','vale','Climb the Sleeping Sentinel','Ride a snore over the gap',-15],
+ ['vale','hall','Pass the Hart and Bell Garden','Return by the Bell Garden',-12],
+ ['vale','sky','Climb Windward Rise','Float back to the Vale',-88]
+]
+let state = {at:'home',trail:['home']}, wide = false, east = false
+const historyStack = []
+function step(changes,scale=east){
+ historyStack.push({state,wide,east})
+ state = {...state,...changes}
+ east=scale
+ if (!places[state.at][2] && places[state.at][1]) wide = true
+ draw()
+}
+function describe(s){
+ const {at,trail,wheel,awake,bell,wand,hammer,pass,plank,heart} = s
+ const last = trail.at(-2)
+ const text = {
+  home:trail.length===1 ? '“Seventh morning,” says Bram. He scratches another mark beside the sundial. The sun hasn’t moved. As the bell rings, your shadow walks three steps without you.' :
+   'The seven scratches still sit together in the same patch of sunlight. '+(wheel?'The baker opens her shutters. Bram stops mid-swing. “Warm bread. I remember that.”':'A paper boat bumps against the west bridge.'),
+  gate:'The sign points east to Lantern Wood. Something heavy has pushed through the hedge on your left. To your right an apple rolls down a grassy slope.',
+  birch:'You can see the first lantern across the bridge. A splintered rail leads uphill, and stone steps disappear beneath the arch. The river keeps flowing after its reflection stops.',
+  oak:'From a low branch you can see right over the treetops. A boar runs the same stretch again and again. Beyond it, a red roof pokes out of the leaves.',
+  boar:s.cache?'A cracked stump lies open. Beyond the brambles you can hear the mailboxes clattering.':'A boar paws the ground. Each charge ends in a shower of bark. Something rattles inside a hollow stump. Down below, a cart waits at the white bridge.',
+  post:s.post?'The letter describes how to fold a blade without splitting its spine. You can see the fox’s back from up here.':'The wind opens and shuts a row of tiny brass doors. One stays closed. A red seal shaped like an anvil peeks through its slot.',
+  orchard:'A badger has hung little cups under the trees. Every so often a falling apple knocks a different note out of them. The grass is worn flat around a tiny dance floor.',
+  pool:s.quiet?'One frog starts up again. Then another. A whole floating island of lily pads unfolds into a family of sleeping turtles.':'The croaking stops when you arrive. A flat stone is still warm from the sun. Two small eyes blink at you from the rushes.',
+  stones:'A line of pale stones crosses the shallows. From here the lanterns look like stars caught in the roots. Upstream, cart wheels rumble over Birch Bridge.',
+  mill:wheel ? 'The wheel turns. The miller shakes out a very long, very wet festival sash. “The baker was supposed to wear this.”' :
+    ({river:'The paddles lift you to a grate. A striped ribbon trails from the axle, just within sword’s reach.',
+    pit:'From the loft you can see a festival sash running through the hoist to the axle below.'}[last] ||
+    'Beyond the yard guards, a striped ribbon binds the wheel. The miller folds another flour bill into a little boat.'),
+  pit:'An ore bucket tips out a single purple crystal. From here you can see the mill loft below, a red shrine roof in the pines and a giant asleep before Crown Hall.',
+  wood:'A fox paces the near bridge. Leaves drift into the pool. Their reflections stay perfectly still.',
+  marsh:wheel ? 'The child waves from the towboat. It runs right up to the mill now.' : 'A child whistles through a reed. “I’ve caught twelve boats. Want to see where they come from?” The paddle wheels are still turning in the spillway.',
+  river:plank ? 'The footplank is down. You can cross on foot in either direction.' : 'Two paddle wheels lift you above the water. Miss a jump and the current brings you gently back. A little bell hangs over a folded footplank on the far bank.',
+  ford:'An old post road runs up behind the fox. '+(s.ford?'The letter describes how to temper paper in cold water.':'A red anvil seal catches the light in a nest.')+(heart?'':' Something shines beneath the boards.'),
+  fox:'A folded fox has forgotten its name. It remembers a bell beneath the ice. Hold a leaf to the light and a path to the quarry shows through.',
+  cave:hammer ? 'The hammer fits the cracks you saw on the ridge. Deeper in, the Geode King stirs.' : 'Quartz crabs guard a miner’s hammer in Glowcap Grotto. Beyond them the mine climbs to the lake or plunges towards Amethyst Deep.',
+  frost:bell || awake ? 'Only the bell’s round impression remains. The rest of the lake is safe to cross.' :
+    'A brass bell lies beneath clear ice. '+(trail.includes('mill')?'Its stamp matches the mill wheel on the empty frame. ':'A little mill wheel is stamped into its rim. ')+(wand?'The wand warms in your hand.':'You can see the volcano burning across the ridge.'),
+  hollow:'Three embers glow beside a deserted hearth. A brooch waits for someone to gather them. The trail continues uphill either way.',
+  fire:wand ? 'Snow still clings to the far side of the ridge. You can melt the lake ice now.' : 'A wand of molten glass burns at the lip of the crater. Far below, a round shadow darkens the lake.',
+  bridge:awake ? 'A caravan rattles across the guardian’s open hand. The miller has saved you a seat.' : 'Three chimes, low to high. Beyond them the guardian snores. Climb his moving armor now, or return the lake bell to the mill for a safe road.',
+  vale:'The Gilded Hart stands among the bells. Beyond him the royal road divides at the Bell Garden. Windward Rise curls up into the clouds.',
+  hall:'Through the rose window you see the sun, as still as it was at home. A small shadow flutters at the edge of the glass. Here we leave the ending open.',
+  sky:'Above Cloudbell Walk you can trace the whole valley by its lanterns. Squall Strait leads on to the Tempest Roc.'
+ }
+ let result = text[at]
+ if(at==='home'){
+  if(!wheel&&trail.length===1) result+=' A boat made from a flour bill floats under the west bridge.'
+  if(s.sword) result+=' Bram sets your new sword on the anvil. Three fine creases run the length of the blade.'
+  else if(s.pip) result+=' Pip says, “Three letters from the old smith. Red anvil seals. Bring them home and Bram can forge you a new sword.”'
+  else if(letters(s).length) result+=' Pip recognizes the anvil seal.'
+ }
+ if(at==='cave') result+=s.cave?' The letter explains the final edge.':' A red anvil seal glints behind a crystal.'
+ if(at==='wood') result+=({post:' You arrive on the high bank behind the fox.',stones:' You slip in under the roots, below both bridges.',birch:' You arrive facing the fox.'}[last]||'')
+ if(at==='mill') result += awake?' The guardian has opened his hand.':bell?' Your bell fits the empty frame.':' An empty bell frame bears a mill wheel stamp.'
+ if(at==='fire'||at==='frost') result+=pass?' The ridge path is clear.':hammer?' A cracked boulder blocks the pass.':' The ridge is blocked. The miners in the Crystal Caves might have a tool for that.'
+ if(at==='mill'||at==='marsh') result+=wheel?' The towboat is running.':' The towboat needs the mill wheel to turn.'
+ return result
+}
+function actions(s){
+ const options = []
+ const add = (label,flag)=>options.push([label,()=>step({[flag]:true})])
+ if(s.at==='home'&&!s.sword){
+  if(letters(s).length===3) add('Forge the new sword with Bram','sword')
+  else if(!s.pip) add('Talk to Pip','pip')
+ }
+ if(letterSites[s.at]&&!s[s.at]) add('Recover the sealed letter',s.at)
+ if(s.at==='pool'&&!s.quiet) add('Sit still a moment','quiet')
+ if(s.at==='boar'&&!s.cache) add('Lure the boar into the stump','cache')
+ if(s.at==='mill'){
+  if(!s.wheel) add('Cut the ribbon at the '+({pit:'hoist',river:'grate'}[s.trail.at(-2)]||'hub'),'wheel')
+  if(s.bell&&!s.awake) add('Ring the lake bell','awake')
+ }
+ if(s.at==='river'&&!s.plank) add('Ring the footplank bell','plank')
+ if(s.at==='ford'&&!s.heart) add('Find a heart piece','heart')
+ if(s.at==='fire'&&!s.wand) add('Take the Lava Wand','wand')
+ if(s.at==='cave'&&!s.hammer) add('Risk the crabs for the Rock Hammer','hammer')
+ if(s.at==='frost'&&s.wand&&!s.bell) add('Melt the ice and lift the bell','bell')
+ if(['fire','frost'].includes(s.at)&&s.hammer&&!s.pass) add('Break the ridge rockfall','pass')
+ return options
+}
+function neighbors(s){
+ const list=[]
+ for (const [a,b,forward,back,,requires] of [...roads,...eastRoads]){
+  if(a==='home'&&b==='wood')continue
+  if(requires&&!s[requires] || a!==s.at && b!==s.at) continue
+  const dest = a===s.at?b:a
+  let hint = a===s.at?forward:back
+  if(a==='bridge' && s.awake) hint='Walk the open hand'
+  if(a==='river' && s.plank) hint='Walk the footplank'
+  if(a==='vale' && b==='hall' && s.at==='vale') hint='Face the guard or take the flooded cloister'
+  list.push([dest,hint])
+ }
+ return list
+}
+function button(label,click,hint){
+ const el=document.createElement('button')
+ el.textContent=label
+ if(hint) el.append(Object.assign(document.createElement('small'),{textContent:hint}))
+ el.onclick=click
+ return el
+}
+function go(dest){
+ const onEast=!!eastPos[dest]&&!!eastPos[state.at]
+ step({at:dest,trail:[...state.trail,dest]},onEast)
+}
+function draw(){
+ const exits=neighbors(state)
+ $('east').setAttribute('aria-pressed',east)
+ $('near').setAttribute('aria-pressed',!east&&!wide)
+ $('far').setAttribute('aria-pressed',!east&&wide)
+ const key=document.querySelectorAll('.key span')
+ key[0].textContent=east?'Signed road':'Open road'
+ key[1].textContent=east?'Footpath':'Closed shortcut'
+ $('place').textContent=places[state.at][0]
+ $('story').textContent=describe(state)
+ const options=actions(state)
+ if(east?!eastPos[state.at]:!places[state.at][wide?1:2])
+  options.unshift(['Show my position',()=>{east=!places[state.at][1];wide=!places[state.at][2];draw()}])
+ $('action').replaceChildren(...options.map(pair=>button(...pair)))
+ $('roads').replaceChildren(...exits.map(([dest,hint])=>{
+  const summary=!east&&((dest==='gate'&&state.at==='home')||(state.at==='wood'&&dest==='birch'))
+  const name=summary?(state.at==='home'?'Lantern Wood':'Badger Village')+' via '+places[dest][0]:places[dest][0]
+  return button(name,()=>go(dest),hint)
+ }))
+ const log=['wheel','plank','heart','hammer','wand','pass','bell','awake','cache'].flatMap((key,i)=>
+    state[key] && !(key==='bell'&&state.awake) ? ['Mill turning','Footplank down','Heart piece','Rock Hammer','Lava Wand','Pass open','Brass bell','Trade road open','Stump treasure · 8 gold'][i]:[])
+ if(state.sword)log.push('Forged sword')
+ else if(state.pip||letters(state).length)log.push('Smith’s letters · '+letters(state).length+'/3')
+ $('log').textContent=log.join(' · ')
+ $('undo').disabled=!historyStack.length
+ renderMap(exits.map(([dest])=>dest))
+}
+$('east').onclick=()=>{east=true;draw()}
+$('far').onclick=()=>{east=false;wide=true;draw()}
+$('near').onclick=()=>{east=wide=false;draw()}
+$('reset').onclick=()=>{state={at:'home',trail:['home']};east=wide=false;historyStack.length=0;draw()}
+$('undo').onclick=()=>{if(historyStack.length){({state,wide,east}=historyStack.pop());draw()}}
+const use=(name,x=0,y=0,k=1)=>`<use href="#${name}" transform="translate(${x} ${y}) scale(${k})"/>`
+const path=(d,fill,stroke='none',w=1)=>`<path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="${w}"/>`
+function emblem(id){
+ const cottage=use('house'),oak=use('oak',-39,0,.83),pines=use('pine',44,-4)
+ switch(id){
+ case 'gate':return use('oak',-38,-5)+path('M-32 0V-68H32V0M-48-54H48','none','#83412f',9)+path('M-36-44H24L41-31L24-18H-36Z','#ffdc81','#743434',4)
+ case 'birch':return use('reed',45,9)+path('M-69 0V-27Q0-51 69-27V0H44Q0-49-44 0Z','#f7e4af','#663f3a',4)+path('M-56-20V-57M56-20V-57M-63-45Q0-64 63-45','none','#9d4535',6)
+ case 'oak':return use('oak',0,0,1.65)+path('M-28 0L-9-52M-12 0L7-52M-24-10H-8M-19-24H-3M-14-38H2','none','#f7d389',4)
+ case 'boar':return path('M-55-15L-38-49L-5-61L17-54L28-69L34-44L59-32L50-9L25-8L21 2H9L5-12H-26L-32 1H-43L-42-14Z','#61314a')+path('M-55-15L-44-50L-28-45L-27-63L-11-58L-4-72L9-58L-24-32Z','#a52b41')+path('M38-13Q62-8 65-41Q56-23 38-24Z','#fff5d7')+'<circle cx="28" cy="-33" r="4" fill="#ffc12d"/>'
+ case 'post':return pines+use('house',-7,-4,.87)+path('M-30-38H28V-6H-30ZM-30-38L0-15L28-38','#fff4cf','#993c37',3)+'<circle cy="-20" r="6" fill="#b32a43"/>'
+ case 'orchard':return oak+use('oak',32,-5)+use('oak',0,0,1.17)+'<g fill="#ffcf55"><circle cx="-40" cy="-25" r="5"/><circle cx="-9" cy="-43" r="5"/><circle cx="8" cy="-25" r="5"/><circle cx="40" cy="-33" r="5"/></g>'
+ case 'pool':return use('reed',-51,-8)+use('reed',48,-11)+'<ellipse rx="49" ry="16" cy="-8" fill="#79ac47"/><g fill="#a6cf5a"><circle cx="-13" cy="-29" r="11"/><circle cx="13" cy="-29" r="11"/></g><g fill="#283544"><circle cx="-13" cy="-29" r="5"/><circle cx="13" cy="-29" r="5"/></g>'
+ case 'stones':return use('reed',42,-18)+[-36,0,36].map(x=>'<ellipse cx="'+x+'" cy="'+(x/3-10)+'" rx="19" ry="10" fill="#f6dfb3" stroke="#786553" stroke-width="3"/>').join('')
+ case 'home':return use('house',-38,-13,.8)+use('house',27,-20,.94)+use('house',-7,-4,.85)+use('house',51,1,.65)+
+  '<ellipse cy="5" rx="26" ry="10" fill="#51b8bf" stroke="#fff1b4" stroke-width="5"/><path stroke="#f5f6ca" stroke-width="4" fill="none" d="M-14 0Q-11-18 0 1Q10-18 14 0M0 2V-20"/>'
+ case 'mill':return oak+use('house',-4,-2,1.15)+use('wheel',26,-17,.96)+(state.wheel?'':path('M-1-47L52 6M0-38L45 7','none','#ab2350',6))
+ case 'wood':return use('oak',-34,3,1.1)+use('pine',-7,-16,1.4)+use('oak',21,-2,1.35)+use('oak',52,0,.72)+
+  path('M-16 0V-45H13V-34','none','#533244',6)+'<rect x="3" y="-35" width="19" height="23" rx="6" fill="#ffdb64" stroke="#ac4130" stroke-width="4"/>'
+ case 'pit':return use('peak',-14,-8,.75)+path('M-16 0V-64H52L-16-16M40-64V-24','none','#5c3740',6)+path('M25-28H56L51-10H30Z','#a55432','#5c3740',3)+use('crystal',-29,0,.53)
+ case 'river':return path('M-65 0Q-50-27 0-26T65 0Q26 8-65 0','#48aab1')+use('wheel',-24,-10,.86)+use('wheel',23,-18,.7)+use('reed',54,5,.86)
+ case 'marsh':return use('reed',-54,0,1.2)+cottage+use('reed',32,3)+use('reed',51,1,.7)
+ case 'ford':return use('reed',-40,0)+path('M-21 0V-70','none','#633c38',7)+path('M-48-60H22L39-44L22-30H-48Z','#ffebb2','#a74c34',3)+'<circle cx="0" cy="-45" r="9" fill="#b31e36"/>'+use('reed',40,0)
+ case 'fox':return pines+use('pine',-40,0,1.2)+use('bell',0,0,.95)
+ case 'cave':return path('M-65-4L-45-55L-7-82L35-65L61-13L26 0L15-28L-9-35L-23 0Z','#59475f')+use('crystal',-40,0)+use('crystal',38,0,.72)
+ case 'frost':return use('peak',-19,-5,.91)+use('peak',33,-2,.73)+'<ellipse rx="49" ry="10" fill="#94e4ef" stroke="#fff4ce" stroke-width="3"/>'+(state.bell?'':use('bell',0,2,.45))
+ case 'hollow':return oak+pines+use('house',0,0,.85)
+ case 'fire':return path('M-76 0L-25-72H20L72 0Z','#783442')+path('M-25-72L-2-31L8-52L42-7L20-72Z','#ee5434')+'<ellipse cy="-72" rx="23" ry="7" fill="#ffcb4f"/>'
+ case 'bridge':return path('M-68 0V-41H68V0H42Q0-67-42 0Z','#eecc83','#724754',4)+path('M-70-40H70M-56-54V-32M56-54V-32','none','#903c35',7)
+ case 'vale':return pines+use('bell',0,0,.9)+oak
+ case 'hall':return path('M-60 0V-60H-25V-45H-19V-86H19V-45H25V-60H60V0Z','#55344c')+
+  path('M-67-60L-43-91L-20-60ZM-26-86L0-122L26-86ZM20-60L43-91L67-60Z','#8b2840')+
+  path('M-47-43h9v17h-9Zm85 0h9v17h-9ZM-12 0V-23Q0-46 12-23V0Z','#ffcf60')+'<circle cy="-59" r="13" fill="#ffce55" stroke="#fff4c6" stroke-width="5"/>'
+ case 'sky':return use('bell',2,-9,.8)+path('M-46 5Q-81-9-50-22Q-22-25-19-7Q0-25 18-10Q50-40 68-9Q53 10-46 5','#fff3cb')
+ }
+}
+function landscape(){
+ let seed=73
+ const random=()=> (seed=seed*16807%2147483647)/2147483647
+ const coast='M-12 225L58 124 136 91 246 26 419 42 498 9 677 50 845 22 959 113 1020 262 986 407 924 486 904 566 797 609 724 598 562 644 467 612 363 657 204 624 121 635 37 557 11 472 47 369Z'
+ let art='<rect width="1000" height="675" fill="#1f5962"/><rect width="1000" height="675" fill="url(#waves)"/>'
+ art+='<g transform="translate(0 12)">'+path(coast,'#8f643d','#453644',5)+'</g>'+path(coast,'#c2c77a','#f3d282',5)
+ art+=path('M43 216L136 93 245 26 419 42 495 15 694 62 550 194 294 265 129 290Z','#92a67b')
+ art+=path('M574 416L699 174 896 155 974 244 953 376 881 486 776 458Z','#d68e4e')
+ art+=path('M303 515L504 446 661 457 847 545 717 591 556 637 461 598Z','#91b576')
+ art+=path(coast,'url(#grass)')
+ if(wide) art+=path('M329 104L445 23 497 7 695 48 743 102 545 176 412 155Z','#eae6ce')+path('M715 118L755 42 845 20 938 101 960 174 887 203 780 177Z','#ad6046')
+ const creek=wide?'M523 97Q641 135 624 251T709 381Q832 490 704 563T636 686':'M610-30Q819 121 755 217T830 379Q867 490 709 565T615 690'
+ const river=wide?'M178 99C93 191 321 208 250 332S289 431 308 498Q363 673 535 548T749 539':'M178-20C6 151 224 196 147 312S106 437 199 520Q355 663 520 545T813 497'
+ for(const d of [creek,river]){
+  art+=path(d,'none','#f1d884',37)+path(d,'none','#28747d',30)+path(d,'none','#4ca8ac',24)
+  art+='<path d="'+d+'" fill="none" stroke="#a5e1cf" stroke-width="3" stroke-dasharray="13 24 8 28"/>'
+ }
+ art+=path(wide?'M248 326Q373 210 490 365':'M133 292Q289 134 486 313','none','#439fa6',13)
+ function grove(type,x,y,w,h,n,k=1){
+  const trees=[]
+  for(let i=0;i<n;i++)trees.push([x+random()*w,y+random()*h,k*(.58+random()*.62)])
+  art+=trees.sort((a,b)=>a[1]-b[1]).map(t=>use(type,...t)).join('')
+ }
+ grove('pine',39,179,94,71,8)
+ grove('pine',280,112,105,62,8)
+ grove('oak',782,330,161,98,26)
+ grove('oak',642,348,96,79,15)
+ grove('pine',568,204,170,91,12)
+ grove('reed',450,484,210,101,24)
+ grove('reed',711,518,118,44,9)
+ if(wide){
+  grove('peak',246,79,76,40,3,.72)
+  grove('pine',376,544,36,48,5)
+  grove('oak',372,390,58,58,7)
+  grove('pine',900,222,46,60,5)
+ }else{
+  grove('peak',95,88,238,40,6,1.1)
+  grove('peak',475,67,158,26,4,.85)
+  grove('oak',775,180,131,119,26)
+  grove('pine',244,172,91,104,10)
+  grove('oak',345,361,64,39,8)
+  grove('pine',53,410,66,101,12)
+  grove('reed',269,514,97,67,12)
+  grove('oak',570,363,82,56,10)
+ }
+ if(!state.wheel) for(const [x,y] of wide?[[320,283],[378,277]]:[[216,239],[353,226]]){
+  art+='<g transform="translate('+x+' '+y+')">'+path('M-18-9L-9-7L1-18L9-7L18-9L8 3H-9Z','#fffbed','#895438',1.5)+path('M-10-7L1-2L10-7L1 1Z','#efb143')+'</g>'
+ }
+ return art+'<rect width="1000" height="675" filter="url(#grain)" opacity=".09" pointer-events="none"/>'
+}
+function eastLandscape(){
+ let art='<rect width="1000" height="675" fill="#c3c979"/>'
+ art+=path('M0 0H1000V409L875 446L761 326L499 250L295 277L0 172Z','#659371')
+ art+=path('M0 470L268 411L510 492L671 404L1000 432V675H0Z','#99b872')
+ art+='<rect width="1000" height="675" fill="url(#grass)"/>'
+ const stream='M650-20C555 103 765 146 611 322S405 548 509 553Q633 558 799 509T1040 496'
+ for(const [color,w] of [['#ffe3a0',55],['#25858c',44],['#56b3b2',34]]) art+=path(stream,'none',color,w)
+ art+='<ellipse cx="511" cy="549" rx="129" ry="70" fill="#48a4a8" stroke="#ffe2a0" stroke-width="7"/>'
+ art+=path('M581 139L685 132','none','#533244',20)+path('M581 139L685 132','none','#b47c45',14)
+ let seed=7
+ const random=()=> (seed=seed*16807%2147483647)/2147483647
+ for (const [x,y,w,h,count,type] of [[0,32,550,78,34,'pine'],[705,25,295,76,20,'oak'],[32,115,114,118,11,'pine'],[324,140,96,96,10,'pine'],[848,115,148,148,26,'oak'],[632,199,102,68,8,'pine'],[726,362,89,72,7,'oak'],[0,495,139,139,13,'oak'],[866,570,127,113,16,'pine'],[392,595,213,58,12,'reed'],[265,604,106,63,6,'oak']]){
+  for(let i=0;i<count;i++) art+=use(type,x+w*random(),y+h*i/count,.72+random()*.74)
+ }
+ return art+'<rect width="1000" height="675" filter="url(#grain)" opacity=".08" pointer-events="none"/>'
+}
+function renderMap(exits){
+ const signs = wide||east?{}:{bridge:[110,386],cave:[125,37],frost:[837,50],hollow:[877,174]}
+ const pos = id=>east?eastPos[id]:places[id][wide?1:2] || signs[id]
+ let art=east?eastLandscape():landscape()
+ const trail=east?state.trail:state.trail.filter(id=>places[id][1])
+ for(const road of east?eastRoads:roads){
+  const [a,b,,,bend,flag]=road
+  if(!pos(a)||!pos(b))continue
+  if(signs[a]&&signs[b])continue
+  const [x,y]=pos(a),[u,by]=pos(b),v=by+(signs[b]?30:0),r=Math.hypot(u-x,v-y)
+  const curve=signs[b]?(b==='bridge'?38:0):bend
+  const d=(!wide&&a==='river')?'M202 515Q308 407 149 309':'M'+x+' '+y+'Q'+((x+u)/2-2*curve*(v-y)/r)+' '+((y+v)/2+2*curve*(u-x)/r)+' '+u+' '+v
+  const walked=trail.some((t,i)=> t===a && trail[i+1]===b || t===b && trail[i+1]===a)
+  const locked=flag&&!state[flag]
+  if(flag==='wheel')art+=path(d,'none','#439fa6',19)
+  if(east&&eastRoads.indexOf(road)>2){
+   art+=path(d,'none','#fce5a6',8)+'<path d="'+d+'" fill="none" stroke="#813d35" stroke-linecap="round" stroke-width="4" stroke-dasharray="1 11"/>'
+  }else if(!locked) art+=path(d,'none','#987340',east?24:12)+path(d,'none','#ffebad',east?18:8)
+  if(locked||walked) art+='<path d="'+d+'" fill="none" stroke="'+(locked?'#813d35':'#aa2643')+'" stroke-linecap="round" stroke-width="'+(locked?6:5)+'" stroke-dasharray="'+(locked?'1 12':'5 8')+'"/>'
+ }
+ const mobile=matchMedia('(max-width:600px)').matches
+ const overviewLinks={}
+ if(!east&&state.at==='home')overviewLinks.wood='gate'
+ if(!east&&state.at==='wood')overviewLinks.home='birch'
+ const small=wide&&!east
+ const names=Object.keys(places).filter(pos)
+ for(const id of names){
+  if(signs[id])continue
+  const [x,y]=pos(id)
+  art+='<g transform="translate('+x+' '+y+') scale('+(small?.79:1.19)+')" filter="url(#lift)"><ellipse cy="-2" rx="65" ry="13" fill="#4a302e" opacity=".2"/>'+emblem(id)+'</g>'
+ }
+ for(const id of names){
+  const [x,y]=pos(id),here=id===state.at,can=exits.includes(overviewLinks[id]||id)
+  const label=(signs[id]?{bridge:'↙ ',cave:'↖ ',frost:'↑ ',hollow:'↗ '}[id]:'')+places[id][0],w=label.length*(mobile?12.3:10.5)+24
+  const color=here?'#9b243c':can?'#442138':'#37434a'
+  art+=`<g class="stop ${can?'link':''}" transform="translate(${x} ${y})" data-id="${id}">
+    <rect class="tag" x="${-w/2}" y="12" width="${w}" height="36" rx="4" fill="${color}" stroke="${here||can?'#ffce64':'#e5d6aa'}" stroke-width="${here||can?3:1}"/>
+    <text text-anchor="middle" y="37" textLength="${w-24}" lengthAdjust="spacingAndGlyphs">${label}</text>
+    <rect fill="transparent" x="${-w/2}" y="${signs[id]?5:-48}" width="${w}" height="${signs[id]?46:96}"/>
+    ${here?use('knight',small?49:68,signs[id]?12:-21,signs[id]?.7:small?.87:1.17):''}
+    </g>`
+ }
+ $('drawing').innerHTML=art
+ for(const el of document.querySelectorAll('.link')) el.onclick=()=>go(overviewLinks[el.dataset.id]||el.dataset.id)
+}
+matchMedia('(max-width:600px)').onchange=draw
+draw()
+</script>
+</html>

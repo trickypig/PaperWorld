@@ -1,0 +1,145 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { accessible, initial, points, zones, crossPath, arrive, foes, destination } from '../src/story.js'
+import { restore } from '../src/game/save.js'
+import { paths, exits, walkable } from '../src/clearings/layout.js'
+import { paths as orchardPaths } from '../src/clearings/orchard/grove.js'
+import { startBattle } from '../src/battle.js'
+
+// Representative paperworld-1 saves before the eastern areas existed.
+const saves = [
+  { zone: 0, unlocked: 0, x: 9.1, s: 14.5, flags: { bram: true, '0chest': true } },
+  { zone: 1, unlocked: 1, x: -1, s: 21, flags: { '1lamp0': true }, cleared: { '1-0': true } },
+  { zone: 9, unlocked: 1, x: 1, s: 35, flags: { '9ember0': true }, marks: { 9: true } },
+  { zone: 4, unlocked: 4, x: 2, s: 15, flags: { '19bell': true, '18bell': true } },
+]
+test('old discoveries survive without auto-discovering the new countryside', () => {
+  for (const data of saves) {
+    const save = { hp: 3, villageLayout: 1, ...data }
+    const p = restore(structuredClone(save))
+    for (const key in save) assert.deepEqual(p[key], save[key])
+    assert.ok(accessible(p, p.zone))
+    for (const i of [20, 21, 22, 23]) assert.ok(!accessible(p, i))
+  }
+})
+
+function walk(p, to) {
+  const exit = exits(p.zone).find(o => o.to === to)
+  assert.ok(exit, 'Missing path from ' + p.zone + ' to ' + to)
+  crossPath(p, exit)
+  assert.equal(p.zone, to)
+  assert.ok(accessible(p, to))
+  assert.ok(p.paths[exit.path])
+  assert.deepEqual(restore(JSON.parse(JSON.stringify(p))), p)
+  assert.ok(exits(to).every(o => Math.hypot(o.x - p.x, o.s - p.s) > 2.55))
+  assert.ok(foes(to).every(o => Math.hypot(o.x - p.x, o.s - p.s) > 4))
+  if (zones[to].diorama) assert.ok(walkable(to, p.x, p.s))
+}
+
+test('both loops, both wood arrivals and all seven paths preserve resources and progress', () => {
+  const p = { ...initial(), hp: 2, potions: 0 }
+  assert.equal(paths.length, 7)
+  for (const i of [20, 21, 23, 22, 20, 0, 20, 22, 23, 21, 20, 0]) walk(p, i)
+  assert.equal(p.unlocked, 0)
+  assert.equal(Object.keys(p.paths).length, 5)
+  for (const i of [20, 21, 1]) walk(p, i)
+  const road = p.s
+  for (const i of [23, 1]) walk(p, i)
+  assert.ok(p.s > road + 10)
+  const { x, s, entrance } = p
+  arrive(p, 1, p.check, entrance)
+  assert.deepEqual([p.x, p.s], [x, s])
+  walk(p, 21)
+  assert.equal(p.unlocked, 1)
+  assert.equal(Object.keys(p.paths).length, 7)
+  assert.deepEqual([p.hp, p.potions], [2, 0])
+  assert.ok(!accessible(p, destination(1)) && !accessible(p, 9))
+})
+
+test('the orchard route is independent of the bridge and old road progress', () => {
+  const p = initial()
+  for (const i of [20, 22, 23, 1]) walk(p, i)
+  assert.ok(!accessible(p, 21))
+  assert.ok(!p.flags.bram && !p.flags.bell)
+  p.unlocked = 4
+  walk(p, 23)
+  assert.equal(p.unlocked, 4)
+})
+
+test('each clearing is connected on foot, including both sides of the water', () => {
+  for (const i of [20, 21, 22, 23]) {
+    const p = initial()
+    arrive(p, i)
+    const queue = [[p.x, p.s]], seen = new Set()
+    for (const [x, s] of queue) {
+      const key = x + ',' + s
+      if (seen.has(key) || !walkable(i, x, s)) continue
+      seen.add(key)
+      queue.push([x + .5, s], [x - .5, s], [x, s + .5], [x, s - .5])
+    }
+    for (const o of points(i)) assert.ok(seen.has(o.x + ',' + o.s), o.id)
+  }
+})
+
+test('movement and rolls respect the riverbank while the bridge is passable', () => {
+  for (const s of [5, 9]) {
+    const p = { ...initial(), zone: 21, x: -5, s }
+    const battle = startBattle(p, { items: points(21), enemies: [] })
+    battle.dodge(1, 0)
+    for (let n = 0; n < 60; n++) battle.tick(.033, 1, 0, false)
+    assert.ok(s === 5 ? p.x < -2 : p.x > 2)
+  }
+})
+
+test('walk the entire loop both ways with the game movement and collision rules', () => {
+  const p = initial()
+  let battle
+  function enter(to) {
+    const exit = exits(p.zone).find(o => o.to === to)
+    assert.ok(Math.hypot(exit.x - p.x, exit.s - p.s) < 2.55, 'Out of reach at ' + exit.id)
+    walk(p, to)
+    battle = startBattle(p, { items: points(to), enemies: [] })
+  }
+  function move(x, s) {
+    for (let tick = 0; tick < 300; tick++) {
+      const dx = x - p.x, ds = s - p.s, d = Math.hypot(dx, ds)
+      if (d < .15) return
+      battle.tick(.025, dx / d, ds / d, false)
+    }
+    assert.fail('Blocked in ' + zones[p.zone].name + ' at ' + p.x + ', ' + p.s)
+  }
+  // The trodden path runs on past both signs, so stop just short of them.
+  const orchardPath = [[-6, 17], ...orchardPaths[0].slice(1, -1), [16.5, 4]]
+  battle = startBattle(p, { items: points(0), enemies: [] })
+  move(8, 0)
+  move(12, 3.4)
+  enter(20)
+  move(11, 9)
+  enter(21)
+  move(-5, 9)
+  move(-5, 1)
+  enter(23)
+  move(-5, 9)
+  move(-11, 9)
+  enter(22)
+  for (const at of orchardPath.toReversed()) move(...at)
+  enter(20)
+  move(0, 9)
+  move(-11, 9)
+  enter(0)
+  move(12, 3.4)
+  enter(20)
+  move(0, 9)
+  move(0, 1)
+  enter(22)
+  for (const at of orchardPath) move(...at)
+  enter(23)
+  move(-5, 9)
+  move(-5, 17)
+  enter(21)
+  move(-5, 9)
+  move(-11, 9)
+  enter(20)
+  move(-11, 9)
+  enter(0)
+})

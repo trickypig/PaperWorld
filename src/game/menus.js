@@ -24,6 +24,7 @@ import { directions } from './quest.js'
 import { practice, sidePractice } from './save.js'
 import { save, session } from './session.js'
 import { levels } from '../side/levels/index.js'
+import { paths, positions } from '../clearings/layout.js'
 
 const { shop } = tuning
 
@@ -36,10 +37,33 @@ function showMap() {
     ),
     'map',
   )
+  const grid = document.createElement('div')
+  grid.className = 'east-map'
+  for (const [id, a, b] of paths) {
+    if (!p.paths[id]) continue
+    const [x, y] = positions.get(a.zone), [u, v] = positions.get(b.zone)
+    const line = document.createElement('i')
+    line.style.gridArea = (y + v) / 2 + ' / ' + (x + u) / 2
+    if (x === u) line.className = 'vertical'
+    if (x !== u && y !== v) {
+      // The path out of Frog Pool turns north at the woodland edge.
+      line.className = 'corner'
+      line.style.gridArea = '2 / 6 / 4 / 8'
+    }
+    grid.append(line)
+  }
+  for (const [i, [x, y]] of positions) {
+    const known = accessible(p, i)
+    const el = button(known ? zones[i].name : '?', () => travel(i), grid, !known)
+    el.style.gridArea = y + ' / ' + x
+    if (i === p.zone) el.setAttribute('aria-current', 'location')
+  }
+  $('#panel').append(grid)
   const box = document.createElement('div')
   box.className = 'places'
   $('#panel').append(box)
   mapOrder.forEach((i, position) => {
+    if (positions.has(i)) return
     const z = zones[i]
     if (z.stage === 1) {
       const { name, locked } = regions[z.region]
@@ -116,6 +140,7 @@ export function showBag() {
     row('Health', p.hp + ' / ' + maxHP(p)) +
       row('Sword strength', swordDesign(p.damage).name + ' · ' + p.damage) +
       row('Gold', p.coins) +
+      (p.heartPieces ? row('Heart pieces', p.heartPieces) : '') +
       row('Lost pages', pages(p) + ' / ' + pageTotal) +
       row('Sun tonics', p.potions),
     'bag',
@@ -189,7 +214,7 @@ export function menu() {
   modal(
     sidePractice ? zones[p.zone].name : 'Paperworld',
     row('Move', sideView ? 'A / D or ← / →' : 'WASD or arrows') +
-      (sideView ? row('Jump higher', 'Hold Space') : '') +
+      (sideView ? row('Jump higher', 'Hold Space') : session.battle.jump ? row('Jump', 'Space') : '') +
       row('Speak or interact', 'E or Enter') +
       row('Swing sword', 'J or click') +
       row('Dodge', 'K') +

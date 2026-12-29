@@ -2,7 +2,7 @@ import { zones, center, aboveHole } from './story.js'
 import { MathUtils } from 'three'
 import { fx } from './audio.js'
 import { constrainAtGate } from './gate.js'
-import { villageFloor } from './villageLayout.js'
+import { exits, walkable } from './clearings/layout.js'
 import { footfalls } from './gait.js'
 import { dodgeMove, dodgeTime } from './dodge.js'
 import { tuning } from './tuning.js'
@@ -18,6 +18,13 @@ export function startBattle(p, world, onWin, onDown) {
   const projectiles = []
   const hero = { angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0, fall: 0 }
   const z = zones[p.zone]
+  const motion = z.clearing?.motion?.(hero)
+  function jump() {
+    if (!pose && !swing && motion.jump()) fx('jump')
+  }
+  const arrival = exits(p.zone).find(o => o.path === p.entrance)?.arrival
+  if (arrival) hero.angle = arrival.angle
+  let settling = arrival && p.x === arrival.x && p.s === arrival.s
   const footing = aboveHole(z, p.x, p.s) ? { x: 0, s: p.check } : { x: p.x, s: p.s }
   const gate = world.gate
   if (gate) constrainAtGate(gate, p, p.s)
@@ -33,8 +40,8 @@ export function startBattle(p, world, onWin, onDown) {
     const previousS = o.s
     if (z.diorama) {
       // Slide along walls and bridge rails, including during a roll.
-      if (villageFloor(x, o.s)) o.x = x
-      if (villageFloor(o.x, s)) o.s = Math.min(s, z.length + 0.8)
+      if (walkable(p.zone, x, o.s)) o.x = x
+      if (walkable(p.zone, o.x, s)) o.s = Math.min(s, z.length + 0.8)
     } else {
       o.s = clamp(s, 0, z.length + 0.8)
       const c = center(p.zone, o.s),
@@ -56,7 +63,7 @@ export function startBattle(p, world, onWin, onDown) {
     }
   }
   function dodge(x, s) {
-    if (cool > 0 || hero.webbed > 0 || hero.fall || push?.gust) return
+    if (cool > 0 || hero.webbed > 0 || hero.fall || hero.height || push?.gust) return
     const len = Math.hypot(x, s)
     rollX = len ? x / len : Math.sin(hero.angle)
     rollS = len ? s / len : -Math.cos(hero.angle)
@@ -92,7 +99,8 @@ export function startBattle(p, world, onWin, onDown) {
     push = force
   }
   function attack() {
-    if (swing > 0 || roll > 0 || hero.webbed > 0 || hero.fall || p.hp <= 0) return
+    if (swing > 0 || roll > 0 || hero.webbed > 0 || hero.fall || hero.height || p.hp <= 0) return
+    settling = false
     swing = knight.swingTime
     let nearest = 4,
       hit = false
@@ -166,6 +174,7 @@ export function startBattle(p, world, onWin, onDown) {
     cool = Math.max(0, cool - dt)
     swing = Math.max(0, swing - dt)
     if (held) attack()
+    motion?.tick(dt, moving || pose || swing)
     const dr = Math.min(dt, roll)
     roll -= dr
     // Hurry through the landing as soon as the knight walks or strikes.
@@ -186,7 +195,7 @@ export function startBattle(p, world, onWin, onDown) {
       move(p, p.x + x * dt * rate, p.s + s * dt * rate)
       const landed = footfalls(hero.pace)
       hero.pace += dt * speed * 13
-      if (footfalls(hero.pace) > landed) fx('step')
+      if (!hero.height && footfalls(hero.pace) > landed) fx('step')
     }
     hero.run += ((moving ? speed : 0) - hero.run) * approach
     hero.dodge = pose ? 1 - pose / dodgeTime : 0
@@ -204,6 +213,9 @@ export function startBattle(p, world, onWin, onDown) {
         footing.s = p.s
       }
     }
+    // Give the player time to read the new scene before the woodland foxes pursue.
+    if (settling && !moving && !dr) return
+    settling = false
     let engaged = 0
     for (const f of world.enemies) {
       if (!f.hp) continue
@@ -255,5 +267,5 @@ export function startBattle(p, world, onWin, onDown) {
       }
     }
   }
-  return { hero, tick, dodge, attack }
+  return { hero, tick, dodge, attack, jump: motion ? jump : undefined }
 }

@@ -1,0 +1,59 @@
+import { villageFloor } from '../villageLayout.js'
+import { cider } from './cider/layout.js'
+import { birch } from './birch/layout.js'
+import { orchard } from './orchard/layout.js'
+import { pool } from './pool/layout.js'
+import { exits as gaps } from './orchard/grove.js'
+
+// Array order is part of the save format. IDs 0–19 predate the eastern paths.
+export const clearings = [cider, birch, orchard, pool]
+const firstClearing = 20
+const [gate, bridge, apples, pond] = clearings.map((_, j) => firstClearing + j)
+const village = 0, wood = 1
+
+// Odd columns and rows hold destinations. Even ones hold the connecting lines.
+export const positions = new Map([
+  [village, [1, 1]], [gate, [3, 1]], [bridge, [5, 1]], [wood, [7, 1]],
+  [apples, [3, 3]], [pond, [5, 3]],
+])
+
+// A crossing pairs two signs. Walk back to the sign to reverse the journey.
+// Coordinates are absolute even on curved roads. Face into the new area.
+const side = (zone, x, s, dx, ds, distance = 3.5) => ({
+  zone, x, s, dx, ds,
+  arrival: { x: x - dx * distance, s: s - ds * distance, angle: Math.atan2(-dx, ds) },
+})
+const east = i => side(i, 12, 9, 1, 0)
+const west = i => side(i, -12, 9, -1, 0)
+const south = (i, x) => side(i, x, 0, 0, -1)
+const north = (i, x) => side(i, x, 18, 0, 1)
+
+const [orchardGate, orchardShore] = gaps
+export const paths = [
+  ['market', side(village, 13, 3.4, 1, 0), west(gate)],
+  ['cartRoad', east(gate), west(bridge)],
+  ['hedge', south(gate, 0), side(apples, orchardGate.x, orchardGate.s, 0, 1)],
+  ['riverbank', south(bridge, -5), north(pond, -5)],
+  ['orchardLane', side(apples, orchardShore.x, orchardShore.s, 1, 0), west(pond)],
+  ['lanterns', east(bridge), side(wood, -3, 1, -1, 0)],
+  ['flatStones', east(pond), side(wood, 4.5, 18.5, 1, 0)],
+]
+
+const byZone = new Map()
+for (const [path, a, b] of paths) {
+  for (const [from, to] of [[a, b], [b, a]]) {
+    if (!byZone.has(from.zone)) byZone.set(from.zone, [])
+    byZone.get(from.zone).push({ ...from, path, to: to.zone, type: 'path', id: from.zone + 'path-' + path })
+  }
+}
+export const exits = i => byZone.get(i) ?? []
+
+export function walkable(i, x, s) {
+  if (i === village) return villageFloor(x, s)
+  const area = clearings[i - firstClearing]
+  // A finished diorama brings its own boundaries.
+  if (area.floor) return area.floor(x, s)
+  if (Math.abs(x) > 12.5 || s < -0.5 || s > 18.5) return false
+  if (area.trees.some(([tx, ts]) => Math.hypot(x - tx, s - ts) < 0.82)) return false
+  return !area.blocked?.(x, s)
+}

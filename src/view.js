@@ -86,13 +86,13 @@ function marker(bar = false) {
   targets.append(el)
   return el
 }
-function project(el, x, y, s) {
+function project(el, x, y, s, inset = 0, keepAtEdge = false) {
   vec.set(x, y, -s).project(camera)
-  el.hidden = vec.z > 1 || vec.z < 0 || Math.abs(vec.x) > 1 || Math.abs(vec.y) > 1
+  el.hidden = vec.z > 1 || vec.z < 0 || (!keepAtEdge && Math.abs(vec.x) > 1) || Math.abs(vec.y) > 1
   if (!el.hidden)
     el.style.transform =
       'translate(' +
-      ((vec.x + 1) * innerWidth) / 2 +
+      T.MathUtils.clamp(((vec.x + 1) * innerWidth) / 2, inset, innerWidth - inset) +
       'px,' +
       ((1 - vec.y) * innerHeight) / 2 +
       'px) translate(-50%,-50%)'
@@ -123,7 +123,7 @@ export function makeView(p) {
     pin = marker()
   if (z.diorama) {
     hero.root.scale.setScalar(1.2)
-    items.push(...villageCoins())
+    if (i === 0) items.push(...villageCoins())
   } else {
     for (let j = 0; j < z.length / 9; j++) {
       const s = 10 + j * 9
@@ -137,11 +137,19 @@ export function makeView(p) {
   }
   for (const o of items) {
     o.model = makeItem(world, o, i)
+    if (o.type === 'path') {
+      o.label = document.createElement('div')
+      o.label.className = 'path-label'
+      // A narrow road camera can crop the return sign just after arrival.
+      const name = zones[o.to].name
+      o.label.textContent = z.diorama ? name : o.dx < 0 ? '← ' + name : name + ' →'
+      targets.append(o.label)
+    }
     if (z.diorama && ['bram', 'pip', 'page', 'chest'].includes(o.type)) o.model.scale.setScalar(1.2)
   }
   for (const f of foes(i)) {
     if (p.cleared[f.id]) continue
-    const hp = enemyHealth(f.type, i)
+    const hp = enemyHealth(f.type, z.healthArea ?? i)
     const { range } = tuning.enemies[f.type]
     enemies.push({
       ...f,
@@ -194,7 +202,7 @@ export function makeView(p) {
   }
   let camX = z.diorama ? p.x : p.x * 0.59 + center(i, p.s) * 0.41,
     camS = p.s
-  const inView = (f) => f.hp > 0 && f.s - p.s < 38 && (f.s > p.s - 5 || !!f.look.lingers?.(f))
+  const inView = (f) => f.hp > 0 && (z.diorama || (f.s - p.s < 38 && (f.s > p.s - 5 || !!f.look.lingers?.(f))))
   function roadCamera(player) {
     const narrow = camera.aspect < 1
     const lift = z.holes ? Math.max(0.31 * T.MathUtils.smoothstep(camS, 1, 8), player.combat) : player.combat
@@ -219,8 +227,12 @@ export function makeView(p) {
     if (z.diorama) {
       const distance = camera.aspect < 1 ? 22 : 21.5
       const tilt = 0.75
-      const ahead = T.MathUtils.clamp(3.9 - camS * 0.32, 0, 3.9)
-      camera.position.set(camX, Math.sin(tilt) * distance, Math.cos(tilt) * distance - camS - ahead)
+      const ahead = z.clearing ? 0.7 : T.MathUtils.clamp(3.9 - camS * 0.32, 0, 3.9)
+      const focus = z.clearing?.focus
+      const pull = 0.46 * Math.min(1, camera.aspect / 1.45)
+      const x = focus ? T.MathUtils.lerp(camX, focus.x, pull) : camX
+      const s = focus ? T.MathUtils.lerp(camS, focus.s, pull) : camS
+      camera.position.set(x, Math.sin(tilt) * distance, Math.cos(tilt) * distance - s - ahead)
       camera.rotation.x = -tilt
     } else roadCamera(player)
     // The elevated combat camera rises into the maple canopy on woodland trails.
@@ -233,7 +245,9 @@ export function makeView(p) {
     for (const f of enemies) f.drawEffects?.(f, { active: inView(f), camera, reduce })
     camera.updateMatrixWorld()
     const plunge = player.fall ? 1 - player.fall / tuning.hazards.plungeTime : 0
-    hero.root.position.set(p.x, -6 * plunge ** 2, -p.s)
+    const height = player.height ?? 0
+    hero.root.position.set(p.x, height - 6 * plunge ** 2, -p.s)
+    if (z.clearing?.motion) hero.shadePatch.position.y = (0.055 - height) / hero.root.scale.y
     hero.root.rotation.z = reduce ? 0 : plunge * 0.68
     hero.pivot.rotation.y = player.angle
     ward.visible = player.safe > 0.01
@@ -256,17 +270,22 @@ export function makeView(p) {
       player.move,
       player.side,
       reduce,
+      height / 1.2,
     )
     slash.visible = !!player.attack
     slash.rotation.set(Math.PI / 2 - 0.19, player.attack * 2.6 - 2.75, 0, 'YXZ')
-    land(p.s, dt, p.x, reduce)
+    land(p.s, dt, p.x, reduce, player)
     skybox.update(camX, p.s, camera.aspect)
     air.position.set(camX, 0, -camS)
     leaves(dt, t)
     pin.hidden = true
     for (const o of items) {
       const height = moveItem(o, { p, z, t, dt, reduce, spark })
-      if (o === target && o.model.visible) project(pin, o.x, height, o.s)
+      if (o.label) {
+        const gap = Math.abs(o.s - p.s)
+        if (o.model.visible && (z.diorama || gap < 9)) project(o.label, o.x, 2.85, o.s, 68, !z.diorama && gap < 3)
+        else o.label.hidden = true
+      } else if (o === target && o.model.visible) project(pin, o.x, height, o.s)
     }
     for (const f of enemies) {
       const { look, ring } = f

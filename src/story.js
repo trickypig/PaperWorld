@@ -1,10 +1,11 @@
 import { tuning } from './tuning.js'
+import { exits } from './clearings/layout.js'
 import { regions, zones } from './zones.js'
 
 export { regions, zones }
 
 // The main road is the story from the village to Crown Hall. Side trails and regions branch off it.
-export const onMainRoad = (i) => zones[i].from === undefined && !zones[i].region
+export const onMainRoad = (i) => zones[i].from === undefined && !zones[i].region && !zones[i].clearing
 export const entrance = (region) => zones.findIndex((z) => z.region === region && z.stage === 1)
 // The save flag for a boss, such as `8heron`.
 export const bossFlag = (boss) => zones.findIndex((z) => z.boss === boss) + boss
@@ -35,6 +36,25 @@ export function discover(p, i) {
   if (!onMainRoad(i)) p.marks[i] = true
   else if (!accessible(p, i)) p.unlocked = i
 }
+
+// Position and discovery are shared by walking, map travel and checkpoint returns.
+// Only the latter two restore supplies, in game/journey.js.
+export function arrive(p, i, s = 0, entrance = null) {
+  const doors = exits(i)
+  const door = doors.find(o => o.path === entrance) ??
+    (zones[i].clearing ? doors.find(o => p.paths[o.path]) ?? doors[0] : null)
+  p.zone = i
+  p.entrance = door?.path ?? null
+  p.x = door ? door.arrival.x : center(i, s)
+  p.s = door ? door.arrival.s : s
+  p.check = p.s
+  discover(p, i)
+}
+
+export function crossPath(p, exit) {
+  p.paths[exit.path] = true
+  arrive(p, exit.to, 0, exit.path)
+}
 // The number of the bell to ring at each step. Bell 1 is the lowest.
 export const bellOrder = (i, step) => (zones[i].highBellFirst ? 3 - step : 1 + step)
 // The middle of the road at a distance `s` from the entrance.
@@ -58,6 +78,8 @@ export const initial = () => ({
   cleared: {},
   unlocked: 0,
   marks: {},
+  paths: {},
+  entrance: null,
   check: 0,
   difficulty: 'normal',
 })
@@ -71,10 +93,7 @@ const guardsLeft = (p) =>
 function objective(p) {
   const { title, goal, target, boss } = zones[p.zone]
   const left = (n, unit, type) => [title, goal + '  ·  ' + n + unit, type]
-  if (target === 'bell') {
-    if (!p.flags.bram) return [title, goal, 'bram']
-    if (!p.flags.bell) return [title, 'Ring the gate bell', 'bell']
-  } else if (target === 'enemy') {
+  if (target === 'enemy') {
     const guards = guardsLeft(p)
     if (guards) return left(guards, ' left', 'enemy')
   } else if (target && count(p, target) < 3) return left(count(p, target), ' / 3', target)
@@ -90,7 +109,7 @@ export function progress(p) {
     ? [z.title, 'Enter ' + zones[destination(i)].name, 'gate']
     : [z.title, z.goal, 'bell']
   if (z.relic && p.flags[z.relic]) return [z.relic, 'Return to ' + zones[z.from].name, 'gate']
-  if (onMainRoad(i)) {
+  if (onMainRoad(i) || z.clearing) {
     if (p.finished)
       return [
         'Keeper of Dawn',
@@ -99,13 +118,17 @@ export function progress(p) {
       ]
     if (beaten(p, 'heron')) return ['The Sun Returns', 'Bring the crown to Bram in Badger Village', 'bram']
   }
+  if (i === 0) return p.flags.bram
+    ? [z.title, 'East to Cider Gate', 'path']
+    : [z.title, 'Meet Bram or explore east', 'bram']
+  if (z.clearing) return [z.title, z.goal, null]
   const goal = z.relic ? 'Claim the ' + z.relic + ' at the arch' : 'Travel to ' + zones[destination(i)].name
   return objective(p) ?? [z.title, goal, 'gate']
 }
 export function points(i) {
   const z = zones[i],
     list = z.points.map(([type, x, s, n]) => ({ type, x: x + center(i, s), s, n }))
-  if (!z.end) list.push({ type: 'gate', x: center(i, z.length), s: z.length })
+  if (!z.end && !z.noGate) list.push({ type: 'gate', x: center(i, z.length), s: z.length })
   // Keep existing single-item save keys and number repeated pickups in trail order.
   for (const type of new Set(list.map((o) => o.type))) {
     const matches = list.filter((o) => o.type === type)
@@ -113,7 +136,7 @@ export function points(i) {
       o.id = i + type + (matches.length > 1 ? j : '')
     })
   }
-  return list
+  return list.concat(exits(i).map(o => ({ ...o })))
 }
 export const roostHeight = 4
 export function foes(i) {

@@ -30,7 +30,7 @@ export function villageCoins() {
 }
 
 export function villageFloor(x, s) {
-  if (s < -2.7 || x < -17.3 || x > 13.6) return false
+  if (s < -2.7 || s > 16.5 || x < -17.3 || x > 13.6) return false
   if (x < stream(s) && (s < 0 || s > 6.6)) return false
   if (Math.abs(s - bridge.s) > bridge.width / 2 - 0.43) {
     if (Math.abs(x - stream(s)) < bank(s) + 0.38) return false

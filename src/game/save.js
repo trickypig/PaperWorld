@@ -1,4 +1,4 @@
-import { zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
+import { arrive, zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
 
 const storage = 'paperworld-1'
 const mode = new URLSearchParams(globalThis.location?.search).get('practice')
@@ -33,11 +33,12 @@ export function restore(save) {
   )
     return null
   // Positions on the old village road can land inside a shop or in the river.
-  if (zones[save.zone].diorama && !save.villageLayout) {
+  if (save.zone === 0 && !save.villageLayout) {
     save.x = 0
     save.s = save.s >= 63 ? zones[save.zone].length - 3 : 0
     save.check = 0
   }
+  if (save.zone === 0 && save.s > 16.5) save.s = 15
   // Older saves recorded the first ember collected under one shared key.
   if (save.flags['9ember']) {
     save.flags['9ember0'] = true
@@ -45,6 +46,9 @@ export function restore(save) {
   }
   // Saves from before difficulty levels keep the balance they were played with.
   const p = { ...initial(), difficulty: 'easy', ...save }
+  // Older clearing layouts allowed standing where there are now trunks or deep water.
+  const floor = zones[p.zone].clearing?.floor
+  if (floor && !floor(p.x, p.s)) arrive(p, p.zone, p.check, p.entrance)
   // Saves from when levels added hearts can hold more than the knight now has. Their `xp` is
   // unused, but kept so that a later kind of progress can convert it.
   p.hp = Math.min(p.hp, maxHP(p))

@@ -1,3 +1,5 @@
+import { clearings } from './clearings/layout.js'
+
 // Every area, as plain data.
 //
 // An area's position in this list is part of its save keys, such as `3chime0`, and `from`,
@@ -9,15 +11,18 @@
 //   points             [type, x, s, n] for each item. `n` numbers a bell or names a fork's area.
 //   enemies, boss      spread evenly along the road, with the boss near the end
 //   holes              gaps to fall through. `w` and `d` are half the width and depth.
-//   diorama            open village square with its own scenery and movement boundaries
+//   diorama            open area with its own scenery and movement boundaries
+//   clearing           one of the four eastern layouts in clearings/layout.js
+//   noGate             walk to path signs instead of using a single quest gate
+//   healthArea         use this area's enemy health scaling instead of the save ID
 //   gateWidth          half-width of the arch when independent of the road
 //   grandFountain      a full-sized fountain
 //   sideView           a side-scrolling area, by its name in side/levels/index.js. `length` is
 //                      where its bell stands.
 // Quest
 //   title, goal        shown in the journal
-//   target             what opens the gate: three of a 'lamp', 'chime', 'letter' or 'ember',
-//                      every 'enemy', or the village 'bell'. A boss is always required.
+//   target             three of a 'lamp', 'chime', 'letter' or 'ember', every 'enemy',
+//                      a side-view 'bell', or 'explore' for open paths. A boss is always required.
 //   highBellFirst      ring the bells from high to low
 //   inkLamps           lamps start lit and are put out
 //   lore               the text of the lost page
@@ -39,12 +44,12 @@ export const zones = [
     length: 18,
     sky: 'sunset',
     width: 18,
-    gateWidth: 3.25,
+    noGate: true,
     diorama: true,
     straight: true,
     title: 'A Thread of Gold',
     goal: 'Speak to Bram the blacksmith',
-    target: 'bell',
+    target: 'explore',
     grandFountain: true,
     lore: 'Once, the world was one white sheet. The first badger folded a crease in it, and water ran down the middle.',
     enemies: [],
@@ -458,6 +463,22 @@ export const zones = [
     enemies: [],
     points: [['bell', 0, 75]],
   },
+  ...clearings.map(clearing => ({
+    name: clearing.name,
+    clearing,
+    length: 18,
+    width: clearing.width ?? 13,
+    diorama: true,
+    straight: true,
+    noGate: true,
+    sky: 'sunset',
+    title: 'The eastern paths',
+    goal: clearing.goal,
+    target: 'explore',
+    enemies: [],
+    healthArea: 1,
+    points: clearing.points,
+  })),
 ]
 
 // Groups of areas that open once a boss falls. Each is entered at stage 1.

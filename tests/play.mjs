@@ -76,7 +76,7 @@ try {
   await page.reload()
   await page.waitForSelector('#loading', { state: 'hidden' })
   assert.equal(await read('#coins'), '8')
-  assert.match(await read('#quest'), /Ring/)
+  assert.match(await read('#quest'), /Cider Gate/)
   await press('Escape')
   await page.getByRole('button', { name: /Difficulty.*Hard/ }).click()
   await page.getByRole('button', { name: 'Easy' }).click()
@@ -119,9 +119,7 @@ try {
   console.log('Sword upgrades, previews, save recovery and Pip’s reward passed')
   const approach = zones[0].length - 3
   await load(0, approach, { flags: { bram: true } })
-  assert.match(await read('#interact'), /Check locked gate/)
-  await press('e')
-  assert.match(await read('#toast'), /Ring the gate bell/)
+  assert.ok(await page.locator('#interact').isHidden())
   await page.keyboard.down('w')
   await press('k')
   await page.evaluate(async () => {
@@ -135,11 +133,27 @@ try {
   await load(0, bell.s - 1, { x: bell.x, flags: { bram: true } })
   await press('e')
   assert.ok((await saved()).flags.bell)
-  await load(0, zones[0].length - 1, { flags: { bram: true, bell: true } })
-  assert.match(await read('#interact'), /Enter Lantern Wood/)
-  await press('e')
-  assert.equal(await read('h1'), zones[1].name)
-  console.log('Locked gate, collision and unlocked transition passed')
+  // Exercise the real prompts and saved arrivals on every path in both directions.
+  let previous = { ...initial(), hp: 2, potions: 0 }
+  for (const to of [20, 21, 23, 22, 20, 0, 20, 22, 23, 1, 21, 1, 23, 21, 20]) {
+    const from = previous.zone
+    const exit = points(from).find(o => o.to === to)
+    await load(from, exit.s, { ...previous, x: exit.x, s: exit.s })
+    assert.equal(await page.locator('#interact').getAttribute('data-action'), 'Enter ' + zones[to].name)
+    if (from === 22) await page.locator('#interact').click()
+    else await press('e')
+    assert.equal(await read('h1'), zones[to].name)
+    previous = await saved()
+    assert.equal(previous.zone, to)
+    assert.ok(previous.paths[exit.path])
+    assert.deepEqual([previous.hp, previous.potions], [2, 0])
+  }
+  await press('m')
+  assert.equal(await page.locator('.east-map i').count(), 7)
+  assert.ok(await page.getByRole('button', { name: /Mosswater Mill/ }).isDisabled())
+  await page.getByRole('button', { name: 'Frog Pool' }).click()
+  assert.equal(await read('h1'), 'Frog Pool')
+  console.log('Village boundaries, seven two-way paths, map discovery and travel passed')
   for (const i of [1, 6]) {
     const lamp = points(i).find((o) => o.type === 'lamp')
     const cleared = Object.fromEntries(zones[i].enemies.map((_, n) => [i + '-' + n, true]))

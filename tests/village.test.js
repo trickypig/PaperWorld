@@ -8,8 +8,7 @@ import { bridge, villageCoins, villageFloor } from '../src/villageLayout.js'
 function walk(x, s) {
   const p = { ...initial(), x, s }
   const items = points(0)
-  const gate = { ...items.find(o => o.type === 'gate'), open: 0, halfWidth: zones[0].gateWidth }
-  const battle = startBattle(p, { items, gate, enemies: [] })
+  const battle = startBattle(p, { items, enemies: [] })
   return {
     p,
     go(dx, ds, roll = false) {

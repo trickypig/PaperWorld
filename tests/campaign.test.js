@@ -52,13 +52,13 @@ test('every encounter and collectible lies on a playable trail', () => {
   zones.forEach((zone, i) => {
     for (const obj of [...points(i), ...foes(i)]) {
       assert.ok(Math.abs(obj.x - center(i, obj.s)) < zone.width - 0.5, zone.name + ' ' + obj.type)
-      assert.ok(obj.s > 0 && obj.s <= zone.length)
+      assert.ok((obj.s > 0 || (obj.type === 'path' && obj.s === 0)) && obj.s <= zone.length)
       assert.ok(obj.id, zone.name + ' ' + obj.type + ' needs a save ID')
       assert.ok(!ids.has(obj.id), 'Duplicate save ID ' + obj.id)
       ids.add(obj.id)
     }
     assert.equal(points(i).filter((o) => o.type === 'page').length, i < 9 ? 1 : 0)
-    assert.equal(points(i).filter((o) => o.type === 'gate').length, i === 8 ? 0 : 1)
+    assert.equal(points(i).filter((o) => o.type === 'gate').length, i === 8 || zone.diorama ? 0 : 1)
   })
 })
 test('Ember Hollow counts each pickup once and opens the arch after all three', () => {
@@ -106,7 +106,7 @@ test('unlocked roads stay passable when the journal points home or to optional p
   const p = { ...initial(), unlocked: 8, flags: { '8heron': true } }
   for (const finished of [false, true]) {
     p.finished = finished
-    for (p.zone = 0; p.zone < 8; p.zone++) assert.ok(canOpenGate(p))
+    for (p.zone = 1; p.zone < 8; p.zone++) assert.ok(canOpenGate(p))
     assert.equal(canOpenGate(p), false)
   }
 })
@@ -114,11 +114,11 @@ test('the nine main regions lead back to Bram and end with the page quest', () =
   const p = initial()
   assert.equal(progress(p)[2], 'bram')
   p.flags.bram = true
-  assert.equal(progress(p)[2], 'bell')
-  p.flags.bell = true
+  assert.equal(progress(p)[2], 'path')
+  assert.equal(points(0).find(o => o.type === 'path').to, 20)
   for (let i = 0; i <= 8; i++) {
     p.zone = i
-    assert.equal(canOpenGate(p), i === 0)
+    assert.equal(canOpenGate(p), false)
     if (i) assert.notEqual(progress(p)[2], 'gate')
     p.flags[i + 'page'] = true
     const goal = progress(p)[2]
@@ -130,8 +130,8 @@ test('the nine main regions lead back to Bram and end with the page quest', () =
     }
     for (const f of foes(i)) p.cleared[f.id] = true
     if (zones[i].boss) p.flags[i + zones[i].boss] = true
-    assert.equal(progress(p)[2], i === 8 ? 'bram' : 'gate', zones[i].name)
-    assert.equal(canOpenGate(p), i !== 8)
+    assert.equal(progress(p)[2], i === 8 ? 'bram' : i === 0 ? 'path' : 'gate', zones[i].name)
+    assert.equal(canOpenGate(p), i !== 8 && i !== 0)
   }
   p.finished = true
   assert.equal(pages(p), 9)

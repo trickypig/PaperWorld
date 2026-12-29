@@ -15,7 +15,8 @@ test('every area uses themes, scenery and goals that exist', () => {
     assert.ok(z.paving ?? skies[z.sky].paving, z.name + ' paving')
     assert.ok(!z.decor || decor[z.decor], z.name + ' decor')
     assert.ok((z.road ?? []).every((f) => features.includes(f)), z.name + ' road')
-    assert.ok(z.boss || [...collected, 'enemy', 'bell'].includes(z.target), z.name + ' needs a target or a boss')
+    if (z.diorama) assert.equal(z.target, 'explore')
+    else assert.ok(z.boss || [...collected, 'enemy', 'bell'].includes(z.target), z.name + ' needs a target or a boss')
     if (collected.includes(z.target))
       assert.equal(z.points.filter(([type]) => type === z.target).length, 3, z.name + ' ' + z.target)
     if (z.from !== undefined) {

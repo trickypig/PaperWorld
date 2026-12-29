@@ -4,7 +4,7 @@ import { canOpenGate } from '../gate.js'
 import { beaten, bellOrder, count, destination, maxHP, pages, pageTotal, progress, zones } from '../story.js'
 import { tuning } from '../tuning.js'
 import { refresh } from './hud.js'
-import { travel } from './journey.js'
+import { followPath, travel } from './journey.js'
 import { chooseDifficulty, showBag, showJournal } from './menus.js'
 import { button, close, dialogue } from './panel.js'
 import { save, session } from './session.js'
@@ -30,8 +30,8 @@ function bram() {
     p.coins += rewards.meetBram.gold
     dialogue(
       'Bram the blacksmith',
-      '“The sun hasn’t moved for seven days. The Crowned Heron has stolen the dawn. Head north past the fountain and ring the brass bell to open the forest road. Here, take eight gold for the journey.”',
-      'I’ll find the dawn',
+      '“Seventh morning. Sun hasn’t moved an inch. If you’re heading east, the road through Cider Gate leads to Lantern Wood. Here, take eight gold for the journey.”',
+      'I’ll keep an eye out',
       () =>
         chooseDifficulty(
           'The road ahead',
@@ -75,6 +75,7 @@ function well(o) {
   const { p } = session
   p.hp = maxHP(p)
   p.check = Math.max(0, o.s - 2.8)
+  p.entrance = null
   p.potions = Math.max(shop.fountainTonics, p.potions)
   toast('Checkpoint saved  ·  Hearts and tonics restored')
   fx('save')
@@ -90,6 +91,19 @@ function chest(o) {
   toast('Treasure  ·  ' + rewards.chest.gold + ' gold and a sun tonic')
 }
 
+// Leave the apple on its stump until the knight needs it.
+function apple(o) {
+  const { p } = session
+  if (p.hp >= maxHP(p)) {
+    toast('Save it for when you’re hurt')
+    return true
+  }
+  p.flags[o.id] = true
+  p.hp = maxHP(p)
+  fx('save')
+  toast('Sweet and cold  ·  Hearts restored')
+}
+
 function page(o) {
   const { p } = session,
     i = p.zone,
@@ -99,14 +113,9 @@ function page(o) {
 }
 
 function bell() {
-  const { p } = session,
-    f = p.flags
-  if (!f.bram) toast('Find Bram to the right of the fountain first')
-  else {
-    f.bell = true
-    fx('bell')
-    toast('The road to Lantern Wood is open')
-  }
+  session.p.flags.bell = true
+  fx('bell')
+  toast('The market bell echoes across the valley')
 }
 
 function fork(o) {
@@ -193,10 +202,15 @@ function gate() {
 // What E does to each type of item. The prompts are in quest.js. An interaction that leaves
 // the area or changes nothing returns true to skip the sparkle and save that follow.
 const interactions = {
+  path(o) {
+    followPath(o)
+    return true
+  },
   bram,
   pip,
   well,
   chest,
+  apple,
   page,
   bell,
   fork,
@@ -220,11 +234,19 @@ export function interactWith(o) {
   save()
 }
 
-// Coins are picked up by walking over them.
-export function collectCoins() {
-  const { p, world } = session
+// Walk over a pickup. Heart pieces are keepsakes, separate from healing and shop upgrades.
+export function collectPickups() {
+  const { p, world, battle } = session
   for (const o of world.items) {
-    if (o.type === 'coin' && !p.flags[o.id] && dist(p, o) < 1.33) {
+    if (p.flags[o.id]) continue
+    if (o.type === 'heartPiece' && !battle.hero.height && dist(p, o) < 0.89) {
+      p.flags[o.id] = true
+      p.heartPieces = (p.heartPieces ?? 0) + 1
+      fx('pickup')
+      world.spark(o.x, o.s)
+      toast('Heart piece found')
+      save()
+    } else if (o.type === 'coin' && dist(p, o) < 1.33) {
       p.flags[o.id] = true
       p.coins += rewards.coin
       fx('pickup')
