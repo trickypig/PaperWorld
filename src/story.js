@@ -149,8 +149,8 @@ export function progress(p) {
   const i = p.zone,
     z = zones[i]
   if (onSpillway(p)) return p.flags.spillwayPlank
-    ? [z.title, 'Left to the pond · Right to the Underwheel', null]
-    : [z.title, 'Strike the bell to lower the return plank', 'bell']
+    ? [z.title, 'Left to the Underwheel · Right to the pond', null]
+    : [z.title, 'Strike the bell on the left bank to lower the plank', 'bell']
   if (z.sideView) return p.flags[i + 'bell']
     ? [z.title, 'Enter ' + zones[destination(i)].name, 'gate']
     : [z.title, z.goal, 'bell']

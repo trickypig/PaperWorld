@@ -100,7 +100,7 @@ export function villageBearing(p, target) {
 // The way to the target, in words.
 export function directions() {
   const { p, target } = session
-  if (onSpillway(p)) return 'The pond is on the left and the mill is on the right. Ring the bell for a dry crossing.'
+  if (onSpillway(p)) return 'The mill is on the left and the pond is on the right. Ring the bell for a dry crossing.'
   const { sideView } = zones[p.zone]
   if (sideView) return levels[sideView].directions
   if (!target) return beaten(p, 'heron') && !p.finished ? 'Travel home using the map.' : ''

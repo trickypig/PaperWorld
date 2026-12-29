@@ -38,13 +38,16 @@ export function sideArea(p, onDown) {
       view.hurt()
     },
   })
-  const view = sideView(name, run, p)
+  // Keep saved distances measured from the pond, even when west is screen-left.
+  const direction = district ? -1 : 1
+  const view = sideView(name, run, p, direction)
   const hero = run.player
+  if (district && p.entrance === 'paddleLanding' && p.check === level.bell.x) hero.facing = -1
   let dir = 0
   p.s = hero.x
 
   function tick(dt, x, _forward, swinging) {
-    dir = x
+    dir = direction * x
     const { check, won, collected, fall } = hero
     const steps = Math.ceil(dt * 120)
     for (let i = 0; i < steps && p.hp; i++) run.step(dt / steps, dir, jumping(), swinging)
@@ -60,7 +63,7 @@ export function sideArea(p, onDown) {
   }
 
   return {
-    battle: { hero, tick, attack: run.attack, dodge: run.dodge, jump: run.jump, nearBell: run.nearBell },
+    battle: { hero, tick, attack: run.attack, dodge: x => run.dodge(direction * x), jump: run.jump, nearBell: run.nearBell },
     world: { items, enemies: [], draw: dt => view.draw(dt, dir), dispose: view.dispose, coins: run.coins },
   }
 }

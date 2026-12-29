@@ -10,21 +10,23 @@ import { dodgeTime } from '../dodge.js'
 import { sceneries } from './levels/scenery.js'
 
 // Draw any side-scrolling area. Everything particular to one comes from its level and scenery.
-export function sideView(name, run, knightState) {
+export function sideView(name, run, knightState, direction = 1) {
   const { player: p, coins, level } = run
   const { bell, backdrop } = level
   const scene = new T.Scene()
   const light = sky(scene, knightState.zone)
-  const animate = sceneries[name](scene, run)
+  const stage = group(scene)
+  stage.scale.x = direction
+  const animate = sceneries[name](stage, run)
   const hero = knight(scene)
   let blade
-  const lamps = level.ledges.filter(l => l.checkpoint).map(l => ({ x: l.x, light: questLantern(group(scene, l.x, l.y, -0.65)) }))
-  const goal = makeItem(scene, { type: 'bell', x: bell.x, s: 0.75 })
+  const lamps = level.ledges.filter(l => l.checkpoint).map(l => ({ x: l.x, light: questLantern(group(stage, l.x, l.y, -0.65)) }))
+  const goal = makeItem(stage, { type: 'bell', x: bell.x, s: 0.75 })
   goal.position.y = bell.y
   goal.scale.setScalar(1.32)
   glow(goal, 0, 1.36, 0.32, 2.45)
   const pieces = coins.map(({ x, y }) => {
-    const coin = makeItem(scene, { type: 'coin', x, s: 0 })
+    const coin = makeItem(stage, { type: 'coin', x, s: 0 })
     coin.position.y = y
     coin.scale.setScalar(1.44)
     glow(coin, 0, 0, 0, 1.08)
@@ -41,7 +43,7 @@ export function sideView(name, run, knightState) {
     const span = Math.max(10.7, 9.4 / camera.aspect)
     const lead = Math.min(3.6, span * camera.aspect * 0.18)
     const returning = run.plank && p.won && p.facing < 0
-    const target = returning ? Math.max(p.x - lead, 0) : Math.min(p.x + lead, bell.x)
+    const target = direction * (returning ? Math.max(p.x - lead, 0) : Math.min(p.x + lead, bell.x))
     camX ??= target
     camX += (target - camX) * (1 - Math.exp(-dt * 8))
     if (p.floor) height += (p.y - height) * (1 - Math.exp(-dt * 4))
@@ -70,8 +72,8 @@ export function sideView(name, run, knightState) {
     hero.root.visible = !p.fall
     const onBridge = run.plank && p.floor === run.plank
     depth += ((onBridge ? 1.4 : 0) - depth) * (1 - Math.exp(-dt * 14))
-    hero.root.position.set(p.x, p.y, depth)
-    hero.pivot.rotation.y = p.facing * 1.15
+    hero.root.position.set(direction * p.x, p.y, depth)
+    hero.pivot.rotation.y = direction * p.facing * 1.15
     const deck = run.below()
     hero.shadePatch.visible = !!deck
     if (deck) {
