@@ -89,7 +89,25 @@ try {
   await shot('map')
   await page.getByRole('button', { name: 'Sack Loft' }).click()
   assert.equal(await title(), 'Sack Loft')
+
+  await load(28, 1, 4.3)
+  await action('Rest at fountain')
+  await shot('fountain')
+  await key('e')
+  await page.waitForFunction(() => JSON.parse(localStorage.getItem('paperworld-1')).hp > 2)
+  const rested = await saved()
+  assert.equal(rested.potions, 3)
+  await page.reload()
+  await ready()
+  await action('Rest at fountain')
+  assert.deepEqual([(await saved()).check, (await saved()).hp], [rested.check, rested.hp])
+  // Follow the ducks around the pond.
+  for (let n = 0; process.env.SHOTS && n < 4; n++) {
+    await page.waitForTimeout(4000)
+    await shot('ducks-' + n)
+  }
   assert.deepEqual(errors, [])
+  console.log('Rest at the yard fountain, with a reload, passed')
   console.log('Outside stairs, bell, map lines and map travel passed')
 } finally {
   await browser.close()

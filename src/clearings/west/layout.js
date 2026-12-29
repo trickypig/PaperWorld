@@ -17,3 +17,10 @@ export function ground(channel, obstacles) {
     (channel !== race || pondDistance(x, s) > 1.09) &&
     !obstacles.some(([a, b, w, d]) => Math.abs(x - a) < w && Math.abs(s - b) < d)
 }
+// The ducks swim a figure eight, one behind another, keeping to the water below the fountain.
+export const duckGap = 0.5
+export const swim = u => ({
+  x: pond.x + 3.1 * Math.sin(u),
+  s: pond.s - 0.3 + 0.8 * Math.sin(2 * u),
+  angle: Math.atan2(1.6 * Math.cos(2 * u), 3.1 * Math.cos(u)),
+})

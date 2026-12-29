@@ -1,9 +1,10 @@
 import { Cut, TAU, choose, random, red } from '../../paper.js'
 import { house } from '../../village.js'
-import { pond, race } from '../west/layout.js'
+import { duckGap, pond, race, swim } from '../west/layout.js'
 import { bird, oak, sack, wood } from '../west/farm.js'
 import { mill } from '../west/mill.js'
 import { landscape } from '../west/scenery.js'
+import { fountain } from './area.js'
 
 // Outside stairs climb the side of the mill to the loft. Their foot is on the right.
 function loftStairs(parent, r) {
@@ -50,6 +51,8 @@ export function yardScenery(parent) {
   m.rings(x, 0, -s, [[0.01, width, depth], [0.04, width, depth]], 36, '#259eae')
   for (let j = 0; j < 48; j++) {
     const a = TAU * j / 48, u = width * Math.sin(a), v = depth * Math.cos(a)
+    // Leave out the stones and reeds that would poke through the fountain.
+    if (Math.hypot(x + u - fountain.x, s - v - fountain.s) < 1) continue
     m.rings(x + u, 0, -s + v, [[0, 0.41], [0.2, 0.29], [0.26, 0.15]], 6,
       choose(r, ['#767767', '#938a62', '#849038']))
     if (j % 5 === 0) m.sprig(x + u, 0.15, -s + v, 0.74, '#668136')
@@ -71,9 +74,9 @@ export function yardScenery(parent) {
       puff.scale.setScalar(Math.sin(Math.PI * u))
     })
     ducks.forEach((duck, j) => {
-      const u = t * 0.31 - j * 0.38
-      duck.position.set(pond.x + 3 * Math.sin(u), 0.07 + Math.sin(5 * u) * 0.03, -pond.s + 1.1 * Math.cos(u))
-      duck.rotation.y = -u
+      const u = t * 0.28 - j * duckGap, at = swim(u)
+      duck.position.set(at.x, 0.07 + Math.sin(5 * u) * 0.03, -at.s)
+      duck.rotation.y = at.angle
     })
   }
 }

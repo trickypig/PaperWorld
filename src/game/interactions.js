@@ -1,7 +1,7 @@
 import { fx } from '../audio.js'
 import { dist } from '../battle.js'
 import { canOpenGate } from '../gate.js'
-import { beaten, bellOrder, count, destination, maxHP, pages, pageTotal, progress, smithFound, smithTotal, zones } from '../story.js'
+import { beaten, bellOrder, count, destination, maxHP, pages, pageTotal, progress, rest, smithFound, smithTotal, zones } from '../story.js'
 import { tuning } from '../tuning.js'
 import { refresh } from './hud.js'
 import { followPath, travel } from './journey.js'
@@ -13,7 +13,7 @@ import { save, session } from './session.js'
 import { sidePractice } from './save.js'
 import { toast } from './toast.js'
 
-const { rewards, shop } = tuning
+const { rewards } = tuning
 
 function bram() {
   const { p } = session,
@@ -81,10 +81,7 @@ function pip() {
 
 function well(o) {
   const { p } = session
-  p.hp = maxHP(p)
-  p.check = Math.max(0, o.s - 2.8)
-  p.entrance = null
-  p.potions = Math.max(shop.fountainTonics, p.potions)
+  rest(p, o)
   toast('Checkpoint saved  ·  Hearts and tonics restored')
   fx('save')
 }

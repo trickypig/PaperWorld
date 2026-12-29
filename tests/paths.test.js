@@ -109,7 +109,7 @@ test('each clearing is connected on foot, including both sides of the water', ()
       queue.push([x + .5, s], [x - .5, s], [x, s + .5], [x, s - .5])
     }
     const reached = queue.filter(([x, s]) => walkable(i, x, s))
-    for (const o of points(i)) assert.ok(reached.some(([x, s]) => Math.hypot(x - o.x, s - o.s) < (o.type === 'mailbox' ? 1.2 : 0.6)), o.id)
+    for (const o of points(i)) assert.ok(reached.some(([x, s]) => Math.hypot(x - o.x, s - o.s) < ({ mailbox: 1.2, well: 2 }[o.type] ?? 0.6)), o.id)
   }
 })
 

@@ -1,5 +1,5 @@
 import { tuning } from './tuning.js'
-import { endsOf, exits, passageOn } from './clearings/layout.js'
+import { endsOf, exits, passageOn, walkable } from './clearings/layout.js'
 import { passageCenter, rise, slope } from './passages.js'
 import { regions, zones } from './zones.js'
 
@@ -50,15 +50,26 @@ export function arrive(p, i, s = 0, entrance = null) {
   if (zones[i].planned) throw new Error('Cannot enter a planned level: ' + zones[i].name)
   if (!zones[i].passage) p.origin = null
   const doors = exits(i, p.origin)
-  const door = doors.find(o => o.path === entrance) ??
+  // Resting at a clearing's fountain clears the entrance, so wake there instead of at a door.
+  const basin = zones[i].clearing && s && !entrance ? zones[i].points.find(([type]) => type === 'well') : null
+  const door = basin ? null : doors.find(o => o.path === entrance) ??
     (zones[i].clearing || zones[i].offRoad ? doors.find(o => p.paths[o.path]) ?? doors[0] : null)
   p.zone = i
   p.entrance = door?.path ?? null
-  p.x = door ? door.arrival.x : center(i, s)
+  p.x = door ? door.arrival.x : basin ? basin[1] : center(i, s)
   // A lantern inside a side view keeps its place, whichever door it was entered by.
   p.s = door && !(zones[i].offRoad && s) ? door.arrival.s : s
   p.check = p.s
   discover(p, i)
+}
+
+// Rest at a fountain. The knight wakes just below it after a fall, or above it if there is water below.
+export function rest(p, fountain) {
+  p.hp = maxHP(p)
+  p.potions = Math.max(tuning.shop.fountainTonics, p.potions)
+  const below = Math.max(0, fountain.s - 2.8)
+  p.check = zones[p.zone].clearing && !walkable(p.zone, fountain.x, below) ? fountain.s + 2 : below
+  p.entrance = null
 }
 
 // Take a way out. A path with a passage is discovered on reaching its far end.
