@@ -1,5 +1,5 @@
 import { villageFloor } from '../villageLayout.js'
-import { cider } from './cider/layout.js'
+import { cider, exits as gateways } from './cider/layout.js'
 import { birch } from './birch/layout.js'
 import { orchard } from './orchard/layout.js'
 import { pool } from './pool/layout.js'
@@ -29,10 +29,12 @@ const south = (i, x) => side(i, x, 0, 0, -1)
 const north = (i, x) => side(i, x, 18, 0, 1)
 
 const [orchardGate, orchardShore] = gaps
+const [villageRoad, bridgeRoad, orchardSteps] = gateways
+const fromGate = ({ x, s, dx, ds }) => side(gate, x, s, dx, ds)
 export const paths = [
-  ['market', side(village, 13, 3.4, 1, 0), west(gate)],
-  ['cartRoad', east(gate), west(bridge)],
-  ['hedge', south(gate, 0), side(apples, orchardGate.x, orchardGate.s, 0, 1)],
+  ['market', side(village, 13, 3.4, 1, 0), fromGate(villageRoad)],
+  ['cartRoad', fromGate(bridgeRoad), west(bridge)],
+  ['hedge', fromGate(orchardSteps), side(apples, orchardGate.x, orchardGate.s, 0, 1)],
   ['riverbank', south(bridge, -5), north(pond, -5)],
   ['orchardLane', side(apples, orchardShore.x, orchardShore.s, 1, 0), west(pond)],
   ['lanterns', east(bridge), side(wood, -3, 1, -1, 0)],

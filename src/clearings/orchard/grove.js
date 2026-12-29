@@ -1,3 +1,5 @@
+import { trailDistance } from '../trail.js'
+
 // The Apple Orchard, south of Cider Gate and west of Frog Pool. Positive s is north, toward the gate.
 // Everything the knight can bump into is listed here, so the scenery and the movement always agree.
 
@@ -42,17 +44,7 @@ export const paths = [
   [[-2.4, 5.6], [-5, 3.2], [-8, 2.2]],
   [[4.6, 3.6], [4.2, -5.5]],
 ]
-export function pathDistance(x, s) {
-  let nearest = Infinity
-  for (const line of paths)
-    for (let i = 1; i < line.length; i++) {
-      const [ax, as] = line[i - 1], [bx, bs] = line[i]
-      const dx = bx - ax, ds = bs - as
-      const t = Math.max(0, Math.min(1, ((x - ax) * dx + (s - as) * ds) / (dx * dx + ds * ds)))
-      nearest = Math.min(nearest, Math.hypot(x - ax - t * dx, s - as - t * ds))
-    }
-  return nearest
-}
+export const pathDistance = (x, s) => trailDistance(paths, x, s)
 
 // Rows of trees curve around the cottage, leaving grassy lanes to wander between them.
 export const trees = [6.1, 9.7, 13.3].flatMap((radius, row) => {

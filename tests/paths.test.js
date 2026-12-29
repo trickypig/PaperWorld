@@ -4,6 +4,7 @@ import { accessible, initial, points, zones, crossPath, arrive, foes, destinatio
 import { restore } from '../src/game/save.js'
 import { paths, exits, walkable } from '../src/clearings/layout.js'
 import { paths as orchardPaths } from '../src/clearings/orchard/grove.js'
+import { orchardPath as ciderPath, road } from '../src/clearings/cider/layout.js'
 import { startBattle } from '../src/battle.js'
 
 // Representative paperworld-1 saves before the eastern areas existed.
@@ -110,11 +111,16 @@ test('walk the entire loop both ways with the game movement and collision rules'
   }
   // The trodden path runs on past both signs, so stop just short of them.
   const orchardPath = [[-6, 17], ...orchardPaths[0].slice(1, -1), [16.5, 4]]
+  // Cider Gate's road, cut short of the signs, and its fork to the orchard.
+  const ciderRoad = [[-15, 7.5], ...road.filter(([x]) => Math.abs(x) < 14), [15, 14.5]]
+  const fork = ciderRoad.findIndex(([x]) => x > -4)
+  const ciderFork = [...ciderPath.slice(1, -2), [0, 1]]
+  const follow = line => { for (const at of line) move(...at) }
   battle = startBattle(p, { items: points(0), enemies: [] })
   move(8, 0)
   move(12, 3.4)
   enter(20)
-  move(11, 9)
+  follow(ciderRoad.slice(1))
   enter(21)
   move(-5, 9)
   move(-5, 1)
@@ -124,13 +130,13 @@ test('walk the entire loop both ways with the game movement and collision rules'
   enter(22)
   for (const at of orchardPath.toReversed()) move(...at)
   enter(20)
-  move(0, 9)
-  move(-11, 9)
+  follow(ciderFork.toReversed())
+  follow(ciderRoad.slice(0, fork + 1).toReversed())
   enter(0)
   move(12, 3.4)
   enter(20)
-  move(0, 9)
-  move(0, 1)
+  follow(ciderRoad.slice(1, fork + 1))
+  follow(ciderFork)
   enter(22)
   for (const at of orchardPath) move(...at)
   enter(23)
@@ -140,6 +146,6 @@ test('walk the entire loop both ways with the game movement and collision rules'
   move(-5, 9)
   move(-11, 9)
   enter(20)
-  move(-11, 9)
+  follow(ciderRoad.slice(0, -1).toReversed())
   enter(0)
 })

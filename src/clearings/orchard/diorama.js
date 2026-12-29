@@ -10,7 +10,7 @@ const [north] = exits
 // The height of the road above the orchard.
 const rise = 1.2
 
-function apple(m, x, y, z, s, color = red) {
+export function apple(m, x, y, z, s, color = red) {
   m.rings(x, y, z, [[0, 0.07 * s], [0.09 * s, 0.17 * s], [0.22 * s, 0.17 * s], [0.31 * s, 0.07 * s]], 7, color)
   m.beam([x, y + 0.29 * s, z], [x + 0.04 * s, y + 0.42 * s, z], 0.022 * s, timber, 4)
   m.blade([x, y + 0.33 * s, z], [x + 0.2 * s, y + 0.42 * s, z], 0.055 * s, '#7c8f3a')
@@ -44,7 +44,7 @@ function crown(m, r, x, y, z, s) {
   }
 }
 
-function appleTree(parent, { x, s, size }, r) {
+export function appleTree(parent, { x, s, size }, r) {
   const g = group(parent, x, 0, -s), m = new Cut()
   const lean = r() * 0.5 - 0.25
   m.beam([0, 0, 0], [lean, 0.95, 0.05], 0.34, bark, 7, 0.23)
