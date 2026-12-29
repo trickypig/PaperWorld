@@ -51,7 +51,9 @@ test('every encounter and collectible lies on a playable trail', () => {
   const ids = new Set()
   zones.forEach((zone, i) => {
     for (const obj of [...points(i), ...foes(i)]) {
-      assert.ok(Math.abs(obj.x - center(i, obj.s)) < zone.width - 0.5, zone.name + ' ' + obj.type)
+      // A side road leads off the main one. Its exit is covered by paths.test.js.
+      if (obj.path !== 'lanterns')
+        assert.ok(Math.abs(obj.x - center(i, obj.s)) < zone.width - 0.5, zone.name + ' ' + obj.type)
       // Signs can stand just past the edge of a clearing.
       assert.ok(obj.type === 'path' ? obj.s > -2 && obj.s < zone.length + 1 : obj.s > 0 && obj.s <= zone.length)
       assert.ok(obj.id, zone.name + ' ' + obj.type + ' needs a save ID')

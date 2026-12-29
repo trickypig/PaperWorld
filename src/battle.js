@@ -3,6 +3,7 @@ import { MathUtils } from 'three'
 import { fx } from './audio.js'
 import { constrainAtGate } from './gate.js'
 import { exits, walkable } from './clearings/layout.js'
+import { alongLane } from './turning.js'
 import { footfalls } from './gait.js'
 import { dodgeMove, dodgeTime } from './dodge.js'
 import { tuning } from './tuning.js'
@@ -51,10 +52,12 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       if (walkable(p.zone, x, o.s)) o.x = x
       if (walkable(p.zone, o.x, s)) o.s = Math.min(s, z.length + 0.8)
     } else {
-      o.s = clamp(s, 0, z.length + 0.8)
-      const c = center(p.zone, o.s),
+      const along = clamp(s, 0, z.length + 0.8),
+        c = center(p.zone, along),
         limit = z.width - 0.73
-      o.x = clamp(x, c - limit, c + limit)
+      const spot = alongLane(p.zone, x, s, { x: clamp(x, c - limit, c + limit), s: along })
+      o.x = spot.x
+      o.s = spot.s
     }
     if (gate) constrainAtGate(gate, o, previousS)
     if (o === p) {

@@ -7,6 +7,7 @@ import { pool } from './pool/layout.js'
 import { exits as lookouts, oak } from './oak/layout.js'
 import { boarRun } from './boar/area.js'
 import { exits as trackEnds } from './boar/layout.js'
+import { laneEnd } from '../turning.js'
 import { exits as gaps } from './orchard/grove.js'
 
 // Array order is part of the save format. IDs 0–19 predate the eastern paths.
@@ -46,7 +47,7 @@ export const paths = [
   ['hedge', fromGate(orchardSteps), side(apples, orchardGate.x, orchardGate.s, 0, 1)],
   ['riverbank', south(bridge, -5), north(pond, -5)],
   ['orchardLane', side(apples, orchardShore.x, orchardShore.s, 1, 0), west(pond)],
-  ['lanterns', east(bridge), quiet(side(wood, -3.4, 1, -1, 0))],
+  ['lanterns', east(bridge), at(wood, laneEnd)],
   ['flatStones', east(pond), quiet(side(wood, 6.3, 18.5, 1, 0))],
   ['hillRoad', fromGate(hedgeGate), at(hilltop, hillTrail)],
   ['riverRoad', at(bridge, bank), at(run, railGap)],

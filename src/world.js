@@ -6,6 +6,7 @@ import { decor } from './decor.js'
 import { batRoost, makeRoad } from './road.js'
 import { skies } from './skies.js'
 import { villageSquare } from './villageSquare.js'
+import { turning } from './turningScenery.js'
 import { passageRoad } from './passageRoad.js'
 import { clearingScenery } from './clearings/scenery.js'
 
@@ -36,6 +37,7 @@ export function scenery(parent, i, turned = false) {
     if (every && start % every === 0) arch(chunk, center(i, start), -start, z.width + 0.27, 3.4, color, banners)
   }
   if (!z.edge) for (const bat of bats) batRoost(parent, i, bat)
+  const fork = i === 1 && turning(parent, i, chunks)
   const water = new Cut()
   water.box(0, -0.61, -z.length * 0.5, 100, 0.17, z.length + 62, theme.water)
   for (let k = 0; k < 600; k++)
@@ -51,6 +53,7 @@ export function scenery(parent, i, turned = false) {
   water.mesh(parent, 0, 0, 0, undefined, false)
   return (s, dt) => {
     for (const { chunk, start } of chunks) chunk.visible = start < s + 35 && start > s - 21
+    if (fork) fork(s)
     for (const m of turn) m.rotation.z += dt * 0.268
   }
 }

@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { accessible, initial, points, zones, crossPath, arrive, foes, destination } from '../src/story.js'
+import { center, accessible, initial, points, zones, crossPath, arrive, foes, destination } from '../src/story.js'
 import { restore } from '../src/game/save.js'
 import { paths, exits, leaving, walkable } from '../src/clearings/layout.js'
 import { paths as orchardPaths } from '../src/clearings/orchard/grove.js'
@@ -162,4 +162,33 @@ test('walk the entire loop both ways with the game movement and collision rules'
   enter(20)
   follow(ciderRoad.slice(0, -1).toReversed())
   enter(0)
+})
+
+test('the fork in Lantern Wood is walked, not stumbled into, and its lane keeps the knight inside', () => {
+  const exit = exits(1).find(o => o.path === 'lanterns')
+  const start = (x, s) => {
+    const p = { ...initial(), zone: 1, x, s }
+    return [p, startBattle(p, { items: points(1), enemies: [] })]
+  }
+  const reached = (p, angle) => leaving(p, exit, angle)
+  // Walking up the left edge of the road passes the fork without a prompt.
+  for (let s = 0; s < 20; s += 0.25)
+    assert.ok(!reached({ x: center(1, s) - zones[1].width + 0.73, s }, -Math.PI / 2), 'Offered at ' + s)
+  // Holding left, or left and up, follows the lane to the way out.
+  for (const [s, ds] of [[4.5, 0], [2, 0.6]]) {
+    const [p, battle] = start(0, s)
+    let offered = false
+    for (let n = 0; n < 300; n++) {
+      const { x, s } = p
+      battle.tick(0.025, -1, ds, false)
+      assert.ok(Math.hypot(p.x - x, p.s - s) < 0.4, 'Jumped at ' + x + ', ' + s)
+      offered ||= reached(p, battle.hero.angle)
+    }
+    assert.ok(offered)
+    assert.ok(Math.hypot(p.x - exit.x, p.s - exit.s) < 2.4, 'Left the lane at ' + p.x + ', ' + p.s)
+    // Then back to the main road, and on.
+    for (let n = 0; n < 200; n++) battle.tick(0.025, 1, 0, false)
+    for (let n = 0; n < 200; n++) battle.tick(0.025, 0, 1, false)
+    assert.ok(Math.abs(p.x - center(1, p.s)) < zones[1].width && p.s > 9)
+  }
 })

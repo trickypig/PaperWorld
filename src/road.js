@@ -3,6 +3,7 @@ import { lantern, banner, maple } from './village.js'
 import { zones, center, roostHeight } from './story.js'
 import { caveEdge } from './cavern.js'
 import { skies } from './skies.js'
+import { bankGap, opening } from './turning.js'
 
 // One folded paving tile.
 function pathTile(m, x, z, w, d, h, c, r) {
@@ -77,9 +78,11 @@ export function makeRoad(parent, i, start, end, r, roosts) {
     }
     for (const sign of [-1, 1]) {
       const xx = x + sign * w
+      // Nothing stands in the mouth of a side road.
+      const open = opening(i, sign, xx, j, 1.9), verge = open ? new Cut() : details
       if (z.edge) caveEdge(details, z.edge, xx, -j, sign, r, center(i, j + 1) + sign * w, roosts.has(j))
       else if (has('curb'))
-        details.box(
+        verge.box(
           xx,
           0.069,
           -j,
@@ -99,7 +102,7 @@ export function makeRoad(parent, i, start, end, r, roosts) {
         details.box(xx, 0.348, -j, 0.4, 0.539, 1.066, shade(stone, 0.9 + r() * 0.35))
         details.box(xx, 0.645, -j, 0.476, 0.122, 1.056, shade(stone, 1.26))
       }
-      if (!z.edge && r() < 0.86) roadside(details, xx - sign * 0.32, -j, r, theme)
+      if (!z.edge && r() < 0.86) roadside(verge, xx - sign * 0.32, -j, r, theme)
       for (let q = 0; q < 5; q++) {
         const u = x + sign * (w - 0.178 - r() ** 2 * (w - 0.55)),
           v = -j + r() - 0.5
@@ -115,7 +118,8 @@ export function makeRoad(parent, i, start, end, r, roosts) {
         )
       }
       if (has('banks')) {
-        details.rings(
+        const bank = bankGap(i, sign, j) ? new Cut() : details
+        bank.rings(
           xx + sign * 3.4,
           0,
           -j,
