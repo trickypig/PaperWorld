@@ -269,6 +269,14 @@ const interactions = {
     )
     return true
   },
+  sundial() {
+    dialogue('The camp sundial', 'The shadow lies where it lay seven days ago, a finger’s width short of a small inlaid star. Around the rim someone has carved, “When the long hand touches the little star, look beneath the mountain.”')
+    return true
+  },
+  miner() {
+    dialogue('The last miner in camp', '“Everyone else went home. Can’t say I blame them. The dial says it’s still the middle of the shift, and nobody has rung the bell to end it. So the stone workers down there keep digging. Follow the rails to Boulder Run if you must, but listen first. What rolls down it doesn’t stop to look.”')
+    return true
+  },
   well,
   chest,
   apple,

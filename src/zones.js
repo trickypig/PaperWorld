@@ -1,5 +1,6 @@
 import { millLevels } from './mosswater.js'
 import { districtLevels } from './districts.js'
+import { quarryLevels } from './quarry.js'
 import { clearings } from './clearings/layout.js'
 import { passages } from './passages.js'
 
@@ -464,8 +465,8 @@ function register(id, zone) {
   zones[id] = zone
 }
 
-for (const [id, clearing] of clearings) {
-  register(id, {
+function clearingZone(clearing) {
+  return {
     name: clearing.name,
     clearing,
     length: 18,
@@ -480,8 +481,9 @@ for (const [id, clearing] of clearings) {
     enemies: (clearing.guards ?? clearing.beasts ?? []).map(o => o.type),
     healthArea: 1,
     points: clearing.points,
-  })
+  }
 }
+for (const [id, clearing] of clearings) register(id, clearingZone(clearing))
 for (const passage of passages) {
   register(passage.id, {
     name: passage.name,
@@ -517,6 +519,15 @@ for (const level of districtLevels) {
     enemies: [],
     points: [],
   })
+}
+// Open an unfinished diorama for its practice link. It has no ways out and stays off the map.
+// Returns its ID, or -1 if there is no such draft.
+export function openDraft(key) {
+  const level = Object.hasOwn(quarryLevels, key) ? quarryLevels[key] : null
+  if (!level?.planned || !level.floor) return -1
+  clearings.set(level.id, level)
+  zones[level.id] = clearingZone(level)
+  return level.id
 }
 for (let id = 0; id < zones.length; id++) {
   if (!zones[id]) throw new Error('Missing area ID ' + id)

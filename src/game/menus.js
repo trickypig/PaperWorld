@@ -25,7 +25,7 @@ import { refresh } from './hud.js'
 import { travel } from './journey.js'
 import { append, button, close, continuePanel, dialogue, isShown, modal, onContinue, para, paused, row } from './panel.js'
 import { directions } from './quest.js'
-import { practice, sidePractice } from './save.js'
+import { draftPractice, practice, sidePractice } from './save.js'
 import { save, session } from './session.js'
 import { levels } from '../side/levels/index.js'
 import { exits, mapLinks, positions } from '../clearings/layout.js'
@@ -262,8 +262,8 @@ export function menu() {
     unlock()
     menu()
   })
-  if (practice || sidePractice) {
-    button(sidePractice ? 'Restart crossing' : 'Restart Geode King practice', () => location.reload())
+  if (practice || sidePractice || draftPractice) {
+    button(draftPractice ? 'Restart level' : sidePractice ? 'Restart crossing' : 'Restart Geode King practice', () => location.reload())
     button('Return to saved adventure', () => location.assign(location.pathname))
     return
   }

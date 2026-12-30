@@ -24,6 +24,16 @@ Use the route names in `quarryRoutes` for local entrances. Store coordinates and
 - **Star Pit** connects `pitDescent` to `grottoMouth`. Reuse Glowcap Grotto at 12. Leave the current Crystal Caves unlock rules intact.
 - **Broken Ridge** owns the hammer barrier between `ridgeClimb` and `frostPass`. Leave the alternative woodland route independent of this shortcut.
 
+## Quarry Camp
+
+Built, but still `planned` and off the map. Try it at `/?practice=oldQuarry` on the dev server, or open **dist/QuarryCamp.html** after building. The link never touches a save. `openDraft` in `zones.js` swaps in the finished diorama for that visit only, and works for any planned diorama here that has a `floor` and an entry in `clearings/scenery.js`.
+
+- `exits` in `layout.js` holds the five ends and `trails` continues them past the edge. The pit lies north-east, so Boulder Run leaves to the north where the camera can look down it.
+- `outlook` turns the camera west at the edge above Mill Yard and lowers it at the brink of the pit. Bell Hill, the chute and the Star Pit are in view from there.
+- The mill below shows whether the sash has been cut.
+- On integration, drop `planned` and `start`, and connect the entrances.
+- Run `node tests/oldQuarry.mjs` after a build to try the shortcut in a browser.
+
 ## Integration
 
 Run `node --test tests/quarry.test.js tests/<key>.test.js` with your level key. Use a unique preview name if needed. Follow [Mosswater's examples](mosswater-levels.md) for each view.

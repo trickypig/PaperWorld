@@ -59,6 +59,8 @@ export function findNear() {
     grate: repaired(p) ? undefined : 'Inspect the sash',
     starfall: 'Read the carving',
     boat: 'Look at the paper boat',
+    sundial: 'Read the sundial',
+    miner: 'Talk to the miner',
   }
   if (zones[i].from !== undefined)
     verbs.gate = p.flags[zones[i].relic] ? 'Return to main road' : 'Claim relic'

@@ -1,4 +1,5 @@
 import { Cut, group, cream, gold, ink, shadow } from '../paper.js'
+import { helmet } from '../clearings/oldQuarry/helmet.js'
 
 export function badger(parent, color) {
   const root = group(parent),
@@ -69,11 +70,19 @@ function hammer(m) {
   m.box(0.61, 1.15, 0.17, 0.092, 0.308, 0.264, gold, -0.128)
 }
 
+// A miner still wearing a helmet, leaning on a pick that has nothing to do.
+function pick(m) {
+  helmet(m, 0, 1.38, -0.02, '#c99a45')
+  m.beam([0.62, 0, 0.24], [0.54, 1.24, 0.2], 0.045, '#883a25')
+  for (const side of [-1, 1]) m.beam([0.54, 1.2, 0.2], [0.54 + side * 0.46, 1.06, 0.2], 0.075, '#5b5468', 5, 0.02)
+}
+
 // Everyone the knight can meet. `holds` adds what they carry.
 export const villagers = {
   bram: { color: '#476268', holds: hammer },
   pip: { color: '#819644' },
   miller: { color: '#b76032' },
+  miner: { color: '#67958f', holds: pick },
 }
 
 // Stand a villager beside the road, turned toward the middle. `x` is where they stand.
