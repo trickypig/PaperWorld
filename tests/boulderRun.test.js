@@ -1,132 +1,151 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { bays, broken, crossing, gaps, height, pitch, inBay, runs, visit } from '../src/passages/boulderRun/visit.js'
+import { boulderRun } from '../src/passages/boulderRun/area.js'
+import { along, bays, bin, broken, danger, gaps, height, inBay, lanes, pitch, roll, source, visit } from '../src/passages/boulderRun/visit.js'
 import { tuning } from '../src/tuning.js'
 
-test('the rails drop all the way through both deliveries and level out at each entrance', () => {
-  assert.ok(height(2.5) === 0)
-  assert.equal(height(53.5), -18)
-  assert.ok(pitch(2.5) === 0)
-  assert.ok(pitch(53.5) === 0)
-  for (let s = 0; s < 56; s += 0.5) assert.ok(height(s + 0.5) <= height(s))
-  for (const { from, to } of runs) assert.ok(height(from) > height(to))
-})
-
-function walk(run, until, dx = 0, ds = 0, dt = 1 / 60) {
-  for (let i = 0; i < 10 / dt; i++) {
+const hp = tuning.knight.hearts
+function walk(run, until, ds = 0, dt = 1 / 60) {
+  for (let i = 0; i < 15 / dt; i++) {
     if (until()) return
-    run.tick(dt, dx, ds)
+    run.tick(dt, 0, ds)
   }
   assert.fail('Stalled at ' + run.p.s)
 }
 
-test('sprinting cannot overtake the demonstration or bypass the rubble', () => {
-  const sounds = [], run = visit(false, sound => sounds.push(sound))
-  let first = false
-  walk(run, () => {
-    for (const ball of run.stones) {
-      if (ball.s === crossing) first = true
-      assert.ok(Math.hypot(run.p.s - ball.s, Math.max(0, Math.abs(ball.x) - 1.25)) > 1.55)
+test('the road descends with level landings and straight accelerating deliveries into the bins', () => {
+  assert.ok(height(2.5) === 0 && pitch(2.5) === 0)
+  assert.equal(height(boulderRun.length), -18)
+  assert.ok(pitch(boulderRun.length) === 0)
+  for (let s = 0; s < boulderRun.length; s += 0.5) assert.ok(height(s + 0.5) <= height(s))
+  for (const lane of lanes) {
+    let last = roll(lane, 0), speed = 0
+    assert.equal(last.x, source)
+    for (let frame = 1; frame <= 154; frame++) {
+      const b = roll(lane, frame / 60)
+      assert.equal(b.s, along(lane, b.x))
+      assert.ok(b.s > last.s && b.y < last.y)
+      const next = (last.x - b.x) * 60
+      assert.ok(next >= speed - 1e-8 && next <= 4.81)
+      speed = next
+      last = b
     }
-    return run.clear
-  }, 0, 1)
-  assert.ok(first && run.debris && Math.abs(run.stones[0].x) < 1.3)
-  assert.deepEqual(sounds, ['rumble', 'rumble', 'crash'])
-  assert.equal(run.p.hp, tuning.knight.hearts)
+    assert.ok(Math.abs(last.x - bin) < 0.5 && last.y < height(lane) - 1.5)
+  }
 })
 
-test('each turquoise refuge is clear of gaps and rolling stones through repeated deliveries', () => {
+test('both stop bars hold the knight clear until the demonstrations pass', () => {
+  const run = visit()
+  for (const m of run.machines.slice(0, 2)) {
+    assert.ok(m.blocked)
+    walk(run, () => {
+      if (m.ball) assert.ok(Math.hypot(run.p.s - m.ball.s, m.ball.x) > 1.58)
+      return !m.blocked
+    }, 1)
+    assert.ok(m.ball.x < -3)
+  }
+  assert.ok(run.clear && run.debris)
+  assert.equal(run.p.hp, hp)
+})
+
+test('all bays are outside the sweep, including the far edges', () => {
   for (const at of bays) {
     for (const s of [at - 1, at, at + 1]) {
       assert.ok(inBay(s) && !broken(s))
-      const run = visit(true)
-      run.p.s = s
-      for (let frame = 0; frame < 600; frame++) {
-        run.tick(1 / 60, 1)
-        for (const b of run.stones) {
-          for (const side of [-1, 1])
-            assert.ok(Math.hypot(s - b.s, side * 2.4 - b.x) > 1.55)
-        }
+      for (const lane of lanes) {
+        for (let x = -3.6; x <= 3.6; x += 0.1)
+          assert.ok(Math.abs(s - along(lane, x)) / Math.hypot(1, 0.23) > 1.58)
       }
-      assert.equal(run.p.hp, tuning.knight.hearts)
-      assert.equal(run.p.x, 3.6)
     }
   }
 })
 
-test('a boulder hit costs a heart and returns the knight to shelter', () => {
-  const run = visit(true)
-  walk(run, () => run.p.s < 47, 0, -1)
-  assert.ok(run.warnings.length)
-  walk(run, () => run.safe)
-  assert.equal(run.p.hp, tuning.knight.hearts - 1)
-  assert.ok(inBay(run.p.s))
-})
-
-test('harmless pebbles roll downhill before every delivery, including repeats', () => {
-  for (const lane of runs) {
-    const run = visit(true)
-    run.p.s = lane.from + 2
-    for (let cycle = 0; cycle < 2; cycle++) {
-      walk(run, () => run.pebbles.length === 6)
-      const first = run.pebbles[0].s
-      run.tick(0.05)
-      assert.ok(run.pebbles[0].s > first)
-      assert.equal(run.stones.length, 0)
-      walk(run, () => run.stones.length)
-      assert.equal(run.p.hp, tuning.knight.hearts)
-      assert.ok(run.pebbles.every(p => p.s > run.stones[0].s))
-      run.p.s = lane.from - 2
-      walk(run, () => !run.stones.length)
-    }
+test('a loaded chute lifts its stop, sends pebbles first and reloads after impact', () => {
+  const run = visit(true), m = run.machines.at(-1)
+  run.p.s = 53
+  for (let cycle = 0; cycle < 2; cycle++) {
+    walk(run, () => danger(m) && m.gate > 0)
+    assert.equal(m.ball.x, source)
+    walk(run, () => run.pebbles.some(b => Math.abs(b.x) < 0.2))
+    assert.ok(m.ball.x > 2)
+    walk(run, () => m.dust > 0)
+    assert.ok(m.ball.x < -4)
+    assert.equal(run.p.hp, hp)
+    walk(run, () => !m.dust)
   }
 })
 
-test('falling at either gap resets to the top with cleared rails, even on the uphill trip', () => {
+test('a hit costs hearts immediately and throws the knight back visibly before control returns', () => {
+  const sounds = [], run = visit(false, s => sounds.push(s))
+  walk(run, () => run.hit, 1)
+  assert.equal(run.p.hp, hp - 2)
+  assert.equal(sounds.at(-1), 'hurt')
+  const contact = run.p.s
+  run.tick(0.05, 0, 1)
+  assert.equal(run.p.s, contact)
+  walk(run, () => run.hit.age >= 0.4, 1)
+  assert.ok(run.p.s < contact && run.p.y > 1)
+  walk(run, () => !run.hit, 1)
+  assert.ok(inBay(run.p.s) && run.safe && !run.fall)
+})
+
+test('a missed jump resets to camp with the rubble cleared in either direction', () => {
   for (const turned of [false, true]) {
     for (const gap of gaps) {
       const run = visit(turned)
-      walk(run, () => run.p.s >= 16, 0, 1)
+      walk(run, () => run.p.s >= 16, 1)
       run.p.s = gap - 2
-      run.tick(0.05, 1)
-      walk(run, () => run.fall, 0, 1)
+      walk(run, () => run.fall, 1)
       walk(run, () => !run.fall)
-      assert.equal(run.p.hp, tuning.knight.hearts - 1)
+      assert.equal(run.p.hp, hp - 1)
       assert.equal(run.p.s, visit().p.s)
-      assert.equal(run.p.x, 0)
-      assert.ok(!run.turned && run.clear && !run.stones.length && !run.pebbles.length)
-      walk(run, () => run.p.s > 15, 0, 1)
-      assert.equal(run.stones.length, 0)
+      assert.ok(!run.turned && run.clear && !run.pebbles.length)
+      walk(run, () => run.p.s > 15, 1)
     }
   }
 })
 
 for (const turned of [false, true]) {
   const sign = turned ? -1 : 1
-  test('turn back at the ' + (turned ? 'floor' : 'camp') + ' entrance', () => {
+  const origin = turned ? 'floor' : 'camp'
+  test('turn back at the ' + origin + ' entrance', () => {
     const run = visit(turned)
-    walk(run, () => run.exit, 0, -sign)
+    walk(run, () => run.exit, -sign)
     assert.equal(run.exit, turned ? 'cuttingFloor' : 'oldQuarry')
   })
 
-  test('cross without damage from ' + (turned ? 'floor' : 'camp'), () => {
+  test('sprinting from ' + origin + ' with perfect gap jumps cannot tank every delivery', () => {
+    for (const dt of [1 / 60, 0.05]) for (const x of [-1.25, 0, 1.25]) {
+      const run = visit(turned)
+      run.p.x = x
+      for (let i = 0; i < 20 / dt && run.p.hp && !run.exit; i++) {
+        if (gaps.some(g => Math.abs((g - run.p.s) * sign - 2) < 0.17)) run.jump()
+        run.tick(dt, 0, sign)
+        assert.ok(!run.fall)
+      }
+      assert.ok(run.hit && !run.p.hp && !run.exit)
+    }
+  })
+
+  test('waiting for green at the bays allows a clean crossing from ' + origin, () => {
     for (const dt of [1 / 60, 0.05]) {
       const run = visit(turned)
-      const advance = to => walk(run, () => sign * (run.p.s - to) >= 0, 0, sign, dt)
-      const jump = at => {
-        advance(at - sign * 2.2)
-        run.jump()
-        advance(at + sign * 2.3)
+      const advance = to => walk(run, () => sign * (run.p.s - to) >= 0, sign, dt)
+      const obstacles = [...gaps, ...lanes.slice(2)].sort((a, b) => sign * (a - b))
+      for (const at of obstacles) {
+        if (gaps.includes(at)) {
+          advance(at - sign * 2.2)
+          run.jump()
+          advance(at + sign * 2.3)
+        } else {
+          advance(at - sign * 3.5)
+          const m = run.machines.find(m => m.lane === at)
+          walk(run, () => !danger(m), 0, dt)
+          advance(at + sign * 2)
+        }
       }
-      for (const lane of turned ? [...runs].reverse() : runs) {
-        advance(turned ? lane.to + 2.5 : lane.from - 3)
-        walk(run, () => run.stones.length, 0, 0, dt)
-        walk(run, () => !run.stones.length, 0, 0, dt)
-        if (lane === runs[1]) jump(43)
-        if (lane === (turned ? runs[1] : runs[0])) jump(33)
-      }
-      walk(run, () => run.exit, 0, sign, dt)
-      assert.equal(run.p.hp, tuning.knight.hearts)
+      walk(run, () => run.exit, sign, dt)
+      assert.equal(run.p.hp, hp)
       assert.equal(run.exit, turned ? 'oldQuarry' : 'cuttingFloor')
     }
   })

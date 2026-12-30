@@ -4,7 +4,7 @@ import { furnish } from '../../clearings/oldQuarry/camp.js'
 import { mesa, rails, trails } from '../../clearings/oldQuarry/layout.js'
 import { sheet, torn, sunlit, receding, star } from '../../clearings/oldQuarry/stone.js'
 import { boulderRun } from './area.js'
-import { bays, broken, crossing, gaps, height, pitch, inBay, pile, runs } from './visit.js'
+import { bays, broken, lanes, danger, crossing, gaps, height, pitch, inBay, pile, source, along, bed, bin } from './visit.js'
 
 const slate = '#41445f', brass = '#c99a45', foil = '#ffe39a', teal = '#48847e'
 const stone = ['#83677b', '#b98276', '#c99577', '#dba887']
@@ -120,14 +120,6 @@ function quarry(parent, r) {
         m.box(x, 0.05, -at + side * 1.18, 0.16, 0.02, 0.34, slate, 0, 0, 0.4)
     }
   }
-  for (const s of [crossing, pile, ...runs.map(l => l.from)]) {
-    m.box(6, 0.6, -s, 6, 0.32, 2.65, timber, 0.29)
-    for (const side of [-1, 1]) {
-      m.box(6, 1, -s + side * 1.32, 6, 0.68, 0.17, teal, 0.29)
-      m.box(4, -1, -s + side * 1.4, 0.32, 6, 0.32, timber)
-      stripe(m, 4, 1.48, -s + side * 1.4, 2.4)
-    }
-  }
   const arch = new Cut(), s = boulderRun.length
   for (const side of [-1, 1]) {
     arch.box(side * 2, 2, -s, 0.4, 4, 0.4, teal)
@@ -136,6 +128,74 @@ function quarry(parent, r) {
   arch.box(0, 3.85, -s, 4.9, 0.35, 0.5, brass)
   grade(m).mesh(parent)
   return grade(arch).mesh(parent)
+}
+
+// A covered feed, lifting stop and open catch bin for each straight run.
+function chute(parent, lane, r) {
+  const m = new Cut(), stop = new Cut()
+  const at = (x, h = 0, offset = 0) => [x, bed(lane, x) + h, -along(lane, x) + offset]
+  const board = (x, h, w, d, color) => m.box(...at(x, h), w, 0.2, d, color, 0.31, 0, -0.23)
+  for (let x = 1.85; x < 10; x += 0.32)
+    board(x, -0.13, 0.36, 3, choose(r, [timber, '#9a5b38', '#b57c53']))
+  for (const side of [-1, 1]) {
+    const z = side * 1.45
+    m.beam(at(1.85, 0.2, z), at(9, 2, z), 0.19, teal, 4)
+    for (const x of [3.15, 6, 8.6]) {
+      m.box(...at(x, -1.5, z), 0.3, 9.6, 0.3, timber)
+      m.box(...at(x, 3.3, z), 0.42, 0.25, 0.42, brass)
+    }
+    m.beam(at(3.15, -2.3, z), at(6, 0, z), 0.17, brass, 4)
+    m.beam(at(6, 1.5, z), at(9, 1.5, z), 1.08, '#583c44', 4)
+  }
+  // Back wall and roof conceal the next load until it emerges.
+  m.box(...at(8.35, 1.45), 0.28, 3.1, 3.4, '#302439')
+  board(7.45, 3, 3.65, 3.75, teal)
+  m.box(...at(3.15, 3.1), 0.42, 0.38, 3.4, teal)
+  const gate = group(parent, ...at(3.15))
+  gate.rotation.y = Math.PI / 2
+  stripe(stop, 0, 0.45, 0, 3)
+  stripe(stop, 0, 1.08, 0, 3)
+  for (const side of [-1, 1]) stop.box(1.2 * side, 1.4, 0, 0.16, 2.6, 0.18, brass)
+  stop.mesh(gate)
+  // The apron continues over the edge, leaving the drop inside the bin.
+  for (let x = -1.82; x > -3.35; x -= 0.28)
+    m.box(...at(x, -0.13), 0.31, 0.18, 2.8, timber, 0.1, 0, -0.23)
+  const [x, y, z] = at(bin)
+  for (const side of [-1, 1]) {
+    m.box(x, y - 2, z + side * 1.6, 4.3, 3.4, 0.22, teal)
+    m.box(x + side * 2, y - 2, z, 0.26, 3.4, 3.3, timber)
+    m.box(x, y - 0.32, z + side * 1.6, 4.35, 0.2, 0.27, brass)
+    m.box(x + side * 2, y - 0.32, z, 0.32, 0.2, 3.45, brass)
+    m.beam([x, y - 3, z + side], [-1.4, y - 1.4, z + side], 0.19, timber, 4)
+  }
+  m.box(x, y - 3.6, z, 4.3, 0.3, 3.3, '#302439')
+  // A trackside signal on either side of the crossing, readable from both ends.
+  const signals = [group(parent), group(parent)]
+  for (const side of [-1, 1]) {
+    if (side < 0 && (lane === crossing || lane === pile)) continue
+    const z = -lane + side * 1.85
+    m.box(1.63, height(-z) + 0.74, z, 0.14, 1.48, 0.14, timber)
+    m.box(1.63, height(-z) + 1.45, z, 0.52, 0.62, 0.36, slate)
+    for (const [i, color] of ['#75f5af', '#ff4820'].entries()) {
+      const lens = new Cut()
+      lens.beam([1.63, height(-z) + 1.45, z - 0.2], [1.63, height(-z) + 1.45, z + 0.2], 0.21, color, 8)
+      lens.mesh(signals[i], 0, 0, 0, 'light')
+    }
+  }
+  m.mesh(parent)
+  let barrier
+  if (lane === crossing || lane === pile) {
+    const rail = new Cut()
+    barrier = group(parent, -1.6, height(lane - 1.85) + 0.85, -lane + 1.85)
+    stripe(rail, 1.6, 0, 0, 3.2)
+    rail.mesh(barrier)
+  }
+  const dust = group(parent, x, y, z)
+  const grit = new Cut()
+  for (let i = 0; i < 18; i++)
+    grit.box(r() * 2.6 - 1.3, r() * 1.7, r() * 2 - 1, 0.22, 0.19, 0.22, choose(r, stone), r())
+  grit.mesh(dust)
+  return { gate, dust, signals, barrier, base: gate.position.y, floor: y }
 }
 
 export function scenery(parent) {
@@ -150,13 +210,14 @@ export function scenery(parent) {
     const x = (i % 6 - 2.5) * 0.56
     return { mesh: m.mesh(parent), x, y: Math.floor(i / 12) * 0.54, z: -pile + (i % 12 < 6 ? -0.36 : 0.36), speed: 3 + r() * 5 }
   })
-  const balls = Array.from({ length: 2 }, () => {
+  const balls = lanes.map(lane => {
     const m = new Cut()
     m.rings(0, 0, 0, [[-1.2, 0.4], [-0.8, 0.96], [-0.12, 1.24], [0, 1.26], [0.72, 1], [1.2, 0.48]],
       10, [slate, '#72566b', foil, '#916576', '#b98276'])
-    return { mesh: m.mesh(parent), shade: shadow(parent, 0, 0, 3.8) }
+    return { mesh: m.mesh(parent), shade: shadow(parent, 0, 0, 3.8), ...chute(parent, lane, r) }
   })
-  const pebbles = Array.from({ length: 6 }, (_, i) => {
+  const pebbles = Array.from({ length: lanes.length * 6 }, (_, index) => {
+    const i = index % 6
     const m = new Cut(), size = [0.19, 0.14, 0.22, 0.16, 0.21, 0.13][i]
     m.rings(0, 0, 0, [[-size, size * 0.5], [0, size], [size, size * 0.55]],
       6, [slate, i % 2 ? '#dba887' : '#917282'], r())
@@ -166,12 +227,13 @@ export function scenery(parent) {
     ceiling.constant = !state.turned && state.p.s > gate + 0.8 ? 2.6 : 10
     arch.visible = !state.turned
     for (const { mesh, shade } of pebbles) mesh.visible = shade.visible = false
-    for (const { x, s, lift, i, t, cross } of state.pebbles) {
-      const { mesh, shade, size } = pebbles[i]
-      const bounce = reduce ? 0 : 0.15 * Math.abs(Math.sin(t * 14 + i))
+    let index = 0
+    for (const { x, s, y, i } of state.pebbles) {
+      const { mesh, shade, size } = pebbles[index++]
+      const bounce = reduce ? 0 : 0.15 * Math.abs(Math.sin(x * 2 + i))
       mesh.visible = true
-      mesh.position.set(x, height(s) + 0.12 + size + lift + bounce, -s)
-      if (!reduce) mesh.rotation.set(cross ? 0 : -7 * t / size, i, -x / size)
+      mesh.position.set(x, y + 0.12 + size + bounce, -s)
+      if (!reduce) mesh.rotation.set(0, i, (source - x) / size)
       shade.visible = !broken(s) && Math.abs(x) < 1.6
       shade.position.set(x, height(s) + 0.1, -s)
       shade.rotation.x = -Math.PI / 2 + pitch(s)
@@ -182,15 +244,27 @@ export function scenery(parent) {
       mesh.position.set(x - speed * t, height(pile) + y + speed * t - 13 * t * t, z + x * t)
       mesh.rotation.z = speed * t
     }
-    balls.forEach(({ mesh, shade }, i) => {
-      const b = state.stones[i]
+    balls.forEach(({ mesh, shade, gate, base, floor, dust, signals, barrier }, i) => {
+      const machine = state.machines[i], b = machine.ball
+      signals[1].visible = machine.blocked || danger(machine)
+      signals[0].visible = !signals[1].visible
+      if (barrier) {
+        const lift = machine.blocked ? 0 : Math.min(1, Math.max(0, ((machine.clock ?? 4) - 2.3) * 5))
+        barrier.rotation.z = (reduce && !machine.blocked ? 1 : lift) * Math.PI / 2
+      }
+      gate.position.y = base + machine.gate * 2.4
+      dust.visible = machine.dust > 0 && !reduce
+      const t = 1 - machine.dust / 0.65
+      dust.position.y = floor + 4 * t - 6 * t * t
+      dust.scale.setScalar(0.7 + t)
       mesh.visible = shade.visible = !!b
       if (!b) return
-      mesh.position.set(b.x, height(b.s) + 1.27 + b.lift, -b.s)
-      mesh.rotation.set(-b.s / 1.2, 0, -b.x / 1.2)
-      shade.position.set(b.x, height(b.s) + 0.13, -b.s)
+      mesh.position.set(b.x, b.y + 1.32, -b.s)
+      const angle = (source - b.x) / 1.2
+      mesh.rotation.set(-0.23 * angle, 0, angle)
+      shade.position.set(b.x, b.y + 0.13, -b.s)
       shade.rotation.x = -Math.PI / 2 + pitch(b.s)
-      shade.visible = !broken(b.s)
+      shade.visible = Math.abs(b.x) < 1.7
     })
   }
 }

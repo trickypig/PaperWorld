@@ -4,7 +4,7 @@ import '@fontsource/alegreya-sans/latin-700.css'
 import { knight } from '../../actors/knight.js'
 import { fx, unlock } from '../../audio.js'
 import { scenery } from './scenery.js'
-import { visit, gaps, height, pitch, broken } from './visit.js'
+import { visit, danger, gaps, height, pitch, broken } from './visit.js'
 
 const canvas = document.querySelector('canvas')
 const notice = document.querySelector('output')
@@ -88,9 +88,16 @@ function frame(now) {
   hero.shadePatch.rotation.x = -Math.PI / 2 + pitch(p.s)
   hero.shadePatch.position.y = 0.05 - p.y
   hero.animate(time, p.pace, Number(pace !== p.pace), 0, 0, 0, 0, reduce.matches, Math.max(0, p.y / 1.4))
+  const impact = run.hit ? Math.min(1, Math.max(0, (run.hit.age - 0.14) / 0.62)) : 0
+  hero.pivot.rotation.z = run.hit ? (reduce.matches ? 0.38 : 2 * Math.PI * impact + 0.4 * (1 - impact)) : 0
+  document.body.classList.toggle('hurt', !!run.hit)
   draw(run, reduce.matches)
-  const zoom = Math.max(1, 0.91 / camera.aspect)
-  const aside = sign > 0 ? Math.min(4.6, p.s * 0.5) * Math.min(1, camera.aspect) : 0
+  const zoom = Math.max(1.27, 1.42 / camera.aspect)
+  // Keep the same clear viewing distance beyond the knight on narrow screens.
+  const pullback = (zoom - 1.27) * Math.hypot(sign > 0 ? 9.5 : 6.8, 6.6)
+  scene.fog.near = 17 + pullback
+  scene.fog.far = 49 + pullback
+  const aside = sign > 0 ? Math.min(2.5, p.s * 0.3) * Math.min(1, camera.aspect) : 0
   camera.position.set(p.x * 0.35 - aside, ground + (sign > 0 ? 9.5 : 6.8) * zoom, -p.s + sign * 6.6 * zoom)
   const ahead = p.s + (sign > 0 ? 3.4 : -1.9)
   camera.lookAt(p.x * 0.22, height(ahead) + 0.4, -ahead)
@@ -98,10 +105,12 @@ function frame(now) {
   sun.target.position.set(0, ground, -p.s)
   const gap = gaps.some(s => (s - p.s) * sign > 1 && (s - p.s) * sign < 6)
   const msg = run.exit ? (run.exit === 'oldQuarry' ? 'Quarry Camp' : 'The Cutting Floor')
+    : run.hit ? (p.hp ? 'Boulder hit!  -' + run.hit.damage + ' hearts' : 'Knocked out! Back to camp')
     : run.fall ? 'Mind the gap!' : run.safe ? 'Back on solid ground'
+    : run.machines.some(m => m.blocked && m.lane - p.s < 3) ? 'Watch the chute'
     : run.debris ? 'The stone cleared the way!'
     : gap ? 'Jump the broken rails'
-    : run.warnings.some(w => !w.cross) ? 'Take cover on turquoise!' : ''
+    : run.machines.some(m => !m.demo && danger(m) && (m.lane - p.s) * sign > 0 && (m.lane - p.s) * sign < 7) ? 'Wait for green' : ''
   if (notice.textContent !== msg) {
     notice.textContent = msg
     notice.hidden = !msg
