@@ -38,3 +38,14 @@ test('Willow Lane has safe endpoints, stable pickups and a retreat to either ban
     })
   }
 })
+
+test('the paper boats sail away from the pond, toward Wheatfields', () => {
+  const root = new Group(), draw = scenery(root, 34)
+  const boats = () => root.getObjectByName('boats').children.map(o => -o.position.z)
+  draw(40, 0.05, 0, false)
+  const before = boats()
+  draw(40, 0.05, 0, false)
+  // One may start again from the pond between the two frames.
+  const back = boats().filter((s, i) => s < before[i])
+  assert.ok(before.length > 9 && back.length >= before.length - 1)
+})

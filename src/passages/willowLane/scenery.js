@@ -70,7 +70,7 @@ export const willow = {
     bill.rings(0, 0, 0, [[0, 0.19, 0.36], [0.26, 0.32, 0.67]], 4, '#fff5cb')
     bill.triangle([0, 0.26, -0.41], [0, 0.26, 0.41], [0, 0.67, 0], cream)
     bill.box(0, 0.32, 0, 0.04, 0.09, 0.15, gold)
-    // Short, staggered tributaries join the procession on the way to the pond.
+    // The boats sail from the pond toward Wheatfields. Short, staggered tributaries join on the way.
     const fleet = group(stream)
     fleet.name = 'boats'
     const boats = [0, 27, 53].flatMap((from, lane) =>
@@ -83,10 +83,10 @@ export const willow = {
       flies.forEach(update => update(t))
       for (const { mesh, j, from, lane } of boats) {
         const span = area.length + 6 - from
-        const s = from + (t * 1.23 + span * (j + 0.3 * lane) / 4) % span
+        const sailed = (t * 1.23 + span * (j + 0.3 * lane) / 4) % span, s = span - sailed
         mesh.position.set(mid(s) + 8.2 + lane * 1.22, 0.02 * Math.sin(s), -s)
         mesh.rotation.y = Math.atan(mid(s - 1) - mid(s))
-        mesh.scale.setScalar(Math.min(1, s - from, span + from - s))
+        mesh.scale.setScalar(Math.min(1, sailed, s))
       }
     }
   },

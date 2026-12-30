@@ -4,7 +4,7 @@ export const willowLane = {
   phase: 2,
   name: "Willow Lane",
   path: 'willowLane',
-  goal: 'Follow the paper boats downstream to the pond.',
+  goal: 'Follow the stream past the paper boats to the pond.',
   length: 80,
   waves: 2,
   width: 4.4,
