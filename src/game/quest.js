@@ -32,7 +32,7 @@ export function findTarget() {
 export const sealedLetter = (p, o) => o.n === jammed && p.flags.postbox && !p.flags.smithFold
 
 // The very next place along a path: the road it runs along, if it has one.
-const beyond = o => zones[(zones[session.p.zone].passage ? null : passageOn(o.path)) ?? o.to].name
+const beyond = o => zones[(zones[session.p.zone].passage?.path === o.path ? null : passageOn(o.path)) ?? o.to].name
 
 // Find the closest item in reach. Returns the prompt for it.
 export function findNear() {

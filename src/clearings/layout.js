@@ -1,5 +1,6 @@
 import { villageFloor } from '../villageLayout.js'
-import { passageEnds, passages } from '../passages.js'
+import { quarryLevels } from '../quarry.js'
+import { passageCenter, passageEnds, passages } from '../passages.js'
 import { cider, exits as gateways } from './cider/layout.js'
 import { birch, uphill as bank } from './birch/layout.js'
 import { orchard } from './orchard/layout.js'
@@ -65,6 +66,10 @@ function millPath(key) {
   return [key, end(millLevels[route[0]]), end(millLevels[route.at(-1)])]
 }
 const fromGate = exit => at(gate, exit)
+// Camp supplies its own arrival coordinates when its entrances go live.
+const camp = { zone: quarryLevels.oldQuarry.id, closed: true }
+const shelf = millLevels.quarryShelf
+const spurX = passageCenter(shelf.length, shelf.spur) + 3.5
 export const paths = [
   ['market', side(village, 13, 3.4, 1, 0), fromGate(villageRoad)],
   ['cartRoad', fromGate(bridgeRoad), west(bridge)],
@@ -81,6 +86,8 @@ export const paths = [
   millPath('hillPasture'), millPath('quarryShelf'), millPath('loftStairs'),
   millPath('loadingDock'), millPath('hoist'), millPath('millChute'), millPath('maintenanceTunnel'),
   millPath('willowLane'), millPath('spillway'), millPath('paddleLanding'), millPath('waterside'),
+  ['marketClimb', side(village, 0, 16, 0, 1), camp],
+  ['quarrySpur', side(shelf.id, spurX, shelf.spur, 1, 0, 3), camp],
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
 ]
@@ -96,6 +103,7 @@ export function mapLinks(p) {
 const byZone = new Map()
 for (const [path, a, b] of paths) {
   for (const [from, to] of [[a, b], [b, a]]) {
+    if (from.closed) continue
     if (!byZone.has(from.zone)) byZone.set(from.zone, [])
     byZone.get(from.zone).push({ ...from, path, to: to.zone, type: 'path', id: from.zone + 'path-' + path })
   }
@@ -107,7 +115,7 @@ export function passageOn(path) {
 // The places at both ends of a passage.
 export function endsOf(passage) {
   const [, a, b] = paths.find(([path]) => path === passage.path)
-  return [a.zone, b.zone]
+  return [a.zone, b.closed ? null : b.zone]
 }
 
 // `origin` is the place the knight came from. Only a passage needs it.
@@ -115,7 +123,18 @@ export function exits(i, origin) {
   const passage = passages.find(o => o.id === i)
   if (!passage) return byZone.get(i) ?? []
   const [a, b] = endsOf(passage)
-  return origin === b ? passageEnds(passage, b, a) : passageEnds(passage, a, b)
+  const reverse = b !== null && origin === b
+  const ends = reverse ? passageEnds(passage, b, a) : passageEnds(passage, a, b)
+  if (b === null) ends.pop()
+  // Side exits follow the same half-turn as the road and its scenery.
+  for (const exit of byZone.get(i) ?? []) {
+    const flip = o => ({ x: -o.x, s: passage.length - o.s })
+    ends.push(reverse ? {
+      ...exit, ...flip(exit), dx: -exit.dx, ds: -exit.ds,
+      arrival: { ...flip(exit.arrival), angle: exit.arrival.angle + Math.PI },
+    } : exit)
+  }
+  return ends
 }
 
 // Whether the knight stands in a way out and faces it. `angle` is the way they face.

@@ -1,3 +1,4 @@
+import { bucket, cable, pylon } from './clearings/west/oreCable.js'
 import { Cut, choose, clamp, cream, gold, random, red, shadow } from './paper.js'
 import { repaired } from './millRepair.js'
 import { gableBunting, house, lantern, tree } from './village.js'
@@ -125,7 +126,12 @@ export function villageSquare(parent) {
   fence(wood, -18, -0.4, 6)
   fence(wood, -18, -0.4, 2, true)
   fence(wood, -18, 5.2, 3, true)
-  fence(wood, -8, 17, 22)
+  fence(wood, -8, 17, 6)
+  fence(wood, 2, 17, 12)
+  pylon(parent, -2.7, 0, -17, 5.3)
+  const line = cable(wood, [[-9, 6.4, -11], [-2.7, 5.3, -17], [3, 8, -30]])
+  const load = bucket(parent, random(712))
+  load.position.set(...line(0.68))
   wood.mesh(parent)
   for (const [x, s] of posts) {
     lantern(parent, x, 1.53, -s, 0.91, true)

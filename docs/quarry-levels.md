@@ -13,6 +13,12 @@ Start each branch from the reservation commit. Each agent owns one folder below 
 | 46 | `starPit` | The Star Pit | diorama | [clearings/starPit](../src/clearings/starPit/area.js) |
 | 47 | `brokenRidge` | The Broken Ridge | side | [side/levels/brokenRidge](../src/side/levels/brokenRidge/area.js) |
 
+## Playable approaches
+
+Market Climb (48) leaves Badger Village through the north market lane. Quarry Spur (49) branches off Quarry Shelf at the rails, 46 paces from either end. Both roads stop at striped barriers. Their definitions are in [quarryApproaches.js](../src/passages/quarryApproaches.js).
+
+When camp is ready, replace the closed endpoints in [layout.js](../src/clearings/layout.js) with the camp entrances for each route, remove the barricades and update the goals. Test the spur from both ends of the shelf and from camp.
+
 ## Boundaries
 
 Use the route names in `quarryRoutes` for local entrances. Store coordinates and facing in the destination's folder. Make room to turn around. Keep `area.js` importable in Node without a canvas. Add local layout, scenery and behavior modules beside it.
@@ -28,6 +34,6 @@ Use the route names in `quarryRoutes` for local entrances. Store coordinates and
 
 Run `node --test tests/quarry.test.js tests/<key>.test.js` with your level key. Use a unique preview name if needed. Follow [Mosswater's examples](mosswater-levels.md) for each view.
 
-One integration pass owns the shared files, map positions, live paths, side and scenery registration, shared items and flags. Keep the spur blocked until mid-road branching and return travel work on Quarry Shelf. Fox Shrine and Frostpeak are future endpoints. Coordinate the cave entrance with campaign progression before opening it.
+One integration pass owns the shared files, map positions, live paths, side and scenery registration, shared items and flags. Keep the Windmill Hill and Sack Loft exits available when returning from the spur. Fox Shrine and Frostpeak are future endpoints. Coordinate the cave entrance with campaign progression before opening it.
 
 Remove the planned flag only for ready levels. Update route tests to check both ends of newly live paths. Verify both travel directions, checkpoint reloads and the settled Foreman. Run `npm test` and `npm run build`.

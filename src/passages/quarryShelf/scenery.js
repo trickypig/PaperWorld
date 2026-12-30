@@ -1,3 +1,4 @@
+import { quarryShelf } from './area.js'
 import { Cut, TAU, choose, group, random } from '../../paper.js'
 import { passageCenter, rise } from '../../passages.js'
 import { tree } from '../../village.js'
@@ -9,7 +10,7 @@ import { oldMill } from '../../clearings/windmillHill/mill.js'
 const smooth = t => { const u = Math.max(0, Math.min(1, t)); return u * u * (3 - 2 * u) }
 const cliff = ['#8b7079', '#9b8084', '#ae9189', '#a48a86', '#947a80', '#b69a90']
 // Where the track to the Old Quarry leaves the shelf, on the right.
-const spur = 46
+const { spur } = quarryShelf
 const drop = 8, wall = 6.5
 // How far the shelf has narrowed from the open hill.
 const narrow = s => smooth((s - 6) / 12)
@@ -60,16 +61,13 @@ export const shelf = {
         boulder(details, mid(s) + off, y(s), -s, 0.2 + r() * 0.42, r)
       }
     if (spur >= start && spur < start + step) {
-      // Rails to the quarry disappear under a slide.
+      // Rails to the quarry lead through the gap.
       for (let off = 3.4; off < 17; off += 0.75) {
         const h = land(off, spur) + 0.07
         details.box(mid(spur) + off, h, -spur, 0.24, 0.09, 1.7, choose(r, ['#6b3b31', '#7a4635']))
         for (const side of [-0.5, 0.5]) details.box(mid(spur) + off, h + 0.09, -spur + side, 0.78, 0.08, 0.07, '#4a3a48', 0.05)
       }
-      for (let i = 0; i < 26; i++) {
-        const off = 7.6 + r() * 3.4, s = spur + (r() - 0.5) * 6.4
-        boulder(details, mid(s) + off, land(off, s) + r() * 0.5, -s, 0.45 + r() * 0.75, r)
-      }
+
     }
     for (const s of pylons) if (s >= start && s < start + step)
       pylon(parent, mid(s) + line.off, land(line.off, s), -s, y(s) + line.height - land(line.off, s))
@@ -96,10 +94,6 @@ export const shelf = {
     const at = cable(m, [...pylons, length + 7].map(s => [passageCenter(length, s) + line.off, rise(area, s) + line.height, -s]), 0.3)
     m.mesh(parent)
     const buckets = Array.from({ length: 5 }, () => bucket(parent, r))
-    // Pebbles still trickle down the slide.
-    const pebble = new Cut()
-    boulder(pebble, 0, 0, 0, 0.12, r)
-    const pebbles = [0, 1, 2].map(() => pebble.mesh(parent))
     // Hazy hills at the limit of sight close the valley below the painted sky.
     const bank = new Cut()
     for (let i = 0; i < 14; i++) {
@@ -119,11 +113,7 @@ export const shelf = {
         o.position.set(...at((time * 0.014 + i / 5) % 1))
         o.rotation.set(0.06 * Math.sin(time * 1.4 + i), Math.PI / 2, 0)
       })
-      pebbles.forEach((o, i) => {
-        const t = (time * 0.45 + i / 3) % 1, off = 8.2 - t * 2.8, at = spur + (i - 1) * 1.6
-        o.position.set(passageCenter(length, at) + off, rise(area, at) + 1.9 * (1 - t) + 0.5 * Math.abs(Math.sin(t * 9)) * (1 - t), -at)
-        o.scale.setScalar(Math.min(1, (1 - t) * 6))
-      })
+
     }
   },
 }

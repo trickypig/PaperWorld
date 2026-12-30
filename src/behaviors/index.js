@@ -8,6 +8,7 @@ import { king } from './king.js'
 import { melee } from './melee.js'
 import { moth } from './moth.js'
 import { newt } from './newt.js'
+import { pebblePelt, rumbleRoll } from './quarry.js'
 import { ram } from './ram.js'
 import { roc } from './roc.js'
 import { spider } from './spider.js'
@@ -43,6 +44,7 @@ export const behaviors = {
   crab,
   swift,
   jelly,
+  pebblePelt, rumbleRoll,
   ram,
   stag,
   heron,
