@@ -8,6 +8,7 @@ import { exits as lookouts, oak } from './oak/layout.js'
 import { boarRun } from './boar/area.js'
 import { exits as trackEnds } from './boar/layout.js'
 import { millLevels, millRoutes } from '../mosswater.js'
+import { districtLevels } from '../districts.js'
 import { post } from './post/area.js'
 import { exits as postEnds } from './post/layout.js'
 import { laneEnd } from '../turning.js'
@@ -19,7 +20,7 @@ export const clearings = new Map([
   [gate, cider], [bridge, birch], [apples, orchard], [pond, pool],
   [hilltop, oak], [run, boarRun], [office, post],
 ])
-for (const level of Object.values(millLevels)) {
+for (const level of districtLevels) {
   if (level.kind !== 'diorama' || level.planned) continue
   if (clearings.has(level.id)) throw new Error('Duplicate clearing ID ' + level.id)
   clearings.set(level.id, level)

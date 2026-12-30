@@ -1,0 +1,64 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { quarryLevels, quarryRoutes } from '../src/quarry.js'
+import { millLevels, millRoutes } from '../src/mosswater.js'
+import { accessible, arrive, discover, initial, mapOrder, onMainRoad, zones } from '../src/story.js'
+import { exits, paths, positions } from '../src/clearings/layout.js'
+import { restore } from '../src/game/save.js'
+
+test('quarry save slots and view keys stay fixed across independent level builds', () => {
+  assert.deepEqual(Object.fromEntries(Object.entries(quarryLevels).map(([key, area]) =>
+    [key, [area.id, area.kind]])), {
+    oldQuarry: [42, 'diorama'], boulderRun: [43, 'road'], cuttingFloor: [44, 'diorama'],
+    highCrane: [45, 'side'], starPit: [46, 'diorama'], brokenRidge: [47, 'side'],
+  })
+  for (const [key, area] of Object.entries(quarryLevels)) {
+    const z = zones[area.id]
+    assert.equal(z.definition ?? z.clearing ?? z.passage ?? z, area)
+    assert.ok(area.name && area.goal)
+    if (area.kind === 'side') {
+      assert.equal(area.sideView, key)
+      assert.equal(area.offRoad, true)
+    }
+    if (area.kind === 'road') {
+      assert.equal(area.path, key)
+      assert.equal(quarryRoutes[area.path][1], key)
+    }
+  }
+})
+
+test('quarry routes share the mill spur and connect every level to camp', () => {
+  assert.deepEqual(quarryRoutes.quarrySpur, ['quarryShelf', 'oldQuarry'])
+  assert.equal(quarryRoutes.quarrySpur, millRoutes.quarrySpur)
+  assert.deepEqual(zones.slice(12, 15).map(z => z.name), ['Glowcap Grotto', 'Echo Narrows', 'Amethyst Deep'])
+  const stops = new Set([...Object.keys(quarryLevels), 'village', 'quarryShelf', 'foxShrine', 'frostpeak', 'glowcapGrotto'])
+  const connected = new Set(['oldQuarry'])
+  for (const [key, route] of Object.entries(quarryRoutes)) {
+    if (key !== 'quarrySpur') assert.ok(!(key in millRoutes) && !paths.some(([id]) => id === key))
+    for (const stop of route) assert.ok(stops.has(stop), stop)
+  }
+  for (const key of Object.keys(quarryLevels)) assert.ok(!(key in millLevels))
+  for (let size = 0; size !== connected.size;) {
+    size = connected.size
+    for (const route of Object.values(quarryRoutes)) {
+      if (route.some(stop => connected.has(stop))) for (const stop of route) connected.add(stop)
+    }
+  }
+  assert.deepEqual(connected, stops)
+})
+
+test('draft quarry levels stay out of play, discovery and saves', () => {
+  for (const { id, planned } of Object.values(quarryLevels)) {
+    if (!planned) continue
+    const p = initial()
+    assert.ok(zones[id].planned && !onMainRoad(id) && !positions.has(id) && !mapOrder.includes(id))
+    assert.equal(zones[id].sideView, undefined)
+    assert.deepEqual(exits(id), [])
+    discover(p, id)
+    assert.deepEqual(p, initial())
+    p.marks[id] = true
+    assert.ok(!accessible(p, id))
+    assert.equal(restore({ ...p, zone: id }), null)
+    assert.throws(() => arrive(p, id), /planned/i)
+  }
+})

@@ -1,4 +1,4 @@
-import { millLevels } from './mosswater.js'
+import { districtLevels } from './districts.js'
 
 // The unnamed roads walked between two places on the map.
 //
@@ -80,7 +80,7 @@ export const passages = [
     trees: [],
     fence: [[1, 24, 40], [1, 54, 66]],
   },
-  ...Object.values(millLevels).filter(level => level.kind === 'road' && !level.planned),
+  ...districtLevels.filter(level => level.kind === 'road' && !level.planned),
 ]
 
 // The height of the road above its first end. The slope eases in and out over a few steps.

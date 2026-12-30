@@ -61,6 +61,8 @@ An abandoned industrial quarry gives us readable cranes, chutes and hazards. A l
 
 ## Routes and level beats
 
+See [Building Old Quarry in parallel](../../quarry-levels.md) for reserved IDs, level folders and entrance keys.
+
 Build the region around a stepped open pit. Show the player at least one future destination above and one below. These are proposed connections, independent of level IDs.
 
 ```text

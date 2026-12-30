@@ -1,4 +1,5 @@
 import { millLevels } from './mosswater.js'
+import { districtLevels } from './districts.js'
 import { clearings } from './clearings/layout.js'
 import { passages } from './passages.js'
 
@@ -497,7 +498,7 @@ for (const passage of passages) {
   })
 }
 
-for (const level of Object.values(millLevels)) {
+for (const level of districtLevels) {
   if (!level.planned) {
     // The existing river already occupies its original campaign slot.
     if (level.kind === 'side' && zones[level.id] !== level) register(level.id, level)
