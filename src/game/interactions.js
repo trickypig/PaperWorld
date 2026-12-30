@@ -5,7 +5,7 @@ import { beaten, bellOrder, count, destination, maxHP, pages, pageTotal, progres
 import { tuning } from '../tuning.js'
 import { refresh } from './hud.js'
 import { followPath, travel } from './journey.js'
-import { repaired } from '../millRepair.js'
+import { repaired, thank } from '../millRepair.js'
 import { millLevels } from '../mosswater.js'
 import { jammed } from '../clearings/post/layout.js'
 import { sealedLetter } from './quest.js'
@@ -240,7 +240,12 @@ const interactions = {
     dialogue('Starfall Cellar', 'A miller carved a line for each dawn. The last line trails off under a pair of wings. “I ground the stars as always. But when I opened the shutters, a shadow had stolen the sun’s next step.”')
   },
   miller() {
-    const { p } = session, mended = repaired(p)
+    const { p } = session, mended = repaired(p), gold = thank(p)
+    if (gold) {
+      fx('triumph')
+      dialogue('The miller', '“You cut it loose! Listen to her turn! I’d have been folding apologies until spring. Here, you’ve earned this.” You earned ' + gold + ' gold.')
+      return
+    }
     if (p.zone === millLevels.grindingFloor.id) {
       const stardust = p.flags['40stardust']
       dialogue(

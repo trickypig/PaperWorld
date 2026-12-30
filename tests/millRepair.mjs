@@ -62,7 +62,7 @@ const cutAt = first => async ({ page, settle, visit, swing, ready }) => {
   await swing(first.touch)
   await page.waitForFunction(() => /sash comes free/.test(document.querySelector('#toast').textContent))
   let p = await settle()
-  assert.deepEqual([p.coins, p.hp, p.potions, p.unlocked], [25, 2, 0, 0], first.name)
+  assert.deepEqual([p.coins, p.hp, p.potions, p.unlocked], [0, 2, 0, 0], first.name)
   assert.deepEqual(p.flags, { millRepair: true })
   // The sash stays cut after a reload, here and at the other two places.
   await page.reload()
@@ -71,13 +71,13 @@ const cutAt = first => async ({ page, settle, visit, swing, ready }) => {
     if (next !== first) await visit(next, p)
     await swing(next.touch)
     p = await settle()
-    assert.deepEqual([p.coins, p.hp, p.potions, p.unlocked], [25, 2, 0, 0], first.name + ' then ' + next.name)
+    assert.deepEqual([p.coins, p.hp, p.potions, p.unlocked], [0, 2, 0, 0], first.name + ' then ' + next.name)
     assert.deepEqual(p.flags, { millRepair: true })
   }
-  console.log('One cut and one payment from the ' + first.name + ' passed')
+  console.log('One cut frees the sash from the ' + first.name + ' passed')
 }
 
-async function talk({ page, key, action, load }) {
+async function talk({ page, key, action, load, saved }) {
   const flags = { millRepair: true }
   await load(28, 4.2, 11.6, { marks: { 28: true } })
   await action('Talk to the miller')
@@ -86,10 +86,19 @@ async function talk({ page, key, action, load }) {
   await key('Escape')
   await key('q')
   assert.match(await page.locator('#panel').innerText(), /jammed the wheel/)
-  await load(28, 4.2, 11.6, { marks: { 28: true }, flags })
-  await action('Talk to the miller')
-  await key('e')
-  assert.match(await page.locator('#panel').innerText(), /She’s turning/)
+  // Whichever room the miller is met in first, they pay there and only there.
+  for (const spots of [[[28, 4.2, 11.6], [40, 4.4, 3.6]], [[40, 4.4, 3.6], [28, 4.2, 11.6]]]) {
+    let p = { marks: { 28: true }, flags }
+    for (const [i, spot] of spots.entries()) {
+      await load(...spot, p)
+      await action('Talk to the miller')
+      await key('e')
+      const words = await page.locator('#panel').innerText()
+      assert.equal(/You earned 25 gold/.test(words), !i)
+      p = await saved()
+      assert.equal(p.coins, 25)
+    }
+  }
   await key('Escape')
   await key('q')
   assert.match(await page.locator('#panel').innerText(), /turning again/)

@@ -17,7 +17,7 @@ import {
   zones,
 } from '../story.js'
 import { swordDesign } from '../sword.js'
-import { repaired } from '../millRepair.js'
+import { owed, repaired } from '../millRepair.js'
 import { millLevels } from '../mosswater.js'
 import { tuning } from '../tuning.js'
 import { $ } from './dom.js'
@@ -128,7 +128,7 @@ export function showJournal() {
   }
   if (p.marks[millLevels.millYard.id])
     append('<h3>Mosswater Mill</h3>' + para(repaired(p)
-      ? 'The wheel is turning again.'
+      ? 'The wheel is turning again.' + (owed(p) ? ' Go and tell the miller.' : '')
       : 'The prize sash has jammed the wheel. Cut it at the yard, the loft or the grate.'))
   button('World map', showMap)
   button('Close', close)

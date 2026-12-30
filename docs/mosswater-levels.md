@@ -59,7 +59,7 @@ Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShe
 
 ## How the repair connects
 
-- [millRepair.js](../src/millRepair.js) holds the shared flag `millRepair`, the three places to cut and the single payment. Ask `repaired(p)` rather than reading the flag. It imports nothing from the story or zones, so that level files can use it.
+- [millRepair.js](../src/millRepair.js) holds the shared flag `millRepair`, the three places to cut and the payment. The miller pays once, under `millThanks`, when the knight next talks to them in the yard or on the Grinding Floor. Ask `repaired(p)` rather than reading the flag. It imports nothing from the story or zones, so that level files can use it.
 - The yard and the Underwheel cut through `sashRoutine` in their `area.js`. A crab in reach takes the swing instead. The loft uses `sash` in its `level.js`, on the landing beside the hoist and out of reach of the bell.
 - Scenery checks the flag every frame, so the wheel starts as the sash falls. The paper boats go, a full cart waits on Flour Cart Road and a shop in Badger Village opens as a bakery.
 - Still to come: the towboat, which needs the Reedlands, and guards returning to work.

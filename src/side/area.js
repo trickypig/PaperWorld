@@ -35,7 +35,8 @@ export function sideArea(p, onDown) {
       p.coins += tuning.rewards.coin
     },
     cut() {
-      toast(freed(cutSash(p)))
+      cutSash(p)
+      toast(freed)
       save()
     },
     fell() {

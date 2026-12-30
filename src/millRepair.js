@@ -12,24 +12,30 @@ export const hub = { x: -4.9, s: 9.4, range: 2.9 }
 export const grate = { x: 0, s: 13.4, range: 2.45 }
 export const hoistPost = { x: 74.6, y: 3.2 }
 
-// Returns the gold it paid, or 0 if the mill is already mended.
 export function cutSash(p) {
-  if (repaired(p)) return 0
-  const { gold } = tuning.rewards.millRepair
   p.flags.millRepair = true
+}
+export const freed = 'The sash comes free  ·  The wheel begins to turn'
+
+// The miller pays for the repair the next time they talk to the knight.
+export const owed = p => repaired(p) && !p.flags.millThanks
+// Returns the gold paid, or 0 if none is due.
+export function thank(p) {
+  if (!owed(p)) return 0
+  const { gold } = tuning.rewards.millRepair
+  p.flags.millThanks = true
   p.coins += gold
   return gold
 }
-export const freed = gold => 'The sash comes free  ·  ' + gold + ' gold'
 
 // Lets a clearing's sash be cut from `site`. An enemy in reach takes the swing instead.
 export const sashRoutine = site => ({ p, hero, found }) => ({
   struck() {
     if (repaired(p) || Math.hypot(p.x - site.x, p.s - site.s) > site.range) return false
     hero.angle = Math.atan2(site.x - p.x, p.s - site.s)
-    const gold = cutSash(p)
+    cutSash(p)
     fx('crash')
-    found(gold, freed(gold))
+    found(0, freed)
     return true
   },
 })

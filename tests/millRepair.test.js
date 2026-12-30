@@ -5,7 +5,7 @@ import { Group } from 'three'
 import { startBattle } from '../src/battle.js'
 import { walkable } from '../src/clearings/layout.js'
 import { restore } from '../src/game/save.js'
-import { cutSash, freed, hoistPost, repaired } from '../src/millRepair.js'
+import { cutSash, freed, hoistPost, owed, repaired, thank } from '../src/millRepair.js'
 import { landing, loft } from '../src/side/levels/sackLoft/level.js'
 import { loftScenery } from '../src/side/levels/sackLoft/scenery.js'
 import { works } from '../src/side/levels/gearworks/level.js'
@@ -25,17 +25,22 @@ import { tuning } from '../src/tuning.js'
 const yard = 28, cellar = 36
 const reload = p => restore(JSON.parse(JSON.stringify(p)))
 
-test('the repair pays once and survives a reload', () => {
+test('the miller pays once for the repair, however many reloads come between', () => {
   const p = initial()
-  assert.equal(repaired(p), false)
-  assert.equal(cutSash(p), 25)
-  const again = reload(p)
-  assert.ok(repaired(again))
-  assert.equal(cutSash(again), 0)
-  assert.equal(again.coins, 25)
-  assert.deepEqual(again.flags, { millRepair: true })
-  assert.equal(again.unlocked, 0)
-  assert.equal(freed(25), 'The sash comes free  ·  25 gold')
+  assert.ok(!repaired(p) && !owed(p))
+  assert.equal(thank(p), 0)
+  cutSash(p)
+  assert.equal(p.coins, 0)
+  const cut = reload(p)
+  assert.ok(repaired(cut) && owed(cut))
+  assert.equal(thank(cut), 25)
+  const paid = reload(cut)
+  assert.ok(repaired(paid) && !owed(paid))
+  cutSash(paid)
+  assert.equal(thank(paid), 0)
+  assert.equal(paid.coins, 25)
+  assert.deepEqual(paid.flags, { millRepair: true, millThanks: true })
+  assert.equal(paid.unlocked, 0)
 })
 
 // A knight with the starting sword beside the wheel or the grate, and what they were told.
@@ -57,10 +62,10 @@ test('either end can be cut first, with the starting sword', () => {
     assert.ok(walkable(...order[0]))
     first.battle.attack()
     assert.ok(repaired(p))
-    assert.deepEqual(first.notes, [[25, freed(25)]])
+    assert.deepEqual(first.notes, [[0, freed]])
     const second = stand(...order[1], reload(p))
     second.battle.attack()
-    assert.equal(second.p.coins, 25)
+    assert.equal(second.p.coins, 0)
     assert.deepEqual(second.notes, [])
   }
 })
