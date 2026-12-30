@@ -1,6 +1,7 @@
 import * as T from 'three'
 import '@fontsource/alegreya/latin-700.css'
 import '@fontsource/alegreya-sans/latin-700.css'
+import { paper } from '../../paper.js'
 import { knight } from '../../actors/knight.js'
 import { fx, unlock } from '../../audio.js'
 import { scenery } from './scenery.js'
@@ -27,6 +28,13 @@ Object.assign(sun.shadow.camera, { left: -18, right: 18, bottom: -18, top: 18, n
 scene.add(sun, sun.target, new T.HemisphereLight('#fffaff', '#ffb49c', 1.9))
 const draw = scenery(scene), hero = knight(scene)
 hero.equip(1)
+// The scenery shares the paper material. Light only the knight on contact.
+const armor = paper.clone()
+armor.emissive.set('#fff4de')
+armor.emissiveIntensity = 0
+hero.root.traverse(part => {
+  if (part.material === paper) part.material = armor
+})
 function resize() {
   camera.aspect = innerWidth / innerHeight
   camera.updateProjectionMatrix()
@@ -88,8 +96,8 @@ function frame(now) {
   hero.shadePatch.rotation.x = -Math.PI / 2 + pitch(p.s)
   hero.shadePatch.position.y = 0.05 - p.y
   hero.animate(time, p.pace, Number(pace !== p.pace), 0, 0, 0, 0, reduce.matches, Math.max(0, p.y / 1.4))
-  const impact = run.hit ? Math.min(1, Math.max(0, (run.hit.age - 0.14) / 0.62)) : 0
-  hero.pivot.rotation.z = run.hit ? (reduce.matches ? 0.38 : 2 * Math.PI * impact + 0.4 * (1 - impact)) : 0
+  const flash = run.hit ? Math.max(0, 1 - run.hit.age / 0.48) : 0
+  armor.emissiveIntensity = flash * (reduce.matches ? 0.5 : 1.6)
   document.body.classList.toggle('hurt', !!run.hit)
   draw(run, reduce.matches)
   const zoom = Math.max(1.27, 1.42 / camera.aspect)

@@ -133,11 +133,12 @@ export function visit(turned = false, play = () => {}) {
     if (state.hit) {
       const hit = state.hit
       hit.age += dt
-      // Hold the impact briefly, then tumble back onto the approach, in view.
+      // Pause on contact, then slide straight back along the grade.
       const t = clamp((hit.age - 0.14) / 0.62)
-      p.s = hit.s + (hit.to - hit.s) * t * (2 - t)
-      p.x = hit.x * (1 - t) - 0.5 * Math.sin(Math.PI * t)
-      p.y = hit.y * (1 - t) + Math.sin(Math.PI * t) * 1.78
+      const slide = t * (2 - t)
+      p.s = hit.s + (hit.to - hit.s) * slide
+      p.x = hit.x * (1 - slide)
+      p.y = hit.y * (1 - slide)
       if (hit.age >= 1) {
         state.hit = null
         if (!p.hp) restart()

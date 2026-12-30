@@ -109,7 +109,7 @@ test('a reloaded stone bangs against the closed gate, rebounds uphill and settle
   assert.equal(sounds.filter(s => s === 'hit').length, 1)
 })
 
-test('a hit costs hearts immediately and throws the knight back visibly before control returns', () => {
+test('a hit costs hearts immediately and slides the knight back along the ground before control returns', () => {
   const sounds = [], run = visit(false, s => sounds.push(s))
   walk(run, () => run.hit, 1)
   assert.equal(run.p.hp, hp - 2)
@@ -117,9 +117,15 @@ test('a hit costs hearts immediately and throws the knight back visibly before c
   const contact = run.p.s
   run.tick(0.05, 0, 1)
   assert.equal(run.p.s, contact)
-  walk(run, () => run.hit.age >= 0.4, 1)
-  assert.ok(run.p.s < contact && run.p.y > 1)
-  walk(run, () => !run.hit, 1)
+  const reset = run.hit.to
+  while (run.hit) {
+    const before = run.p.s
+    run.tick(0.05, 0, 1)
+    assert.ok(run.p.s <= before && run.p.s >= reset)
+    assert.equal(run.p.x, 0)
+    assert.equal(run.p.y, 0)
+  }
+  assert.equal(run.p.s, reset)
   assert.ok(inBay(run.p.s) && run.safe && !run.fall)
 })
 
