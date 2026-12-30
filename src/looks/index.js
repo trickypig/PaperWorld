@@ -7,6 +7,7 @@ import { heron } from './heron.js'
 import { jelly } from './jelly.js'
 import { king } from './king.js'
 import { moth } from './moth.js'
+import { newt } from './newt.js'
 import { ram } from './ram.js'
 import { roc } from './roc.js'
 import { spider } from './spider.js'
@@ -37,6 +38,7 @@ export const looks = {
   fox,
   stone,
   moth,
+  newt,
   bat,
   spider,
   boar,

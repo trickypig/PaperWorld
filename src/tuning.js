@@ -30,6 +30,14 @@ const enemies = {
     // Moth bolts and spider webs are drawn and collide larger than boss volleys.
     shotSize: 1.4,
   },
+  // Newts never pursue. They scurry in short darts, then blow a bubble that follows the knight.
+  // `roam` is how far they stray to either side. `turn` is how quickly a bubble changes course.
+  newt: {
+    health: 4, range: 1.63, attackRange: 12, damage: 1, windup: 0.8, cooldown: 3.5,
+    speed: 3.6, gold: 4, shotSize: 1.2,
+    scurry: { darts: 3, length: 1.1, pause: 0.28, roam: 2.5 },
+    bubble: { speed: 2, life: 8, turn: 1.8 },
+  },
   // Bats fly between perches instead of pursuing. `pass` is the time for one crossing.
   bat: {
     health: 1, range: 1.63, attackRange: 6.1, damage: 1, windup: 0.35, cooldown: 1,

@@ -52,7 +52,7 @@ function stand(zone, x, s, p = initial(), enemies = []) {
   const battle = startBattle(p, world, () => {}, () => {}, (...a) => notes.push(a))
   return { p, notes, battle, wait: seconds => { for (let t = 0; t < seconds; t += 1 / 60) battle.tick(1 / 60, 0, 0, false) } }
 }
-const crab = (x, s) => ({ ...foes(cellar)[0], range: tuning.enemies.crab.range, x, s, post: { x, s }, hp: 9, cd: 1, wind: 0, stun: 0, flash: 0, walked: 0 })
+const newt = (x, s) => ({ ...foes(cellar)[0], range: tuning.enemies.newt.range, x, s, post: { x, s }, hp: 9, cd: 0, wind: 0, stun: 0, flash: 0, walked: 0 })
 const sites = [[yard, -4.9, 6.9], [cellar, 0, 13.3]]
 
 test('either end can be cut first, with the starting sword', () => {
@@ -79,8 +79,8 @@ test('a swing out of reach leaves the sash alone', () => {
   }
 })
 
-test('a crab in reach takes the hit first', () => {
-  const f = crab(1, 12.5), { p, battle, wait } = stand(cellar, 0, 13.3, initial(), [f])
+test('a newt in reach takes the hit first', () => {
+  const f = newt(1, 12.5), { p, battle, wait } = stand(cellar, 0, 13.3, initial(), [f])
   battle.attack()
   assert.equal(f.hp, 8)
   assert.ok(!repaired(p))
@@ -90,10 +90,10 @@ test('a crab in reach takes the hit first', () => {
   assert.ok(repaired(p))
 })
 
-test('crabs keep fighting in the Underwheel', () => {
-  const f = crab(2, 8), { p, wait } = stand(cellar, 2, 6, initial(), [f])
+test('newts keep fighting in the Underwheel', () => {
+  const f = newt(2, 8), { p, wait } = stand(cellar, 2, 6, initial(), [f])
   const hp = p.hp
-  wait(6)
+  wait(10)
   assert.ok(p.hp < hp)
 })
 

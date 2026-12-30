@@ -205,7 +205,7 @@ test('the knight starts at the end they came in by and is offered nothing until 
   assert.equal(sideExit(gears, works.bell.x), undefined)
 })
 
-test('both new doors stand on open ground, clear of the crabs, and stay quiet on arrival', () => {
+test('both new doors stand on open ground, clear of the newts, and stay quiet on arrival', () => {
   for (const [zone, path] of [[floor, 'millChute'], [cellar, 'maintenanceTunnel']]) {
     const { arrival } = exits(zone).find(o => o.path === path)
     assert.ok(walkable(zone, arrival.x, arrival.s))

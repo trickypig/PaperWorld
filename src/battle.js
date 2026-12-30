@@ -116,6 +116,8 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     swing = knight.swingTime
     let nearest = 4,
       hit = false
+    const feather = p.flags['Gale feather'] ? relics.galeReach : 0,
+      reach = knight.reach + feather
     for (const f of world.enemies) {
       const behavior = behaviors[f.type]
       if (!f.hp || behavior.outOfReach?.(f)) continue
@@ -125,7 +127,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
         hero.angle = Math.atan2(f.x - p.x, p.s - f.s)
         nearest = d
       }
-      if (d > (f.boss ? knight.bossReach : knight.reach) + (p.flags['Gale feather'] ? relics.galeReach : 0)) continue
+      if (d > (f.boss ? knight.bossReach + feather : reach)) continue
       hit = true
       f.hp = Math.max(0, f.hp - p.damage)
       f.flash = 0.13
@@ -138,15 +140,38 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       if (behavior.struck) behavior.struck(f, arena)
       else stagger(f)
     }
+    // Popping a bubble leaves the swing free to land on something else.
+    let popped = false
+    for (const a of [...projectiles]) {
+      const d = dist(a, p)
+      if (!a.turn || d > reach) continue
+      if (d < nearest) {
+        hero.angle = Math.atan2(a.x - p.x, p.s - a.s)
+        nearest = d
+      }
+      burst(a)
+      popped = true
+    }
     if (!hit && routine?.struck?.()) return
-    fx(hit ? 'hit' : 'strike')
+    fx(hit ? 'hit' : popped ? 'pop' : 'strike')
   }
-  function fire(f, a, kind = 'bolt', size = 1) {
-    const speed = kind === 'web' ? hazards.webSpeed : hazards.shotSpeed
-    const offset = kind === 'web' ? 0.8 : 0
+  function remove(a) {
+    a.life = 0
+    a.model.removeFromParent()
+    projectiles.splice(projectiles.indexOf(a), 1)
+  }
+  function burst(a) {
+    world.spark(a.x, a.s, 1, 9)
+    remove(a)
+  }
+  // `extra` can change the speed, life and damage. With a `turn`, the shot follows the knight and
+  // the sword can pop it.
+  function fire(f, a, kind = 'bolt', size = 1, extra = {}) {
+    const speed = extra.speed ?? (kind === 'web' ? hazards.webSpeed : hazards.shotSpeed)
+    const offset = kind === 'web' ? 0.8 : extra.turn ? 0.7 : 0
     const model = world.shot(kind)
     model.scale.setScalar(size)
-    projectiles.push({
+    const shot = {
       kind,
       size,
       model,
@@ -155,7 +180,23 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       vx: Math.sin(a) * speed,
       vs: Math.cos(a) * speed,
       life: hazards.shotLife,
-    })
+      ...extra,
+    }
+    projectiles.push(shot)
+    return shot
+  }
+  // Drift after the knight, wobbling. Returns false once the bubble should burst.
+  function follow(a, dt) {
+    const d = dist(a, p) || 1, ease = 1 - Math.exp(-dt * a.turn)
+    a.vx += ((p.x - a.x) / d * a.speed - a.vx) * ease
+    a.vs += ((p.s - a.s) / d * a.speed - a.vs) * ease
+    a.x += a.vx * dt
+    a.s += a.vs * dt
+    a.age = (a.age ?? 0) + dt
+    const grown = a.size * Math.min(1, 0.35 + a.age * 2), wobble = Math.sin(a.age * 5) * 0.06
+    a.model.scale.set(grown * (1 + wobble), grown * (1 - wobble), grown)
+    a.model.position.set(a.x, 1 + 0.1 * Math.sin(a.age * 2.6) + (world.elevation?.(a.x, a.s) ?? 0), -a.s)
+    return a.life > 0 && !z.clearing?.cover?.(a.x, a.s)
   }
   function pursue(f, d, dt) {
     const { speed, keepDistance } = tuning.enemies[f.type]
@@ -278,6 +319,14 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     for (let j = projectiles.length - 1; j >= 0; j--) {
       const a = projectiles[j]
       a.life -= dt
+      if (a.turn) {
+        if (!follow(a, dt)) burst(a)
+        else if (dist(a, p) < 0.57 * a.size) {
+          damage(a.damage)
+          burst(a)
+        }
+        continue
+      }
       a.x += a.vx * dt
       a.s += a.vs * dt
       a.model.position.set(a.x, 1 + (world.elevation?.(a.x, a.s) ?? 0), -a.s)
@@ -293,10 +342,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
         } else damage(hazards.shotDamage)
         a.life = 0
       }
-      if (a.life <= 0) {
-        a.model.removeFromParent()
-        projectiles.splice(j, 1)
-      }
+      if (a.life <= 0) remove(a)
     }
   }
   return { hero, tick, dodge, attack, jump: motion ? jump : undefined }

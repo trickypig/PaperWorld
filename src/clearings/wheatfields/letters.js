@@ -10,7 +10,7 @@ export const letters = [
   'I pulled. It pulled back. It is stronger than I am, and a good deal redder.',
   'The gold stitches still say FIRST. I can’t see the rest of it any more.',
   'One good snip would do it. I can’t reach, and I’m too ashamed to ask.',
-  'It goes in at the top, twice around the middle and down to where the crabs live. Don’t ask me how.',
+  'It goes in at the top, twice around the middle and down to where the newts live. Don’t ask me how.',
   'The ducks have forgiven me. I hope that you will too.',
   'A whole river pushing, and it can’t budge one ribbon.',
   'If this reaches the village, tell the baker that the pie was worth it.',

@@ -50,7 +50,7 @@ Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShe
 
 ## How Gearworks connects
 
-- `millChute` comes in at the upper left, under the trapdoor. `maintenanceTunnel` leaves at the lower right for a low opening in the Underwheel’s west wall, out of the crabs’ reach.
+- `millChute` comes in at the upper left, under the trapdoor. `maintenanceTunnel` leaves at the lower right for a low opening in the Underwheel’s west wall, out of the newts’ reach.
 - The machinery is a climb over the shift bell, with a tunnel underneath. The tunnel has a pit to hop under each big gear, and catches falls from everything else.
 - Three stone platforms ride the left gear. They stand still until the repair, with the bottom one level with the tunnel. After it they go around with the gear, so crossing the first pit takes timing. `geared` in `level.js` marks them. The landing stops short enough that running off it never reaches the pit, and a `buffer` stops the knight at the left end of the belt and lift.
 - Movers marked `powered` in `level.js` wait at `path(0)` until the bell is struck. The lift and pistons then reach the two cabinets of coins. Tests check that no jump gets there sooner at any difficulty.
@@ -60,7 +60,7 @@ Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShe
 ## How the repair connects
 
 - [millRepair.js](../src/millRepair.js) holds the shared flag `millRepair`, the three places to cut and the payment. The miller pays once, under `millThanks`, when the knight next talks to them in the yard or on the Grinding Floor. Ask `repaired(p)` rather than reading the flag. It imports nothing from the story or zones, so that level files can use it.
-- The yard and the Underwheel cut through `sashRoutine` in their `area.js`. A crab in reach takes the swing instead. The loft uses `sash` in its `level.js`, at the bell’s frame in the middle, so it takes the climb from either end. One swing close to the bell can ring it and cut the sash together.
+- The yard and the Underwheel cut through `sashRoutine` in their `area.js`. A newt in reach takes the swing instead, but popping a bubble doesn’t use it up. The loft uses `sash` in its `level.js`, at the bell’s frame in the middle, so it takes the climb from either end. One swing close to the bell can ring it and cut the sash together.
 - Scenery checks the flag every frame, so the wheel starts as the sash falls. The paper boats go, a full cart waits on Flour Cart Road and a shop in Badger Village opens as a bakery.
 - The boats in Wheatfields carry twelve letters from the miller, in [letters.js](../src/clearings/wheatfields/letters.js). The knight reads them in a random order, without repeats until all twelve are read.
 - Still to come: the towboat, which needs the Reedlands, and guards returning to work.

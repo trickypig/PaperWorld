@@ -8,7 +8,7 @@ import { restore } from '../src/game/save.js'
 import { underwheelScenery } from '../src/clearings/underwheel/scenery.js'
 import { underwheel } from '../src/clearings/underwheel/area.js'
 
-test('the Underwheel has safe landings on both routes and crabs away from the stairs', () => {
+test('the Underwheel has safe landings on both routes and newts away from the stairs', () => {
   const draw = underwheelScenery(new Group())
   const p = initial()
   const yard = points(28).find(o => o.path === 'waterside')
@@ -22,7 +22,7 @@ test('the Underwheel has safe landings on both routes and crabs away from the st
     assert.deepEqual(restore(structuredClone(p)), p)
     draw(p.s, 0.033, p.x, false, {}, p)
   }
-  for (const f of foes(36)) assert.ok(f.type === 'crab' && underwheel.defends(f.x, f.s) && walkable(36, f.x, f.s))
+  for (const f of foes(36)) assert.ok(f.type === 'newt' && underwheel.defends(f.x, f.s) && walkable(36, f.x, f.s))
   draw(16, 0.033, -10, true, {}, p)
 })
 

@@ -1,7 +1,10 @@
+import * as T from 'three'
 import { Cut, TAU, cream, gold } from '../paper.js'
 import { silk } from './spider.js'
 
 const model = (parent, m) => m.mesh(parent, 0, 0, 0, 'light', false)
+
+const film = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, opacity: 0.5, depthWrite: false })
 
 // Models for the kinds of projectile that behaviors pass to fire().
 export const shots = {
@@ -9,6 +12,22 @@ export const shots = {
     const m = new Cut()
     m.rings(0, 0, 0, [[-0.26, 0.01], [0, 0.186], [0.26, 0.01]], 5, ['#fc3729', gold])
     return model(parent, m)
+  },
+  // A Drip Newt's bubble. The rim and the glint keep it clear against dark boards.
+  bubble(parent) {
+    const skin = new Cut(), shine = new Cut()
+    const sphere = Array.from({ length: 7 }, (_, j) => {
+      const a = (Math.PI * (j + 0.35)) / 6.7
+      return [-0.46 * Math.cos(a), 0.46 * Math.sin(a)]
+    })
+    skin.rings(0, 0, 0, sphere, 12, ['#4fc9dd', '#7fe6ea', '#a6f5ee', '#c3f7f0', '#e4d7ff', '#f3e6ff'])
+    const at = (a, r) => [Math.sin(a) * r, Math.cos(a) * r, 0]
+    for (let j = 0; j < 18; j++) shine.beam(at((j * TAU) / 18, 0.46), at(((j + 1) * TAU) / 18, 0.46), 0.021, '#dffffa', 4)
+    shine.blade([-0.3, 0.06, 0.29], [-0.1, 0.31, 0.29], 0.07, '#ffffff')
+    shine.blade([0.17, -0.25, 0.3], [0.26, -0.15, 0.3], 0.035, '#ffffff')
+    const bubble = skin.mesh(parent, 0, 0, 0, film, false)
+    model(bubble, shine)
+    return bubble
   },
   web(parent) {
     const net = silk(parent)
