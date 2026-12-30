@@ -7,17 +7,21 @@ import { tuning } from './tuning.js'
 //   cooldown  pauses between attacks and openings after a charge. Lower is harder.
 //   gold      gold from enemies and chests
 // `enemies` replaces single values. Set damage here, since hearts don't divide.
+// The Foreman runs his own encounter. Warnings and stuck times are in
+// seconds, charge speed in metres per second, and damage in hearts.
 export const difficulties = {
   // Easy is the balance written in tuning.js.
   easy: {
     name: 'Easy',
     summary: 'A gentle adventure with forgiving monsters.',
+    foreman: { warning: 1.8, chargeSpeed: 12, stuck: 3.5, damage: 1 },
     scale: { health: 1, speed: 1, windup: 1, cooldown: 1, gold: 1 },
     enemies: {},
   },
   normal: {
     name: 'Normal',
     summary: 'Tougher, faster monsters. Expect to dodge.',
+    foreman: { warning: 1.35, chargeSpeed: 15, stuck: 3, damage: 1 },
     scale: { health: 1.3, speed: 1.15, windup: 0.85, cooldown: 0.8, gold: 1 },
     enemies: {
       stone: { damage: 2 },
@@ -28,6 +32,7 @@ export const difficulties = {
   hard: {
     name: 'Hard',
     summary: 'Relentless monsters, crushing blows and less gold.',
+    foreman: { warning: 0.95, chargeSpeed: 19, stuck: 2.5, damage: 2 },
     scale: { health: 1.6, speed: 1.3, windup: 0.7, cooldown: 0.65, gold: 0.8 },
     enemies: {
       fox: { damage: 2 },

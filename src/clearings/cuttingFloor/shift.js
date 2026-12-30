@@ -1,13 +1,9 @@
 import { fx } from '../../audio.js'
+import { difficulties, difficultyOf } from '../../difficulty.js'
 import { tuning } from '../../tuning.js'
 import { bell, chute, clamp, floor, foot, guard, lane, near, pit, post, seat } from './layout.js'
 
-export const sweep = 4.6, chargeWidth = 1.85, opening = 7
-const duration = {
-  idle: Infinity, wake: 2.25, lift: 1.35, wave: 2.3, follow: 1.5, wind: 1, sweep: 0.8,
-  return: 1.25, pull: 1.4, roll: 2.35, break: 1.5, guard: 1.15, aim: 1, brace: 1.2,
-  stuck: opening, recoil: 1.1, home: 1.55, ending: 9.6, rest: Infinity,
-}
+export const sweep = 4.6, chargeWidth = 1.85
 
 // Lock the line before the run so a sidestep to either side works.
 // Never aim into Bell Hill or wedge in the narrow doorway itself.
@@ -20,6 +16,12 @@ function target(p) {
 }
 
 export function shift({ p, hero, world, found }) {
+  const { warning, chargeSpeed, stuck, damage: hearts } = difficulties[difficultyOf(p.difficulty)].foreman
+  const duration = {
+    idle: Infinity, wake: 2.25, lift: warning, wave: 2.3, follow: 1.5, wind: warning, sweep: 0.8,
+    return: 1.25, pull: warning, roll: 2.35, break: 1.5, guard: 1.15, aim: 1, brace: warning,
+    stuck, recoil: 1.1, home: 1.55, ending: 9.6, rest: Infinity,
+  }
   const done = p.flags.foremanResting
   const miner = { ...seat, type: 'foreman', prompt: 'Talk to the Foreman' }
   if (done) hero.speaker = miner
@@ -92,7 +94,9 @@ export function shift({ p, hero, world, found }) {
   function canStand(x, s) {
     if (!floor(x, s)) return false
     if (s > foot && x > 0) return !!p.flags.foremanResting
-    if (s > foot && !(p.flags.foremanResting || f.phase === 'stuck')) return false
+    // Only crossing onto the stairs is timed. Once past the rail, the
+    // knight can finish the climb even after the Foreman pulls free.
+    if (s > foot && p.s <= foot && !p.flags.foremanResting && f.phase !== 'stuck') return false
     if (f.cleared < 3 && Math.abs(x - bell.x) < 2 && s > lane - 0.45) return false
     // Moving feet can overtake the knight. Always let them walk back out.
     const d = Math.hypot(x - f.x, s - f.s)
@@ -103,7 +107,7 @@ export function shift({ p, hero, world, found }) {
     const phase = f.phase
     f.time += dt
     f.age += dt
-    f.u = clamp(f.age / (phase === 'charge' ? f.goal.length / 15 : duration[phase]))
+    f.u = clamp(f.age / (phase === 'charge' ? f.goal.length / chargeSpeed : duration[phase]))
     const u = f.u, ease = u * u * (3 - 2 * u)
     for (const k of ['ring', 'dust', 'clang', 'reply']) f[k] = Math.max(0, f[k] - dt)
     delay = Math.max(0, delay - dt)
@@ -111,7 +115,7 @@ export function shift({ p, hero, world, found }) {
     function knock(source, force, hurts = true) {
       if (hit || hero.safe || !p.hp) return
       hit = true
-      if (hurts) damage(1)
+      if (hurts) damage(hearts)
       else {
         hero.safe = 0.7
         fx('hit')
@@ -181,7 +185,7 @@ export function shift({ p, hero, world, found }) {
       case 'home':
         walk(guard, ease)
         face(p)
-        if (u === 1) enter('aim')
+        if (u === 1 && p.s <= foot) enter('aim')
         break
       case 'aim':
         f.goal = target(p)
@@ -201,8 +205,7 @@ export function shift({ p, hero, world, found }) {
         if (u === 1) enter('home')
         break
       case 'stuck':
-        // A knight already on the stairs can finish the climb, or back out.
-        if (u === 1 && p.s <= foot) enter('home')
+        if (u === 1) enter('home')
         break
       case 'ending':
         walk(seat, clamp((f.age - 0.55) / 1.55))
@@ -234,10 +237,8 @@ function hint(f, p) {
   if (f.reply) return '“I heard you the first time.”'
   if (near(p, bell) <= tuning.knight.reach) return 'Swing your sword to ring the work bell'
   if (f.phase === 'rest') return near(p, pit) < 3 ? 'The lift to the Star Pit is still under repair' : 'The shift is over · South to Boulder Run'
-  if (f.phase === 'stuck') {
-    if (p.s > foot) return 'Climb to the work bell'
-    return f.age > opening - 2 ? 'Hurry! He’s pulling free!' : 'He’s stuck! Climb the stairs on the left'
-  }
+  if (p.s > foot) return 'Climb to the work bell'
+  if (f.phase === 'stuck') return f.u > 0.7 ? 'Hurry! He’s pulling free!' : 'He’s stuck! Climb the stairs on the left'
   if (f.phase === 'aim' || f.phase === 'brace' || f.phase === 'charge') return 'Dodge sideways when he lowers his helmet'
   if (f.phase === 'recoil' || f.phase === 'home') return 'Make him miss and hit the wall'
   if (f.phase === 'lift' || f.phase === 'wave') return 'Jump over the shockwave'

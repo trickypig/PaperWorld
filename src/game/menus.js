@@ -25,7 +25,7 @@ import { refresh } from './hud.js'
 import { travel } from './journey.js'
 import { append, button, close, continuePanel, dialogue, isShown, modal, onContinue, para, paused, row } from './panel.js'
 import { directions } from './quest.js'
-import { quarryPractice, practice, sidePractice } from './save.js'
+import { floorPractice, quarryPractice, practice, sidePractice } from './save.js'
 import { save, session } from './session.js'
 import { levels } from '../side/levels/index.js'
 import { exits, mapLinks, positions } from '../clearings/layout.js'
@@ -213,7 +213,7 @@ export function showBag() {
   button('Back to the trail', close)
 }
 
-export function chooseDifficulty(title, text, done) {
+export function chooseDifficulty(title, text, done, describe = level => level.summary) {
   const { p } = session
   const current = difficultyOf(p.difficulty)
   modal(title, para(text), 'difficulty')
@@ -225,11 +225,21 @@ export function chooseDifficulty(title, text, done) {
     done()
   }
   onContinue(() => choose(current))
-  for (const [name, { name: label, summary }] of Object.entries(difficulties)) {
-    const el = button((name === current ? '◆ ' : '') + label, () => choose(name))
-    el.insertAdjacentHTML('afterend', '<p class="hint">' + summary + '</p>')
+  for (const [name, level] of Object.entries(difficulties)) {
+    const el = button((name === current ? '◆ ' : '') + level.name, () => choose(name))
+    el.insertAdjacentHTML('afterend', '<p class="hint">' + describe(level) + '</p>')
     if (name === current) el.focus({ preventScroll: true })
   }
+}
+
+function practiceDifficulty() {
+  chooseDifficulty('The Last Foreman', 'Choose a difficulty to restart the fight with the starting sword. Your saved adventure stays unchanged.', () => {
+    const url = new URL(location.href)
+    url.searchParams.set('difficulty', session.p.difficulty)
+    location.replace(url)
+  }, ({ foreman: f }) =>
+    f.warning + 's warning · ' + f.chargeSpeed + ' m/s charge · ' + f.stuck + 's stuck · ' +
+    f.damage + (f.damage === 1 ? ' heart' : ' hearts') + ' per hit')
 }
 
 export function menu() {
@@ -242,7 +252,7 @@ export function menu() {
       row('Speak or interact', 'E or Enter') +
       (!session.battle.attack ? '' : row('Swing sword', 'J or click') + row('Dodge', 'K')) +
       (sidePractice ? '' : row('Drink tonic', 'H') + row('Map, satchel, journal', 'M, I, Q')) +
-      (sideView
+      (floorPractice ? '<p class="hint">Practice leaves your saved adventure unchanged. Change difficulty to restart the fight.</p>' : sideView
         ? '<p class="hint">' + levels[sideView].hint + ' ' +
           (sidePractice ? 'Practice leaves your saved adventure unchanged.' :
             onSpillway(p) ? 'Ring the spillway bell to drop a return plank. Press E on either bank to leave.' :
@@ -252,6 +262,7 @@ export function menu() {
     'menu',
   )
   button('Resume', close)
+  if (floorPractice) button('Difficulty  ·  ' + difficulties[p.difficulty].name, practiceDifficulty)
   button('Sound effects  ·  ' + (sound.enabled ? 'On' : 'Off'), () => {
     sound.enabled = !sound.enabled
     try {

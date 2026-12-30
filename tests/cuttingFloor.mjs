@@ -29,6 +29,28 @@ try {
   const p = initial()
   arrive(p, 44, 0, 'boulderRun')
   await page.evaluate(data => localStorage.setItem('paperworld-1', JSON.stringify(data)), p)
+  const button = name => page.getByRole('button', { name, exact: true })
+  for (const [current, next] of [['Normal', 'Hard'], ['Hard', 'Easy'], ['Easy', 'Normal']]) {
+    await page.keyboard.press('Escape')
+    await button('Difficulty · ' + current).click()
+    assert.match(await page.locator('#panel').innerText(), /2.5s stuck/)
+    await shot('foreman-difficulty-' + current)
+    await button(next).click()
+    await page.waitForURL(game + '?practice=cuttingFloor&difficulty=' + next.toLowerCase())
+    await ready()
+    assert.equal(await page.locator('h1').textContent(), 'The Cutting Floor')
+    if (next === 'Hard') {
+      await page.keyboard.press('Escape')
+      await Promise.all([page.waitForEvent('load'), button('Restart level').click()])
+      await ready()
+      await page.keyboard.down('w')
+      await page.getByText(/Stand clear/).waitFor()
+      await page.keyboard.up('w')
+      await page.locator('#hearts .lost').first().waitFor()
+      assert.equal(await page.locator('#hearts .lost').count(), 2)
+    }
+    assert.deepEqual(await saved(), JSON.parse(JSON.stringify(p)))
+  }
   await page.goto(game)
   await ready()
   await page.evaluate(() => new Promise(resolve => {

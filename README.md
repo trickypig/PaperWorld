@@ -26,7 +26,7 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 
 **The Old Quarry.** Take the lane north between the market lamps in Badger Village and follow the ore buckets up **Market Climb** to **Quarry Camp**. Step back from a Pebble Pelt’s landing shadow, and sidestep a Rumble Roll so it hits the wall. In camp, read the sundial, talk to the last miner and look over the edge at the pit and Mill Yard. **Quarry Spur** leads down from the western side to the middle of Quarry Shelf.
 
-**The Last Foreman.** Follow the rails north from camp into **Boulder Run**. Watch the signals and jump the gaps to reach **The Cutting Floor**. The Foreman is still working seven days into his shift. Can you get to the work bell? To try the encounter with the starting sword and leave your save untouched, open **dist/CuttingFloor.html** after building.
+**The Last Foreman.** Follow the rails north from camp into **Boulder Run**. Watch the signals and jump the gaps to reach **The Cutting Floor**. The Foreman is still working seven days into his shift. Can you get to the work bell? To try the encounter with the starting sword and leave your save untouched, open **dist/CuttingFloor.html** after building. Press **Esc → Difficulty** to restart practice on Easy, Normal or Hard.
 
 ![The Last Foreman guards the buried stairs to Bell Hill](docs/cutting-floor.jpg)
 

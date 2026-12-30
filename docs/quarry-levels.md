@@ -48,7 +48,9 @@ The campaign and [standalone preview](../src/passages/boulderRun/index.html) sha
 
 ## The Cutting Floor
 
-Open `/?practice=cuttingFloor` or **dist/CuttingFloor.html** to try the fight without touching a save. Step forward to begin. Space jumps the shockwave, K dodges the sweep and the striped lane warns of a delivery. Three impacts clear the stairs. Move sideways after the whistle to dodge the charge. A miss gives seven seconds to reach the stairs. Once on the stairs the knight can finish the climb safely. Strike the bell with J or click.
+Open `/?practice=cuttingFloor` or **dist/CuttingFloor.html** to try the fight without touching a save. Choose **Pause → Difficulty** to restart on Easy, Normal or Hard. The practice URL remembers the choice, for example `/?practice=cuttingFloor&difficulty=hard`. In the campaign the new difficulty applies on the next visit.
+
+Step forward to begin. Space jumps the shockwave, K dodges the sweep and the striped lane warns of a delivery. Three impacts clear the stairs. Move sideways after the whistle to dodge the charge. A miss gives 3.5 seconds on Easy, 3 on Normal and 2.5 on Hard to reach the stairs. From the far right, dodge diagonally toward the stairs to save time. Once on the stairs the knight can finish the climb safely. Strike the bell with J or click.
 
 Reloading an unfinished fight starts at the entrance. The first ring saves `foremanResting`, awards gold once and opens the gate at `pitDescent`. The lift stays out of service until the Star Pit is playable. Talk to the seated Foreman for the optional boots. Taking them saves `foremanBoots` and shortens knockback by 35%.
 

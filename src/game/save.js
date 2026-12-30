@@ -1,14 +1,17 @@
 import { quarryLevels } from '../quarry.js'
+import { difficultyOf } from '../difficulty.js'
 import { arrive, checkpoint, zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
 
 const storage = 'paperworld-1'
-const mode = new URLSearchParams(globalThis.location?.search).get('practice')
+const params = new URLSearchParams(globalThis.location?.search)
+const mode = params.get('practice')
 export const practice = mode === 'geode-king'
 // The side-scrolling area being practiced, if any. `mill` is the river's older link.
 const side = zones.findIndex(z => z.sideView && z.sideView === (mode === 'mill' ? 'river' : mode))
 export const sidePractice = side >= 0
 // Standalone visits to the quarry never write to the campaign save.
-export const quarryPractice = mode === 'oldQuarry' || mode === 'cuttingFloor'
+export const floorPractice = mode === 'cuttingFloor'
+export const quarryPractice = mode === 'oldQuarry' || floorPractice
 
 function practiceKnight() {
   const zone = zones.findIndex(z => z.boss === 'king')
@@ -86,6 +89,7 @@ export function load() {
   if (sidePractice) return { ...initial(), zone: side, unlocked: side }
   if (quarryPractice) {
     const p = initial()
+    if (floorPractice) p.difficulty = difficultyOf(params.get('difficulty'))
     arrive(p, quarryLevels[mode].id, 0, mode === 'oldQuarry' ? 'marketClimb' : 'boulderRun')
     return p
   }

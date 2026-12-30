@@ -6,13 +6,14 @@ import { startBattle } from '../src/battle.js'
 import { cuttingFloor } from '../src/clearings/cuttingFloor/area.js'
 import { bell, foot, lane, pit, seat } from '../src/clearings/cuttingFloor/layout.js'
 import { floorScenery } from '../src/clearings/cuttingFloor/scenery.js'
-import { opening } from '../src/clearings/cuttingFloor/shift.js'
+import { difficulties } from '../src/difficulty.js'
 import { restore } from '../src/game/save.js'
 import { arrive, initial, points } from '../src/story.js'
 
-function visit(p, dt = 1 / 60) {
+function visit(p, dt = 1 / 60, difficulty = 'normal') {
   if (!p) {
     p = initial()
+    p.difficulty = difficulty
     arrive(p, cuttingFloor.id, 0, 'boulderRun')
   }
   const world = { enemies: [], items: points(p.zone), spark() {}, hurt() {} }
@@ -121,7 +122,7 @@ test('a direct hit rebounds, a miss opens the stairs, a missed opening offers an
   wait(1, -1, 0)
   phase('stuck')
   assert.equal(f.cleared, 3)
-  wait(opening + 0.2)
+  wait(difficulties.normal.foreman.stuck + 0.2)
   assert.equal(f.phase, 'home')
   phase('brace')
   assert.equal(f.cleared, 3)
@@ -141,9 +142,41 @@ test('once the rubble is gone the guard still holds the stairs until a crash', (
   assert.ok(!p.flags.foremanResting)
 })
 
-for (const side of [-1, 1]) {
-  test('a starting knight can dodge to side ' + side + ', climb, end the shift once and return in peace', () => {
-    const { p, b, f, start, until, phase, wait, rewards } = visit(undefined, 0.033)
+for (const [name, warning, speed, opening, damage] of [
+  ['easy', 1.8, 12, 3.5, 1],
+  ['normal', 1.35, 15, 3, 1],
+  ['hard', 0.95, 19, 2.5, 2],
+]) {
+  test(name + ' times the warnings, charge and recovery and deals the expected damage', () => {
+    const { p, f, start, phase, wait } = visit(undefined, 0.01, name)
+    const timed = (to, seconds) => {
+      const elapsed = phase(to)
+      assert.ok(Math.abs(elapsed - seconds) < 0.011, to + ' took ' + elapsed)
+    }
+    const hp = p.hp
+    start()
+    phase('lift')
+    timed('wave', warning)
+    phase('pull')
+    assert.equal(p.hp, hp - damage)
+    timed('roll', warning)
+    phase('wind')
+    timed('sweep', warning)
+    phase('aim')
+    p.s = 5
+    phase('brace')
+    timed('charge', warning)
+    p.x = 7
+    timed('stuck', f.goal.length / speed)
+    wait(opening - 0.1)
+    assert.equal(f.phase, 'stuck')
+    timed('home', opening - f.age)
+    phase('brace')
+    assert.equal(f.cleared, 3)
+  })
+
+  for (const side of [-1, 1]) test(name + ' lets a starting knight dodge to side ' + side + ', climb, ring once and return in peace', () => {
+    const { p, b, f, start, until, phase, wait, rewards } = visit(undefined, 0.033, name)
     start()
     phase('aim')
     p.x = 0
@@ -152,11 +185,20 @@ for (const side of [-1, 1]) {
     b.dodge(side, 0)
     until(() => f.phase === 'stuck', side, 0)
     assert.ok(Math.abs(p.x) > 9)
-    const dx = Math.sign(bell.x - p.x)
-    until(() => (bell.x - p.x) * dx < 0.2, dx, 0)
-    until(() => p.s > foot, 0, 1)
-    assert.ok(f.age < opening)
-    wait(opening)
+    // From the opposite wall, cut diagonally and use the starter dodge
+    // to cover the distance in the tighter Normal and Hard openings.
+    if (side > 0) {
+      const diagonal = Math.SQRT1_2
+      if (name !== 'easy') b.dodge(-1, 1)
+      until(() => p.s >= foot - 0.2, -diagonal, diagonal)
+      if (name === 'hard') b.dodge(-1, 0)
+      until(() => p.x < bell.x + 1.25, -1, 0)
+    } else until(() => p.x > bell.x - 1.25, 1, 0)
+    until(() => p.s > foot, 0, 1, opening)
+    assert.equal(f.phase, 'stuck')
+    assert.ok(f.age <= opening)
+    wait(opening + 1.6)
+    assert.equal(f.phase, 'home')
     until(() => p.s >= 16, 0, 1)
     b.attack()
     assert.equal(p.flags.foremanResting, true)
