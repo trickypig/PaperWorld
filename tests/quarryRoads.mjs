@@ -67,6 +67,18 @@ try {
       await go('w', 'Badger Village')
       console.log('Village to camp and back, with reloads and the map, passed')
     }),
+    trip(42, 9, 14.1, { marks: { 42: true } }, async ({ page, go, reload, shot }) => {
+      const outbound = await go('w', 'Boulder Run')
+      assert.deepEqual([outbound.zone, outbound.origin], [43, 42])
+      assert.equal(await page.locator('#jump').evaluate(el => el.hidden), false)
+      await shot('boulder-run')
+      await reload('Quarry Camp')
+      await go('w', 'Boulder Run')
+      const back = await go('s', 'Quarry Camp')
+      assert.equal(back.entrance, 'boulderRun')
+      assert.ok(!back.paths.boulderRun)
+      console.log('Camp to Boulder Run, reload and turn back passed')
+    }),
     trip(42, -11.5, 3.6, { marks: { 42: true }, paths: { marketClimb: true } }, async ({ page, go, reload, shot }) => {
       await go('a', 'Quarry Spur')
       const shelf = await go('w', 'Quarry Shelf')

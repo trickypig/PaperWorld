@@ -1,8 +1,15 @@
 export const boulderRun = {
   id: 43,
   kind: 'road',
-  planned: true,
+  phase: 3,
   name: 'Boulder Run',
   path: 'boulderRun',
   goal: 'Dodge the falling stones and reach the Cutting Floor',
+  length: 67.5,
+  width: 3.6,
+  waves: 0,
+  climb: { from: 6, to: 47, height: -18 },
+  scenery: 'boulderRun',
+  surfaces: ['cart', 'cart'],
+  foes: [], houses: [], lamps: [], trees: [], fence: [],
 }

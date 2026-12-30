@@ -227,7 +227,11 @@ function gate() {
 // the area or changes nothing returns true to skip the sparkle and save that follow.
 const interactions = {
   path(o) {
-    followPath(o)
+    if (o.turnBack) {
+      session.battle.turnBack()
+      refresh()
+      save()
+    } else followPath(o)
     return true
   },
   bram,
@@ -274,7 +278,7 @@ const interactions = {
     return true
   },
   miner() {
-    dialogue('The last miner in camp', '“Everyone else went home. Can’t say I blame them. The dial says it’s still the middle of the shift, and nobody has rung the bell to end it. So the stone workers down there keep digging. The rails lead on to Boulder Run, but I’ve barred the way until it settles. What rolls down there doesn’t stop to look.”')
+    dialogue('The last miner in camp', '“Everyone else went home. Can’t say I blame them. The dial says it’s still the middle of the shift, and nobody has rung the bell to end it. So the stone workers down there keep digging. The rails lead on to Boulder Run. Wait for green before crossing a chute, and jump the gaps between the striped boards.”')
     return true
   },
   well,

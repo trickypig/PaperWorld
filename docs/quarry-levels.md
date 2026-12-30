@@ -35,10 +35,16 @@ Use the route names in `quarryRoutes` for local entrances. Store coordinates and
 Playable, and on the map north of Badger Village. To visit without touching a save, open `/?practice=oldQuarry` on the dev server or **dist/QuarryCamp.html** after building.
 
 - `exits` in `layout.js` holds the five ends and `trails` continues them past the edge. The pit lies north-east, so Boulder Run leaves to the north where the camera can look down it.
-- `barred` puts a striped barrier across a trail whose next level isn't ready. Drop it when adding the path to `clearings/layout.js`. When Boulder Run opens, change what the miner says in `interactions.js`.
+- `barred` puts a striped barrier across a trail whose next level isn't ready. Drop it when adding the path to `clearings/layout.js`. Boulder Run is open and the miner explains its signals.
 - `outlook` turns the camera west at the edge above Mill Yard and lowers it at the brink of the pit. Bell Hill, the chute and the Star Pit are in view from there.
 - The mill below shows whether the sash has been cut.
 - After a build, run `node tests/oldQuarry.mjs` to try the shortcut and `node tests/quarryRoads.mjs` to walk the roads around camp in a browser.
+
+## Boulder Run
+
+Follow the rails north from camp and interact at the striped gate. Wait for green, then jump the broken rails with Space. At the lower landing, use the return prompt to climb back. The Cutting Floor remains closed. Reloading on either leg returns to the camp gate.
+
+The campaign and [standalone preview](../src/passages/boulderRun/index.html) share the same scenery, camera and hazards. For the standalone preview open `/src/passages/boulderRun/` on the dev server. Run `node --test tests/boulderRun.test.js tests/quarry.test.js` for the crossings and checkpoint rules.
 
 ## Integration
 

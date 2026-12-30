@@ -239,8 +239,7 @@ export function menu() {
     row('Move', sideView ? 'A / D or ← / →' : 'WASD or arrows') +
       (sideView ? row('Jump higher', 'Hold Space') : session.battle.jump ? row('Jump', 'Space') : '') +
       row('Speak or interact', 'E or Enter') +
-      row('Swing sword', 'J or click') +
-      row('Dodge', 'K') +
+      (!session.battle.attack ? '' : row('Swing sword', 'J or click') + row('Dodge', 'K')) +
       (sidePractice ? '' : row('Drink tonic', 'H') + row('Map, satchel, journal', 'M, I, Q')) +
       (sideView
         ? '<p class="hint">' + levels[sideView].hint + ' ' +

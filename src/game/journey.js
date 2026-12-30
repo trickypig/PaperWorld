@@ -2,6 +2,8 @@ import { fx } from '../audio.js'
 import { startBattle } from '../battle.js'
 import { setDifficulty } from '../difficulty.js'
 import { arrive, crossPath, maxHP, zones } from '../story.js'
+import { boulderRun } from '../passages/boulderRun/area.js'
+import { boulderArea } from '../passages/boulderRun/campaign.js'
 import { sideArea } from '../side/area.js'
 import { tuning } from '../tuning.js'
 import { makeView } from '../view.js'
@@ -22,11 +24,14 @@ export function enterArea() {
   setDifficulty(p.difficulty)
   session.near = session.target = null
   const side = !!zones[p.zone].sideView
-  if (side) Object.assign(session, sideArea(p, () => outcomes.down()))
+  if (p.zone === boulderRun.id) Object.assign(session, boulderArea(p, () => outcomes.down()))
+  else if (side) Object.assign(session, sideArea(p, () => outcomes.down()))
   else {
     session.world = makeView(p)
     session.battle = startBattle(p, session.world, outcomes.win, outcomes.down, outcomes.found)
   }
+  for (const id of ['#hit', '#roll', '#attack-guide', '#dodge-guide'])
+    $(id).hidden = !session.battle.attack
   $('#move-keys').textContent = side ? 'A D' : 'WASD'
   $('#jump-guide').hidden = $('#jump').hidden = !session.battle.jump
   $('#scene').ariaLabel = side

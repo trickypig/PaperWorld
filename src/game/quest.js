@@ -101,6 +101,7 @@ export function findNear() {
           dist(o, p) < (o.type === 'well' ? 3.2 : o.type === 'gate' ? (zones[i].gateWidth ?? zones[i].width) : 2.55)),
     )
     .sort((a, b) => dist(a, p) - dist(b, p))[0]
+  if (session.near?.turnBack) return 'Climb back to Quarry Camp'
   if (session.near?.type === 'path') return 'Enter ' + beyond(session.near)
   if (session.near?.type === 'mailbox' && sealedLetter(p, session.near)) return 'Take the sealed letter'
   return verbs[session.near?.type]
