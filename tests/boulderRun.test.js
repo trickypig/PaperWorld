@@ -95,18 +95,35 @@ test('a reloaded stone bangs against the closed gate, rebounds uphill and settle
   const sounds = [], run = visit(true, sound => sounds.push(sound))
   const m = run.machines.at(-1)
   run.p.s = 53
-  walk(run, () => m.ball.x > source + 3)
+  const load = () => m.incoming ?? m.ball
+  walk(run, () => load().x > source + 3)
   walk(run, () => m.recoil > 0)
   assert.equal(sounds.at(-1), 'hit')
   assert.equal(m.gate, 0)
-  assert.ok(Math.abs(m.ball.x - source) < 0.06)
-  const y = m.ball.y
+  assert.ok(Math.abs(load().x - source) < 0.06)
+  const y = load().y
   for (let i = 0; i < 16; i++) run.tick(1 / 60)
-  assert.ok(m.ball.x > source + 0.35 && m.ball.y > y)
+  assert.ok(load().x > source + 0.35 && load().y > y)
   for (let i = 0; i < 30; i++) run.tick(1 / 60)
   assert.equal(m.ball.x, source)
   assert.equal(m.gate, 0)
   assert.equal(sounds.filter(s => s === 'hit').length, 1)
+})
+
+test('delaying an uphill sprint cannot align all four clear crossings', () => {
+  for (const x of [-1.25, 0, 1.25]) {
+    for (let delay = 0; delay < 4; delay += 0.025) {
+      const run = visit(true)
+      run.p.x = x
+      for (let i = 0; i < Math.round(delay * 40); i++) run.tick(0.025)
+      for (let frame = 0; frame < 480 && !run.hit && !run.exit; frame++) {
+        if (gaps.some(g => Math.abs(run.p.s - g - 2) < 0.1)) run.jump()
+        run.tick(0.025, 0, -1)
+        assert.ok(!run.fall)
+      }
+      assert.ok(run.hit, 'Clear sprint at x=' + x + ', delay=' + delay)
+    }
+  }
 })
 
 test('a hit costs hearts immediately and slides the knight back along the ground before control returns', () => {

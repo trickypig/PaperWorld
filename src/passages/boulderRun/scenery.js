@@ -200,6 +200,12 @@ function chute(parent, lane, r) {
   return { gate, dust, signals, barrier, base: gate.position.y, floor: y }
 }
 
+function placeStone(mesh, b) {
+  mesh.position.set(b.x, b.y + 1.32, -b.s)
+  const angle = (source - b.x) / 1.2
+  mesh.rotation.set(-0.23 * angle, 0, angle)
+}
+
 export function scenery(parent) {
   const r = random(4314)
   const ceiling = camp(parent, r)
@@ -216,7 +222,9 @@ export function scenery(parent) {
     const m = new Cut()
     m.rings(0, 0, 0, [[-1.2, 0.4], [-0.8, 0.96], [-0.12, 1.24], [0, 1.26], [0.72, 1], [1.2, 0.48]],
       10, [slate, '#72566b', foil, '#916576', '#b98276'])
-    return { mesh: m.mesh(parent), shade: shadow(parent, 0, 0, 3.8), ...chute(parent, lane, r) }
+    const mesh = m.mesh(parent), incoming = mesh.clone()
+    parent.add(incoming)
+    return { mesh, incoming, shade: shadow(parent, 0, 0, 3.8), ...chute(parent, lane, r) }
   })
   const pebbles = Array.from({ length: lanes.length * 6 }, (_, index) => {
     const i = index % 6
@@ -246,7 +254,7 @@ export function scenery(parent) {
       mesh.position.set(x - speed * t, height(pile) + y + speed * t - 13 * t * t, z + x * t)
       mesh.rotation.z = speed * t
     }
-    balls.forEach(({ mesh, shade, gate, base, floor, dust, signals, barrier }, i) => {
+    balls.forEach(({ mesh, incoming, shade, gate, base, floor, dust, signals, barrier }, i) => {
       const machine = state.machines[i], b = machine.ball
       signals[1].visible = machine.blocked || danger(machine)
       signals[0].visible = !signals[1].visible
@@ -261,11 +269,11 @@ export function scenery(parent) {
       const t = 1 - machine.dust / 0.65
       dust.position.y = floor + 4 * t - 6 * t * t
       dust.scale.setScalar(0.7 + t)
+      incoming.visible = !!machine.incoming
+      if (machine.incoming) placeStone(incoming, machine.incoming)
       mesh.visible = shade.visible = !!b
       if (!b) return
-      mesh.position.set(b.x, b.y + 1.32, -b.s)
-      const angle = (source - b.x) / 1.2
-      mesh.rotation.set(-0.23 * angle, 0, angle)
+      placeStone(mesh, b)
       shade.position.set(b.x, b.y + 0.13, -b.s)
       shade.rotation.x = -Math.PI / 2 + pitch(b.s)
       shade.visible = Math.abs(b.x) < 1.7

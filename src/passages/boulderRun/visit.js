@@ -18,15 +18,16 @@ export const bed = (lane, x) => height(along(lane, x)) + Math.max(0, x - 1.7) * 
 const top = 2.5, airTime = 0.7
 const { knight, hazards } = tuning
 const clamp = t => Math.max(0, Math.min(1, t))
-const warning = 0.3, rollTime = 2.58, cycle = 5.75
+const warning = 0.3, rollTime = 2.58
 export const danger = m => m.clock !== null && m.clock < warning + 2.16
-// Seconds into the repeating cycle at level load. Only the two teaching
-// chutes are idle until the knight arrives.
-const phases = [null, null, 1.1, 4.3, 1.7, 5.1]
-const contact = rollTime + 0.86
+// Uphill, space the four encounters a quarter cycle apart relative to
+// a running knight. Moving the start time cannot line up all four gaps.
+const downhill = { period: 5.75, phases: [null, null, 1.1, 4.3, 1.7, 5.1], loadAt: warning + rollTime }
+const uphill = { period: 3.52, phases: [null, null, 2.343, 1.731, 2.654, 2.697], loadAt: 1.62 }
+const contact = 0.86
 function feed(lane, t) {
   // Build speed right up to the stop, then rebound a short way up the ramp.
-  const u = clamp((t - rollTime) / (contact - rollTime))
+  const u = clamp(t / contact)
   const bounce = clamp((t - contact) / 0.56)
   const x = source + 3.4 * (1 - u * (0.55 + 0.45 * u)) + 0.4 * 4 * bounce * (1 - bounce)
   return { x, s: along(lane, x), y: bed(lane, x) }
@@ -43,6 +44,7 @@ export function roll(lane, t) {
 }
 
 export function visit(turned = false, play = () => {}) {
+  const { period, phases, loadAt } = turned ? uphill : downhill
   const entrance = { x: 0, s: turned ? boulderRun.length - top : top, angle: turned ? 0 : Math.PI, y: 0 }
   const p = { ...entrance, hp: knight.hearts, pace: 0 }
   const machines = lanes.map((lane, i) => ({
@@ -68,8 +70,8 @@ export function visit(turned = false, play = () => {}) {
     }
     const prev = machine.clock - warning
     machine.clock += dt
-    const repeat = machine.clock >= cycle
-    if (repeat) machine.clock -= cycle
+    const repeat = machine.clock >= period
+    if (repeat) machine.clock -= period
     if ((starting || repeat) && Math.abs(p.s - lane) < 12) play('rumble')
     const t = machine.clock - warning
     machine.recoil = Math.max(0, machine.recoil - dt)
@@ -81,6 +83,15 @@ export function visit(turned = false, play = () => {}) {
       pebble.lane = lane
       pebble.s += (i % 3 - 1) * 0.44
       state.pebbles.push({ ...pebble, i })
+    }
+    // The shorter uphill cycle loads the next stone while the last one
+    // is still crossing. Both use the same ramp and gate physics.
+    const elapsed = machine.clock - loadAt
+    const load = !demo && elapsed >= 0 ? feed(lane, elapsed) : null
+    machine.incoming = t <= rollTime ? load : null
+    if (load && elapsed - dt < contact && elapsed >= contact) {
+      machine.recoil = 0.2
+      if (Math.abs(p.s - lane) < 10) play('hit')
     }
     if (t <= rollTime) {
       machine.ball = roll(lane, Math.max(0, t))
@@ -101,11 +112,7 @@ export function visit(turned = false, play = () => {}) {
       machine.clock = null
       machine.ball = null
     } else {
-      machine.ball = feed(lane, t)
-      if (prev < contact && t >= contact) {
-        machine.recoil = 0.2
-        if (Math.abs(p.s - lane) < 10) play('hit')
-      }
+      machine.ball = load
     }
   }
 
