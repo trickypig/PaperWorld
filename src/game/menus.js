@@ -240,7 +240,7 @@ export function menu() {
         ? '<p class="hint">' + levels[sideView].hint + ' ' +
           (sidePractice ? 'Practice leaves your saved adventure unchanged.' :
             onSpillway(p) ? 'Ring the spillway bell to drop a return plank. Press E on either bank to leave.' :
-              offRoad ? 'Press E at either end, or on the cargo hoist, to leave.' : 'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
+              offRoad ? 'Press E at either end, or near the bottom of the cargo hoist’s ride, to leave.' : 'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
         : '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>') +
       (region ? '<p class="hint">' + regions[region].hint + '</p>' : ''),
     'menu',

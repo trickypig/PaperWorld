@@ -35,15 +35,15 @@ Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShe
 ## How the northern route connects
 
 - `hillPasture`, `quarryShelf` and `loftStairs` are live in `clearings/layout.js`. `millPath` reads both ends from `entrances` in the two levels' `area.js`.
-- `offRoad` keeps Sack Loft off the campaign road and opens it onto its paths. `side/exits.js` decides when the knight has reached an end. The bell is optional, and coming in by the stairs starts beside it.
-- `twoWay` in `level.js` lets the loft's lantern count from either side.
+- `offRoad` keeps Sack Loft off the campaign road and opens it onto its paths. `side/exits.js` decides when the knight has reached an end. The bell is optional. It stands at the top of the climb in the middle, with a hook on each side.
+- The loft has no lantern. With `twoWay` in `level.js`, a fall returns the knight to the last end they reached. `end` is the far end, since the bell isn't there.
 - The spur to the Old Quarry is blocked by a rockfall at `shelf.spur`. The prize sash is only scenery until the shared repair exists.
 - Run `node tests/highCountry.mjs` after a build to walk the joins in a browser.
 
 ## How the Grinding Floor connects
 
 - `loadingDock` climbs two steps from the yard's bank to the mill door. `dock` in `millYard/area.js` sets its boards, and `elevation` raises the knight onto them.
-- `hoist` links the floor to Sack Loft. Its loft entrance has a `ride`, so `side/exits.js` offers it only while the knight stands on that moving platform. Coming up, the knight starts on the landing at one of the level's `arrivals`.
+- `hoist` links the floor to Sack Loft. Its loft entrance has a `ride`, so `side/exits.js` offers it only while the knight stands on that moving platform and it is down at its `exitBelow`. Coming up, the knight starts on the landing at one of the level's `arrivals`.
 - Striking the star stones' spout pays its gold once, under the flag `40stardust`.
 - `millChute` stays closed. The trapdoor at `hatch` is only scenery until Gearworks can be entered.
 - Run `node tests/grindingFloor.mjs` after a build to walk the joins in a browser.

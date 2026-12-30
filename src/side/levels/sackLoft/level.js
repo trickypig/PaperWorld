@@ -1,18 +1,22 @@
-// Under the roof of the mill, from the loading window on the left to the hoist landing.
-const bell = { x: 63, y: 3.2 }
+// Under the roof of the mill, from the loading window on the left to the hoist landing. The boards
+// climb to the bell in the middle, so there is a hook to pass from either end.
+const bell = { x: 50.5, y: 5.3 }
+// Where the stairs come in, and where the hoist from the Grinding Floor sets the knight down.
+export const end = 76
+export const landing = 73.4
 // `part` picks what scenery.js builds under each ledge. The gaps with a sack or the hoist in them
 // are wider than any jump, even out of a roll.
-// Where the hoist from the Grinding Floor sets the knight down.
-export const landing = 60.4
-export const nook = { part: 'eaves', x: 41.9, y: 4.5, width: 2.4 }
+export const nook = { part: 'eaves', x: 45.5, y: 3.65, width: 2.6 }
 export const ledges = [
   { part: 'sill', x: -1, y: 0, width: 9 },
   { part: 'rafter', x: 8, y: 0.8, width: 3 },
   { part: 'rafter', x: 23, y: 1.6, width: 3 },
-  { part: 'floor', x: 39.1, y: 2.4, width: 5.2, checkpoint: true },
+  { part: 'hooked', x: 40, y: 2, width: 7 },
   nook,
-  { part: 'hooked', x: 48, y: 2, width: 7 },
-  { part: 'landing', x: 63.1, y: bell.y, width: 8 },
+  { part: 'belfry', x: bell.x, y: bell.y, width: 5.8 },
+  { part: 'eaves', x: 55.5, y: 3.65, width: 2.6 },
+  { part: 'hooked', x: 61, y: 2, width: 7 },
+  { part: 'landing', x: 76.1, y: 3.2, width: 8 },
 ]
 
 // Everything hangs from the ridge beam and swings like a pendulum.
@@ -39,22 +43,24 @@ const settings = {
   normal: { board: 2.3, pace: 1.1, reach: 1.8, sweep: 1.9, hook: 1.45, cage: 2.6, lift: 0.9 },
   hard: { board: 1.5, pace: 1.7, reach: 2.1, sweep: 2.4, hook: 2, cage: 1.9, lift: 1.35 },
 }
-const boards = ledges.find(l => l.part === 'hooked')
+const hooked = ledges.filter(l => l.part === 'hooked')
 export function moving(difficulty) {
   const { board, pace, reach, sweep, hook, cage, lift } = settings[difficulty]
   return {
     movers: [
       { part: 'sack', width: board, ...hang(15.5, 1.3, reach, pace) },
       { part: 'sack', width: board, ...hang(30.5, 2.1, reach, pace * 1.08, 2) },
-      { part: 'hoist', width: cage, path: time => [55.3, 1.9 - 1.3 * Math.cos(time * lift)] },
+      // Its top is level with the landing. The Grinding Floor is in reach only near the bottom.
+      { part: 'hoist', width: cage, exitBelow: 0.3, path: time => [68.3, 1.3 - 1.9 * Math.cos(time * lift)] },
     ],
     // Head height for a knight standing on the boards.
-    hooks: [{ pivot: boards.x, ...hang(boards.x, boards.y + 1.3, sweep, hook) }],
+    hooks: hooked.map(({ x, y }, i) => ({ pivot: x, ...hang(x, y + 1.3, sweep, hook, i * 2) })),
   }
 }
 
 export const loft = {
   bell,
+  end,
   ledges,
   ...moving('normal'),
   adjust: moving,
@@ -63,10 +69,11 @@ export const loft = {
   twoWay: true,
   coins: [
     [5, 2.3], [11.3, 2.9], [15.5, 3.2], [19.7, 3.3], [26.3, 3.6], [30.5, 3.9],
-    [41.3, 5.5], [41.9, 5.5], [42.5, 5.5],
-    [45.6, 3], [48, 3], [50.4, 3], [55.3, 4.7], [58, 4.2],
+    [44.9, 4.65], [45.5, 4.65], [46.1, 4.65],
+    [37.6, 3], [40, 3], [42.4, 3], [68.3, 4.7], [71, 4.2],
+    [55.5, 4.65], [58.6, 3], [61, 3], [63.4, 3],
   ],
   backdrop: { width: 0.5, height: 0.6, left: 0.2, top: 0, drift: 0.0006 },
-  directions: 'The bell is at the right-hand end, beside the stairs to the Mill Yard. The window on the left leads to Quarry Shelf. Wait for each hanging sack to swing close, then jump and ride it across. Press K to roll under the swinging hook. Take the cargo hoist up to the bell, or press E while riding it to go down to the Grinding Floor. Falling costs a heart. The lantern marks your checkpoint.',
-  hint: 'Jump as a sack swings toward you and roll under the hook with K. Falling costs a heart and returns you to the last lantern.',
+  directions: 'The bell hangs in the middle of the loft. The window at the left end leads to Quarry Shelf, and the stairs at the right end lead to Mill Yard. Wait for each hanging sack to swing close, then jump and ride it across. Press K to roll under the swinging hooks. Press E near the bottom of the cargo hoist’s ride to enter the Grinding Floor. Falling costs a heart and returns you to the last end you reached.',
+  hint: 'Jump as a sack swings toward you and roll under the hooks with K. Falling costs a heart and returns you to the last end of the loft you reached.',
 }

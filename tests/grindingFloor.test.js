@@ -83,7 +83,7 @@ test('steps lead up to the dock from the bridge, without opening the millrace', 
   for (const [x, s] of [[1, 10.5], [-1, 11.5], [1, 12.6]]) assert.ok(!walkable(yard, x, s))
 })
 
-test('the cargo hoist carries the knight down only while they stand on it', () => {
+test('the cargo hoist leads down only near the bottom of its ride, at every difficulty', () => {
   const p = initial()
   arrive(p, attic, 0, 'hoist')
   const run = startRun(loft, { check: p.check }), { player } = run
@@ -91,8 +91,20 @@ test('the cargo hoist carries the knight down only while they stand on it', () =
   assert.equal(player.x, p.check)
   assert.equal(sideExit(attic, player.x, player.floor), undefined)
   const cage = run.movers.find(m => m.part === 'hoist')
-  Object.assign(player, { x: cage.x, y: cage.y, floor: cage })
-  assert.equal(sideExit(attic, player.x, player.floor).path, 'hoist')
+  for (const difficulty of ['easy', 'normal', 'hard']) {
+    const ride = loft.adjust(difficulty).movers.find(m => m.part === 'hoist')
+    let open = 0, low = Infinity, high = -Infinity
+    // Long enough for a full trip down and up.
+    for (let t = 0; t < 9; t += 0.01) {
+      const [x, y] = ride.path(t), way = sideExit(attic, x, { ...ride, x, y })
+      assert.equal(way?.path, y <= ride.exitBelow ? 'hoist' : undefined)
+      low = Math.min(low, y)
+      high = Math.max(high, y)
+      if (way) open += 0.01
+    }
+    assert.ok(low < -0.5 && Math.abs(high - ledges.at(-1).y) < 0.01)
+    assert.ok(open > 1.2, 'time to press the button on ' + difficulty)
+  }
   assert.equal(sideExit(attic, cage.x, run.movers[0]), undefined)
   // Falling after coming up by the hoist returns the knight to the landing.
   arrive(p, ...checkpoint(p))

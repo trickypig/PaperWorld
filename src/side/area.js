@@ -53,11 +53,13 @@ export function sideArea(p, onDown) {
     for (let i = 0; i < steps && p.hp; i++) run.step(dt / steps, dir, jumping(), swinging)
     p.s = hero.x
     p.check = hero.check
+    // Wake at the end the knight last reached, even if they set out from the other one.
+    if (level.twoWay && check !== hero.check) p.entrance = items.find(o => o.arrival?.s === hero.check).path
     if (!won && hero.won) {
       p.flags[bellId] = true
       if (district) toast('The return plank drops')
       fx('triumph')
-    } else if (check !== hero.check) toast('Lantern lit · Checkpoint')
+    } else if (check !== hero.check && !level.twoWay) toast('Lantern lit · Checkpoint')
     if (!p.hp) onDown()
     else if (check !== hero.check || won !== hero.won || collected !== hero.collected || (fall && !hero.fall)) save()
   }

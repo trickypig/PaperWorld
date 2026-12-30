@@ -32,6 +32,8 @@ export function sideView(name, run, knightState, direction = 1) {
     glow(coin, 0, 0, 0, 1.08)
     return coin
   })
+  // Where a level runs both ways, look toward whichever end the knight faces.
+  let look = level.twoWay ? p.facing : 1
   let camX, height = p.y, pace = 0, runWeight = 0, airborne = 0, depth = 0
   function draw(dt, dir) {
     if (blade !== knightState.damage) {
@@ -43,7 +45,8 @@ export function sideView(name, run, knightState, direction = 1) {
     const span = Math.max(10.7, 9.4 / camera.aspect)
     const lead = Math.min(3.6, span * camera.aspect * 0.18)
     const returning = run.plank && p.won && p.facing < 0
-    const target = direction * (returning ? Math.max(p.x - lead, 0) : Math.min(p.x + lead, bell.x))
+    if (level.twoWay) look += (p.facing - look) * (1 - Math.exp(-dt * 2.5))
+    const target = direction * (returning ? Math.max(p.x - lead, 0) : Math.max(0, Math.min(p.x + lead * look, level.end ?? bell.x)))
     camX ??= target
     camX += (target - camX) * (1 - Math.exp(-dt * 8))
     if (p.floor) height += (p.y - height) * (1 - Math.exp(-dt * 4))
@@ -61,7 +64,7 @@ export function sideView(name, run, knightState, direction = 1) {
     scene.background.offset.set((1 - wide) * backdrop.left + camX * backdrop.drift, 1 - backdrop.top - tall)
 
     animate(dt, reduce)
-    for (const lamp of lamps) lamp.light(level.twoWay ? p.check === lamp.x : p.check >= lamp.x, t, reduce)
+    for (const lamp of lamps) lamp.light(p.check >= lamp.x, t, reduce)
     pieces.forEach((coin, i) => {
       coin.visible = !coins[i].taken
       if (!reduce) {

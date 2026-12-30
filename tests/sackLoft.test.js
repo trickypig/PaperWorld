@@ -10,10 +10,10 @@ import { tuned } from '../src/side/levels/index.js'
 import { loftScenery } from '../src/side/levels/sackLoft/scenery.js'
 
 const dt = 1 / 120
-const lantern = ledges.find(l => l.checkpoint), hooked = ledges.find(l => l.part === 'hooked')
+const [hooked, second] = ledges.filter(l => l.part === 'hooked'), belfry = ledges.find(l => l.part === 'belfry')
 const modes = Object.keys(difficulties), versions = modes.map(name => tuned(loft, name))
-const routeOf = ({ movers: [first, second, hoist] }) =>
-  [ledges[0], ledges[1], first, ledges[2], second, lantern, hooked, hoist, ledges.at(-1)]
+const routeOf = ({ movers: [near, far, hoist] }) =>
+  [ledges[0], ledges[1], near, ledges[2], far, ...ledges.slice(3, -1), hoist, ledges.at(-1)]
 const at = (deck, time) => deck.path ? deck.path(time) : [deck.x, deck.y]
 
 // Walk to the edge nearest the next foothold, wait until it will be in reach, then jump and steer onto it.
@@ -35,7 +35,7 @@ function leap(run, next) {
 }
 // Wait on the near side of the hooks, then roll under each one as it comes.
 function duck(run, dir) {
-  const p = run.player
+  const p = run.player, hooked = p.floor
   const left = () => (hooked.x + hooked.width / 2 * dir - p.x) * dir
   for (let i = 0; i < 4800 && left() > 0.7; i++) {
     // A roll near the far edge would carry on over it.
@@ -45,22 +45,25 @@ function duck(run, dir) {
   }
 }
 
-test('every difficulty can be crossed from the window to the hoist bell and back without a fall', () => {
+test('every difficulty can be crossed from either end, over the bell, without a fall', () => {
   for (const level of versions) for (const dir of [1, -1]) {
     let falls = 0
-    const route = routeOf(level), run = startRun(level, { check: dir > 0 ? 0 : loft.bell.x, fell: () => falls++ }), p = run.player
+    const route = routeOf(level), run = startRun(level, { check: dir > 0 ? 0 : loft.end, fell: () => falls++ }), p = run.player
     const way = dir > 0 ? route : route.toReversed()
     assert.equal(p.floor, way[0])
     for (let n = 1; n < way.length; n++) {
       assert.ok(leap(run, way[n]), 'step ' + n + ' going ' + dir + ' on ' + modes[versions.indexOf(level)])
-      if (way[n] === hooked) duck(run, dir)
+      if (way[n].part === 'hooked') duck(run, dir)
+      if (way[n] !== belfry) continue
+      while (!run.nearBell()) run.step(dt, dir, false, false)
+      run.attack()
+      for (let i = 0; i < 40; i++) run.step(dt, 0, false, false)
+      assert.ok(p.won)
+      // Ringing it is no checkpoint.
+      assert.equal(p.check, dir > 0 ? 0 : loft.end)
     }
     assert.equal(falls, 0)
-    if (dir < 0) continue
-    while (!run.nearBell()) run.step(dt, 1, false, false)
-    run.attack()
-    for (let i = 0; i < 40; i++) run.step(dt, 0, false, false)
-    assert.ok(p.won)
+    assert.equal(p.check, dir > 0 ? loft.end : 0)
   }
 })
 
@@ -80,7 +83,7 @@ function longJump(level, from, dir, roll = null) {
 }
 test('no jump, even out of a roll, skips a hanging sack or the hoist', () => {
   const fixed = { ...loft, movers: [], hooks: [] }
-  for (const [a, b] of [[ledges[1], ledges[2]], [ledges[2], lantern], [hooked, ledges.at(-1)]])
+  for (const [a, b] of [[ledges[1], ledges[2]], [ledges[2], hooked], [second, ledges.at(-1)]])
     for (const [from, dir] of [[a, 1], [b, -1]])
       for (const roll of [null, ...Array(50).keys()]) assert.equal(longJump(fixed, from, dir, roll), null, from.part + ' ' + roll)
 })
@@ -113,7 +116,7 @@ test('a jump to a sack has to be timed, and Easy leaves the most time for it', (
   }
 })
 
-test('difficulty changes only what moves, so saved lanterns and coins still fit', () => {
+test('difficulty changes only what moves, so saved places and coins still fit', () => {
   for (const level of versions) for (const key of ['ledges', 'coins', 'bell', 'bottom']) assert.equal(level[key], loft[key])
   assert.equal(tuned(loft, 'unknown').movers[0].width, versions[1].movers[0].width)
   const plain = { ledges }
@@ -142,24 +145,27 @@ test('a swinging hook shoves a standing knight, but passes over a roll', () => {
   }
 })
 
-test('there is room to stand clear of the hooks at both ends, at the lantern and in the nook', () => {
+test('there is room to stand clear of the hooks at both ends of their boards and on the steps to the bell', () => {
   for (let t = 0; t < 30; t += 0.05)
     for (const hook of versions.flatMap(level => level.hooks)) {
-      const [x] = hook.path(t)
-      assert.ok(x > hooked.x - hooked.width / 2 + 0.9 && x < hooked.x + hooked.width / 2 - 0.9)
-      assert.ok(x - lantern.x > 2 && x - (nook.x + nook.width / 2) > 0.7)
+      const [x] = hook.path(t), { width } = hooked
+      assert.ok(Math.abs(x - hook.pivot) < width / 2 - 0.9)
+      for (const step of ledges.filter(l => l.part === 'eaves')) assert.ok(Math.abs(x - step.x) - step.width / 2 > 0.7)
     }
 })
 
-test('the coins behind the torn sack are reached by a jump from the lantern', () => {
-  const run = startRun(loft, { check: lantern.x })
+test('the coins behind the torn sack are reached on the way up to the bell', () => {
+  const run = startRun(loft)
+  Object.assign(run.player, { x: hooked.x + 3, y: hooked.y, floor: hooked })
   assert.ok(leap(run, nook))
   for (const dir of [1, -1]) for (let i = 0; i < 10; i++) run.step(dt, dir, false, false)
   assert.ok(run.coins.some(c => c.taken && c.y > nook.y))
 })
 
 test('the level matches its area, and a level without hooks still runs', () => {
-  assert.equal(sackLoft.length, loft.bell.x)
+  assert.equal(sackLoft.length, loft.end)
+  assert.ok(Math.abs(belfry.x - (hooked.x + second.x) / 2) < 0.01 && belfry.y > nook.y && nook.y > hooked.y)
+  assert.ok(!ledges.some(l => l.checkpoint))
   assert.deepEqual(sackLoft.points, [['bell', 0, loft.bell.x]])
   assert.ok(loft.directions && loft.hint && loft.backdrop)
   const run = startRun({ ...loft, hooks: undefined })

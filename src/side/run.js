@@ -18,10 +18,12 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
   const hooks = (level.hooks ?? []).map(h => ({ ...h }))
   const coins = level.coins.map(([x, y], id) => ({ x, y, id, taken: taken(id) }))
   // A saved crossing resumes on a safe ledge, even when saved in midair.
-  const ending = { x: bell.x, ledge: ledges.at(-1) }
+  const end = level.end ?? bell.x, ending = { x: end, ledge: ledges.at(-1) }
   const landings = (level.arrivals ?? []).map(x => ({ x, ledge: ending.ledge }))
   const starts = [{ x: 0, ledge: ledges[0] }, ...ledges.filter(l => l.checkpoint).map(l => ({ x: l.x, ledge: l })), ...landings, ending]
-  let start = starts.find(s => s.x === check) ?? starts[0]
+  let start = starts.find(s => s.x === check) ??
+    // An older save can hold a place that has since moved.
+    (level.twoWay && check > end / 2 ? ending : starts[0])
   const p = {
     x: start.x, y: start.ledge.y, vy: 0, facing, floor: start.ledge, time: 0, check: start.x,
     roll: 0, swing: 0, fall: 0, shove: 0, collected: coins.filter(c => c.taken).length, won,
@@ -105,7 +107,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
         p.floor = start.ledge
         p.x = start.x
         p.y = footing = start.ledge.y
-        p.facing = 1
+        p.facing = level.twoWay && start.ledge === ending.ledge ? -1 : 1
         fell?.()
       }
       return
@@ -128,7 +130,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
         speed += wind.push * strength
         pull -= wind.lift * strength
       }
-    p.x = Math.max(-3, Math.min(bell.x + 2, p.x + speed * dt))
+    p.x = Math.max(-3, Math.min(end + 2, p.x + speed * dt))
 
     grace = p.floor ? 0.105 : Math.max(0, grace - dt)
     if (buffer && grace && !rolling) {
@@ -148,10 +150,13 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
       if (!p.floor && p.vy < -2) sound('step')
       p.y = footing = floor.y
       p.vy = 0
-      if (floor.checkpoint && (level.twoWay ? floor !== start.ledge : floor.x > start.x)) {
+      if (floor.checkpoint && floor.x > start.x) {
         resumeFrom(starts.find(s => s.ledge === floor))
         sound('save')
       }
+      // Crossing the whole way counts, whichever end the knight set out from.
+      const far = level.twoWay && floor !== start.ledge && [starts[0], ending].find(s => s.ledge === floor)
+      if (far) resumeFrom(far)
     }
     p.floor = floor
     if (p.y <= Math.max(bottom, footing - longestDrop)) {
@@ -171,7 +176,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
     if (!p.won && nearBell() && p.swing && p.swing < knight.swingTime * 0.68) {
       p.facing = Math.sign(bell.x - p.x) || p.facing
       p.won = true
-      resumeFrom(ending)
+      if (!level.twoWay) resumeFrom(ending)
       sound('bell')
     }
   }

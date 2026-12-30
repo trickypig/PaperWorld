@@ -110,7 +110,7 @@ test('every side-scrolling area matches its zone, and only the river has free fa
   assert.deepEqual(used.map(z => z.sideView).sort(), Object.keys(levels).sort())
   for (const z of used) {
     const level = levels[z.sideView]
-    assert.equal(z.length, level.bell.x)
+    assert.equal(z.length, level.end ?? level.bell.x)
     assert.equal(z.points.find(([type]) => type === 'bell')[2], level.bell.x)
     assert.ok(level.directions && level.hint && level.backdrop)
     assert.equal(!!level.safeFalls, z.sideView === 'river')

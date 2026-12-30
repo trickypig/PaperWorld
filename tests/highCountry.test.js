@@ -8,7 +8,6 @@ import { startRun } from '../src/side/run.js'
 import { ledges, loft } from '../src/side/levels/sackLoft/level.js'
 
 const fields = 27, yard = 28, hill = 37, shelf = 38, attic = 39
-const lantern = ledges.find(l => l.checkpoint)
 const reload = p => restore(JSON.parse(JSON.stringify(p)))
 
 function walk(p, to) {
@@ -62,11 +61,11 @@ test('the loft starts at the end the knight came in by, and is left from either 
   arrive(p, attic, 0, 'quarryShelf')
   assert.equal(p.check, 0)
   arrive(p, attic, 0, 'loftStairs')
-  assert.equal(p.check, loft.bell.x)
+  assert.equal(p.check, loft.end)
   // Nothing is offered on arrival, in the middle, or in areas without paths.
-  for (const s of [0, lantern.x, loft.bell.x]) assert.equal(out(s), undefined)
+  for (const s of [0, loft.bell.x, loft.end]) assert.equal(out(s), undefined)
   assert.equal(out(-2), 'quarryShelf')
-  assert.equal(out(loft.bell.x + 1.6), 'loftStairs')
+  assert.equal(out(loft.end + 1.6), 'loftStairs')
   for (const zone of [18, 13]) assert.equal(sideExit(zone, -2), undefined)
 })
 
@@ -74,23 +73,30 @@ test('map travel to the loft uses a way in that the knight has found', () => {
   const p = initial()
   p.paths.loftStairs = true
   arrive(p, attic)
-  assert.deepEqual([p.entrance, p.check], ['loftStairs', loft.bell.x])
+  assert.deepEqual([p.entrance, p.check], ['loftStairs', loft.end])
 })
 
-test('a fall in the loft returns to its lantern, whichever way the knight came', () => {
-  for (const entrance of ['quarryShelf', 'loftStairs']) {
+test('a fall in the loft returns to the last end reached, and the middle is no checkpoint', () => {
+  for (const [entrance, from, to] of [['quarryShelf', 0, loft.end], ['loftStairs', loft.end, 0]]) {
     const p = initial()
     arrive(p, attic, 0, entrance)
-    p.check = lantern.x
     arrive(p, ...checkpoint(p))
-    assert.equal(p.check, lantern.x)
+    assert.equal(p.check, from)
+    const run = startRun(loft, { check: from }), { player } = run
+    const land = ({ x, y }) => {
+      Object.assign(player, { x, y: y + 0.01, vy: 0, floor: null })
+      for (let i = 0; i < 12; i++) run.step(1 / 120, 0, false, false)
+    }
+    for (const ledge of ledges.slice(1, -1)) {
+      land(ledge)
+      assert.equal(player.check, from)
+    }
+    land(to ? ledges.at(-1) : ledges[0])
+    assert.equal(player.check, to)
   }
-  for (const check of [0, loft.bell.x]) {
-    const run = startRun(loft, { check }), { player } = run
-    Object.assign(player, { x: lantern.x, y: lantern.y + 0.01, floor: null })
-    for (let i = 0; i < 12; i++) run.step(1 / 120, 0, false, false)
-    assert.equal(player.check, lantern.x)
-  }
+  // Saves from before the loft was widened wake at the nearer end.
+  for (const [check, x] of [[0, 0], [39.1, loft.end], [60.4, loft.end], [63, loft.end]])
+    assert.equal(startRun(loft, { check }).player.x, x)
 })
 
 test('the bell is still the goal of the loft, and afterwards both ends are named', () => {

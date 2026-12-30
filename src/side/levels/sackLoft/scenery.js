@@ -7,12 +7,12 @@ import { ledges, loft, nook, ridge } from './level.js'
 const wood = '#673b30', beam = '#4a2836', oak = '#a85e34', rope = '#e6ab54'
 const boards = ['#d79a5e', '#c98a52', '#e3aa6b', '#bd7c48']
 const shaft = loft.movers.find(o => o.part === 'hoist').path(0)[0]
-const wall = { from: -20, to: 86, back: -5.2 }
+const wall = { from: -20, to: 100, back: -5.2 }
 
 // The back wall, its windows and the roof timbers.
 function shell(parent, r) {
   const m = new Cut(), light = new Cut()
-  const windows = [-3.9, 8.5, 20.9, 33.3, 45.7, 58.1]
+  const windows = [-3.9, 8.5, 20.9, 33.3, 45.7, 58.1, 70.5, 82.9]
   for (let x = wall.from; x < wall.to; x += 0.7) {
     const near = windows.find(w => Math.abs(w - x - 0.35) < 1.05)
     const tone = choose(r, ['#5d3540', '#663a42', '#6f4245', '#573040'])
@@ -45,7 +45,7 @@ function shell(parent, r) {
   }
   // Flour sacks fill the storey below.
   m.box((wall.from + wall.to) / 2, loft.bottom - 1.2, -1.5, wall.to - wall.from, 0.3, 9, beam)
-  for (let i = 0; i < 175; i++) {
+  for (let i = 0; i < 200; i++) {
     const x = wall.from + r() * (wall.to - wall.from), y = loft.bottom - 1.1 + r() * 0.5, z = -4.4 + r() * 5
     if (Math.abs(x - shaft) > 2.1) sack(m, x, y, z)
   }
@@ -80,8 +80,8 @@ function deck(parent, { part, x, y, width }, r) {
       m.beam([u, -1.3, 0.3], [u - side * 0.95, -0.35, 0.3], 0.1, oak, 4)
     }
   }
-  if (part === 'floor') for (const u of [-1.9, 1.7]) sack(m, u, 0, -0.75)
-  if (part === 'landing') for (const u of [-3.1, 2.2, 2.9]) sack(m, u, 0, -0.75)
+  if (part === 'belfry') for (const u of [-2.3, 2.3]) sack(m, u, 0, -0.75)
+  if (part === 'landing') for (const u of [-1.4, 2.2, 2.9]) sack(m, u, 0, -0.75)
   m.mesh(parent, x, y)
 }
 
@@ -160,14 +160,21 @@ function keepsakes(parent, r) {
   for (let i = 0; i < 8; i++) m.box(-2.75 + Math.sin(i * TAU / 8) * 0.34, 1.06, -0.72 + Math.cos(i * TAU / 8) * 0.34, 0.11, 0.07, 0.11, '#e39a45')
   m.box(-2.12, 0.93, -0.6, 0.3, 0.05, 0.06, cream, 0, 0, 0.6)
   m.box(-1.96, 0.93, -0.46, 0.26, 0.05, 0.06, cream, 0, 0, -0.5)
-  // The prize sash runs the length of the loft to the hoist.
-  const sash = [[-3.9, 5.1], [3, 6.9], [10, 6.3], [17, 7.1], [25, 6.8], [32, 7.2], [40, 6.9], [48, 7.2], [55.5, 6.6], [61.8, 6]]
+  // The prize sash runs from the window to the bell, and is tied around its frame.
+  const post = [loft.bell.x - 1.035, loft.bell.y + 2.5]
+  const sash = [[-3.9, 5.1], [3, 6.9], [10, 6.3], [17, 7.1], [25, 6.8], [32, 7.2], [40, 7], [45, 7.6], post]
   for (let i = 1; i < sash.length; i++)
     for (let j = 0; j < 6; j++) {
       const at = t => [sash[i - 1][0] + (sash[i][0] - sash[i - 1][0]) * t, sash[i - 1][1] + (sash[i][1] - sash[i - 1][1]) * t - Math.sin(Math.PI * t) * 0.35]
       const [ax, ay] = at(j / 6), [bx, by] = at((j + 1) / 6)
-      m.quad([ax, ay - 0.15, -1.9], [bx, by - 0.15, -1.9], [bx, by + 0.15, -1.8], [ax, ay + 0.15, -1.8], red)
+      // The last stretch comes forward to the frame.
+      const z = t => i === sash.length - 1 ? -1.9 + 1.05 * t : -1.9
+      m.quad([ax, ay - 0.15, z(j / 6)], [bx, by - 0.15, z((j + 1) / 6)], [bx, by + 0.15, z((j + 1) / 6) + 0.1], [ax, ay + 0.15, z(j / 6) + 0.1], red)
     }
+  const [px, py] = post
+  m.box(px, py, -0.75, 0.32, 0.34, 0.36, red)
+  m.blade([px, py, -0.54], [px - 0.42, py - 0.95, -0.5], 0.15, red)
+  m.blade([px, py, -0.54], [px + 0.2, py - 1.15, -0.5], 0.15, red)
   // An open chest spills its coins behind the torn sack.
   const { x, y } = nook
   m.box(x + 0.1, y + 0.24, -0.62, 0.95, 0.48, 0.6, '#8d4b30')
@@ -196,7 +203,7 @@ function stairs(parent, r) {
 
 // Leaves blow out through the window and down the stairs, as they do along every way out.
 function ends(scene) {
-  return [[-2.4, 0, -1], [65.6, loft.bell.y, 1]].map(([x, y, dx]) => {
+  return [[-2.4, 0, -1], [loft.end + 2.6, ledges.at(-1).y, 1]].map(([x, y, dx]) => {
     const g = group(scene, x, y, 0), o = { x, s: 0, dx, ds: 0, quiet: true }
     g.scale.setScalar(0.6)
     wayOut(g, null, o)
@@ -211,7 +218,7 @@ export function loftScenery(scene, { player, movers, hooks: swinging }) {
   keepsakes(scene, r)
   stairs(scene, random(3928))
   const ways = ends(scene)
-  for (const [x, y] of [[1.6, 0], [50.9, 2], [65.6, loft.bell.y]]) lantern(group(scene, x, y, -0.83), 0, 1.94, 0, 0.8, true)
+  for (const [x, y] of [[1.6, 0], [loft.end + 2.6, ledges.at(-1).y]]) lantern(group(scene, x, y, -0.83), 0, 1.94, 0, 0.8, true)
   glow(scene, 20.9, 5, -4.6, 5)
   glow(scene, shaft, loft.bottom - 0.4, 0.2, 5.5)
   const loads = movers.map(o => {
@@ -222,9 +229,9 @@ export function loftScenery(scene, { player, movers, hooks: swinging }) {
     }
   })
   const irons = swinging.map(o => ({ o, mesh: hookMesh(scene), rope: strand(scene, '#55485c', 0) }))
-  const mice = [[40.4, 2.4, -0.7], [8.8, 5.39, -4.95], [45.1, 2, -0.75]].map(o => mouse(scene, ...o))
+  const mice = [[37.1, 2, -0.75], [8.8, 5.39, -4.95], [63.9, 2, -0.75]].map(o => mouse(scene, ...o))
   const flour = new Cut()
-  for (let i = 0; i < 200; i++) flour.box(r() * 78 - 6, r() * 9 - 2, r() * 5 - 4.6, 0.035, 0.035, 0.035, '#fff3d5', r(), r())
+  for (let i = 0; i < 200; i++) flour.box(r() * 92 - 6, r() * 9 - 2, r() * 5 - 4.6, 0.035, 0.035, 0.035, '#fff3d5', r(), r())
   const dust = flour.mesh(scene, 0, 0, 0, 'light')
   return (dt, reduce) => {
     const t = player.time

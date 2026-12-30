@@ -7,10 +7,12 @@ import { loft } from './sackLoft/level.js'
 // folder here with level.js and scenery.js, then list it here and in scenery.js beside this file.
 // Its practice link is `?practice=` and its name. Distances are in metres and times in seconds.
 //
-//   bell               { x, y } of the bell to strike. The zone's length must match its x.
+//   bell               { x, y } of the bell to strike. The zone's length must match its x,
+//                      unless the level has an `end`.
 //   ledges             { x, y, width, checkpoint } from left to right. x is the middle and y the
 //                      top. The knight starts at 0 on the first. A checkpoint gets a lantern.
 //   movers             { width, path(time) } for each moving platform. path returns [x, y].
+//                      exitBelow is the height it must sink to before its way out opens.
 //   winds              { from, to, push, lift, strength(time) } for wind that carries a jump.
 //                      push is in m/s, lift in m/s² and strength from 0 to 1.
 //   hooks              { path(time) } for each swinging hook. It shoves a standing knight back, and
@@ -20,7 +22,8 @@ import { loft } from './sackLoft/level.js'
 //   coins              [x, y] of each. Never reorder them, because save keys use the position.
 //   bottom             the height at which a fall ends
 //   arrivals           x of other places on the last ledge to start from
-//   twoWay             can be crossed from either end, so a lantern counts from both sides
+//   end                x of the far end, if the bell is not there
+//   twoWay             can be crossed from either end. A fall returns to the last end reached.
 //   safeFalls          falling costs no hearts
 //   backdrop           the part of the sky image to show, as shares of its size. `drift` is how
 //                      far it slides for each metre walked.

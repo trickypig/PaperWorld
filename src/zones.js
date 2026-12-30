@@ -22,7 +22,7 @@ import { passages } from './passages.js'
 //   gateWidth          half-width of the arch when independent of the road
 //   grandFountain      a full-sized fountain
 //   sideView           a side-scrolling area, by its name in side/levels/index.js. `length` is
-//                      where its bell stands.
+//                      where its bell stands, or its far end.
 //   offRoad            a side view off the main road, left by the paths at both of its ends
 // Quest
 //   title, goal        shown in the journal
