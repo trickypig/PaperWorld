@@ -4,7 +4,7 @@ import '@fontsource/alegreya-sans/latin-700.css'
 import { knight } from '../../actors/knight.js'
 import { fx, unlock } from '../../audio.js'
 import { scenery } from './scenery.js'
-import { visit, gaps } from './visit.js'
+import { visit, gaps, height, pitch, broken } from './visit.js'
 
 const canvas = document.querySelector('canvas')
 const notice = document.querySelector('output')
@@ -13,10 +13,11 @@ const hp = document.querySelector('#hp')
 const reduce = matchMedia('(prefers-reduced-motion: reduce)')
 const scene = new T.Scene(), camera = new T.PerspectiveCamera(47, 1, 0.1, 95)
 const renderer = new T.WebGLRenderer({ canvas, antialias: true })
+renderer.localClippingEnabled = true
 renderer.shadowMap.enabled = true
 renderer.shadowMap.type = T.PCFShadowMap
 scene.background = new T.Color('#ffd59a')
-scene.fog = new T.Fog('#ffc791', 13, 39)
+scene.fog = new T.Fog('#ffc791', 17, 49)
 const sun = new T.DirectionalLight('#ffe1af', 2.2)
 sun.castShadow = true
 sun.shadow.mapSize.set(2048, 2048)
@@ -76,17 +77,21 @@ function frame(now) {
   const dx = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + (drag?.dx ?? 0)
   const ds = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown') + (drag?.ds ?? 0)
   run.tick(dt, sign * dx, sign * ds)
-  hero.root.position.set(p.x, p.y + 0.11, -p.s)
+  const ground = height(p.s)
+  hero.root.position.set(p.x, ground + p.y + 0.11, -p.s)
   hero.pivot.rotation.y = p.angle
-  hero.shadePatch.visible = !run.fall
+  hero.shadePatch.visible = !run.fall && !broken(p.s)
+  hero.shadePatch.rotation.x = -Math.PI / 2 + pitch(p.s)
   hero.shadePatch.position.y = 0.05 - p.y
   hero.animate(time, p.pace, Number(pace !== p.pace), 0, 0, 0, 0, reduce.matches, Math.max(0, p.y / 1.4))
   draw(run, time, reduce.matches)
   const zoom = Math.max(1, 0.91 / camera.aspect)
-  camera.position.set(p.x * 0.35, 6.8 * zoom, -p.s + sign * 6.6 * zoom)
-  camera.lookAt(p.x * 0.22, 0.4, -p.s - sign * 3.4)
-  sun.position.set(-8, 19, -p.s - 9)
-  sun.target.position.set(0, 0, -p.s)
+  const aside = sign > 0 ? Math.min(4.6, p.s * 0.5) * Math.min(1, camera.aspect) : 0
+  camera.position.set(p.x * 0.35 - aside, ground + (sign > 0 ? 9.5 : 6.8) * zoom, -p.s + sign * 6.6 * zoom)
+  const ahead = p.s + (sign > 0 ? 3.4 : -1.9)
+  camera.lookAt(p.x * 0.22, height(ahead) + 0.4, -ahead)
+  sun.position.set(-8, ground + 19, -p.s - 9)
+  sun.target.position.set(0, ground, -p.s)
   const gap = gaps.some(s => (s - p.s) * sign > 1 && (s - p.s) * sign < 6)
   const msg = run.exit ? (run.exit === 'oldQuarry' ? 'Quarry Camp' : 'The Cutting Floor')
     : run.fall ? 'Mind the gap!' : run.safe ? 'Back on solid ground'

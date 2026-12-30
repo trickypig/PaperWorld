@@ -1,7 +1,16 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { bays, broken, crossing, gaps, inBay, runs, visit } from '../src/passages/boulderRun/visit.js'
+import { bays, broken, crossing, gaps, height, pitch, inBay, runs, visit } from '../src/passages/boulderRun/visit.js'
 import { tuning } from '../src/tuning.js'
+
+test('the rails drop all the way through both deliveries and level out at each entrance', () => {
+  assert.ok(height(2.5) === 0)
+  assert.equal(height(53.5), -18)
+  assert.ok(pitch(2.5) === 0)
+  assert.ok(pitch(53.5) === 0)
+  for (let s = 0; s < 56; s += 0.5) assert.ok(height(s + 0.5) <= height(s))
+  for (const { from, to } of runs) assert.ok(height(from) > height(to))
+})
 
 function walk(run, until, dx = 0, ds = 0, dt = 1 / 60) {
   for (let i = 0; i < 10 / dt; i++) {

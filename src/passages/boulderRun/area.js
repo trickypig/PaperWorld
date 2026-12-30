@@ -9,6 +9,7 @@ export const boulderRun = {
   length: 56,
   width: 3.6,
   waves: 0,
+  climb: { from: 6, to: 47, height: -18 },
   scenery: 'boulderRun',
   surfaces: ['cart', 'cart'],
   foes: [], houses: [], lamps: [], trees: [], fence: [],

@@ -1,7 +1,10 @@
+import { rise, slope } from '../../passages.js'
 import { tuning } from '../../tuning.js'
 import { boulderRun } from './area.js'
 
 // Coordinates always count from camp, even when the camera faces back up the track.
+export const height = s => rise(boulderRun, s)
+export const pitch = s => Math.atan(slope(boulderRun, s))
 export const gaps = [33, 43]
 export const broken = s => gaps.some(at => Math.abs(at - s) < 1)
 export const bays = [17, 24, 31, 35, 41, 45, 51]
