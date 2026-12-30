@@ -11,6 +11,14 @@ import { loftScenery } from '../src/side/levels/sackLoft/scenery.js'
 import { works } from '../src/side/levels/gearworks/level.js'
 import { gearworksScenery } from '../src/side/levels/gearworks/scenery.js'
 import { startRun } from '../src/side/run.js'
+import { fieldsScenery } from '../src/clearings/wheatfields/scenery.js'
+import { grindingScenery } from '../src/clearings/grindingFloor/scenery.js'
+import { underwheelScenery } from '../src/clearings/underwheel/scenery.js'
+import { yardScenery } from '../src/clearings/millYard/scenery.js'
+import { passages } from '../src/passages.js'
+import { passageRoad } from '../src/passageRoad.js'
+import { shops, villageFloor } from '../src/villageLayout.js'
+import { villageSquare } from '../src/villageSquare.js'
 import { foes, initial, points } from '../src/story.js'
 import { tuning } from '../src/tuning.js'
 
@@ -118,4 +126,62 @@ test('the sash hangs in both side views until the repair', () => {
       assert.equal(sash.visible, !done)
     }
   }
+})
+
+const road = path => parent => passageRoad(parent, passages.find(o => o.path === path), false)
+const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true }
+
+test('the mill starts and the valley changes as soon as the sash is cut', () => {
+  for (const [build, gone, come, moving] of [
+    [yardScenery, ['sash'], [], ['wheel']],
+    [underwheelScenery, ['sash'], ['spray'], ['wheel']],
+    [grindingScenery, [], [], ['stones', 'shaft']],
+    [fieldsScenery, ['boats'], [], []],
+    [road('willowLane'), ['boats'], [], []],
+    [road('flourRoad'), ['sash'], ['delivery'], ['wheel']],
+    [villageSquare, [], ['bakery'], []],
+  ]) {
+    const root = new Group(), draw = build(root), p = initial()
+    const find = name => {
+      const o = root.getObjectByName(name)
+      assert.ok(o, name)
+      return o
+    }
+    const turns = () => moving.map(name => find(name).rotation.toArray().slice(0, 3).join())
+    const frame = reduce => draw(4, 0.1, 0, reduce, {}, p)
+    frame(false)
+    const still = turns()
+    frame(false)
+    assert.deepEqual(turns(), still)
+    for (const name of gone) assert.ok(shown(find(name)), name)
+    for (const name of come) assert.ok(!shown(find(name)), name)
+    cutSash(p)
+    frame(false)
+    for (const name of gone) assert.ok(!shown(find(name)), name)
+    for (const name of come) assert.ok(shown(find(name)), name)
+    turns().forEach((a, i) => assert.notEqual(a, still[i], moving[i]))
+    const held = turns()
+    frame(true)
+    assert.deepEqual(turns(), held)
+  }
+})
+
+test('the knight cannot walk into the bakery shelf', () => {
+  const { x, s, angle, size } = shops[1]
+  // Its front edge, in the shop's own space.
+  for (let u = -2.3; u <= 2.3; u += 0.1) {
+    const v = -0.55, dx = u * size, ds = v * size
+    assert.ok(!villageFloor(x + dx * Math.cos(angle) - ds * Math.sin(angle), s + dx * Math.sin(angle) + ds * Math.cos(angle)))
+  }
+})
+
+test('the grate offers nothing once the sash is gone', async () => {
+  document.querySelector = () => ({ style: {} })
+  const { session } = await import('../src/game/session.js')
+  const { findNear } = await import('../src/game/quest.js')
+  const p = { ...initial(), zone: cellar, x: 0, s: 13.3 }
+  Object.assign(session, { p, world: { items: points(cellar), enemies: [] }, battle: { hero: { angle: 0 } } })
+  assert.equal(findNear(), 'Inspect the sash')
+  cutSash(p)
+  assert.equal(findNear(), undefined)
 })

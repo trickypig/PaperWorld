@@ -1,4 +1,5 @@
 import { Cut, TAU, choose, cream, gold, group, red } from '../../paper.js'
+import { repaired } from '../../millRepair.js'
 import { passageCenter } from '../../passages.js'
 import { dragonfly, frog, pad } from '../../clearings/pool/wildlife.js'
 import { oak, wood } from '../../clearings/west/farm.js'
@@ -70,10 +71,13 @@ export const willow = {
     bill.triangle([0, 0.26, -0.41], [0, 0.26, 0.41], [0, 0.67, 0], cream)
     bill.box(0, 0.32, 0, 0.04, 0.09, 0.15, gold)
     // Short, staggered tributaries join the procession on the way to the pond.
+    const fleet = group(stream)
+    fleet.name = 'boats'
     const boats = [0, 27, 53].flatMap((from, lane) =>
-      Array.from({ length: 4 }, (_, j) => ({ mesh: bill.mesh(stream), j, from, lane })))
+      Array.from({ length: 4 }, (_, j) => ({ mesh: bill.mesh(fleet), j, from, lane })))
     let t = 0
-    return (_, dt, reduce) => {
+    return (_, dt, reduce, p) => {
+      fleet.visible = !repaired(p)
       if (!reduce) t += dt
       frogs.forEach(update => update(t, 2))
       flies.forEach(update => update(t))

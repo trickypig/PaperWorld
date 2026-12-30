@@ -1,14 +1,16 @@
 import { Cut, TAU, choose, cream, glow, gold, group, ink, random, red } from '../../paper.js'
 import { lantern } from '../../village.js'
 import { oak, wood } from '../west/farm.js'
+import { repaired } from '../../millRepair.js'
 import { supports } from './area.js'
 
 const slate = ['#485060', '#506475', '#53696d', '#424559']
 const moss = ['#759c48', '#54824b', '#88ae45']
 const wet = ['#825041', '#965c43', '#7d4740', '#935944']
 
-function wheel(m) {
-  const at = (a, d, z) => [Math.sin(a) * d, 6.48 + Math.cos(a) * d, z]
+function greatWheel(parent, still) {
+  const m = new Cut(), silk = new Cut()
+  const at = (a, d, z) => [Math.sin(a) * d, Math.cos(a) * d, z]
   for (let j = 0; j < 28; j++) {
     const a = TAU * j / 28
     for (const z of [-16.5, -14.6]) {
@@ -18,13 +20,28 @@ function wheel(m) {
     }
     m.box(...at(a, 4.86, -15.54), 0.24, 0.84, 2.45, oak, -a)
   }
-  m.beam([0, 6.48, -18], [0, 6.48, -14.16], 0.89, wood, 14)
-  m.beam([0, 6.48, -14.2], [0, 6.48, -14], 0.56, gold, 12)
-  m.box(0, 0.94, -13.94, 5.1, 2.54, 0.5, ink)
-  m.box(0, 3.41, -13.72, 0.52, 6.44, 0.1, red, 0.07)
-  m.box(0, 6.52, -13.81, 1.92, 0.47, 0.12, red, -0.17)
-  for (const y of [0.11, 2.11]) m.box(0, y, -13.47, 5.38, 0.17, 0.21, '#986142')
-  for (let j = -4; j <= 4; j++) m.box(j * 0.59, 1.1, -13.47, 0.12, 2.1, 0.15, '#525264')
+  m.beam([0, 0, -18], [0, 0, -14.16], 0.89, wood, 14)
+  m.beam([0, 0, -14.2], [0, 0, -14], 0.56, gold, 12)
+  const wheel = m.mesh(parent, 0, 6.48)
+  wheel.name = 'wheel'
+  silk.box(0, 3.41, -13.72, 0.52, 6.44, 0.1, red, 0.07)
+  silk.box(0, 6.52, -13.81, 1.92, 0.47, 0.12, red, -0.17)
+  const sash = silk.mesh(parent)
+  sash.name = 'sash'
+  // Water thrown off the paddles once they turn.
+  const foam = new Cut(), r = random(3637)
+  for (let j = 0; j < 34; j++) foam.tube(r() * 5 - 2.5, r() ** 2 * 1.7, r() * 0.3, 0.04 + r() * 0.12, 0.14, j % 3 ? '#a2f4ef' : cream, 5)
+  const spray = foam.mesh(parent, 0, 2.2, -13.9)
+  spray.name = 'spray'
+  still.box(0, 0.94, -13.94, 5.1, 2.54, 0.5, ink)
+  for (const y of [0.11, 2.11]) still.box(0, y, -13.47, 5.38, 0.17, 0.21, '#986142')
+  for (let j = -4; j <= 4; j++) still.box(j * 0.59, 1.1, -13.47, 0.12, 2.1, 0.15, '#525264')
+  return (done, t, dt, reduce) => {
+    sash.visible = !done
+    spray.visible = done
+    spray.scale.y = 1 + Math.sin(t * 13) * 0.25
+    if (done && !reduce) wheel.rotation.z += dt * 0.5
+  }
 }
 
 // Boards run through the west wall toward Gearworks, under a timber frame and a brass gear.
@@ -88,7 +105,7 @@ export function underwheelScenery(parent) {
     for (let j = 0; j < 9; j++)
       if (row > 4 || (j !== 1 && j !== 2)) m.box(-16.6, row * 0.62, -2 * j, 1.47, 0.6, 1.97, choose(r, slate))
   }
-  wheel(m)
+  const turn = greatWheel(parent, m)
   tunnel(m)
   for (const [x, s] of supports) {
     const h = s < 10 ? 2.14 : 5.21
@@ -125,6 +142,7 @@ export function underwheelScenery(parent) {
   let t = 0
   return (s, dt, x, reduce, hero, p) => {
     if (!reduce) t += dt
+    turn(!!p && repaired(p), t, dt, reduce)
     veil.visible = !(Math.abs(x + 10) < 2.8 && s > 11.7)
     spray.scale.y = 1 + Math.sin(t * 14) * 0.32
     light.visible = !p?.flags['36starfall']

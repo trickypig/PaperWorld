@@ -1,5 +1,7 @@
 import { Cut, choose, group, random } from '../../paper.js'
+import { passageCenter } from '../../passages.js'
 import { cart, grain, sack, windmill } from '../../clearings/west/farm.js'
+import { repaired } from '../../millRepair.js'
 import { mill } from '../../clearings/west/mill.js'
 
 export const flour = {
@@ -34,7 +36,14 @@ export const flour = {
     distant.box(0, -0.13, -area.length - 16, 45, 0.22, 20, '#899642')
     distant.mesh(parent)
     const buildings = group(parent, 0, 0, -area.length)
-    const spray = mill(buildings, random(927))
+    const { work } = mill(buildings, random(927))
+    // Deliveries start again: a full cart waits on the verge near the mill.
+    const s = 76, load = new Cut(), delivery = cart(parent, passageCenter(area.length, s, area.waves) - 5.3, -s)
+    delivery.name = 'delivery'
+    delivery.rotation.set(0, -1.35, 0)
+    for (const x of [-0.72, 0.72]) sack(load, x, 0.6, 0)
+    sack(load, 0, 1.3, 0)
+    load.mesh(delivery)
     const dust = Array.from({ length: 2 }, () => {
       const cloud = new Cut(), r = random(832)
       for (let i = 0; i < 52; i++)
@@ -42,10 +51,11 @@ export const flour = {
       return cloud.mesh(parent)
     })
     let time = 0
-    return (s, dt, reduce) => {
+    return (s, dt, reduce, p) => {
       if (!reduce) time += dt
       sails.rotation.z = 0.56 - time * 0.24
-      spray.scale.y = 0.85 + 0.22 * Math.cos(time * 14)
+      work(repaired(p), dt, reduce)
+      delivery.visible = repaired(p)
       dust.forEach((mesh, i) => {
         const phase = (time * 0.33 + i * 0.5) % 1
         mesh.position.set((i ? 1 : -1) * (2.2 - phase * 5), phase, i ? -63 : -32)

@@ -4,6 +4,7 @@ import { duckGap, pond, race, swim } from '../west/layout.js'
 import { bird, oak, sack, wood } from '../west/farm.js'
 import { mill } from '../west/mill.js'
 import { landscape } from '../west/scenery.js'
+import { repaired } from '../../millRepair.js'
 import { cellar, dock, fountain } from './area.js'
 
 // Outside stairs climb the side of the mill to the loft. Their foot is on the right.
@@ -72,7 +73,7 @@ export function yardScenery(parent) {
   const r = random(927), m = new Cut()
   landscape(parent, race, r)
   const roof = parent.getObjectByName('bridgeRoof')
-  const spray = mill(parent, r)
+  const { work } = mill(parent, r)
   loftStairs(parent, random(3928))
   backCellar(parent, m)
   dockSteps(parent, m)
@@ -104,12 +105,12 @@ export function yardScenery(parent) {
   m.mesh(parent)
   const ducks = [0, 1, 2].map(() => bird(parent, true))
   let t = 0
-  return (s, dt, x, reduce) => {
+  return (s, dt, x, reduce, hero, p) => {
     if (!reduce) t += dt
     const near = Math.abs(x - 6) < 2.4 && s > 6 && s < 15
     roof.scale.x += ((near ? 0.013 : 1) - roof.scale.x) * (reduce ? 1 : 1 - Math.exp(-dt * 16))
     roof.visible = roof.scale.x > 0.05
-    spray.scale.y = 0.88 + Math.sin(14 * t) * 0.24
+    work(repaired(p), dt, reduce)
     smoke.forEach((puff, j) => {
       const u = (t * 0.22 + j / smoke.length) % 1
       puff.position.set(1.58 + 2 * u * u, cottage.userData.gable.y + u * 3.4, -3.1)

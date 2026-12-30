@@ -5,6 +5,7 @@ import { beaten, bellOrder, count, destination, maxHP, pages, pageTotal, progres
 import { tuning } from '../tuning.js'
 import { refresh } from './hud.js'
 import { followPath, travel } from './journey.js'
+import { repaired } from '../millRepair.js'
 import { millLevels } from '../mosswater.js'
 import { jammed } from '../clearings/post/layout.js'
 import { sealedLetter } from './quest.js'
@@ -231,7 +232,7 @@ const interactions = {
   bram,
   pip,
   grate() {
-    dialogue('Through the grate', 'The red silk runs tight around the axle. In the dark between two bars you can just make out the gold stitches. “FIRST PRIZE.”')
+    dialogue('Through the grate', 'The red silk runs tight around the axle. In the dark between two bars you can just make out the gold stitches. “FIRST PRIZE.” One good cut would free it.')
     return true
   },
   starfall(o) {
@@ -239,18 +240,23 @@ const interactions = {
     dialogue('Starfall Cellar', 'A miller carved a line for each dawn. The last line trails off under a pair of wings. “I ground the stars as always. But when I opened the shutters, a shadow had stolen the sun’s next step.”')
   },
   miller() {
-    if (session.p.zone === millLevels.grindingFloor.id) {
+    const { p } = session, mended = repaired(p)
+    if (p.zone === millLevels.grindingFloor.id) {
+      const stardust = p.flags['40stardust']
       dialogue(
         'The miller',
-        session.p.flags['40stardust']
+        mended && stardust
+          ? '“Mind your fingers, the stones are awake. No stars to grind yet, but there’s wheat enough to be getting on with.”'
+          : stardust
           ? '“So that’s where the last one went! We used to sweep up a barrowful every autumn. My grandmother ground them into gold, and by morning it was in every sunrise from here to the sea.”'
-          : '“Quiet, isn’t it? With the wheel stuck, nothing turns. These middle stones used to grind fallen stars into gold. None have come down the chute since the sun stopped, but something still rattles in the spout. Give it a good knock.”',
+          : (mended ? '“Listen to them go! ' : '“Quiet, isn’t it? With the wheel stuck, nothing turns. ') + 'These middle stones used to grind fallen stars into gold. None have come down the chute since the sun stopped, but something still rattles in the spout. Give it a good knock.”',
       )
       return true
     }
     dialogue(
       'The miller',
-      '“First prize for the baker’s pie! I hung the sash out of the loft to celebrate. One gust and the wheel ate the whole thing. Have any of my apologies reached the village? I’ve folded twelve so far.”',
+      mended ? '“Listen to that! She’s turning! Flour by noon and pies by supper. I can stop folding apologies.”' :
+      '“First prize for the baker’s pie! I hung the sash out of the loft to celebrate. One gust and the wheel ate the whole thing. Have any of my apologies reached the village? I’ve folded twelve so far. It’s pulled tight at the hub, up by the hoist and down at the grate. One cut anywhere would do it.”',
     )
     return true
   },

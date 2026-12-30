@@ -4,6 +4,7 @@ import { canOpenGate } from '../gate.js'
 import { beaten, bellOrder, count, destination, progress, zones } from '../story.js'
 import { session } from './session.js'
 import { sidePractice } from './save.js'
+import { repaired } from '../millRepair.js'
 import { jammed } from '../clearings/post/layout.js'
 import { levels } from '../side/levels/index.js'
 import { sideExit } from '../side/exits.js'
@@ -55,7 +56,7 @@ export function findNear() {
     apple: 'Eat golden apple',
     ember: 'Gather ember',
     mailbox: 'Look in mailbox',
-    grate: 'Inspect the sash',
+    grate: repaired(p) ? undefined : 'Inspect the sash',
     starfall: 'Read the carving',
   }
   if (zones[i].from !== undefined)

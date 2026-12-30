@@ -1,5 +1,6 @@
 import { Cut, TAU, choose, cream, glow, gold, group, ink, random, red } from '../../paper.js'
 import { lantern } from '../../village.js'
+import { repaired } from '../../millRepair.js'
 import { oak, sack, wood } from '../west/farm.js'
 import { hatch, hoist, scales, spout, stacks, star, stones } from './area.js'
 
@@ -120,24 +121,27 @@ function starStones(parent, m) {
 }
 
 // The left-hand pair is open. Its upper stone hangs from a crane, showing the grooves.
-function openStones(m, r) {
+function openStones(parent, m, r) {
   const { x, s, r: size } = stones[0], z = -s
   m.box(x, 0.2, z, size * 2.1, 0.4, size * 2.1, dark)
-  m.tube(x, 0.4, z, size * 0.96, 0.62, '#9b8c88', 20)
-  m.tube(x, 0.72, z, size * 0.98, 0.12, '#575060', 20)
-  m.tube(x, 1.02, z, 0.24, 0.14, ink, 8)
+  const lower = new Cut()
+  lower.tube(0, 0.4, 0, size * 0.96, 0.62, '#9b8c88', 20)
+  lower.tube(0, 0.72, 0, size * 0.98, 0.12, '#575060', 20)
+  lower.tube(0, 1.02, 0, 0.24, 0.14, ink, 8)
   for (let i = 0; i < 10; i++) {
     const a = TAU * i / 10
     for (const [from, turn] of [[0.35, 0], [0.9, 0.3]]) {
-      const at = (d, b) => [x + Math.sin(a + b) * d, 1.03, z + Math.cos(a + b) * d]
-      m.beam(at(from, turn), at(size * 0.92, turn + 0.22), 0.028, '#5f545e', 4)
+      const at = (d, b) => [Math.sin(a + b) * d, 1.03, Math.cos(a + b) * d]
+      lower.beam(at(from, turn), at(size * 0.92, turn + 0.22), 0.028, '#5f545e', 4)
     }
   }
   // Specks of old starlight are still caught in the grooves.
   for (let i = 0; i < 26; i++) {
     const a = r() * TAU, d = 0.4 + r() * 1.35
-    m.box(x + Math.sin(a) * d, 1.05, z + Math.cos(a) * d, 0.07, 0.03, 0.07, gold, 0, 0, r() * 3)
+    lower.box(Math.sin(a) * d, 1.05, Math.cos(a) * d, 0.07, 0.03, 0.07, gold, 0, 0, r() * 3)
   }
+  const turning = lower.mesh(parent, x, 0, z)
+  turning.name = 'stones'
   const post = x - size - 0.05, peak = 4.3
   m.box(post, peak / 2, z - 0.9, 0.3, peak, 0.3, wood)
   m.beam([post, peak - 0.1, z - 0.9], [x + 0.3, peak, z - 0.5], 0.14, oak, 4)
@@ -150,6 +154,7 @@ function openStones(m, r) {
     const a = TAU * i / 8, on = d => [c[0] + Math.sin(a) * d, c[1] + 0.12 + Math.cos(a) * d, c[2] + 0.23 - Math.cos(a) * d * 0.27]
     m.beam(on(0.34), on(1.16), 0.025, '#6b5d64', 4)
   }
+  return turning
 }
 
 function flourStones(m) {
@@ -159,12 +164,12 @@ function flourStones(m) {
   m.box(o.x - o.r - 0.12, 0.95, z + 0.9, 0.8, 0.1, 0.46, '#8d4b30', 0.45)
 }
 
-// The line shaft that the stuck wheel would turn, high on the back wall.
-function shaft(m) {
-  const y = 6.35, z = back + 0.95
-  m.beam([-half, y, z], [half, y, z], 0.17, dark, 8)
+// The line shaft that the wheel turns, high on the back wall.
+function lineShaft(parent) {
+  const m = new Cut()
+  m.beam([-half, 0, 0], [half, 0, 0], 0.17, dark, 8)
   for (const x of [-7.5, 1.9, 7.5]) {
-    const at = (a, d) => [x, y + Math.cos(a) * d, z + Math.sin(a) * d]
+    const at = (a, d) => [x, Math.cos(a) * d, Math.sin(a) * d]
     for (let i = 0; i < 14; i++) {
       const a = TAU * i / 14
       m.beam(at(a, 0.72), at(a + TAU / 14, 0.72), 0.13, oak, 4)
@@ -172,6 +177,9 @@ function shaft(m) {
       if (i % 3 === 0) m.beam(at(a, 0), at(a, 0.72), 0.07, wood, 4)
     }
   }
+  const turning = m.mesh(parent, 0, 6.35, back + 0.95)
+  turning.name = 'shaft'
+  return turning
 }
 
 function balance(parent, m) {
@@ -241,9 +249,9 @@ export function grindingScenery(parent) {
   const r = random(4040), m = new Cut()
   shell(parent, r)
   starStones(parent, m)
-  openStones(m, r)
+  const grinding = openStones(parent, m, r)
   flourStones(m)
-  shaft(m)
+  const driven = lineShaft(parent)
   trapdoor(m)
   hoistCage(parent)
   const weigh = balance(parent, m)
@@ -285,6 +293,10 @@ export function grindingScenery(parent) {
   let t = 0
   return (s, dt, x, reduce, hero, p) => {
     if (!reduce) t += dt
+    if (!reduce && p && repaired(p)) {
+      grinding.rotation.y += dt * 0.9
+      driven.rotation.x += dt * 1.4
+    }
     const done = !!p?.flags['40stardust'], pour = hero?.pour ?? 0
     dust.position.set(Math.sin(t * 0.3) * 0.5, Math.sin(t * 0.23) * 0.35, Math.cos(t * 0.19) * 0.3)
     weigh(0.09 + 0.025 * Math.sin(t * 1.1))

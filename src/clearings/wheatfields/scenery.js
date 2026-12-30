@@ -1,5 +1,6 @@
 import { Cut, cream, gold, group, random, red } from '../../paper.js'
 import { house } from '../../village.js'
+import { repaired } from '../../millRepair.js'
 import { ditch } from '../west/layout.js'
 import { bird, cart, oak, straw, windmill, wood } from '../west/farm.js'
 import { landscape } from '../west/scenery.js'
@@ -37,16 +38,20 @@ export function fieldsScenery(parent) {
     m.sprig(x, 0.1, z, 0.43, '#4a773b')
   }
   m.mesh(parent)
+  const fleet = group(parent)
+  fleet.name = 'boats'
   const boats = [0, 1, 2].map(() => {
     const hull = new Cut()
     hull.rings(0, 0, 0, [[0, 0.31, 0.16], [0.23, 0.58, 0.23]], 4, '#fff8d6')
     hull.triangle([-0.24, 0.23, 0], [0.23, 0.23, 0], [0, 0.58, 0], '#ffeab8')
-    return hull.mesh(parent)
+    return hull.mesh(fleet)
   })
   const hens = [0, 1, 2].map(() => bird(parent, false))
   let t = 0
-  return (s, dt, x, reduce) => {
+  return (s, dt, x, reduce, hero, p) => {
     if (!reduce) t += dt
+    // The miller stops apologizing once the wheel turns.
+    fleet.visible = !repaired(p)
     sails.rotation.z = 0.42 - t * 0.24
     boats.forEach((boat, j) => {
       boat.position.set((t * 0.93 + j * 16 + 2) % 48 - 24, -0.24, -4 + 0.2 * Math.sin(t + j))

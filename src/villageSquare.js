@@ -1,4 +1,5 @@
 import { Cut, choose, clamp, cream, gold, random, red, shadow } from './paper.js'
+import { repaired } from './millRepair.js'
 import { gableBunting, house, lantern, tree } from './village.js'
 import { signpost } from './signpost.js'
 import { bank, bridge, posts, roadSigns, shops, stream } from './villageLayout.js'
@@ -87,6 +88,32 @@ function fence(m, x, s, length, north = false) {
     m.box(x + dx * length / 2, h, -s - ds * length / 2, dx * length + 0.1, 0.115, ds * length + 0.1, '#a05b37')
 }
 
+// The shop beside the square opens as a bakery once there is flour again. It stays within the space
+// that villageFloor keeps clear in front of the door.
+function bakery(shop) {
+  const m = new Cut(), oak = '#a05b37'
+  for (const side of [-1, 1]) {
+    const x = side * 1.75
+    m.box(x, 0.98, 0.36, 1.35, 0.1, 0.44, '#c98a52')
+    for (const u of [-0.5, 0.5]) m.beam([x + u, 0.95, 0.5], [x + u, 0.55, 0.12], 0.05, oak, 4)
+    for (let j = 0; j < 5; j++) m.box(x + (j - 2) * 0.28, 2.36, 0.36, 0.28, 0.06, 0.62, j % 2 ? cream : red, 0, 0.5)
+    for (const u of [-0.34, 0.34]) {
+      m.tube(x + u, 1.03, 0.37, 0.17, 0.1, '#d68a3b', 10, 0.24)
+      m.tube(x + u, 1.13, 0.37, 0.25, 0.07, '#f4bd63', 10, 0.13)
+      m.tube(x + u, 1.2, 0.37, 0.05, 0.03, red, 6)
+    }
+  }
+  // A pie on the hanging sign.
+  m.box(0, 3.18, 0.42, 1.5, 0.07, 0.07, oak)
+  m.box(0, 2.76, 0.45, 1.3, 0.72, 0.08, '#743f31')
+  m.box(0, 2.76, 0.5, 1.14, 0.56, 0.04, cream)
+  m.beam([0, 2.78, 0.5], [0, 2.78, 0.56], 0.22, '#e39a45', 12)
+  m.beam([0, 2.78, 0.56], [0, 2.78, 0.59], 0.15, red, 10)
+  const sign = m.mesh(shop)
+  sign.name = 'bakery'
+  return sign
+}
+
 export function villageSquare(parent) {
   const r = random(217), wood = new Cut()
   ground(parent, r)
@@ -115,6 +142,7 @@ export function villageSquare(parent) {
     [-5.9, 18.4, 0.22], [6.8, 19.2, -0.25, true], [16.8, -6.5, -1.6],
     [-16, -10, 1.63, true], [19.5, 10, -0.86], [-22, 8, 1.13],
   ]) house(parent, x, -s, r, stall).rotation.y = angle
+  const pies = bakery(buildings[1])
   const flags = gableBunting(parent, buildings[0], buildings[1])
   for (const [x, s, size] of [
     [-13.8, 10, 0.82], [-8.7, 12.6, 0.6], [10.3, 17.9, 0.73], [19.4, -0.6, 0.72],
@@ -130,7 +158,8 @@ export function villageSquare(parent) {
   }
 
   // Fold the building down when the knight explores its back lane.
-  return (s, dt, x, reduce) => {
+  return (s, dt, x, reduce, hero, p) => {
+    pies.visible = !!p && repaired(p)
     buildings.forEach((g, i) => {
       const shop = shops[i]
       const behind = s - shop.s

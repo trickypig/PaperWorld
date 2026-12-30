@@ -111,8 +111,8 @@ export function passageRoad(parent, area, turned) {
     // Where this stretch begins and ends in the direction of travel.
     chunks.push({ chunk, near: turned ? length - start - step : start })
   }
-  return (s, dt, x, reduce) => {
-    ends?.(turned ? length - s : s, dt, reduce)
+  return (s, dt, x, reduce, hero, p) => {
+    ends?.(turned ? length - s : s, dt, reduce, p)
     for (const { chunk, near } of chunks) chunk.visible = near < s + 42 && near + step > s - 12
   }
 }
