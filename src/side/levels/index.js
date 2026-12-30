@@ -10,10 +10,12 @@ import { works } from './gearworks/level.js'
 //
 //   bell               { x, y } of the bell to strike. The zone's length must match its x,
 //                      unless the level has an `end`.
-//   ledges             { x, y, width, checkpoint } from left to right. x is the middle and y the
+//   ledges             { x, y, width, checkpoint, depth } from left to right. x is the middle and y the
 //                      top. The knight starts at 0 on the first. A checkpoint gets a lantern.
+//                      The knight stands back by `depth` on one that is behind the path.
 //   movers             { width, path(time) } for each moving platform. path returns [x, y].
 //                      A `powered` one waits at path(0) until the bell is struck, then runs.
+//                      A `geared` one waits there until the mill is repaired.
 //                      exitBelow is the height it must sink to before its way out opens.
 //   winds              { from, to, push, lift, strength(time) } for wind that carries a jump.
 //                      push is in m/s, lift in m/s² and strength from 0 to 1.

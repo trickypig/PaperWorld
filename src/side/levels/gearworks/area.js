@@ -19,7 +19,7 @@ export const gearworks = {
   straight: true,
   sky: 'sunset',
   title: 'Under the stones',
-  goal: 'Climb the stopped gears and strike the shift bell',
+  goal: 'Climb past the big gears and strike the shift bell',
   target: 'bell',
   enemies: [],
   points: [['bell', 0, works.bell.x]],

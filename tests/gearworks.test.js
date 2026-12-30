@@ -4,7 +4,7 @@ import './fakeCanvas.js'
 import { Group } from 'three'
 import { startRun } from '../src/side/run.js'
 import { gearworks } from '../src/side/levels/gearworks/area.js'
-import { ledges, works } from '../src/side/levels/gearworks/level.js'
+import { gears as wheels, ledges, pits, works } from '../src/side/levels/gearworks/level.js'
 import { gearworksScenery } from '../src/side/levels/gearworks/scenery.js'
 import { tuned } from '../src/side/levels/index.js'
 import { sideExit } from '../src/side/exits.js'
@@ -13,12 +13,13 @@ import { underwheel } from '../src/clearings/underwheel/area.js'
 import { accessible, arrive, checkpoint, crossPath, foes, initial, onMainRoad, points, progress } from '../src/story.js'
 import { restore } from '../src/game/save.js'
 import { difficulties } from '../src/difficulty.js'
-import { duck, leap } from './sideMoves.js'
+import { board, duck, leap } from './sideMoves.js'
 
 const dt = 1 / 120, floor = 40, cellar = 36, gears = 41
 const modes = Object.keys(difficulties)
 const parts = part => ledges.filter(l => l.part === part)
 const [gantry] = parts('gantry'), [belfry] = parts('belfry'), cabinets = parts('cabinet')
+const teeth = level => level.movers.filter(m => m.part === 'tooth')
 const pistons = level => level.movers.filter(m => m.part === 'piston')
 const treasure = ({ x }) => cabinets.some(c => Math.abs(x - c.x) < c.width / 2)
 const isTreasure = c => c.y > 7 && treasure(c)
@@ -30,7 +31,7 @@ test('the stopped machinery can be climbed from either end at every difficulty',
   for (const mode of modes) for (const dir of [1, -1]) {
     const level = tuned(works, mode)
     const weight = level.movers.find(m => m.part === 'weight')
-    const route = [ledges[0], ...parts('tooth'), ...parts('belt'), weight, gantry, belfry, ...pistons(level)]
+    const route = [ledges[0], ...teeth(level).slice(0, 2), ...parts('belt'), weight, gantry, belfry, ...pistons(level)]
     const way = dir > 0 ? route : route.toReversed()
     let falls = 0
     const run = startRun(level, { check: dir > 0 ? 0 : works.end, fell: () => falls++ }), p = run.player
@@ -90,7 +91,7 @@ test('missing the counterweight drops the knight into the tunnel, but the wheel 
 })
 
 test('there is headroom to walk under everything that crosses the tunnel', () => {
-  for (const deck of [...ledges, ...works.movers.map(m => ({ y: m.path(0)[1] }))]) assert.ok(!deck.y || deck.y > 2)
+  for (const deck of [...ledges.filter(l => l.part !== 'crate'), ...works.movers.map(m => ({ y: m.path(0)[1] }))]) assert.ok(!deck.y || deck.y > 2)
 })
 
 test('the bell starts the counterweights, and only then', () => {
@@ -119,8 +120,8 @@ test('the bell starts the counterweights, and only then', () => {
   assert.ok(again.movers.filter(m => m.powered).some((m, i) => m.y !== still[i][1]))
 })
 
-test('no jump reaches the treasure while the machinery is stopped', () => {
-  for (const mode of modes) {
+test('no jump reaches the treasure while the lift and pistons are stopped, before or after the repair', () => {
+  for (const mode of modes) for (const repaired of [false, true]) {
     const level = tuned(works, mode)
     const swing = level.movers.find(m => m.part === 'weight')
     // Hold the loose weight still at each side of its swing and in the middle.
@@ -129,7 +130,7 @@ test('no jump reaches the treasure while the machinery is stopped', () => {
       const movers = level.movers.map(m => m === swing ? still : m)
       const count = ledges.length + movers.length
       for (let n = 0; n < count; n++) for (const dir of [1, -1]) for (const roll of [null, 0, 10, 20, 30, 36, 44]) for (const back of [0, 0.8, 1.6]) {
-        const run = startRun({ ...level, movers, hooks: [] }), p = run.player
+        const run = startRun({ ...level, movers, hooks: [] }, { repaired }), p = run.player
         const from = n < ledges.length ? ledges[n] : run.movers[n - ledges.length]
         if (from.part === 'cabinet') continue
         Object.assign(p, { x: from.x + dir * (from.width / 2 - back), y: from.y, floor: from })
@@ -228,13 +229,92 @@ test('the bell is the goal, and afterwards both ends are named', () => {
 })
 
 test('the works draw with and without motion, stopped and running', () => {
-  for (const won of [false, true]) {
-    const scene = new Group(), run = startRun(works, { won }), draw = gearworksScenery(scene, run)
+  for (const won of [false, true]) for (const repaired of [false, true]) {
+    const scene = new Group(), run = startRun(works, { won, repaired }), draw = gearworksScenery(scene, run)
     for (const reduced of [true, false]) {
       stepFor(run, 0.5)
       draw(0.1, reduced)
     }
     scene.updateMatrixWorld()
     scene.traverse(o => assert.ok(o.matrixWorld.elements.every(Number.isFinite)))
+  }
+})
+
+test('the left gear holds three stone platforms still until the mill is repaired', () => {
+  for (const mode of modes) {
+    const [hub] = wheels, level = tuned(works, mode)
+    const spots = run => run.movers.filter(m => m.part === 'tooth').map(m => [m.x, m.y])
+    const still = startRun(level), start = spots(still)
+    for (const [i, [x, y]] of [[7.19, 4.35], [12.21, 4.35], [9.7, 0]].entries())
+      assert.ok(Math.hypot(start[i][0] - x, start[i][1] - y) < 0.01)
+    assert.equal(start.length, 3)
+    stepFor(still, 3)
+    assert.deepEqual(spots(still), start)
+    const turning = startRun(level, { repaired: true })
+    stepFor(turning, 1.5)
+    spots(turning).forEach(([x, y], i) => {
+      assert.ok(Math.abs(Math.hypot(x - hub.x, y - hub.y) - 2.9) < 0.001)
+      assert.ok(Math.hypot(x - start[i][0], y - start[i][1]) > 1)
+    })
+  }
+})
+
+test('both big gears hang over an open pit, and falling in is a real fall', () => {
+  wheels.forEach(({ x }, i) => assert.ok(pits[i].from < x - 2 && pits[i].to > x + 2))
+  let falls = 0
+  const run = startRun({ ...works, movers: [] }, { fell: () => falls++ })
+  Object.assign(run.player, { x: wheels[0].x, y: 2, floor: null })
+  stepFor(run, 2.5)
+  assert.equal(falls, 1)
+})
+
+test('the turning gear can be ridden over the top and across the pit, from either end', () => {
+  const tunnel = parts('tunnel'), [belt] = parts('belt')
+  for (const mode of modes) for (const [from, to] of [[ledges[0], belt], [belt, ledges[0]], [tunnel[0], tunnel[1]], [tunnel[1], tunnel[0]]])
+    // Set out at different points of the turn.
+    for (let wait = 0; wait < 6; wait += 0.7) {
+      let falls = 0
+      const level = tuned(works, mode), run = startRun(level, { repaired: true, fell: () => falls++ }), p = run.player
+      const dir = Math.sign(to.x - from.x)
+      Object.assign(p, { x: from.x + dir * (from.width / 2 - 0.1), y: from.y, floor: from })
+      stepFor(run, wait)
+      const name = mode + ' from ' + from.part + ' going ' + dir + ' after ' + wait
+      assert.ok(board(run, m => m.part === 'tooth', dir, from.y), name)
+      // Clear of the gear on the far side, whether on the floor, the belt or the crate.
+      leap(run, to)
+      assert.equal(falls, 0, 'fell: ' + name)
+      assert.ok((p.x - wheels[0].x) * dir > 3.5 && p.floor && !p.floor.geared, 'off again: ' + name)
+    }
+})
+
+test('running straight off the landing never carries the knight into the pit', () => {
+  let falls = 0
+  const run = startRun(works, { fell: () => falls++ }), p = run.player
+  while (p.y > 0 && !falls) run.step(dt, 1, false, false)
+  assert.ok(!falls && p.floor.part === 'tunnel')
+})
+
+test('a crate leads from the tunnel up to the landing', () => {
+  const [crate] = parts('crate'), run = startRun(works), p = run.player
+  assert.equal(parts('step').length, 0)
+  const [tunnel] = parts('tunnel')
+  Object.assign(p, { x: crate.x - 2, y: 0, floor: tunnel })
+  assert.ok(leap(run, crate))
+  assert.ok(leap(run, ledges[0]))
+})
+
+test('the big gears turn only after the repair', () => {
+  for (const repaired of [false, true]) {
+    const scene = new Group(), run = startRun(works, { repaired }), draw = gearworksScenery(scene, run)
+    const angles = () => [0, 1].map(i => scene.getObjectByName('gear' + i).rotation.z)
+    draw(0.03, false)
+    const before = angles()
+    stepFor(run, 1)
+    draw(0.03, false)
+    angles().forEach((a, i) => assert.equal(a !== before[i], repaired))
+    // Each platform keeps to its place on the rim.
+    const { x, y } = run.movers.find(m => m.part === 'tooth')
+    const at = Math.atan2(x - wheels[0].x, y - wheels[0].y) + Math.PI / 3
+    assert.ok(Math.abs(at + angles()[0]) < 0.001)
   }
 })

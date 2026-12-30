@@ -37,7 +37,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     for (const deck of movers) {
       const oldX = deck.x
       deck.previousY = deck.y;
-      [deck.x, deck.y] = deck.path(deck.powered ? power : p.time)
+      [deck.x, deck.y] = deck.path(deck.powered ? power : deck.geared && !p.repaired ? 0 : p.time)
       if (deck === p.floor) p.x += deck.x - oldX
     }
     for (const hook of hooks) [hook.x, hook.y] = hook.path(p.time)

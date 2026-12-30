@@ -1,10 +1,14 @@
 // Play a side view the way a careful player would, for tests that cross a whole level.
 const dt = 1 / 120
-const at = (deck, time) => deck.path ? deck.path(time) : [deck.x, deck.y]
+// The big gears hold still until the mill is repaired.
+const still = new WeakSet()
+const at = (deck, time) => deck.path ? deck.path(still.has(deck) ? 0 : time) : [deck.x, deck.y]
 
 // Walk to the edge nearest the next foothold, wait until it will be in reach, then jump and steer onto it.
 export function leap(run, next) {
-  const p = run.player, from = p.floor, dir = Math.sign(at(next, p.time)[0] - at(from, p.time)[0])
+  const p = run.player, from = p.floor
+  for (const deck of [from, next]) if (deck.geared && !p.repaired) still.add(deck)
+  const dir = Math.sign(at(next, p.time)[0] - at(from, p.time)[0])
   const same = deck => deck === next || deck.path === next.path && !!next.path
   for (let i = 0; i < 2400; i++) {
     const edge = at(from, p.time)[0] + dir * (from.width / 2 - 0.15)
@@ -29,4 +33,26 @@ export function duck(run, dir) {
     if (near && !p.roll) run.dodge(dir)
     run.step(dt, near && !p.roll ? 0 : dir, false, false)
   }
+}
+
+// Wait for any moving platform that suits to come within a comfortable jump of height `y`, then
+// jump and steer onto it.
+export function board(run, suits, dir, y) {
+  const p = run.player
+  const ready = m => {
+    const [ax, ay] = m.path(p.time + 0.6), gap = (ax - p.x) * dir
+    return gap > 1.5 && gap < 4.9 && ay > y - 0.6 && ay < y + 1.3
+  }
+  let next
+  for (let i = 0; i < 2400 && !next; i++) {
+    next = run.movers.find(m => suits(m) && ready(m))
+    if (!next) run.step(dt, 0, false, false)
+  }
+  if (!next) return false
+  run.jump()
+  do {
+    const gap = next.x - p.x
+    run.step(dt, Math.abs(gap) < 0.2 ? 0 : Math.sign(gap), true, false)
+  } while (!p.floor && !p.fall)
+  return p.floor === next
 }

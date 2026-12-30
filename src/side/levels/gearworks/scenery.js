@@ -1,7 +1,6 @@
 import { Cut, TAU, choose, cream, glow, gold, group, ink, random, red } from '../../../paper.js'
-import { lantern } from '../../../village.js'
 import { wayOut } from '../../../wayOut.js'
-import { gears, ledges, pit, roof, works } from './level.js'
+import { gears, ledges, pits, roof, works } from './level.js'
 
 const wood = '#673b30', beam = '#432536', oak = '#a85e34', iron = '#55485c', steel = '#7b6d7c', copper = '#d5793e'
 const boards = ['#a9683d', '#b97545', '#9b5c3a', '#c07c4a']
@@ -82,9 +81,9 @@ function gear(m, radius, count, { rim = iron, tooth = steel, spoke = wood, depth
   m.beam([0, 0, depth * 0.7], [0, 0, depth * 0.95], radius * 0.13, gold, 8)
 }
 
-// The stopped train, with the prize sash wound around its hub.
-function jammed(parent, r) {
-  for (const { x, y, radius } of gears) {
+// The big gears, which turn once the mill is repaired.
+function train(parent, r) {
+  return gears.map(({ x, y, radius }, n) => {
     const m = new Cut()
     gear(m, radius, 14, { spoke: oak, depth: 0.7 })
     // Bolts and rust.
@@ -92,8 +91,14 @@ function jammed(parent, r) {
       const a = TAU * (i + 0.5) / 14
       m.beam([Math.sin(a) * radius * 0.87, Math.cos(a) * radius * 0.87, 0.36], [Math.sin(a) * radius * 0.87, Math.cos(a) * radius * 0.87, 0.45], 0.09, r() < 0.5 ? copper : gold, 6)
     }
-    m.mesh(parent, x, y, -1.75)
-  }
+    const mesh = m.mesh(parent, x, y, -1.75)
+    mesh.name = 'gear' + n
+    return mesh
+  })
+}
+
+// The prize sash, wound around the hub until it is cut.
+function prizeSash(parent) {
   const { x, y } = gears[1], m = new Cut()
   for (let i = 0; i < 5; i++) {
     const a = 0.5 + i * 0.63
@@ -125,25 +130,21 @@ const builders = {
     planks(m, width, 2.1, 0, r)
     lip(m, width)
     m.box(0, -0.3, 0.5, width, 0.3, 0.3, wood)
-    for (const x of [-3.9, 4]) {
+    for (const x of [-3.4, 3.5]) {
       m.box(x, -y / 2, -0.85, 0.32, y, 0.32, beam)
       m.beam([x, -1.3, -0.8], [x - Math.sign(x), -0.3, -0.8], 0.11, oak, 4)
     }
   },
-  // Shelves on brackets from the back, clear of the tunnel.
-  step(m, { width }, r) {
-    planks(m, width, 1.9, -0.1, r)
-    lip(m, width, 0.86)
-    for (const x of [-0.6, 0.6]) {
-      m.beam([x, -0.2, -0.9], [x, -0.9, -2.4], 0.09, iron, 4)
-      m.box(x, -0.2, -1.4, 0.12, 0.12, 2.6, iron)
-    }
-  },
-  tooth(m, { width }) {
-    m.box(0, -0.13, -0.2, width, 0.26, 2.3, steel)
-    m.box(0, 0, -0.1, width - 0.2, 0.03, 1.7, '#94838f')
-    lip(m, width, 0.97)
-    for (const x of [-1, 1]) m.beam([x * (width / 2 - 0.25), -0.02, 0.96], [x * (width / 2 - 0.25), -0.02, 1.02], 0.07, gold, 6)
+  // An old packing crate, set back so that the knight can walk past it.
+  crate(m, { y, width, depth }, r) {
+    const n = 4, h = y / n, front = depth + width / 2
+    m.box(0, -y / 2, depth, width - 0.12, y - 0.06, width - 0.12, '#7d4a30')
+    for (let i = 0; i < n; i++) m.box(0, -h * (i + 0.5), front - 0.05, width - 0.1, h - 0.04, 0.08, choose(r, boards))
+    for (let i = 0; i < n; i++) m.box((i - 1.5) * width / n, -0.04, depth, width / n - 0.03, 0.08, width, choose(r, boards))
+    for (const side of [-1, 1]) m.box(side * (width / 2 - 0.08), -y / 2, front, 0.16, y, 0.08, oak)
+    for (const v of [-0.1, 0.08 - y]) m.box(0, v, front, width, 0.16, 0.08, oak)
+    m.beam([0.16 - width / 2, 0.16 - y, front], [width / 2 - 0.16, -0.18, front], 0.07, oak, 4)
+    m.box(0, 0.01, front + 0.03, width, 0.05, 0.04, cream)
   },
   belt(m, { y, width }) {
     m.box(0, -0.07, 0, width, 0.14, 1.7, '#8d4b30')
@@ -209,12 +210,25 @@ function foundation(m, from, to, r, depth, z) {
 }
 
 function pitWater(parent, r) {
-  const m = new Cut(), shine = new Cut(), middle = (pit.from + pit.to) / 2, width = pit.to - pit.from
-  m.box(middle, water - 3, -2, width, 6, 6.4, '#1b5365')
-  for (let i = 0; i < 60; i++)
-    shine.box(pit.from + 0.4 + r() * (width - 1.2), water + 0.02, 1 - r() * 5.6, 0.3 + r() * 0.8, 0.02, 0.06, choose(r, ['#397485', '#7cb7b3']))
+  const m = new Cut(), shine = new Cut()
+  for (const { from, to } of pits) {
+    const width = to - from
+    m.box((from + to) / 2, water - 3, -2, width, 6, 6.4, '#1b5365')
+    for (let i = 0; i < 60; i++)
+      shine.box(from + 0.4 + r() * (width - 1.2), water + 0.02, 1 - r() * 5.6, 0.3 + r() * 0.8, 0.02, 0.06, choose(r, ['#397485', '#7cb7b3']))
+  }
   m.mesh(parent)
   return shine.mesh(parent, 0, 0, 0, 'light', false)
+}
+
+// A slab that rides the rim of the left gear.
+function toothMesh(parent, width) {
+  const m = new Cut()
+  m.box(0, -0.13, -0.2, width, 0.26, 2.3, steel)
+  m.box(0, 0, -0.1, width - 0.2, 0.03, 1.7, '#94838f')
+  lip(m, width, 0.97)
+  for (const x of [-1, 1]) m.beam([x * (width / 2 - 0.25), -0.02, 0.96], [x * (width / 2 - 0.25), -0.02, 1.02], 0.07, gold, 6)
+  return m.mesh(parent)
 }
 
 // A stack of iron plates with a board across the top.
@@ -302,10 +316,10 @@ function ends(scene) {
   })
 }
 
-export function gearworksScenery(scene, { player, movers, hooks }) {
+export function gearworksScenery(scene, { player, movers, hooks, level }) {
   const r = random(4141), fixed = new Cut()
   shell(scene, r)
-  const sash = jammed(scene, r)
+  const turning = train(scene, r), sash = prizeSash(scene)
   for (const ledge of ledges) {
     const m = new Cut()
     builders[ledge.part](m, ledge, r)
@@ -313,11 +327,10 @@ export function gearworksScenery(scene, { player, movers, hooks }) {
   }
   const ripples = pitWater(scene, r), wheels = driven(scene), ways = ends(scene)
   for (const x of [54, 60.5, 65, 69.5]) mushrooms(scene, fixed, r, x, -2.6 - r())
-  for (const [x, y] of [[2.7, 3.4], [29.2, 3.5], [43.6, 5]]) lantern(group(scene, x, y, -0.83), 0, 1.94, 0, 0.8, true)
-  for (const x of [8.6, 22.5, 34, 57.5, 68.5]) lantern(group(scene, x, 0, -2.2), 0, 1.94, 0, 0.8, true)
   glow(scene, 72.5, 1.2, -1.4, 4)
 
   const loads = movers.map(o => {
+    if (o.part === 'tooth') return { o, mesh: toothMesh(scene, o.width) }
     if (o.part === 'weight') return { o, mesh: weightMesh(scene, o.width), ropes: [strand(scene, '#e6ab54', -0.55), strand(scene, '#e6ab54', 0.55)] }
     if (o.part === 'piston') {
       cylinder(fixed, o.x, o.rest - 0.35)
@@ -358,7 +371,11 @@ export function gearworksScenery(scene, { player, movers, hooks }) {
       mesh.position.set(o.x, o.y, 0)
       rope(o.x, o.y + 1.1, o.pivot, roof)
     }
+    const angle = player.repaired ? -t * level.turn : 0
+    // The left gear always turns with the platforms it carries.
+    turning[0].rotation.z = angle
     if (reduce) return
+    turning[1].rotation.z = angle * gears[0].radius / gears[1].radius
     speed += ((player.won ? 1 : 0) - speed) * (1 - Math.exp(-dt * 1.5))
     spin += dt * speed
     for (const { mesh, turn } of wheels) mesh.rotation.z = -spin * turn

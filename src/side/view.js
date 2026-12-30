@@ -74,7 +74,7 @@ export function sideView(name, run, knightState, direction = 1) {
     })
     hero.root.visible = !p.fall
     const onBridge = run.plank && p.floor === run.plank
-    depth += ((onBridge ? 1.4 : 0) - depth) * (1 - Math.exp(-dt * 14))
+    depth += ((onBridge ? 1.4 : p.floor?.depth ?? 0) - depth) * (1 - Math.exp(-dt * 14))
     hero.root.position.set(direction * p.x, p.y, depth)
     hero.pivot.rotation.y = direction * p.facing * 1.15
     const deck = run.below()
