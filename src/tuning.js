@@ -16,6 +16,14 @@
 //   steady        not staggered or pushed back by the sword
 //   gold          reward for defeating it
 const enemies = {
+  pebblePelt: {
+    health: 4, range: 1.45, attackRange: 11, damage: 1, windup: 0.65, cooldown: 1.9,
+    speed: 0, keepDistance: 0, gold: 6, flight: 0.95,
+  },
+  rumbleRoll: {
+    health: 6, range: 9, damage: 1, windup: 0.92, cooldown: 1.3,
+    speed: 2.4, keepDistance: 1, gold: 7, steady: true, chargeSpeed: 11, rest: 2.3,
+  },
   fox: {
     health: 3, range: 1.63, damage: 1, windup: 0.631, cooldown: 1.05,
     speed: 3.15, keepDistance: 1.13, gold: 4,

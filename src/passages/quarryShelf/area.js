@@ -5,6 +5,7 @@ export const quarryShelf = {
   name: 'Quarry Shelf',
   path: 'quarryShelf',
   goal: 'Follow the ore cable past the guard to the loading window',
+  spur: 46,
   length: 92,
   width: 4.3,
   surfaces: ['trail', 'trail'],

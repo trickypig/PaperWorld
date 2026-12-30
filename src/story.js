@@ -50,6 +50,11 @@ export function discover(p, i) {
 export function arrive(p, i, s = 0, entrance = null) {
   if (zones[i].planned) throw new Error('Cannot enter a planned level: ' + zones[i].name)
   if (!zones[i].passage) p.origin = null
+  else if (entrance && entrance !== zones[i].passage.path) {
+    // Returning from a spur (including a reload) restores the shelf's travel direction.
+    p.origin = p.branchOrigin ?? endsOf(zones[i].passage)[0]
+    delete p.branchOrigin
+  }
   const doors = exits(i, p.origin)
   // Resting at a clearing's fountain clears the entrance, so wake there instead of at a door.
   const basin = zones[i].clearing && s && !entrance ? zones[i].points.find(([type]) => type === 'well') : null
@@ -76,8 +81,9 @@ export function rest(p, fountain) {
 // Take a way out. A path with a passage is discovered on reaching its far end.
 export function crossPath(p, exit) {
   const { path, to } = exit
-  const road = zones[p.zone].passage ? null : passageOn(path)
+  const road = zones[p.zone].passage?.path === path ? null : passageOn(path)
   if (road !== null) {
+    if (zones[p.zone].passage) p.branchOrigin = p.origin
     p.origin = p.zone
     arrive(p, road, 0, path)
     return
@@ -87,10 +93,15 @@ export function crossPath(p, exit) {
 }
 
 // Where to wake after a fall. A passage has no checkpoint, so return to the exit that led to it.
-export const checkpoint = p => p.origin === null ? [p.zone, p.check, p.entrance] : [p.origin, 0, p.entrance]
+export function checkpoint(p) {
+  if (p.origin === null) return [p.zone, p.check, p.entrance]
+  // After rejoining a road, its original entrance is still the checkpoint.
+  const road = zones[p.zone]?.passage
+  return [p.origin, 0, road?.spur ? road.path : p.entrance]
+}
 
 // A knight who comes from the far end walks the same passage the other way around.
-export const turned = (i, origin) => !!zones[i].passage && origin === endsOf(zones[i].passage)[1]
+export const turned = (i, origin) => origin != null && !!zones[i].passage && origin === endsOf(zones[i].passage)[1]
 const facing = (i, origin, o) => turned(i, origin) ? { ...o, x: -o.x, s: zones[i].length - o.s } : o
 // The height of a road, and how steeply it climbs ahead of a knight who came from `origin`.
 const along = (i, s, origin) => (turned(i, origin) ? zones[i].length - s : s)
@@ -184,7 +195,12 @@ export function progress(p) {
     ? [z.title, 'East to Lantern Wood', 'path']
     : [z.title, 'Meet Bram or explore east', 'bram']
   if (z.clearing) return [z.title, z.goal, null]
-  if (z.passage) return [z.title, 'To ' + zones[exits(i, p.origin)[1].to].name, null]
+  if (z.passage) {
+    const onward = exits(i, p.origin)[1]
+    if (onward) return [z.title, 'To ' + zones[onward.to].name, null]
+    const goal = p.s > z.length - 8 ? 'Camp closed. Return to ' + zones[endsOf(z.passage)[0]].name : z.passage.goal
+    return [z.title, goal, null]
+  }
   const goal = z.relic ? 'Claim the ' + z.relic + ' at the arch' : 'Travel to ' + zones[destination(i)].name
   return objective(p) ?? [z.title, goal, 'gate']
 }

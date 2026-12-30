@@ -1,3 +1,4 @@
+import { quarryLevels } from '../src/quarry.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { millLevels, millRoutes } from '../src/mosswater.js'
@@ -27,7 +28,7 @@ test('Mosswater IDs are fixed independently of which levels have shipped', () =>
 })
 
 test('each approach reaches the yard and every planned connection names a real endpoint', () => {
-  const external = ['village', 'oldQuarry', 'reedlands', 'longBridge']
+  const external = ['village', 'quarrySpur', 'oldQuarry', 'reedlands', 'longBridge']
   const neighbors = new Map(Object.keys(millLevels).map(k => [k, new Set()]))
   for (const [key, route] of Object.entries(millRoutes)) {
     for (const stop of route) assert.ok(neighbors.has(stop) || external.includes(stop), key + ': ' + stop)
@@ -38,7 +39,7 @@ test('each approach reaches the yard and every planned connection names a real e
     const active = paths.find(([id]) => id === key)
     if (active) {
       const ids = [active[1].zone, passageOn(key), active[2].zone].filter(id => id !== null)
-      assert.deepEqual(ids, route.map(stop => stop === 'village' ? 0 : millLevels[stop].id))
+      assert.deepEqual(ids, route.map(stop => stop === 'village' ? 0 : (millLevels[stop] ?? quarryLevels[stop]).id))
     }
   }
   for (const way of [

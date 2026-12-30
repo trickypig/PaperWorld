@@ -1,3 +1,4 @@
+import { quarry } from './passages/quarryScenery.js'
 import { TAU, Cut, choose, cream, gold, group, random, red } from './paper.js'
 import { distantOak } from './clearings/oak/tree.js'
 import { flour } from './passages/flourRoad/scenery.js'
@@ -280,4 +281,4 @@ const post = {
   },
 }
 
-export const roadsides = { hill, river, post, flour, shelf, willow }
+export const roadsides = { hill, river, post, flour, shelf, willow, quarry }

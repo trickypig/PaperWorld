@@ -11,6 +11,7 @@ test('quarry save slots and view keys stay fixed across independent level builds
     [key, [area.id, area.kind]])), {
     oldQuarry: [42, 'diorama'], boulderRun: [43, 'road'], cuttingFloor: [44, 'diorama'],
     highCrane: [45, 'side'], starPit: [46, 'diorama'], brokenRidge: [47, 'side'],
+    marketClimb: [48, 'road'], quarrySpur: [49, 'road'],
   })
   for (const [key, area] of Object.entries(quarryLevels)) {
     const z = zones[area.id]
@@ -28,13 +29,18 @@ test('quarry save slots and view keys stay fixed across independent level builds
 })
 
 test('quarry routes share the mill spur and connect every level to camp', () => {
-  assert.deepEqual(quarryRoutes.quarrySpur, ['quarryShelf', 'oldQuarry'])
+  assert.deepEqual(quarryRoutes.quarrySpur, ['quarryShelf', 'quarrySpur', 'oldQuarry'])
   assert.equal(quarryRoutes.quarrySpur, millRoutes.quarrySpur)
   assert.deepEqual(zones.slice(12, 15).map(z => z.name), ['Glowcap Grotto', 'Echo Narrows', 'Amethyst Deep'])
   const stops = new Set([...Object.keys(quarryLevels), 'village', 'quarryShelf', 'foxShrine', 'frostpeak', 'glowcapGrotto'])
   const connected = new Set(['oldQuarry'])
   for (const [key, route] of Object.entries(quarryRoutes)) {
-    if (key !== 'quarrySpur') assert.ok(!(key in millRoutes) && !paths.some(([id]) => id === key))
+    if (key !== 'quarrySpur') assert.ok(!(key in millRoutes))
+    const live = paths.find(([id]) => id === key)
+    if (key === 'marketClimb' || key === 'quarrySpur') {
+      assert.equal(live[1].zone, key === 'marketClimb' ? 0 : millLevels.quarryShelf.id)
+      assert.ok(live[2].closed && live[2].zone === quarryLevels.oldQuarry.id)
+    } else assert.equal(live, undefined)
     for (const stop of route) assert.ok(stops.has(stop), stop)
   }
   for (const key of Object.keys(quarryLevels)) assert.ok(!(key in millLevels))

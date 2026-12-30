@@ -30,7 +30,7 @@ export const millRoutes = {
   waterside: ['underwheel', 'millYard'],
   hillPasture: ['wheatfields', 'windmillHill'],
   quarryShelf: ['windmillHill', 'quarryShelf', 'sackLoft'],
-  quarrySpur: ['quarryShelf', 'oldQuarry'],
+  quarrySpur: ['quarryShelf', 'quarrySpur', 'oldQuarry'],
   loftStairs: ['sackLoft', 'millYard'],
   hoist: ['sackLoft', 'grindingFloor'],
   loadingDock: ['millYard', 'grindingFloor'],
