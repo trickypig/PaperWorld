@@ -252,7 +252,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
         }
         continue
       }
-      if (routine) {
+      if (routine?.tick) {
         if (routine.tick(f, dt, arena)) engaged = 1
         continue
       }

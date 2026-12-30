@@ -1,3 +1,4 @@
+import { hub, sashRoutine } from '../../millRepair.js'
 import { besideWater, ground, plank, race } from '../west/layout.js'
 
 export const cellar = { x: plank, s: 14.2, dx: 0, ds: 1, distance: 2.7 }
@@ -34,5 +35,6 @@ export const millYard = {
   // Level with the bank again just behind the steps.
   elevation: (x, s) => s < race.s + race.half ? 0 :
     dock.height * Math.min(unit((dock.right + dock.step - x) / dock.step), unit((dock.back + 0.5 - s) / 0.5)),
+  routine: sashRoutine(hub),
   points: [['miller', 4.2, 13], ['well', fountain.x, fountain.s], ['coin', 6, 11.5], ['coin', 6, 9], ['coin', 6, 6.5]],
 }

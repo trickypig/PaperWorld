@@ -1,3 +1,5 @@
+import { grate, sashRoutine } from '../../millRepair.js'
+
 export const underwheel = {
   id: 36,
   kind: 'diorama',
@@ -21,7 +23,8 @@ export const underwheel = {
   },
   guards: [{ type: 'crab', x: 2, s: 8 }, { type: 'crab', x: -7, s: 10 }],
   defends: (x, s) => x < 6 && s > 4 && s < 13.5,
-  points: [['coin', 8, 7], ['coin', 6, 7], ['coin', 4, 7], ['grate', 0, 13.4], ['starfall', -10, 16.6]],
+  routine: sashRoutine(grate),
+  points: [['coin', 8, 7], ['coin', 6, 7], ['coin', 4, 7], ['grate', grate.x, grate.s], ['starfall', -10, 16.6]],
 }
 
 export const supports = [[-6, 4], [6, 4], [-5, 12], [5, 12], [-13, 9], [13, 11]]

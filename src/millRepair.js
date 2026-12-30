@@ -1,3 +1,4 @@
+import { fx } from './audio.js'
 import { tuning } from './tuning.js'
 
 // The prize sash runs from the loft, around the wheel's hub and down through the grate. One cut
@@ -19,3 +20,15 @@ export function cutSash(p) {
   return gold
 }
 export const freed = gold => 'The sash comes free  ·  ' + gold + ' gold'
+
+// Lets a clearing's sash be cut from `site`. An enemy in reach takes the swing instead.
+export const sashRoutine = site => ({ p, hero, found }) => ({
+  struck() {
+    if (repaired(p) || Math.hypot(p.x - site.x, p.s - site.s) > site.range) return false
+    hero.angle = Math.atan2(site.x - p.x, p.s - site.s)
+    const gold = cutSash(p)
+    fx('crash')
+    found(gold, freed(gold))
+    return true
+  },
+})
