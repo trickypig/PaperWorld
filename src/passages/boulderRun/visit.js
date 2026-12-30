@@ -43,7 +43,7 @@ export function roll(lane, t) {
   return { x, s: along(lane, x), y: bed(lane, x) - 0.25 * drop * drop }
 }
 
-export function visit(turned = false, play = () => {}) {
+export function visit(turned = false, play = () => {}, campaign = false) {
   const { period, phases, loadAt } = turned ? uphill : downhill
   const entrance = { x: 0, s: turned ? boulderRun.length - top : top, angle: turned ? 0 : Math.PI, y: 0 }
   const p = { ...entrance, hp: knight.hearts, pace: 0 }
@@ -118,7 +118,7 @@ export function visit(turned = false, play = () => {}) {
 
   function restart() {
     Object.assign(p, entrance)
-    if (!p.hp) p.hp = knight.hearts
+    if (!p.hp && !campaign) p.hp = knight.hearts
     state.safe = knight.fallSafe
   }
 
@@ -176,6 +176,11 @@ export function visit(turned = false, play = () => {}) {
       air = 0
       state.safe = 1.3
       play('hurt')
+    }
+    // The campaign uses its regular interaction prompt at either end.
+    if (campaign) {
+      p.s = Math.max(1, Math.min(boulderRun.length - 1, p.s))
+      return
     }
     if (p.s <= 1) state.exit = 'oldQuarry'
     if (p.s >= boulderRun.length - 1) state.exit = 'cuttingFloor'

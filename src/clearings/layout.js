@@ -86,6 +86,8 @@ export const paths = [
   millPath('loadingDock'), millPath('hoist'), millPath('millChute'), millPath('maintenanceTunnel'),
   millPath('willowLane'), millPath('spillway'), millPath('paddleLanding'), millPath('waterside'),
   ['marketClimb', side(village, 0, 16, 0, 1), camp('marketClimb')],
+  // The landing is open for turning around until the Cutting Floor is playable.
+  ['boulderRun', camp('boulderRun'), { zone: quarryLevels.cuttingFloor.id, closed: true }],
   ['quarrySpur', side(shelf.id, spurX, shelf.spur, 1, 0, 3), camp('quarrySpur')],
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
@@ -105,6 +107,7 @@ export function mapLinks(p) {
 const byZone = new Map()
 for (const [path, a, b] of paths) {
   for (const [from, to] of [[a, b], [b, a]]) {
+    if (from.closed) continue
     if (!byZone.has(from.zone)) byZone.set(from.zone, [])
     byZone.get(from.zone).push({ ...from, path, to: to.zone, type: 'path', id: from.zone + 'path-' + path })
   }
@@ -123,9 +126,11 @@ export function endsOf(passage) {
 export function exits(i, origin) {
   const passage = passages.find(o => o.id === i)
   if (!passage) return byZone.get(i) ?? []
-  const [a, b] = endsOf(passage)
-  const reverse = origin === b
-  const ends = reverse ? passageEnds(passage, b, a) : passageEnds(passage, a, b)
+  const [, first, last] = paths.find(([key]) => key === passage.path)
+  const reverse = origin === last.zone
+  const [back, onward] = reverse ? [last, first] : [first, last]
+  const ends = passageEnds(passage, back.zone, onward.zone)
+  if (onward.closed) ends[1].turnBack = true
   // Side exits follow the same half-turn as the road and its scenery.
   for (const exit of byZone.get(i) ?? []) {
     const flip = o => ({ x: -o.x, s: passage.length - o.s })

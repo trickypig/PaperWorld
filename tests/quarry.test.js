@@ -2,7 +2,7 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import { quarryLevels, quarryRoutes } from '../src/quarry.js'
 import { millLevels, millRoutes } from '../src/mosswater.js'
-import { accessible, arrive, discover, initial, mapOrder, onMainRoad, zones } from '../src/story.js'
+import { accessible, arrive, checkpoint, crossPath, discover, initial, mapOrder, onMainRoad, zones } from '../src/story.js'
 import { exits, paths, positions } from '../src/clearings/layout.js'
 import { restore } from '../src/game/save.js'
 
@@ -40,6 +40,10 @@ test('quarry routes share the mill spur and connect every level to camp', () => 
     if (key === 'marketClimb' || key === 'quarrySpur') {
       assert.equal(live[1].zone, key === 'marketClimb' ? 0 : millLevels.quarryShelf.id)
       assert.ok(live[2].arrival && live[2].zone === quarryLevels.oldQuarry.id)
+    } else if (key === 'boulderRun') {
+      assert.equal(live[1].zone, quarryLevels.oldQuarry.id)
+      assert.equal(live[2].zone, quarryLevels.cuttingFloor.id)
+      assert.ok(live[2].closed)
     } else assert.equal(live, undefined)
     for (const stop of route) assert.ok(stops.has(stop), stop)
   }
@@ -51,6 +55,28 @@ test('quarry routes share the mill spur and connect every level to camp', () => 
     }
   }
   assert.deepEqual(connected, stops)
+})
+
+test('Boulder Run opens at camp and reloads at the rails without discovering the unfinished floor', () => {
+  const p = initial()
+  const { oldQuarry: camp, boulderRun: road, cuttingFloor: floor } = quarryLevels
+  arrive(p, camp.id, 0, 'marketClimb')
+  p.hp = 2
+  const gate = exits(camp.id).find(o => o.path === road.path)
+  assert.ok(!camp.entrances[road.path].barred)
+  crossPath(p, gate)
+  assert.deepEqual([p.zone, p.origin], [road.id, camp.id])
+  assert.deepEqual(checkpoint(p), [camp.id, 0, road.path])
+  const [back, landing] = exits(p.zone, p.origin)
+  assert.ok(landing.turnBack && landing.to === floor.id)
+  crossPath(p, landing)
+  assert.equal(p.zone, road.id)
+  const restored = restore(structuredClone(p))
+  assert.deepEqual([restored.zone, restored.x, restored.s], [camp.id, gate.arrival.x, gate.arrival.s])
+  crossPath(p, back)
+  assert.equal(p.hp, 2)
+  assert.ok(!p.paths[road.path] && !accessible(p, floor.id))
+  assert.equal(p.entrance, road.path)
 })
 
 test('draft quarry levels stay out of play, discovery and saves', () => {

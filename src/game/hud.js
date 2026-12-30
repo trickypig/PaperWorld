@@ -25,7 +25,7 @@ export function refresh() {
     if (dist(p, target) > 2.55) hint = ' ' + villageBearing(p, target)
   } else if (target && target.s < p.s - 2.2) hint = '  ·  ↓ ' + Math.round(p.s - target.s) + ' m'
   if (!target && type === 'bram') hint = '  ·  Map'
-  setText($('#quest small'), sidePractice && type !== 'bell' ? 'Crossing complete' : goal + hint)
+  setText($('#quest small'), sidePractice && type !== 'bell' ? 'Crossing complete' : world.hint?.() || goal + hint)
   setText($('#coins'), sidePractice ? session.battle.hero.collected + ' / ' + world.coins.length : p.coins)
   const hearts = $('#hearts'),
     max = maxHP(p)

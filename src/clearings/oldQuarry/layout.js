@@ -12,7 +12,7 @@ export const exits = [
   { path: 'quarrySpur', x: -15, s: 3.6, dx: -1, ds: 0 },
   { path: 'craneSteps', x: 15, s: 6.5, dx: 1, ds: 0, barred: true },
   { path: 'ridgeClimb', x: -5, s: 17.6, dx: 0, ds: 1, barred: true },
-  { path: 'boulderRun', x: 9, s: 17.6, dx: 0, ds: 1, barred: true },
+  { path: 'boulderRun', x: 9, s: 17.6, dx: 0, ds: 1 },
 ]
 // Where each trail goes from there, as [x, s, height] corners.
 export const trails = {

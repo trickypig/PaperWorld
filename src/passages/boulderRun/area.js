@@ -1,7 +1,6 @@
 export const boulderRun = {
   id: 43,
   kind: 'road',
-  planned: true,
   phase: 3,
   name: 'Boulder Run',
   path: 'boulderRun',

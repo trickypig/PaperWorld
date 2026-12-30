@@ -13,8 +13,8 @@ import { save, session } from './game/session.js'
 import { toast } from './game/toast.js'
 
 for (const el of document.querySelectorAll('[data-icon]')) el.innerHTML = icons[el.dataset.icon]
-const attack = () => session.battle.attack()
-const dodge = () => session.battle.dodge(...movement())
+const attack = () => session.battle.attack?.()
+const dodge = () => session.battle.dodge?.(...movement())
 const jump = () => session.battle.jump?.()
 const interact = () => interactWith(session.near)
 const keys = { Space: jump, KeyK: dodge, KeyJ: attack, KeyH: drinkTonic, KeyE: interact, Enter: interact }

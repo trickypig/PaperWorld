@@ -47,8 +47,6 @@ function camp(parent, r) {
   m.mesh(terrace)
   const props = group(terrace)
   furnish(props, r)
-  for (const child of props.children)
-    if (child.name === 'barrier' && child.position.x === x) child.visible = false
   // Cut away only the overhead timber once the camera looks through it.
   const ceiling = new Plane(new Vector3(0, -1, 0), 10)
   const cutaway = paper.clone()
