@@ -13,6 +13,7 @@ import { works } from './gearworks/level.js'
 //   ledges             { x, y, width, checkpoint, depth } from left to right. x is the middle and y the
 //                      top. The knight starts at 0 on the first. A checkpoint gets a lantern.
 //                      The knight stands back by `depth` on one that is behind the path.
+//                      One with a `buffer` stops a walk or roll at its left end. Jump to leave.
 //   movers             { width, path(time) } for each moving platform. path returns [x, y].
 //                      A `powered` one waits at path(0) until the bell is struck, then runs.
 //                      A `geared` one waits there until the mill is repaired.

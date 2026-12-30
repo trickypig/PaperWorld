@@ -41,7 +41,7 @@ export function board(run, suits, dir, y) {
   const p = run.player
   const ready = m => {
     const [ax, ay] = m.path(p.time + 0.6), gap = (ax - p.x) * dir
-    return gap > 1.5 && gap < 4.9 && ay > y - 0.6 && ay < y + 1.3
+    return gap > 1.5 && gap - m.width / 2 < 3.8 && ay > y - 0.6 && ay < y + 1.3
   }
   let next
   for (let i = 0; i < 2400 && !next; i++) {

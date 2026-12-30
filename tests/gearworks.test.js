@@ -294,6 +294,40 @@ test('running straight off the landing never carries the knight into the pit', (
   assert.ok(!falls && p.floor.part === 'tunnel')
 })
 
+test('running left along the belt stops at its end, and a jump carries on', () => {
+  const [belt] = parts('belt'), [, right] = parts('tunnel')
+  for (const mode of modes) for (const won of [false, true]) for (const repaired of [false, true])
+    for (let wait = 0; wait < 6; wait += 0.5) {
+      let falls = 0
+      const run = startRun(tuned(works, mode), { won, repaired, fell: () => falls++ }), p = run.player
+      Object.assign(p, { x: belt.x + 2, y: belt.y, floor: belt })
+      stepFor(run, wait)
+      stepFor(run, 2, -1)
+      assert.ok(!falls && p.floor && p.x > right.x - right.width / 2, [mode, won, repaired, wait, p.x, p.y].join())
+      run.jump()
+      stepFor(run, 0.1, -1)
+      assert.ok(!p.floor)
+    }
+})
+
+test('a held running jump at the last moment still lands on the bottom platform', () => {
+  const [left, right] = parts('tunnel')
+  for (const mode of modes) for (const [from, dir] of [[left, 1], [right, -1]]) {
+    const edge = from.x + dir * from.width / 2
+    // From half a metre early to well after stepping off the edge.
+    for (let late = -0.5; late < 0.5; late += 0.05) {
+      let falls = 0
+      const run = startRun(tuned(works, mode), { fell: () => falls++ }), p = run.player
+      Object.assign(p, { x: edge - dir * 2, y: 0, floor: from })
+      while ((p.x - edge) * dir < late) run.step(dt, dir, true, false)
+      run.jump()
+      do run.step(dt, dir, true, false); while (!p.floor && !p.fall)
+      assert.equal(p.floor?.part, 'tooth', [mode, dir, late, p.x].join())
+      assert.equal(falls, 0)
+    }
+  }
+})
+
 test('a crate leads from the tunnel up to the landing', () => {
   const [crate] = parts('crate'), run = startRun(works), p = run.player
   assert.equal(parts('step').length, 0)

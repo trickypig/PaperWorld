@@ -133,6 +133,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
         pull -= wind.lift * strength
       }
     p.x = Math.max(-3, Math.min(end + 2, p.x + speed * dt))
+    if (p.floor?.buffer) p.x = Math.max(p.x, p.floor.x - p.floor.width / 2 + 0.1)
 
     grace = p.floor ? 0.105 : Math.max(0, grace - dt)
     if (buffer && grace && !rolling) {

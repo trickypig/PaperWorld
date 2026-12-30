@@ -52,7 +52,7 @@ Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShe
 
 - `millChute` comes in at the upper left, under the trapdoor. `maintenanceTunnel` leaves at the lower right for a low opening in the Underwheel’s west wall, out of the crabs’ reach.
 - The machinery is a climb over the shift bell, with a tunnel underneath. The tunnel has a pit to hop under each big gear, and catches falls from everything else.
-- Three stone platforms ride the left gear. They stand still until the repair, with the bottom one level with the tunnel. After it they go around with the gear, so crossing the first pit takes timing. `geared` in `level.js` marks them. The landing stops short enough that running off it never reaches the pit.
+- Three stone platforms ride the left gear. They stand still until the repair, with the bottom one level with the tunnel. After it they go around with the gear, so crossing the first pit takes timing. `geared` in `level.js` marks them. The landing stops short enough that running off it never reaches the pit, and a `buffer` stops the knight at the left end of the belt and lift.
 - Movers marked `powered` in `level.js` wait at `path(0)` until the bell is struck. The lift and pistons then reach the two cabinets of coins. Tests check that no jump gets there sooner at any difficulty.
 - The bell and the repair are separate. The counterweights drive only the brass gears, and the big ones wait for the sash around the hub at `gears[1]` to be cut.
 - Practice at `/?practice=gearworks`. Run `node tests/gearworks.mjs` after a build to check the doors in a browser.

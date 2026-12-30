@@ -11,18 +11,19 @@ export const end = 67
 export const gears = [{ x: 9.7, y: 2.9, radius: 3 }, { x: 41.5, y: 1.5, radius: 3.4 }]
 // The dark water under each. The near edges suit both a short hop and a full running jump onto
 // whatever stands in the middle.
-export const pits = [{ from: 5.6, to: 13.8 }, { from: 36, to: 47.5 }]
+export const pits = [{ from: 5.2, to: 14.2 }, { from: 36, to: 47.5 }]
 
 // `part` picks what scenery.js builds. Anything over the tunnel leaves the knight room to walk below. A cabinet hangs no more than 6 above the tunnel, so that
 // stepping off one is a drop and not a fall.
 export const ledges = [
   // Ends early enough that running straight off it lands short of the pit.
-  { part: 'landing', x: -1.55, y: 3.4, width: 7.9 },
+  { part: 'landing', x: -1.75, y: 3.4, width: 7.5 },
   // The way back up from the tunnel. It stands behind the path.
   { part: 'crate', x: 3.3, y: 1.4, width: 1.4, depth: -0.9 },
-  { part: 'tunnel', x: 0.05, y: 0, width: 11.1 },
-  { part: 'tunnel', x: 24.9, y: 0, width: 22.2 },
-  { part: 'belt', x: 17.5, y: 2.8, width: 6 },
+  { part: 'tunnel', x: -0.15, y: 0, width: 10.7 },
+  { part: 'tunnel', x: 25.1, y: 0, width: 21.8 },
+  // A buffer at the left end, since running off it would land in the pit.
+  { part: 'belt', x: 17.5, y: 2.8, width: 6, buffer: true },
   { part: 'cabinet', x: 20.9, y: 5.9, width: 4 },
   { part: 'gantry', x: 32, y: 3.5, width: 7 },
   // Broad enough to catch both a short hop and a full running jump.
@@ -54,8 +55,8 @@ const pump = (x, rest, rise, pace, delay = 0) => ({
 // Platforms stay level as the gear takes them around clockwise. They start at the upper left, the
 // upper right and the bottom, where one is level with the tunnel.
 function rim(turn) {
-  // Wide enough for a full running jump from the edge of the pit.
-  const [{ x, y }] = gears, reach = 2.9, width = 2.4
+  // Wide enough for a running jump from the very edge of the pit.
+  const [{ x, y }] = gears, reach = 2.9, width = 3
   return [-1, 1, 3].map(third => ({
     part: 'tooth', geared: true, width,
     path(time) {
@@ -83,7 +84,7 @@ export function moving(difficulty) {
     movers: [
       ...rim(turn),
       { part: 'weight', width: board, ...hang(24.5, 2.5, reach, pace) },
-      { part: 'lift', width: plate, ...pump(16, 2.8, 2.4, stroke) },
+      { part: 'lift', width: plate, buffer: true, ...pump(16, 2.8, 2.4, stroke) },
       // Stopped, these are a stair up to the bell.
       { part: 'piston', width: plate, ...pump(47.6, 3.8, 1.2, stroke, 0.4) },
       { part: 'piston', width: plate, ...pump(51, 2.9, 1.9, stroke, 0.9) },

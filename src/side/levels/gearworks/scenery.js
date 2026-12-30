@@ -130,7 +130,7 @@ const builders = {
     planks(m, width, 2.1, 0, r)
     lip(m, width)
     m.box(0, -0.3, 0.5, width, 0.3, 0.3, wood)
-    for (const x of [-3.4, 3.5]) {
+    for (const x of [-3.2, 3.3]) {
       m.box(x, -y / 2, -0.85, 0.32, y, 0.32, beam)
       m.beam([x, -1.3, -0.8], [x - Math.sign(x), -0.3, -0.8], 0.11, oak, 4)
     }
@@ -147,6 +147,7 @@ const builders = {
     m.box(0, 0.01, front + 0.03, width, 0.05, 0.04, cream)
   },
   belt(m, { y, width }) {
+    buffer(m, width)
     m.box(0, -0.07, 0, width, 0.14, 1.7, '#8d4b30')
     lip(m, width, 0.87)
     m.box(0, -0.72, 0, width - 0.6, 0.08, 1.5, '#6f3a2c')
@@ -221,6 +222,13 @@ function pitWater(parent, r) {
   return shine.mesh(parent, 0, 0, 0, 'light', false)
 }
 
+// The low bar that stops a boot at the left end.
+function buffer(m, width) {
+  const x = 0.06 - width / 2
+  for (const z of [-0.7, 0.7]) m.box(x, 0.17, z, 0.12, 0.34, 0.12, iron)
+  m.box(x, 0.36, 0, 0.14, 0.14, 1.7, gold)
+}
+
 // A slab that rides the rim of the left gear.
 function toothMesh(parent, width) {
   const m = new Cut()
@@ -241,8 +249,9 @@ function weightMesh(parent, width) {
 }
 
 // The brass plate of a lift or piston. The rod stands behind the tunnel and slides into its cylinder.
-function plate(parent, width, rod) {
+function plate(parent, width, rod, stop) {
   const m = new Cut()
+  if (stop) buffer(m, width)
   m.box(0, -0.1, 0, width, 0.2, 1.8, '#ffb842')
   lip(m, width, 0.92, '#fff4aa')
   m.box(0, -0.24, -0.4, width - 0.3, 0.12, 1.9, copper)
@@ -341,7 +350,7 @@ export function gearworksScenery(scene, { player, movers, hooks, level }) {
     fixed.beam([o.x + 0.9, roof - 0.2, -1.5], [o.x + 0.9, roof - 0.2, -1.1], 0.55, copper, 12)
     const m = new Cut()
     for (let i = 0; i < 4; i++) m.tube(0, i * 0.24, 0, 0.36, 0.21, i % 2 ? steel : iron, 12)
-    return { o, mesh: plate(scene, o.width), counter: m.mesh(scene, o.x + 1.45, 0, -1.6), ropes: [strand(scene, gold, -1.1), strand(scene, gold, -1.6)] }
+    return { o, mesh: plate(scene, o.width, 0, true), counter: m.mesh(scene, o.x + 1.45, 0, -1.6), ropes: [strand(scene, gold, -1.1), strand(scene, gold, -1.6)] }
   })
   const blocks = hooks.map(o => ({ o, mesh: blockMesh(scene), rope: strand(scene, '#e6ab54', 0) }))
   fixed.mesh(scene)
