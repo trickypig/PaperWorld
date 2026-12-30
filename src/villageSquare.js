@@ -159,7 +159,7 @@ export function villageSquare(parent) {
 
   // Fold the building down when the knight explores its back lane.
   return (s, dt, x, reduce, hero, p) => {
-    pies.visible = !!p && repaired(p)
+    pies.visible = repaired(p)
     buildings.forEach((g, i) => {
       const shop = shops[i]
       const behind = s - shop.s

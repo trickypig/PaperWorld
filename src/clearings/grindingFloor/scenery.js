@@ -293,7 +293,7 @@ export function grindingScenery(parent) {
   let t = 0
   return (s, dt, x, reduce, hero, p) => {
     if (!reduce) t += dt
-    if (!reduce && p && repaired(p)) {
+    if (!reduce && repaired(p)) {
       grinding.rotation.y += dt * 0.9
       driven.rotation.x += dt * 1.4
     }

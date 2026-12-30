@@ -4,7 +4,8 @@ import { tuning } from './tuning.js'
 // The prize sash runs from the loft, around the wheel's hub and down through the grate. One cut
 // anywhere frees all of it, so every place shares this flag. The level files import this module,
 // so keep the story and zones out of it.
-export const repaired = p => !!p.flags.millRepair
+// A preview draws the scenery with no knight, and shows the mill still stuck.
+export const repaired = p => !!p?.flags.millRepair
 
 // Where a sword can reach it.
 export const hub = { x: -4.9, s: 9.4, range: 2.9 }

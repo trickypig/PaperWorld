@@ -142,7 +142,7 @@ export function underwheelScenery(parent) {
   let t = 0
   return (s, dt, x, reduce, hero, p) => {
     if (!reduce) t += dt
-    turn(!!p && repaired(p), t, dt, reduce)
+    turn(repaired(p), t, dt, reduce)
     veil.visible = !(Math.abs(x + 10) < 2.8 && s > 11.7)
     spray.scale.y = 1 + Math.sin(t * 14) * 0.32
     light.visible = !p?.flags['36starfall']
