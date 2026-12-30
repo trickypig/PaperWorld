@@ -17,7 +17,7 @@ Start each level branch from the commit that reserves the district. Give each wo
 | 38 | `quarryShelf` | Quarry Shelf | Road | Playable | [passages/quarryShelf](../src/passages/quarryShelf/area.js) |
 | 39 | `sackLoft` | Sack Loft | Side view | Playable | [side/levels/sackLoft](../src/side/levels/sackLoft/area.js) |
 | 40 | `grindingFloor` | Grinding Floor | Diorama | Playable | [clearings/grindingFloor](../src/clearings/grindingFloor/area.js) |
-| 41 | `gearworks` | Gearworks | Side view | Reserved | [side/levels/gearworks](../src/side/levels/gearworks/area.js) |
+| 41 | `gearworks` | Gearworks | Side view | Playable | [side/levels/gearworks](../src/side/levels/gearworks/area.js) |
 
 ## Level work
 
@@ -45,8 +45,16 @@ Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShe
 - `loadingDock` climbs two steps from the yard's bank to the mill door. `dock` in `millYard/area.js` sets its boards, and `elevation` raises the knight onto them.
 - `hoist` links the floor to Sack Loft. Its loft entrance has a `ride`, so `side/exits.js` offers it only while the knight stands on that moving platform and it is down at its `exitBelow`. Coming up, the knight starts on the landing at one of the level's `arrivals`.
 - Striking the star stones' spout pays its gold once, under the flag `40stardust`.
-- `millChute` stays closed. The trapdoor at `hatch` is only scenery until Gearworks can be entered.
+- `millChute` is the open trapdoor at `hatch`, down to Gearworks.
 - Run `node tests/grindingFloor.mjs` after a build to walk the joins in a browser.
+
+## How Gearworks connects
+
+- `millChute` comes in at the upper left, under the trapdoor. `maintenanceTunnel` leaves at the lower right for a low opening in the Underwheel’s west wall, out of the crabs’ reach.
+- The stopped machinery is a climb over the shift bell. The tunnel underneath has no moving parts and only the wheel pit to hop. It catches falls from everything except the bell and the ledges beside the pit.
+- Movers marked `powered` in `level.js` wait at `path(0)` until the bell is struck. The lift and pistons then reach the two cabinets of coins. Tests check that no jump gets there sooner at any difficulty.
+- The big gears stay jammed by the prize sash after the bell. The counterweights drive only the brass ones. The shared repair can free the hub at `gears[1]` later.
+- Practice at `/?practice=gearworks`. Run `node tests/gearworks.mjs` after a build to check the doors in a browser.
 
 ## Integration
 

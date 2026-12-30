@@ -26,7 +26,7 @@ import { directions } from './quest.js'
 import { practice, sidePractice } from './save.js'
 import { save, session } from './session.js'
 import { levels } from '../side/levels/index.js'
-import { mapLinks, positions } from '../clearings/layout.js'
+import { exits, mapLinks, positions } from '../clearings/layout.js'
 import { onSpillway } from '../side/levels/river/area.js'
 
 const { shop } = tuning
@@ -63,7 +63,7 @@ function showMap() {
     const known = accessible(p, i)
     const el = button(known ? zones[i].name : '?', () => travel(i), grid, !known)
     // Long names break between their words where the columns are narrow.
-    if (known) el.innerHTML = zones[i].name.replace(/Wheat(?=fields)|Under(?=wheel)/, '$&<wbr>')
+    if (known) el.innerHTML = zones[i].name.replace(/Wheat(?=fields)|Under(?=wheel)|Gear(?=works)/, '$&<wbr>')
     el.style.gridArea = y + ' / ' + x
     if (i === p.zone) el.setAttribute('aria-current', 'location')
   }
@@ -240,7 +240,7 @@ export function menu() {
         ? '<p class="hint">' + levels[sideView].hint + ' ' +
           (sidePractice ? 'Practice leaves your saved adventure unchanged.' :
             onSpillway(p) ? 'Ring the spillway bell to drop a return plank. Press E on either bank to leave.' :
-              offRoad ? 'Press E at either end, or near the bottom of the cargo hoist’s ride, to leave.' : 'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
+              offRoad ? 'Press E at either end' + (exits(p.zone).some(o => o.ride) ? ', or near the bottom of the cargo hoist’s ride,' : '') + ' to leave.' : 'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
         : '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>') +
       (region ? '<p class="hint">' + regions[region].hint + '</p>' : ''),
     'menu',

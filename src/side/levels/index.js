@@ -2,6 +2,7 @@ import { difficultyOf } from '../../difficulty.js'
 import { river } from './river/level.js'
 import { sentinel } from './sentinel/level.js'
 import { loft } from './sackLoft/level.js'
+import { works } from './gearworks/level.js'
 
 // Every side-scrolling area, by the name its `sideView` gives in zones.js. To add one, make a
 // folder here with level.js and scenery.js, then list it here and in scenery.js beside this file.
@@ -12,6 +13,7 @@ import { loft } from './sackLoft/level.js'
 //   ledges             { x, y, width, checkpoint } from left to right. x is the middle and y the
 //                      top. The knight starts at 0 on the first. A checkpoint gets a lantern.
 //   movers             { width, path(time) } for each moving platform. path returns [x, y].
+//                      A `powered` one waits at path(0) until the bell is struck, then runs.
 //                      exitBelow is the height it must sink to before its way out opens.
 //   winds              { from, to, push, lift, strength(time) } for wind that carries a jump.
 //                      push is in m/s, lift in m/s² and strength from 0 to 1.
@@ -24,11 +26,12 @@ import { loft } from './sackLoft/level.js'
 //   arrivals           x of other places on the last ledge to start from
 //   end                x of the far end, if the bell is not there
 //   twoWay             can be crossed from either end. A fall returns to the last end reached.
+//   rung               optional. What to say when the bell is struck.
 //   safeFalls          falling costs no hearts
 //   backdrop           the part of the sky image to show, as shares of its size. `drift` is how
 //                      far it slides for each metre walked.
 //   directions, hint   help for the journal and the pause menu
-export const levels = { river, sentinel, sackLoft: loft }
+export const levels = { river, sentinel, sackLoft: loft, gearworks: works }
 
 // The level as played at a difficulty.
 export const tuned = (level, difficulty) =>

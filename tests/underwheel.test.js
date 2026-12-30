@@ -16,7 +16,7 @@ test('the Underwheel has safe landings on both routes and crabs away from the st
   assert.ok(yard.x < -9 && yard.s >= 14 && yard.ds === 1 && yard.arrival.s < yard.s)
   for (let s = 5; s <= yard.s; s += 0.1) assert.ok(walkable(28, yard.x, s))
   assert.ok(!walkable(28, yard.x, yard.s + 0.5))
-  for (const entrance of ['waterside', 'paddleLanding']) {
+  for (const entrance of ['waterside', 'paddleLanding', 'maintenanceTunnel']) {
     arrive(p, 36, 0, entrance)
     assert.ok(walkable(36, p.x, p.s) && !underwheel.defends(p.x, p.s))
     assert.deepEqual(restore(structuredClone(p)), p)

@@ -20,7 +20,7 @@ test('old discoveries survive without auto-discovering the new countryside', () 
     const p = restore(structuredClone(save))
     for (const key in save) assert.deepEqual(p[key], save[key])
     assert.ok(accessible(p, p.zone))
-    for (const i of [20, 21, 22, 23, 24, 25, 26, 27, 28, 37, 39, 40]) assert.ok(!accessible(p, i))
+    for (const i of [20, 21, 22, 23, 24, 25, 26, 27, 28, 37, 39, 40, 41]) assert.ok(!accessible(p, i))
   }
 })
 
@@ -45,7 +45,7 @@ function walk(p, to) {
 
 test('both loops, both wood arrivals and the first seven paths preserve resources and progress', () => {
   const p = { ...initial(), hp: 2, potions: 0 }
-  assert.equal(paths.length, 23)
+  assert.equal(paths.length, 25)
   for (const i of [20, 21, 23, 22, 20, 0, 20, 22, 23, 21, 20, 0]) walk(p, i)
   assert.equal(p.unlocked, 0)
   assert.equal(Object.keys(p.paths).length, 5)

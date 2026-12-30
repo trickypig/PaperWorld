@@ -7,6 +7,7 @@ import { sackLoft } from '../src/side/levels/sackLoft/area.js'
 import { ledges, loft, nook } from '../src/side/levels/sackLoft/level.js'
 import { difficulties } from '../src/difficulty.js'
 import { tuned } from '../src/side/levels/index.js'
+import { duck, leap } from './sideMoves.js'
 import { loftScenery } from '../src/side/levels/sackLoft/scenery.js'
 
 const dt = 1 / 120
@@ -14,36 +15,6 @@ const [hooked, second] = ledges.filter(l => l.part === 'hooked'), belfry = ledge
 const modes = Object.keys(difficulties), versions = modes.map(name => tuned(loft, name))
 const routeOf = ({ movers: [near, far, hoist] }) =>
   [ledges[0], ledges[1], near, ledges[2], far, ...ledges.slice(3, -1), hoist, ledges.at(-1)]
-const at = (deck, time) => deck.path ? deck.path(time) : [deck.x, deck.y]
-
-// Walk to the edge nearest the next foothold, wait until it will be in reach, then jump and steer onto it.
-function leap(run, next) {
-  const p = run.player, from = p.floor, dir = Math.sign(at(next, p.time)[0] - at(from, p.time)[0])
-  const same = deck => deck === next || deck.path === next.path && !!next.path
-  for (let i = 0; i < 2400; i++) {
-    const edge = at(from, p.time)[0] + dir * (from.width / 2 - 0.15)
-    const [x, y] = at(next, p.time + 0.7)
-    if (!p.roll && (p.x - edge) * dir >= 0 && Math.abs(x - p.x) - next.width / 2 < 3.9 && y - p.y < 1.7) break
-    run.step(dt, (p.x - edge) * dir < 0 ? dir : 0, false, false)
-  }
-  run.jump()
-  do {
-    const gap = at(next, p.time)[0] - p.x
-    run.step(dt, Math.abs(gap) < 0.2 ? 0 : Math.sign(gap), true, false)
-  } while (!p.floor && !p.fall)
-  return !!p.floor && same(p.floor)
-}
-// Wait on the near side of the hooks, then roll under each one as it comes.
-function duck(run, dir) {
-  const p = run.player, hooked = p.floor
-  const left = () => (hooked.x + hooked.width / 2 * dir - p.x) * dir
-  for (let i = 0; i < 4800 && left() > 0.7; i++) {
-    // A roll near the far edge would carry on over it.
-    const near = left() > 3.4 && run.hooks.find(h => (h.x - p.x) * dir > -0.7 && Math.abs(h.x - p.x) < 1.9)
-    if (near && !p.roll) run.dodge(dir)
-    run.step(dt, near && !p.roll ? 0 : dir, false, false)
-  }
-}
 
 test('every difficulty can be crossed from either end, over the bell, without a fall', () => {
   for (const level of versions) for (const dir of [1, -1]) {

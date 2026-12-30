@@ -27,6 +27,25 @@ function wheel(m) {
   for (let j = -4; j <= 4; j++) m.box(j * 0.59, 1.1, -13.47, 0.12, 2.1, 0.15, '#525264')
 }
 
+// Boards run through the west wall toward Gearworks, under a timber frame and a brass gear.
+function tunnel(m) {
+  const x = -15.8, z = -3
+  for (let j = 0; j < 9; j++) m.box(-15.3 - j * 0.5, -0.16, z, 0.48, 0.32, 3.5, j % 2 ? wet[0] : wet[1])
+  m.box(-19.6, 1.4, z, 0.2, 3.2, 4.4, ink)
+  for (const side of [-1, 1]) {
+    m.box(-17.5, 1.3, z + side * 1.95, 4, 3, 0.2, '#323145')
+    m.box(x, 1.4, z + side * 1.75, 0.34, 2.8, 0.34, wood)
+  }
+  m.box(x, 2.86, z, 0.44, 0.34, 4.1, wood)
+  const at = (a, d) => [x + 0.3, 3.75 + Math.cos(a) * d, z + Math.sin(a) * d]
+  for (let i = 0; i < 10; i++) {
+    const a = TAU * i / 10
+    m.beam(at(a, 0.5), at(a + TAU / 10, 0.5), 0.1, gold, 4)
+    m.beam(at(a, 0.5), at(a, 0.76), 0.09, gold, 4)
+    if (i % 2) m.beam(at(a, 0), at(a, 0.5), 0.05, oak, 4)
+  }
+}
+
 function mushrooms(parent, m, r, x, s) {
   const caps = new Cut()
   for (let j = 0; j < 6; j++) {
@@ -65,9 +84,12 @@ export function underwheelScenery(parent) {
       if (Math.abs(x) < 3 || Math.abs(Math.abs(x) - 10) < 3) continue
       m.box(x, 0.62 * row, -15.32, 1.95, 0.6, 1.65, choose(r, slate))
     }
-    for (let j = 0; j < 9; j++) m.box(-16.6, row * 0.62, -2 * j, 1.47, 0.6, 1.97, choose(r, slate))
+    // The lower courses leave room for the maintenance tunnel.
+    for (let j = 0; j < 9; j++)
+      if (row > 4 || (j !== 1 && j !== 2)) m.box(-16.6, row * 0.62, -2 * j, 1.47, 0.6, 1.97, choose(r, slate))
   }
   wheel(m)
+  tunnel(m)
   for (const [x, s] of supports) {
     const h = s < 10 ? 2.14 : 5.21
     m.box(x, h / 2, -s, 1.21, h, 1.18, wood)
@@ -81,7 +103,7 @@ export function underwheelScenery(parent) {
     mushrooms(parent, m, r, x - 0.55, s - 0.84)
   }
   for (const x of [-14, -11, -4, 3, 9, 14]) mushrooms(parent, m, r, x, 1.35)
-  for (const [x, s] of [[8, 15], [12, 15], [15, 5], [15, 9], [-3, 13.4], [3, 13.4]]) lantern(parent, x, 2.23, -s, 0.96, true)
+  for (const [x, s] of [[8, 15], [12, 15], [15, 5], [15, 9], [-3, 13.4], [3, 13.4], [-14.9, 5.4]]) lantern(parent, x, 2.23, -s, 0.96, true)
   // The lit tablet is just visible through gaps in the falling water.
   m.box(-10, 1.25, -17.34, 2.38, 2.5, 0.38, ink)
   m.beam([-10, 1.54, -17.18], [-10, 1.54, -17.02], 0.49, gold, 10)

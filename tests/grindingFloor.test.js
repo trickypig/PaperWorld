@@ -49,7 +49,6 @@ test('the yard, the Grinding Floor and the loft make a loop, walked either way',
     assert.deepEqual(Object.keys(p.paths).sort(), ['hoist', 'loadingDock', 'loftStairs'])
     assert.equal(mapLinks(p).length, 3)
   }
-  assert.ok(!exits(floor).some(o => o.path === 'millChute'))
 })
 
 test('both ways in lead to everything on the floor, and stay quiet until the knight turns', () => {

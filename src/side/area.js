@@ -58,6 +58,7 @@ export function sideArea(p, onDown) {
     if (!won && hero.won) {
       p.flags[bellId] = true
       if (district) toast('The return plank drops')
+      else if (level.rung) toast(level.rung)
       fx('triumph')
     } else if (check !== hero.check && !level.twoWay) toast('Lantern lit · Checkpoint')
     if (!p.hp) onDown()

@@ -10,6 +10,8 @@ export const underwheel = {
   light: { haze: '#244251', near: 23, far: 37, sun: [-9, 18, -4], target: [0, 0, -9], span: 20 },
   entrances: {
     paddleLanding: { x: 15, s: 7, dx: 1, ds: 0 },
+    // A low tunnel through the west wall, out of the crabs' reach.
+    maintenanceTunnel: { x: -15, s: 3, dx: -1, ds: 0 },
     waterside: { x: 10, s: 18, dx: 0, ds: 1 },
   },
   floor(x, s) {

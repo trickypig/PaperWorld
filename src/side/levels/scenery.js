@@ -1,6 +1,7 @@
 import { riverScenery } from './river/scenery.js'
 import { sentinelScenery } from './sentinel/scenery.js'
 import { loftScenery } from './sackLoft/scenery.js'
+import { gearworksScenery } from './gearworks/scenery.js'
 
 // Each builds an area from its scene and the run, and returns animate(dt, reduce).
-export const sceneries = { river: riverScenery, sentinel: sentinelScenery, sackLoft: loftScenery }
+export const sceneries = { river: riverScenery, sentinel: sentinelScenery, sackLoft: loftScenery, gearworks: gearworksScenery }

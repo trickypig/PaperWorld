@@ -8,7 +8,7 @@ export const star = { x: 0, s: 12.4, r: 2.4 }
 export const spout = { x: 0, s: 9.2 }
 export const scales = { x: -9, s: 3.8 }
 export const hoist = { x: 10, s: 15 }
-// The way down to Gearworks. It stays shut until that level can be entered.
+// The open trapdoor down to Gearworks.
 export const hatch = { x: -5.2, s: 14.6 }
 export const stacks = [{ x: 10.9, s: 3.4, w: 1.5, d: 1.5 }, { x: -11.3, s: 14.5, w: 1.5, d: 1.5 }, { x: 5.4, s: 15, w: 1.1, d: 1 }]
 
@@ -59,6 +59,7 @@ export const grindingFloor = {
   light: { haze: '#4d2f3a', near: 25, far: 42, sun: [-10, 20, 7], target: [0, 0, -9], span: 20 },
   entrances: {
     loadingDock: { x: 0, s: 0.6, dx: 0, ds: -1, distance: 2.2 },
+    millChute: { ...hatch, s: hatch.s - 0.6, dx: 0, ds: 1, distance: 2.4 },
     hoist: { ...hoist, dx: 0, ds: 1, distance: 2.6 },
   },
   floor,

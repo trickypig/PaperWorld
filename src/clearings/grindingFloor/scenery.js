@@ -217,13 +217,23 @@ function hoistCage(parent) {
   m.mesh(parent)
 }
 
-// The meal chute ends at a shut trapdoor.
+// The trapdoor stands open beside the meal chute, over the ladder down to Gearworks.
 function trapdoor(m) {
   const { x, s } = hatch, z = -s
-  m.box(x, 0.16, z, 2.7, 0.32, 2.2, dark)
-  for (let i = 0; i < 5; i++) m.box(x - 0.98 + i * 0.49, 0.36, z, 0.46, 0.1, 1.9, i % 2 ? oak : '#b56b3b')
-  for (const v of [-0.6, 0.6]) m.box(x, 0.43, z + v, 2.4, 0.06, 0.2, '#575060')
-  m.beam([x - 0.2, 0.52, z + 0.2], [x + 0.2, 0.52, z + 0.2], 0.05, gold, 6)
+  // The dark opening, and a raised sill around it.
+  m.box(x, 0.02, z, 2.5, 0.04, 2, ink)
+  for (const side of [-1, 1]) {
+    m.box(x + side * 1.27, 0.12, z, 0.2, 0.24, 2.3, dark)
+    m.box(x, 0.12, z + side * 1.05, 2.7, 0.24, 0.2, dark)
+  }
+  // The lid leans back against the wall on its hinges.
+  const lid = (u, v, lift) => [x + u, 0.24 + v * 0.95, z - 1.05 - v * 0.24 + lift]
+  for (let i = 0; i < 5; i++) m.box(...lid(-0.98 + i * 0.49, 1, 0), 0.46, 1.95, 0.1, i % 2 ? oak : '#b56b3b', 0, -0.25)
+  for (const v of [0.4, 1.6]) m.box(...lid(0, v, 0.08), 2.4, 0.2, 0.06, '#575060', 0, -0.25)
+  m.beam(lid(-0.2, 1.75, 0.16), lid(0.2, 1.75, 0.16), 0.05, gold, 6)
+  // The ladder's posts and top rung stand clear of the hole.
+  for (const side of [-1, 1]) m.box(x + side * 0.42, 0.5, z - 0.5, 0.11, 1, 0.11, '#d79a5e')
+  for (const y of [0.3, 0.75]) m.box(x, y, z - 0.5, 0.9, 0.09, 0.09, '#d79a5e')
   chute(m, [x - 1.6, 4.4, back + 0.4], [x - 0.5, 0.7, z - 0.7], 0.36)
 }
 

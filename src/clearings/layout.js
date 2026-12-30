@@ -34,7 +34,7 @@ export const positions = new Map([
   [millLevels.grindingFloor.id, [1, 3]],
   [yard, [3, 3]], [fields, [5, 3]], [village, [7, 3]], [gate, [9, 3]], [bridge, [11, 3]], [wood, [13, 3]],
   [apples, [9, 5]], [pond, [11, 5]],
-  [millLevels.underwheel.id, [3, 5]], [millLevels.millersPond.id, [5, 5]],
+  [millLevels.gearworks.id, [1, 5]], [millLevels.underwheel.id, [3, 5]], [millLevels.millersPond.id, [5, 5]],
 ])
 
 // A crossing pairs two exits. Turn around on arrival to reverse the journey.
@@ -78,7 +78,7 @@ export const paths = [
   ['westBridge', side(village, -17, 3.4, -1, 0, 4), side(fields, 15, 9, 1, 0)],
   ['flourRoad', side(fields, -15, 9, -1, 0), side(yard, 15, 5, 1, 0)],
   millPath('hillPasture'), millPath('quarryShelf'), millPath('loftStairs'),
-  millPath('loadingDock'), millPath('hoist'),
+  millPath('loadingDock'), millPath('hoist'), millPath('millChute'), millPath('maintenanceTunnel'),
   millPath('willowLane'), millPath('spillway'), millPath('paddleLanding'), millPath('waterside'),
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],

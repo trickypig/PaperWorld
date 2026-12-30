@@ -28,6 +28,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
     x: start.x, y: start.ledge.y, vy: 0, facing, floor: start.ledge, time: 0, check: start.x,
     roll: 0, swing: 0, fall: 0, shove: 0, collected: coins.filter(c => c.taken).length, won,
   }
+  // How long the machinery has run. Striking the bell starts it.
+  let power = 0
   let grace = 0, buffer = 0, cooldown = 0, footing = p.y, away = 0
   placeMovers()
 
@@ -35,7 +37,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
     for (const deck of movers) {
       const oldX = deck.x
       deck.previousY = deck.y;
-      [deck.x, deck.y] = deck.path(p.time)
+      [deck.x, deck.y] = deck.path(deck.powered ? power : p.time)
       if (deck === p.floor) p.x += deck.x - oldX
     }
     for (const hook of hooks) [hook.x, hook.y] = hook.path(p.time)
@@ -99,6 +101,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
 
   function step(dt, dir, holdingJump, swinging) {
     p.time += dt
+    if (p.won) power += dt
     const oldY = p.y
     placeMovers()
     if (p.fall) {
