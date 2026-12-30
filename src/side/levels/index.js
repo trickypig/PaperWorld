@@ -24,8 +24,7 @@ import { works } from './gearworks/level.js'
 //                      passes over a roll. Hang it about 1.3 above the ledge.
 //   adjust             optional. (difficulty) => fields to replace on 'easy', 'normal' or 'hard'. Change
 //                      only movers, winds and hooks, since saves depend on the ledges and coins.
-//   sash               optional. { x, y } where a swing cuts the mill's prize sash. Keep it out of
-//                      reach of the bell.
+//   sash               optional. { x, y } where a swing cuts the mill's prize sash.
 //   coins              [x, y] of each. Never reorder them, because save keys use the position.
 //   bottom             the height at which a fall ends
 //   arrivals           x of other places on the last ledge to start from

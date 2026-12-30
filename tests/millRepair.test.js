@@ -5,8 +5,8 @@ import { Group } from 'three'
 import { startBattle } from '../src/battle.js'
 import { walkable } from '../src/clearings/layout.js'
 import { restore } from '../src/game/save.js'
-import { cutSash, freed, hoistPost, owed, repaired, thank } from '../src/millRepair.js'
-import { landing, loft } from '../src/side/levels/sackLoft/level.js'
+import { cutSash, freed, owed, repaired, thank } from '../src/millRepair.js'
+import { loft } from '../src/side/levels/sackLoft/level.js'
 import { loftScenery } from '../src/side/levels/sackLoft/scenery.js'
 import { works } from '../src/side/levels/gearworks/level.js'
 import { gearworksScenery } from '../src/side/levels/gearworks/scenery.js'
@@ -98,27 +98,35 @@ test('crabs keep fighting in the Underwheel', () => {
 
 const swing = run => { run.attack(); for (let i = 0; i < 60; i++) run.step(1 / 120, 0, false, false) }
 
-test('the loft sash is cut beside the hoist, apart from the bell', () => {
-  let cuts = 0
-  const run = startRun(loft, { check: landing, cut: () => cuts++ }), p = run.player
-  assert.ok(!p.repaired)
-  while (p.x < hoistPost.x - 1) run.step(1 / 120, 1, false, false)
-  swing(run)
-  assert.equal(cuts, 1)
-  assert.ok(p.repaired && !p.won)
-  swing(run)
-  assert.equal(cuts, 1)
-  const again = startRun(loft, { check: landing, repaired: true, cut: () => cuts++ })
-  swing(again)
-  assert.equal(cuts, 1)
+// Stand on the middle ledge, `off` to the side of the bell.
+function atBell(off, options) {
+  const run = startRun(loft, options), belfry = loft.ledges.find(l => l.part === 'belfry')
+  Object.assign(run.player, { x: loft.bell.x + off, y: belfry.y, floor: belfry })
+  return run
+}
+
+test('the loft sash is cut beside the bell, whether or not it has rung', () => {
+  for (const won of [false, true]) for (const off of [-2, 0, 1]) {
+    let cuts = 0
+    const run = atBell(off, { won, cut: () => cuts++ })
+    swing(run)
+    assert.ok(run.player.repaired)
+    swing(run)
+    assert.equal(cuts, 1)
+  }
+  swing(atBell(-1, { repaired: true, cut: () => assert.fail('cut it again') }))
 })
 
-test('ringing the loft bell leaves the sash alone', () => {
-  const run = startRun(loft, { cut: () => assert.fail('cut the sash') }), p = run.player
-  const belfry = loft.ledges.find(l => l.part === 'belfry')
-  Object.assign(p, { x: belfry.x, y: belfry.y, floor: belfry })
-  swing(run)
-  assert.ok(p.won && !p.repaired)
+test('the loft sash can only be reached from the middle ledge', () => {
+  const run = startRun(loft)
+  for (const deck of [...loft.ledges, ...run.movers]) {
+    if (deck.part === 'belfry') continue
+    for (const side of [-1, 1]) {
+      Object.assign(run.player, { x: deck.x + side * deck.width / 2, y: deck.y, floor: deck })
+      swing(run)
+      assert.ok(!run.player.repaired, deck.part + ' at ' + deck.x)
+    }
+  }
 })
 
 test('the sash hangs in both side views until the repair', () => {

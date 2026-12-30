@@ -7,10 +7,9 @@ import { tuning } from './tuning.js'
 // A preview draws the scenery with no knight, and shows the mill still stuck.
 export const repaired = p => !!p?.flags.millRepair
 
-// Where a sword can reach it.
+// Where a sword can reach it. The loft's place is in its level.js, at the bell.
 export const hub = { x: -4.9, s: 9.4, range: 2.9 }
 export const grate = { x: 0, s: 13.4, range: 2.45 }
-export const hoistPost = { x: 74.6, y: 3.2 }
 
 export function cutSash(p) {
   p.flags.millRepair = true

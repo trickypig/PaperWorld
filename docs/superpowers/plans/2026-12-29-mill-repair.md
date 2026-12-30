@@ -13,7 +13,7 @@
 ## Choices the spec leaves open
 
 - **Reward (timing decided by Ryan after playing):** the miller pays when the knight next talks to them, not at the cut. This replaces the payment steps below. 25 gold. A chest pays 14 and returning the crown pays 50.
-- **Loft cut:** a new tail of the sash runs from the bell frame to a post beside the hoist landing, at `{ x: 74.6, y: 3.2 }`. The spec asks for the hoist, and this keeps one swing from both ringing the bell and cutting the sash.
+- **Loft cut (moved by Ryan after playing):** the sash is cut at the bell in the middle, so the player has to climb there from either end. This replaces the hoist post described here and below. Originally, a new tail of the sash runs from the bell frame to a post beside the hoist landing, at `{ x: 74.6, y: 3.2 }`. The spec asks for the hoist, and this keeps one swing from both ringing the bell and cutting the sash.
 - **Gearworks (decided by Ryan):** both big gears turn after the repair. The left one hangs over an open pit like the right one and carries three stone platforms, at the upper left, upper right and bottom. They are fixed before the repair and go round with the gear after it. The wooden step to its left becomes a small crate, the one to its right goes, and so do all the streetlights. The shift bell still runs the brass machinery.
 - **Bakery:** a pie stall appears in Badger Village. There is no bakery building or baker yet.
 - **Left for later:** the towboat (the Reedlands do not exist yet), "guards return to work" (the spec doesn't say which guards or where) and Frostpeak's brass bell, which is a separate errand.

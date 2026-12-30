@@ -2,7 +2,6 @@ import { Cut, TAU, choose, cream, glow, gold, group, ink, random, red } from '..
 import { lantern } from '../../../village.js'
 import { sack } from '../../../clearings/west/farm.js'
 import { wayOut } from '../../../wayOut.js'
-import { hoistPost } from '../../../millRepair.js'
 import { ledges, loft, nook, ridge } from './level.js'
 
 const wood = '#673b30', beam = '#4a2836', oak = '#a85e34', rope = '#e6ab54'
@@ -82,7 +81,7 @@ function deck(parent, { part, x, y, width }, r) {
     }
   }
   if (part === 'belfry') for (const u of [-2.3, 2.3]) sack(m, u, 0, -0.75)
-  if (part === 'landing') for (const u of [-0.2, 2.2, 2.9]) sack(m, u, 0, -0.75)
+  if (part === 'landing') for (const u of [-1.4, 2.2, 2.9]) sack(m, u, 0, -0.75)
   m.mesh(parent, x, y)
 }
 
@@ -173,15 +172,13 @@ function keepsakes(parent, r) {
   m.mesh(parent)
 }
 
-// The prize sash runs from the window to the bell's frame, then over the hoist to a post on the
-// landing, where it hangs low enough to cut.
+// The prize sash runs from the window to the bell, and is tied around its frame.
 function prizeSash(parent) {
   const m = new Cut(), back = -1.9, front = -0.85
-  const frame = [loft.bell.x - 1.035, loft.bell.y + 2.5, front]
-  const knot = [hoistPost.x, hoistPost.y + 1.75, front + 0.2]
+  const frame = [loft.sash.x, loft.sash.y + 2.5, front]
   const line = [
     [-3.9, 5.1, back], [3, 6.9, back], [10, 6.3, back], [17, 7.1, back], [25, 6.8, back], [32, 7.2, back], [40, 7, back], [45, 7.6, back],
-    frame, [55.5, 7.7, back], [61, 7.3, back], [67, 7.9, back], [71.5, 7.4, back], knot,
+    frame,
   ]
   for (let i = 1; i < line.length; i++)
     for (let j = 0; j < 6; j++) {
@@ -189,11 +186,10 @@ function prizeSash(parent) {
       const [ax, ay, az] = at(j / 6), [bx, by, bz] = at((j + 1) / 6)
       m.quad([ax, ay - 0.15, az], [bx, by - 0.15, bz], [bx, by + 0.15, bz + 0.1], [ax, ay + 0.15, az + 0.1], red)
     }
-  for (const [x, y, z] of [frame, knot]) {
-    m.box(x, y, z + 0.1, 0.32, 0.34, 0.36, red)
-    m.blade([x, y, z + 0.31], [x - 0.42, y - 0.95, z + 0.35], 0.15, red)
-    m.blade([x, y, z + 0.31], [x + 0.2, y - 1.15, z + 0.35], 0.15, red)
-  }
+  const [x, y, z] = frame
+  m.box(x, y, z + 0.1, 0.32, 0.34, 0.36, red)
+  m.blade([x, y, z + 0.31], [x - 0.42, y - 0.95, z + 0.35], 0.15, red)
+  m.blade([x, y, z + 0.31], [x + 0.2, y - 1.15, z + 0.35], 0.15, red)
   const sash = m.mesh(parent)
   sash.name = 'sash'
   return sash
@@ -228,10 +224,7 @@ export function loftScenery(scene, { player, movers, hooks: swinging }) {
   shell(scene, r)
   for (const ledge of ledges) deck(scene, ledge, r)
   keepsakes(scene, r)
-  const sash = prizeSash(scene), post = new Cut()
-  post.box(0, 1.05, -0.85, 0.2, 2.1, 0.2, oak)
-  post.box(0, 2.12, -0.85, 0.3, 0.1, 0.3, gold)
-  post.mesh(scene, hoistPost.x, hoistPost.y)
+  const sash = prizeSash(scene)
   stairs(scene, random(3928))
   const ways = ends(scene)
   for (const [x, y] of [[1.6, 0], [loft.end + 2.6, ledges.at(-1).y]]) lantern(group(scene, x, y, -0.83), 0, 1.94, 0, 0.8, true)

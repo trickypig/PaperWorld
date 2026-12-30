@@ -261,7 +261,7 @@ const interactions = {
     dialogue(
       'The miller',
       mended ? '“Listen to that! She’s turning! Flour by noon and pies by supper. I can stop folding apologies.”' :
-      '“First prize for the baker’s pie! I hung the sash out of the loft to celebrate. One gust and the wheel ate the whole thing. Have any of my apologies reached the village? I’ve folded twelve so far. It’s pulled tight at the hub, up by the hoist and down at the grate. One cut anywhere would do it.”',
+      '“First prize for the baker’s pie! I hung the sash out of the loft to celebrate. One gust and the wheel ate the whole thing. Have any of my apologies reached the village? I’ve folded twelve so far. It’s pulled tight at the hub, up by the loft bell and down at the grate. One cut anywhere would do it.”',
     )
     return true
   },

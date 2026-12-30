@@ -1,12 +1,16 @@
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright'
-import { preview } from 'vite'
-import { hub, grate, hoistPost } from '../src/millRepair.js'
+import { createServer, preview } from 'vite'
+import { hub, grate } from '../src/millRepair.js'
+import { loft } from '../src/side/levels/sackLoft/level.js'
 import { initial } from '../src/story.js'
 
 // Run against the built site with node tests/millRepair.mjs. SHOTS names a folder for screenshots,
 // and takes those instead of running the checks.
 const server = await preview({ preview: { host: '127.0.0.1', port: 4222 } })
+// The loft's bell is a climb from either end, so that check needs the source to set the knight there.
+const dev = await createServer({ server: { host: '127.0.0.1', port: 4223 } })
+await dev.listen()
 const browser = await chromium.launch({
   channel: process.env.BROWSER_CHANNEL || 'chrome',
   args: ['--enable-unsafe-swiftshader'],
@@ -14,7 +18,7 @@ const browser = await chromium.launch({
 const sites = [
   { name: 'yard', zone: 28, x: hub.x, s: hub.s - 2.4 },
   { name: 'grate', zone: 36, x: grate.x, s: grate.s, touch: true },
-  { name: 'loft', zone: 39, x: 0, s: hoistPost.x - 1.2, entrance: 'hoist' },
+  { name: 'loft', zone: 39, x: 0, s: 0, entrance: 'quarryShelf', climb: true },
 ]
 // Each page has its own save, so the checks can run side by side.
 async function play(check) {
@@ -47,9 +51,18 @@ async function play(check) {
     await page.evaluate(() => window.dispatchEvent(new Event('blur')))
     return saved()
   }
-  const visit = ({ zone, x, s, entrance = null }, p) => load(zone, x, s, { ...p, entrance })
+  // Set the knight down at the left end of the bell's ledge, too far from the bell to ring it.
+  const visit = async ({ zone, x, s, entrance = null, climb }, p) => {
+    await load(zone, x, s, { ...p, entrance })
+    if (!climb) return
+    await page.evaluate(async at => {
+      const { session } = await import('/src/game/session.js')
+      Object.assign(session.battle.hero, at, { floor: null })
+    }, { x: loft.bell.x - 2.6, y: loft.bell.y + 0.1 })
+    await page.waitForTimeout(500)
+  }
   const swing = touch => touch ? page.locator('#hit').tap() : key('j')
-  await page.goto(server.resolvedUrls.local[0])
+  await page.goto(dev.resolvedUrls.local[0])
   await ready()
 
   await check({ page, key, action, load, saved, settle, visit, swing, shot, ready })
@@ -147,4 +160,5 @@ try {
 } finally {
   await browser.close()
   await server.close()
+  await dev.close()
 }
