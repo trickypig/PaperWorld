@@ -5,6 +5,7 @@ export const cellar = { x: plank, s: 14.2, dx: 0, ds: 1, distance: 2.7 }
 
 // The fountain stands in the top of the duck pond, just off the road.
 export const fountain = { x: -1, s: 2.2 }
+export const flourStand = { x: -9.5, s: 1.8 }
 
 // Steps climb from the bank to the boards of the loading dock, in front of the mill door.
 export const dock = { x: 1, s: 12, height: 0.42, left: 0.3, right: 3.2, step: 0.8, back: 12.1 }
@@ -12,7 +13,7 @@ const onDock = (x, s) => x > dock.left && x < dock.right + dock.step && s < dock
 const bank = ground(race, [
   [-3, 16, 6.4, 5.2], [12, 17, 2.7, 3.5], [6.2, 17, 3.1, 1.3],
   [cellar.x, cellar.s + 2, 3.3, 1.95],
-  [-9, 5, 1.6, 0.9], [11, 2, 1.4, 0.85],
+  [flourStand.x, flourStand.s, 1.85, 0.95], [11, 2, 1.4, 0.85],
 ])
 const unit = t => Math.max(0, Math.min(1, t))
 

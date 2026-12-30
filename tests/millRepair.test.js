@@ -15,6 +15,7 @@ import { fieldsScenery } from '../src/clearings/wheatfields/scenery.js'
 import { grindingScenery } from '../src/clearings/grindingFloor/scenery.js'
 import { underwheelScenery } from '../src/clearings/underwheel/scenery.js'
 import { yardScenery } from '../src/clearings/millYard/scenery.js'
+import { flourStand, millYard } from '../src/clearings/millYard/area.js'
 import { passages } from '../src/passages.js'
 import { passageRoad } from '../src/passageRoad.js'
 import { shops, villageFloor } from '../src/villageLayout.js'
@@ -144,9 +145,14 @@ test('the sash hangs in both side views until the repair', () => {
 const road = path => parent => passageRoad(parent, passages.find(o => o.path === path), false)
 const shown = o => { for (; o; o = o.parent) if (!o.visible) return false; return true }
 
+test('the flour stand leaves the Mill Yard road clear', () => {
+  assert.ok(!millYard.floor(flourStand.x, flourStand.s))
+  for (let x = -11; x <= -7; x += 0.25) assert.ok(millYard.floor(x, 5))
+})
+
 test('the mill starts and the valley changes as soon as the sash is cut', () => {
   for (const [build, gone, come, moving] of [
-    [yardScenery, ['sash'], [], ['wheel']],
+    [yardScenery, ['sash'], ['flourBags'], ['wheel']],
     [underwheelScenery, ['sash'], ['spray'], ['wheel']],
     [grindingScenery, [], [], ['stones', 'shaft']],
     [fieldsScenery, ['boats'], [], []],

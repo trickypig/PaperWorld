@@ -5,7 +5,32 @@ import { bird, oak, sack, wood } from '../west/farm.js'
 import { mill } from '../west/mill.js'
 import { landscape } from '../west/scenery.js'
 import { repaired } from '../../millRepair.js'
-import { cellar, dock, fountain } from './area.js'
+import { cellar, dock, flourStand, fountain } from './area.js'
+
+function saleStand(parent) {
+  const { x, s } = flourStand, m = new Cut(), bags = new Cut()
+  for (const side of [-1, 1]) {
+    m.box(side * 1.42, 1.2, -0.49, 0.17, 2.4, 0.17, wood)
+    m.box(side * 1.42, 0.45, 0.54, 0.17, 0.9, 0.17, wood)
+  }
+  for (let i = 0; i < 3; i++)
+    m.box(0, 0.22 + i * 0.26, 0.53, 2.74, 0.24, 0.12, i === 1 ? oak : '#c47c43')
+  m.box(0, 0.93, 0, 3.34, 0.14, 1.46, '#e4a65d')
+  m.box(0, 2.46, -0.49, 3.36, 0.14, 0.2, oak)
+  // Keep the striped awning behind the display so the bags show from above.
+  for (let i = -3; i <= 3; i++) {
+    const cloth = i % 2 ? '#397263' : '#fff1cf'
+    m.box(i * 0.5, 2.55, -0.35, 0.5, 0.09, 1.46, cloth, 0, 0.23)
+    m.box(i * 0.5, 2.29, 0.35, 0.5, 0.21, 0.08, cloth)
+  }
+  m.mesh(parent, x, 0, -s)
+  for (const offset of [-1.35, -0.45, 0.45, 1.35]) sack(bags, offset, 0, 0)
+  const stock = bags.mesh(parent, x, 1, -s + 0.36)
+  stock.scale.setScalar(0.76)
+  stock.name = 'flourBags'
+  stock.visible = false
+  return stock
+}
 
 // Outside stairs climb the side of the mill to the loft. Their foot is on the right.
 function loftStairs(parent, r) {
@@ -85,10 +110,7 @@ export function yardScenery(parent) {
     puff.rings(0, 0, 0, [[0, 0.15], [0.3, 0.46], [0.62, 0.24]], 6, '#ffefca')
     return puff.mesh(cottage)
   })
-  for (const x of [-10.2, -7.8]) m.box(x, 1.87, -5, 0.29, 3.74, 0.32, wood)
-  m.box(-9, 3.75, -5, 3.7, 0.33, 0.44, oak)
-  m.tube(-9, 3.26, -5, 0.13, 0.5, wood)
-  for (const side of [-1, 1]) m.box(-9 + side * 0.79, 4.12, -5, 1.97, 0.17, 1.2, '#397263', -side * 0.35)
+  const stock = saleStand(parent)
   for (const x of [10, 11, 11.8]) sack(m, x, 0, -2)
   const { x, s, width, depth } = pond
   m.rings(x, 0, -s, [[0.01, width, depth], [0.04, width, depth]], 36, '#259eae')
@@ -110,7 +132,9 @@ export function yardScenery(parent) {
     const near = Math.abs(x - 6) < 2.4 && s > 6 && s < 15
     roof.scale.x += ((near ? 0.013 : 1) - roof.scale.x) * (reduce ? 1 : 1 - Math.exp(-dt * 16))
     roof.visible = roof.scale.x > 0.05
-    work(repaired(p), dt, reduce)
+    const running = repaired(p)
+    work(running, dt, reduce)
+    stock.visible = running
     smoke.forEach((puff, j) => {
       const u = (t * 0.22 + j / smoke.length) % 1
       puff.position.set(1.58 + 2 * u * u, cottage.userData.gable.y + u * 3.4, -3.1)
