@@ -52,9 +52,19 @@ Open `/?practice=cuttingFloor` or **dist/CuttingFloor.html** to try the fight wi
 
 Step forward to begin. Space jumps the shockwave, K dodges the sweep and the striped lane warns of a delivery. Three impacts clear the stairs. Move sideways after the whistle to dodge the charge. A miss gives 3.5 seconds on Easy, 3 on Normal and 2.5 on Hard to reach the stairs. From the far right, dodge diagonally toward the stairs to save time. Once on the stairs the knight can finish the climb safely. Strike the bell with J or click.
 
-Reloading an unfinished fight starts at the entrance. The first ring saves `foremanResting`, awards gold once and opens the gate at `pitDescent`. The lift stays out of service until the Star Pit is playable. Talk to the seated Foreman for the optional boots. Taking them saves `foremanBoots` and shortens knockback by 35%.
+Reloading an unfinished fight starts at the entrance. The first ring saves `foremanResting`, awards gold once and opens the lift at `pitDescent`. Talk to the seated Foreman for the optional boots. Taking them saves `foremanBoots` and shortens knockback by 35%.
 
 Run `node --test tests/cuttingFloor.test.js tests/quarry.test.js` for timing and route checks. After building, `node tests/cuttingFloor.mjs` plays through the encounter in Chrome, checks the reward and reloads the save. Set `SHOTS` to a folder for screenshots.
+
+## The Star Pit
+
+Open **dist/StarPit.html** after building or `/?practice=starPit` on the dev server. Practice starts at the lift with the Foreman resting and the Heron beaten. Both exits work and practice leaves your campaign save alone.
+
+Follow the rails right, then follow the gold down the three cuts. The main route needs no jumps. To follow the Star Mite, run toward the striped edge of the broken spur and press Space just before the gap. Open the chest with E and jump back. A missed jump costs a heart and returns you to solid ground. Stop near the last bend to listen.
+
+In the campaign the lift opens when the Foreman rests. The passage between the pit and Glowcap Grotto also requires the Heron’s defeat. The original Crystal Caves map unlock still only requires the Heron.
+
+Run `node --test tests/starPit.test.js tests/quarry.test.js` for traversal and progression. After a build, run `node tests/starPit.mjs` for the offline practice page, both exits and save checks in Chrome.
 
 ## Integration
 

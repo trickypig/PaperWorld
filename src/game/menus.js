@@ -252,7 +252,8 @@ export function menu() {
       row('Speak or interact', 'E or Enter') +
       (!session.battle.attack ? '' : row('Swing sword', 'J or click') + row('Dodge', 'K')) +
       (sidePractice ? '' : row('Drink tonic', 'H') + row('Map, satchel, journal', 'M, I, Q')) +
-      (floorPractice ? '<p class="hint">Practice leaves your saved adventure unchanged. Change difficulty to restart the fight.</p>' : sideView
+      (floorPractice ? '<p class="hint">Practice leaves your saved adventure unchanged. Change difficulty to restart the fight.</p>' :
+        quarryPractice ? '<p class="hint">Practice leaves your saved adventure unchanged. Face a path and press E to travel.</p>' : sideView
         ? '<p class="hint">' + levels[sideView].hint + ' ' +
           (sidePractice ? 'Practice leaves your saved adventure unchanged.' :
             onSpillway(p) ? 'Ring the spillway bell to drop a return plank. Press E on either bank to leave.' :

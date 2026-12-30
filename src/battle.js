@@ -1,4 +1,4 @@
-import { zones, center, aboveHole } from './story.js'
+import { zones, center, aboveHole, pathOpen } from './story.js'
 import { MathUtils } from 'three'
 import { fx } from './audio.js'
 import { constrainAtGate } from './gate.js'
@@ -21,7 +21,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   const z = zones[p.zone]
   const motion = z.clearing?.motion?.(hero)
   // Some clearings direct their own beasts, or answer to the sword.
-  const routine = z.clearing?.routine?.({ p, hero, world, found: onFind })
+  const routine = z.clearing?.routine?.({ p, hero, world, found: onFind, pathOpen })
   const canStand = routine?.floor ?? ((x, s) => walkable(p.zone, x, s))
   // Directions follow the screen, even where the camera has turned.
   const steer = (x, s) => {
@@ -29,7 +29,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     return [x * cos + s * sin, s * cos - x * sin]
   }
   function jump() {
-    if (!hero.cinematic && !pose && !swing && motion.jump()) fx('jump')
+    if (!hero.cinematic && !hero.fall && !pose && !swing && motion.jump()) fx('jump')
   }
   const arrival = exits(p.zone, p.origin).find(o => o.path === p.entrance)?.arrival
   if (arrival) hero.angle = arrival.angle
@@ -258,7 +258,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     hero.dodge = pose ? 1 - pose / dodgeTime : 0
     hero.attack = swing ? 1 - swing / knight.swingTime : 0
     if (z.holes) {
-      if (aboveHole(z, p.x, p.s)) {
+      if (!hero.height && aboveHole(z, p.x, p.s)) {
         push = null
         roll = pose = swing = hero.safe = hero.attack = hero.dodge = hero.run = 0
         hero.fall = hazards.plungeTime

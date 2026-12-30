@@ -1,7 +1,7 @@
 import { dist } from '../battle.js'
 import { leaving, passageOn } from '../clearings/layout.js'
 import { canOpenGate } from '../gate.js'
-import { beaten, bellOrder, count, destination, progress, zones } from '../story.js'
+import { beaten, bellOrder, count, destination, pathOpen, progress, zones } from '../story.js'
 import { session } from './session.js'
 import { sidePractice } from './save.js'
 import { repaired } from '../millRepair.js'
@@ -102,7 +102,7 @@ export function findNear() {
         verbs[o.type] &&
         (!elevation || Math.abs(elevation(o.x, o.s) - elevation(p.x, p.s)) < 1) &&
         (!p.flags[o.id] || o.type === 'bram' || o.type === 'pip') &&
-        (o.type === 'path' ? leaving(p, o, session.battle.hero.angle) :
+        (o.type === 'path' ? pathOpen(p, o.path) && leaving(p, o, session.battle.hero.angle) :
           dist(o, p) < (o.type === 'well' ? 3.2 : o.type === 'gate' ? (zones[i].gateWidth ?? zones[i].width) : 2.55)),
     )
     .sort((a, b) => dist(a, p) - dist(b, p))[0]

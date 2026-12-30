@@ -44,6 +44,10 @@ test('quarry routes share the mill spur and connect every level to camp', () => 
       assert.equal(live[1].zone, quarryLevels.oldQuarry.id)
       assert.equal(live[2].zone, quarryLevels.cuttingFloor.id)
       assert.ok(live[2].arrival && positions.has(live[2].zone))
+    } else if (key === 'pitDescent' || key === 'grottoMouth') {
+      assert.deepEqual(live.slice(1).map(o => o.zone), key === 'pitDescent' ? [44, 46] : [46, 12])
+      assert.ok(live.slice(1).every(o => o.arrival))
+      assert.ok(positions.has(quarryLevels.starPit.id))
     } else assert.equal(live, undefined)
     for (const stop of route) assert.ok(stops.has(stop), stop)
   }

@@ -31,7 +31,7 @@ const village = 0, wood = 1
 
 // Odd columns and rows hold destinations. Even ones hold the connecting lines.
 export const positions = new Map([
-  [quarryLevels.cuttingFloor.id, [7, 1]],
+  [quarryLevels.cuttingFloor.id, [7, 1]], [quarryLevels.starPit.id, [9, 1]],
   [millLevels.sackLoft.id, [3, 3]], [millLevels.windmillHill.id, [5, 3]], [quarryLevels.oldQuarry.id, [7, 3]],
   [hilltop, [9, 3]], [run, [11, 3]], [office, [13, 3]],
   [millLevels.grindingFloor.id, [1, 5]],
@@ -68,6 +68,7 @@ function millPath(key) {
 }
 const fromGate = exit => at(gate, exit)
 const camp = path => at(quarryLevels.oldQuarry.id, quarryLevels.oldQuarry.entrances[path])
+const pit = path => at(quarryLevels.starPit.id, quarryLevels.starPit.entrances[path])
 const shelf = millLevels.quarryShelf
 const spurX = passageCenter(shelf.length, shelf.spur) + 3.5
 export const paths = [
@@ -88,6 +89,8 @@ export const paths = [
   millPath('willowLane'), millPath('spillway'), millPath('paddleLanding'), millPath('waterside'),
   ['marketClimb', side(village, 0, 16, 0, 1), camp('marketClimb')],
   ['boulderRun', camp('boulderRun'), at(quarryLevels.cuttingFloor.id, quarryLevels.cuttingFloor.entrances.boulderRun)],
+  ['pitDescent', at(quarryLevels.cuttingFloor.id, quarryLevels.cuttingFloor.entrances.pitDescent), pit('pitDescent')],
+  ['grottoMouth', pit('grottoMouth'), side(12, 0, 0, 0, -1, 2.8)],
   ['quarrySpur', side(shelf.id, spurX, shelf.spur, 1, 0, 3), camp('quarrySpur')],
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
