@@ -6,6 +6,7 @@ import { tuning } from '../tuning.js'
 import { refresh } from './hud.js'
 import { followPath, travel } from './journey.js'
 import { repaired, thank } from '../millRepair.js'
+import { open } from '../clearings/wheatfields/letters.js'
 import { millLevels } from '../mosswater.js'
 import { jammed } from '../clearings/post/layout.js'
 import { sealedLetter } from './quest.js'
@@ -234,6 +235,9 @@ const interactions = {
   grate() {
     dialogue('Through the grate', 'The red silk runs tight around the axle. In the dark between two bars you can just make out the gold stitches. “FIRST PRIZE.” One good cut would free it.')
     return true
+  },
+  boat(o) {
+    dialogue('A paper boat', 'It’s a letter, folded from an old flour bill. The ink has run a little. “' + open(session.p, session.battle.hero, o) + '”', 'Let it sail on')
   },
   starfall(o) {
     session.p.flags[o.id] = true

@@ -58,6 +58,7 @@ export function findNear() {
     mailbox: 'Look in mailbox',
     grate: repaired(p) ? undefined : 'Inspect the sash',
     starfall: 'Read the carving',
+    boat: 'Look at the paper boat',
   }
   if (zones[i].from !== undefined)
     verbs.gate = p.flags[zones[i].relic] ? 'Return to main road' : 'Claim relic'
@@ -87,7 +88,8 @@ export function findNear() {
   if (!canOpenGate(p, type)) verbs.gate = 'Check locked gate'
   // The chest below the bridge is in reach only from the landing.
   const elevation = zones[i].clearing?.elevation
-  session.near = world.items
+  // Boats drift past, so the scenery keeps their places on the hero.
+  session.near = [...world.items, ...session.battle.hero.boats ?? []]
     .filter(
       (o) =>
         verbs[o.type] &&

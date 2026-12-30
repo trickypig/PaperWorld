@@ -99,6 +99,13 @@ async function talk({ page, key, action, load, saved }) {
   await key('Escape')
   await key('q')
   assert.match(await page.locator('#panel').innerText(), /jammed the wheel/)
+  // A letter drifts by in the wheat.
+  await load(27, -4, 5.4)
+  await action('Look at the paper boat')
+  await key('e')
+  assert.match(await page.locator('#panel').innerText(), /It’s a letter[^“]*“.+”/)
+  if (process.env.SHOTS) await page.screenshot({ path: process.env.SHOTS + '/letter.png' })
+  await key('Escape')
   // Whichever room the miller is met in first, they pay there and only there.
   for (const spots of [[[28, 4.2, 11.6], [40, 4.4, 3.6]], [[40, 4.4, 3.6], [28, 4.2, 11.6]]]) {
     let p = { marks: { 28: true }, flags }
@@ -118,7 +125,7 @@ async function talk({ page, key, action, load, saved }) {
   await load(36, 0, 13, { flags })
   await page.waitForTimeout(300)
   assert.ok(await page.locator('#interact').isHidden())
-  console.log('Miller, journal and grate before and after passed')
+  console.log('Letter, miller, journal and grate before and after passed')
 }
 
 async function pictures({ page, key, action, load, visit, swing, shot }) {
@@ -156,7 +163,7 @@ async function pictures({ page, key, action, load, visit, swing, shot }) {
 }
 
 try {
-  await Promise.all(process.env.SHOTS ? [play(pictures)] : [...sites.map(site => play(cutAt(site))), play(talk)])
+  await Promise.all(process.env.SHOTS ? [play(pictures), play(talk)] : [...sites.map(site => play(cutAt(site))), play(talk)])
 } finally {
   await browser.close()
   await server.close()

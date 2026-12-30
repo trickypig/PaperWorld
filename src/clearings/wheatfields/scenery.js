@@ -2,6 +2,7 @@ import { Cut, cream, gold, group, random, red } from '../../paper.js'
 import { house } from '../../village.js'
 import { repaired } from '../../millRepair.js'
 import { ditch } from '../west/layout.js'
+import { afloat } from './letters.js'
 import { bird, cart, oak, straw, windmill, wood } from '../west/farm.js'
 import { landscape } from '../west/scenery.js'
 
@@ -53,10 +54,14 @@ export function fieldsScenery(parent) {
     // The miller stops apologizing once the wheel turns.
     fleet.visible = !repaired(p)
     sails.rotation.z = 0.42 - t * 0.24
-    boats.forEach((boat, j) => {
-      boat.position.set((t * 0.93 + j * 16 + 2) % 48 - 24, -0.24, -4 + 0.2 * Math.sin(t + j))
-      boat.visible = Math.abs(boat.position.x - ditch.crossing) > 0.99
-    })
+    const passing = fleet.visible ? afloat(t) : []
+    for (const boat of boats) boat.visible = false
+    for (const { n, x, s } of passing) {
+      boats[n].visible = true
+      boats[n].position.set(x, -0.24, -s)
+    }
+    // The knight can look at one from the bank.
+    if (hero) hero.boats = passing
     hens.forEach((hen, j) => {
       const u = t * 0.74 + j * 1.75
       hen.position.set(5 + j + Math.sin(u), 0.18, -12 - Math.cos(u) * 0.63)
