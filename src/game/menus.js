@@ -25,7 +25,7 @@ import { refresh } from './hud.js'
 import { travel } from './journey.js'
 import { append, button, close, continuePanel, dialogue, isShown, modal, onContinue, para, paused, row } from './panel.js'
 import { directions } from './quest.js'
-import { campPractice, practice, sidePractice } from './save.js'
+import { quarryPractice, practice, sidePractice } from './save.js'
 import { save, session } from './session.js'
 import { levels } from '../side/levels/index.js'
 import { exits, mapLinks, positions } from '../clearings/layout.js'
@@ -115,6 +115,7 @@ export function showJournal() {
   )
   for (const z of relics(p))
     append(para('<b>' + z.relic + '</b> · ' + z.effect))
+  if (p.flags.foremanBoots) append(para('<b>Foreman’s Boots</b> · Reduces knockback by 35%.'))
   zones.forEach(({ name, lore }, i) => {
     if (lore && p.flags[i + 'page'])
       button(name, () => dialogue(name, lore, 'Back to journal', showJournal))
@@ -261,8 +262,8 @@ export function menu() {
     unlock()
     menu()
   })
-  if (practice || sidePractice || campPractice) {
-    button(campPractice ? 'Restart level' : sidePractice ? 'Restart crossing' : 'Restart Geode King practice', () => location.reload())
+  if (practice || sidePractice || quarryPractice) {
+    button(quarryPractice ? 'Restart level' : sidePractice ? 'Restart crossing' : 'Restart Geode King practice', () => location.reload())
     button('Return to saved adventure', () => location.assign(location.pathname))
     return
   }

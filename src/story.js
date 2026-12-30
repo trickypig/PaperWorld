@@ -105,7 +105,6 @@ export function rest(p, fountain) {
 
 // Take a way out. A path with a passage is discovered on reaching its far end.
 export function crossPath(p, exit) {
-  if (exit.turnBack) return
   const { path, to } = exit
   const road = zones[p.zone].passage?.path === path ? null : passageOn(path)
   if (road !== null) {
@@ -205,6 +204,7 @@ function objective(p) {
 export function progress(p) {
   const i = p.zone,
     z = zones[i]
+  if (z.clearing?.objective) return z.clearing.objective(p)
   if (z.offRoad && p.flags[i + 'bell']) {
     const [left, right] = exits(i).filter(o => !o.ride).map(o => zones[passageOn(o.path) ?? o.to].name)
     return [z.title, 'Left to ' + left + ' · Right to ' + right, null]
@@ -231,7 +231,6 @@ export function progress(p) {
   if (z.clearing) return [z.title, z.goal, null]
   if (z.passage) {
     const [back, onward] = exits(i, p.origin)
-    if (onward.turnBack) return [z.name, z.passage.goal, null]
     // From the middle of the road, both ends are new.
     if (z.passage.spur && p.joined)
       return [z.title, zones[back.to].name + ' or ' + zones[onward.to].name, null]

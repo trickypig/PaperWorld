@@ -56,7 +56,7 @@ function terraces(parent, r) {
   m.mesh(parent, 0, 0, 0, undefined, false)
 }
 
-// Bell Hill, the buried ramp and the chute that will clear it. The Foreman's own floor is still to come.
+// Bell Hill, the buried ramp and the chute that will clear it.
 function workings(parent, r) {
   const m = new Cut(), { x, s } = bellHill
   for (let k = 0; k < 4; k++)
@@ -69,7 +69,8 @@ function workings(parent, r) {
   m.tube(x, top + 1.15, -bellS, 0.16, 0.3, slate, 8)
   // Stairs climb its front, out of a heap of fallen stone.
   for (let i = 0; i < 16; i++) m.box(x + 0.4 - i * 0.05, pit.floor + i * 0.47 + 0.24, -(s - 5.4 + i * 0.42), 1.5, 0.48, 0.5, choose(r, [parchment, '#d9bd95']))
-  for (let i = 0; i < 26; i++) rubble(m, r, x + 0.4 + (r() - 0.5) * 4, pit.floor + r() * 0.9, -(s - 6 + (r() - 0.5) * 1.8), 0.45 + r() * 0.6)
+  const pile = new Cut()
+  for (let i = 0; i < 26; i++) rubble(pile, r, x + 0.4 + (r() - 0.5) * 4, pit.floor + r() * 0.9, -(s - 6 + (r() - 0.5) * 1.8), 0.45 + r() * 0.6)
   // A turquoise chute comes down the eastern terraces.
   for (const side of [-1, 1]) m.beam([33, -5.4, -(s + 2 + side)], [18, pit.floor + 1, -(s - 5 + side)], 0.18, turquoise, 4)
   m.quad([33, -5.6, -(s + 1)], [33, -5.6, -(s + 3)], [18, pit.floor + 0.8, -(s - 4)], [18, pit.floor + 0.8, -(s - 6)], '#527a77')
@@ -85,6 +86,7 @@ function workings(parent, r) {
   }
   hole.mesh(parent)
   glow(parent, starPit.x, pit.floor + 1.4, -starPit.s, 11)
+  return pile.mesh(parent)
 }
 
 // The High Crane stands on its own stack of rock beyond the steps. A slab hangs from the jib.
@@ -224,7 +226,7 @@ function delivery(parent, r) {
 export function surroundings(parent, r) {
   terrace(parent, r)
   terraces(parent, r)
-  workings(parent, r)
+  const pile = workings(parent, r)
   cliffs(parent, r)
   const m = new Cut()
   for (const [path, line] of Object.entries(trails)) causeway(m, r, line, path === 'craneSteps' ? { width: 2.8, steps: true } : { deep: path === 'ridgeClimb' ? 5 : 3 })
@@ -233,7 +235,8 @@ export function surroundings(parent, r) {
     for (const side of [-1, 1]) m.beam([x + side * 0.9, -14, -s + side * 0.5], [x + side * 0.6, y, -s + side * 0.4], 0.14, wood, 5)
   m.mesh(parent)
   const work = valley(parent, r), load = highCrane(parent, r), ride = cableway(parent, r), roll = delivery(parent, r)
-  return (t, dt, reduce, mended) => {
+  return (t, dt, reduce, mended, resting) => {
+    pile.visible = !resting
     ride(t)
     roll(t)
     work(mended, dt, reduce)

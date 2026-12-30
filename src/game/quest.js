@@ -88,6 +88,11 @@ export function findNear() {
     return sidePractice ? 'Cross again' : verbs.gate
   }
   if (!canOpenGate(p, type)) verbs.gate = 'Check locked gate'
+  const speaker = session.battle.hero.speaker
+  if (speaker && dist(p, speaker) < 3.2) {
+    session.near = speaker
+    return speaker.prompt
+  }
   // The chest below the bridge is in reach only from the landing.
   const elevation = zones[i].clearing?.elevation
   // Boats drift past, so the scenery keeps their places on the hero.
@@ -101,7 +106,6 @@ export function findNear() {
           dist(o, p) < (o.type === 'well' ? 3.2 : o.type === 'gate' ? (zones[i].gateWidth ?? zones[i].width) : 2.55)),
     )
     .sort((a, b) => dist(a, p) - dist(b, p))[0]
-  if (session.near?.turnBack) return 'Climb back to Quarry Camp'
   if (session.near?.type === 'path') return 'Enter ' + beyond(session.near)
   if (session.near?.type === 'mailbox' && sealedLetter(p, session.near)) return 'Take the sealed letter'
   return verbs[session.near?.type]

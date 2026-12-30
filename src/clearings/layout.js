@@ -31,12 +31,13 @@ const village = 0, wood = 1
 
 // Odd columns and rows hold destinations. Even ones hold the connecting lines.
 export const positions = new Map([
-  [millLevels.sackLoft.id, [3, 1]], [millLevels.windmillHill.id, [5, 1]], [quarryLevels.oldQuarry.id, [7, 1]],
-  [hilltop, [9, 1]], [run, [11, 1]], [office, [13, 1]],
-  [millLevels.grindingFloor.id, [1, 3]],
-  [yard, [3, 3]], [fields, [5, 3]], [village, [7, 3]], [gate, [9, 3]], [bridge, [11, 3]], [wood, [13, 3]],
-  [apples, [9, 5]], [pond, [11, 5]],
-  [millLevels.gearworks.id, [1, 5]], [millLevels.underwheel.id, [3, 5]], [millLevels.millersPond.id, [5, 5]],
+  [quarryLevels.cuttingFloor.id, [7, 1]],
+  [millLevels.sackLoft.id, [3, 3]], [millLevels.windmillHill.id, [5, 3]], [quarryLevels.oldQuarry.id, [7, 3]],
+  [hilltop, [9, 3]], [run, [11, 3]], [office, [13, 3]],
+  [millLevels.grindingFloor.id, [1, 5]],
+  [yard, [3, 5]], [fields, [5, 5]], [village, [7, 5]], [gate, [9, 5]], [bridge, [11, 5]], [wood, [13, 5]],
+  [apples, [9, 7]], [pond, [11, 7]],
+  [millLevels.gearworks.id, [1, 7]], [millLevels.underwheel.id, [3, 7]], [millLevels.millersPond.id, [5, 7]],
 ])
 
 // A crossing pairs two exits. Turn around on arrival to reverse the journey.
@@ -86,8 +87,7 @@ export const paths = [
   millPath('loadingDock'), millPath('hoist'), millPath('millChute'), millPath('maintenanceTunnel'),
   millPath('willowLane'), millPath('spillway'), millPath('paddleLanding'), millPath('waterside'),
   ['marketClimb', side(village, 0, 16, 0, 1), camp('marketClimb')],
-  // The landing is open for turning around until the Cutting Floor is playable.
-  ['boulderRun', camp('boulderRun'), { zone: quarryLevels.cuttingFloor.id, closed: true }],
+  ['boulderRun', camp('boulderRun'), at(quarryLevels.cuttingFloor.id, quarryLevels.cuttingFloor.entrances.boulderRun)],
   ['quarrySpur', side(shelf.id, spurX, shelf.spur, 1, 0, 3), camp('quarrySpur')],
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
@@ -107,7 +107,6 @@ export function mapLinks(p) {
 const byZone = new Map()
 for (const [path, a, b] of paths) {
   for (const [from, to] of [[a, b], [b, a]]) {
-    if (from.closed) continue
     if (!byZone.has(from.zone)) byZone.set(from.zone, [])
     byZone.get(from.zone).push({ ...from, path, to: to.zone, type: 'path', id: from.zone + 'path-' + path })
   }
@@ -130,7 +129,6 @@ export function exits(i, origin) {
   const reverse = origin === last.zone
   const [back, onward] = reverse ? [last, first] : [first, last]
   const ends = passageEnds(passage, back.zone, onward.zone)
-  if (onward.closed) ends[1].turnBack = true
   // Side exits follow the same half-turn as the road and its scenery.
   for (const exit of byZone.get(i) ?? []) {
     const flip = o => ({ x: -o.x, s: passage.length - o.s })

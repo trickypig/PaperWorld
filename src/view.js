@@ -227,7 +227,8 @@ export function makeView(p) {
     const focusX = z.diorama ? p.x : p.x * 0.61 + center(i, p.s) * 0.39
     camX += (focusX - camX) * follow
     camS += (p.s - camS) * follow
-    if (lookout) lookout.follow(camera, p.x, p.s, dt)
+    if (z.clearing?.camera) z.clearing.camera(camera, p, player, dt, reduce)
+    else if (lookout) lookout.follow(camera, p.x, p.s, dt)
     else if (z.diorama) {
       const distance = camera.aspect < 1 ? 22 : 21.5
       const tilt = 0.75

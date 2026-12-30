@@ -21,7 +21,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   const z = zones[p.zone]
   const motion = z.clearing?.motion?.(hero)
   // Some clearings direct their own beasts, or answer to the sword.
-  const routine = z.clearing?.routine?.({ p, hero, found: onFind })
+  const routine = z.clearing?.routine?.({ p, hero, world, found: onFind })
   const canStand = routine?.floor ?? ((x, s) => walkable(p.zone, x, s))
   // Directions follow the screen, even where the camera has turned.
   const steer = (x, s) => {
@@ -29,7 +29,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     return [x * cos + s * sin, s * cos - x * sin]
   }
   function jump() {
-    if (!pose && !swing && motion.jump()) fx('jump')
+    if (!hero.cinematic && !pose && !swing && motion.jump()) fx('jump')
   }
   const arrival = exits(p.zone, p.origin).find(o => o.path === p.entrance)?.arrival
   if (arrival) hero.angle = arrival.angle
@@ -75,7 +75,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     }
   }
   function dodge(x, s) {
-    if (cool > 0 || hero.webbed > 0 || hero.fall || hero.height || push?.gust) return
+    if (hero.cinematic || cool > 0 || hero.webbed > 0 || hero.fall || hero.height || push?.gust) return
     const len = Math.hypot(x, s), [dx, ds] = steer(x, s)
     rollX = len ? dx / len : Math.sin(hero.angle)
     rollS = len ? ds / len : -Math.cos(hero.angle)
@@ -108,10 +108,10 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     move(f, f.x + (f.x - p.x) * 0.24, f.s + (f.s - p.s) * 0.24)
   }
   function shove(force) {
-    push = force
+    push = p.flags.foremanBoots ? { ...force, x: force.x * 0.65, s: force.s * 0.65 } : force
   }
   function attack() {
-    if (swing > 0 || roll > 0 || hero.webbed > 0 || hero.fall || hero.height || p.hp <= 0) return
+    if (hero.cinematic || swing > 0 || roll > 0 || hero.webbed > 0 || hero.fall || hero.height || p.hp <= 0) return
     settling = false
     swing = knight.swingTime
     let nearest = 4,
@@ -224,7 +224,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     routine?.advance?.(dt)
     ;[x, s] = steer(x, s)
     const speed = Math.min(1, Math.hypot(x, s))
-    const moving = !push && !hero.webbed && speed > 0.07
+    const moving = !hero.cinematic && !push && !hero.webbed && speed > 0.07
     const approach = 1 - Math.exp(-dt * 14)
     const rate = knight.speed * (swing > 0 ? knight.swingSpeed : 1)
     hero.safe = Math.max(0, hero.safe - dt)
@@ -274,7 +274,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     if (settling && !moving && !dr) return
     settling = false
     let engaged = 0
-    routine?.settle?.(dt)
+    routine?.settle?.(dt, arena)
     for (const f of world.enemies) {
       if (!f.hp) continue
       f.cd -= dt

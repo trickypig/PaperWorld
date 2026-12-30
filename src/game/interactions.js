@@ -227,11 +227,7 @@ function gate() {
 // the area or changes nothing returns true to skip the sparkle and save that follow.
 const interactions = {
   path(o) {
-    if (o.turnBack) {
-      session.battle.turnBack()
-      refresh()
-      save()
-    } else followPath(o)
+    followPath(o)
     return true
   },
   bram,
@@ -278,7 +274,26 @@ const interactions = {
     return true
   },
   miner() {
+    if (session.p.flags.foremanResting) {
+      dialogue('The last miner in camp', '“He sat down? I’d forgotten he could bend his knees. I’ll take him his lunch.”')
+      return true
+    }
     dialogue('The last miner in camp', '“Everyone else went home. Can’t say I blame them. The dial says it’s still the middle of the shift, and nobody has rung the bell to end it. So the stone workers down there keep digging. The rails lead on to Boulder Run. Wait for green before crossing a chute, and jump the gaps between the striped boards.”')
+    return true
+  },
+  foreman() {
+    const flags = session.p.flags
+    const warn = () => dialogue('The Last Foreman', '“Funny thing about that last tunnel. We could hear someone digging back.”')
+    if (flags.foremanBoots) warn()
+    else {
+      dialogue('Foreman’s Boots', '“Here. Take these. I’ve been on my feet long enough.” His boots are lined with gold foil. They shorten the distance a blow can shove you.', 'Take the boots', () => {
+        flags.foremanBoots = true
+        fx('pickup')
+        save()
+        warn()
+      })
+      button('Leave them with him', warn)
+    }
     return true
   },
   well,

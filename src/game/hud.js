@@ -17,7 +17,9 @@ export const hidePrompt = () => (interact.hidden = true)
 // Bring the quest marker, status, boss bar and prompt up to date.
 export function refresh() {
   findTarget()
-  const { p, world, target } = session
+  const { p, world, target, battle: { hero } } = session
+  $('#hud').classList.toggle('cinematic', !!hero.cinematic)
+  $('#hud').classList.toggle('speaking', !!hero.caption)
   const [name, goal, type] = progress(p)
   setText($('#quest b'), name)
   let hint = ''
@@ -25,7 +27,7 @@ export function refresh() {
     if (dist(p, target) > 2.55) hint = ' ' + villageBearing(p, target)
   } else if (target && target.s < p.s - 2.2) hint = '  ·  ↓ ' + Math.round(p.s - target.s) + ' m'
   if (!target && type === 'bram') hint = '  ·  Map'
-  setText($('#quest small'), sidePractice && type !== 'bell' ? 'Crossing complete' : world.hint?.() || goal + hint)
+  setText($('#quest small'), sidePractice && type !== 'bell' ? 'Crossing complete' : hero.hint || world.hint?.() || goal + hint)
   setText($('#coins'), sidePractice ? session.battle.hero.collected + ' / ' + world.coins.length : p.coins)
   const hearts = $('#hearts'),
     max = maxHP(p)

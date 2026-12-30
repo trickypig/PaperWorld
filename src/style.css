@@ -450,7 +450,7 @@ kbd {
 #panel .east-map {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr) clamp(4px, 1.4vw, 12px)) minmax(0, 1fr);
-  grid-template-rows: auto 16px auto 16px auto;
+  grid-template-rows: repeat(3, auto 16px) auto;
   margin: 18px min(0px, 12vw - 62px);
 }
 #panel .east-map button:not(.close) {
@@ -673,6 +673,46 @@ kbd {
   #panel {
     padding: 17px 24px;
   }
+}
+#hud.speaking #guide,
+#hud.cinematic :is(#touch, #location, #status, #toast) {
+  display: none;
+}
+#hud.speaking #quest {
+  top: auto;
+  bottom: 5%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94vw;
+  text-align: center;
+  padding: 10px 45px 13px;
+  animation: unfurl 0.35s ease-out;
+}
+#hud.speaking #quest span:first-child {
+  display: none;
+}
+#hud.speaking #quest b {
+  font-size: clamp(20px, 3vw, 36px);
+}
+#hud.speaking #quest small {
+  font-size: clamp(17px, 2vw, 24px);
+}
+#hud.cinematic #quest b {
+  font-size: 18px;
+}
+#hud.cinematic #quest small {
+  font: 700 clamp(20px, 2.6vw, 32px) Alegreya, serif;
+}
+@media (pointer: coarse), (max-width: 760px) {
+  #hud.speaking:not(.cinematic) #quest {
+    bottom: 30%;
+    pointer-events: none;
+  }
+}
+@keyframes unfurl {
+  from { opacity: 0; clip-path: inset(0 50%); }
+  to { opacity: 1; clip-path: inset(0); }
 }
 @media (prefers-reduced-motion: reduce) {
   * {

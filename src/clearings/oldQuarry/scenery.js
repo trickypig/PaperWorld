@@ -62,6 +62,6 @@ export function campScenery(parent) {
   around(0, 0, true, false)
   return (s, dt, x, reduce, hero, p) => {
     if (!reduce) time += dt
-    around(time, dt, reduce, repaired(p))
+    around(time, dt, reduce, repaired(p), p?.flags?.foremanResting)
   }
 }

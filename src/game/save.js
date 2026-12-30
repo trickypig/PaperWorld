@@ -7,8 +7,8 @@ export const practice = mode === 'geode-king'
 // The side-scrolling area being practiced, if any. `mill` is the river's older link.
 const side = zones.findIndex(z => z.sideView && z.sideView === (mode === 'mill' ? 'river' : mode))
 export const sidePractice = side >= 0
-// A visit to Quarry Camp, with the roads around it open.
-export const campPractice = mode === 'oldQuarry'
+// Standalone visits to the quarry never write to the campaign save.
+export const quarryPractice = mode === 'oldQuarry' || mode === 'cuttingFloor'
 
 function practiceKnight() {
   const zone = zones.findIndex(z => z.boss === 'king')
@@ -73,9 +73,9 @@ export function restore(save) {
   migrateWesternRoad(p)
   // Leaving the game partway along a passage returns the knight to the exit that led to it.
   if (p.origin !== null) arrive(p, ...checkpoint(p))
-  // Older clearing layouts allowed standing where there are now trunks or deep water.
-  const floor = zones[p.zone].clearing?.floor
-  if (floor && !floor(p.x, p.s)) arrive(p, p.zone, p.check, p.entrance)
+  // Return to the entrance if the terrain changed or the encounter reset.
+  const area = zones[p.zone].clearing
+  if (area?.restart?.(p) || (area?.floor && !area.floor(p.x, p.s))) arrive(p, p.zone, p.check, p.entrance)
   // Saves from when levels added hearts can hold more than the knight now has. Their `xp` is
   // unused, but kept so that a later kind of progress can convert it.
   p.hp = Math.min(p.hp, maxHP(p))
@@ -84,9 +84,9 @@ export function restore(save) {
 
 export function load() {
   if (sidePractice) return { ...initial(), zone: side, unlocked: side }
-  if (campPractice) {
+  if (quarryPractice) {
     const p = initial()
-    arrive(p, quarryLevels.oldQuarry.id, 0, 'marketClimb')
+    arrive(p, quarryLevels[mode].id, 0, mode === 'oldQuarry' ? 'marketClimb' : 'boulderRun')
     return p
   }
   if (practice) return practiceKnight()
@@ -100,7 +100,7 @@ export function load() {
 
 // Returns false if the browser refuses to store the save. Practice never writes one.
 export function store(p) {
-  if (practice || sidePractice || campPractice) return true
+  if (practice || sidePractice || quarryPractice) return true
   try {
     localStorage.setItem(storage, JSON.stringify(p))
     return true

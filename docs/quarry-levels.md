@@ -42,9 +42,17 @@ Playable, and on the map north of Badger Village. To visit without touching a sa
 
 ## Boulder Run
 
-Follow the rails north from camp and interact at the striped gate. Wait for green, then jump the broken rails with Space. At the lower landing, use the return prompt to climb back. The Cutting Floor remains closed. Reloading on either leg returns to the camp gate.
+Follow the rails north from camp and interact at the striped gate. Wait for green, then jump the broken rails with Space. At the lower landing, enter the Cutting Floor. Return south for the uphill crossing. Reloading on either leg returns to the gate where the knight entered the road.
 
 The campaign and [standalone preview](../src/passages/boulderRun/index.html) share the same scenery, camera and hazards. For the standalone preview open `/src/passages/boulderRun/` on the dev server. Run `node --test tests/boulderRun.test.js tests/quarry.test.js` for the crossings and checkpoint rules.
+
+## The Cutting Floor
+
+Open `/?practice=cuttingFloor` or **dist/CuttingFloor.html** to try the fight without touching a save. Step forward to begin. Space jumps the shockwave, K dodges the sweep and the striped lane warns of a delivery. Three impacts clear the stairs. Move sideways after the whistle to dodge the charge. A miss gives seven seconds to reach the stairs. Once on the stairs the knight can finish the climb safely. Strike the bell with J or click.
+
+Reloading an unfinished fight starts at the entrance. The first ring saves `foremanResting`, awards gold once and opens the gate at `pitDescent`. The lift stays out of service until the Star Pit is playable. Talk to the seated Foreman for the optional boots. Taking them saves `foremanBoots` and shortens knockback by 35%.
+
+Run `node --test tests/cuttingFloor.test.js tests/quarry.test.js` for timing and route checks. After building, `node tests/cuttingFloor.mjs` plays through the encounter in Chrome, checks the reward and reloads the save. Set `SHOTS` to a folder for screenshots.
 
 ## Integration
 

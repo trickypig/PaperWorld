@@ -19,6 +19,8 @@ import { poolScenery } from './pool/scenery.js'
 import { postScenery } from './post/scenery.js'
 import { oldQuarry } from './oldQuarry/area.js'
 import { campScenery } from './oldQuarry/scenery.js'
+import { cuttingFloor } from './cuttingFloor/area.js'
+import { floorScenery } from './cuttingFloor/scenery.js'
 import { birch } from './birch/layout.js'
 import { cider } from './cider/layout.js'
 import { boarRun } from './boar/area.js'
@@ -34,6 +36,7 @@ const builders = new Map([
   [windmillHill, hillScenery],
   [millersPond, pondScenery], [underwheel, underwheelScenery],
   [grindingFloor, grindingScenery], [oldQuarry, campScenery],
+  [cuttingFloor, floorScenery],
 ])
 
 export const clearingScenery = (parent, i, area) => builders.get(area)(parent)
