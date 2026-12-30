@@ -1,6 +1,5 @@
 import { millLevels } from './mosswater.js'
 import { districtLevels } from './districts.js'
-import { quarryLevels } from './quarry.js'
 import { clearings } from './clearings/layout.js'
 import { passages } from './passages.js'
 
@@ -519,15 +518,6 @@ for (const level of districtLevels) {
     enemies: [],
     points: [],
   })
-}
-// Open an unfinished diorama for its practice link. It has no ways out and stays off the map.
-// Returns its ID, or -1 if there is no such draft.
-export function openDraft(key) {
-  const level = Object.hasOwn(quarryLevels, key) ? quarryLevels[key] : null
-  if (!level?.planned || !level.floor) return -1
-  clearings.set(level.id, level)
-  zones[level.id] = clearingZone(level)
-  return level.id
 }
 for (let id = 0; id < zones.length; id++) {
   if (!zones[id]) throw new Error('Missing area ID ' + id)

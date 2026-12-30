@@ -5,10 +5,11 @@ import { Group } from 'three'
 import { oldQuarry } from '../src/clearings/oldQuarry/area.js'
 import { exits, solids, sundial, trails } from '../src/clearings/oldQuarry/layout.js'
 import { campScenery } from '../src/clearings/oldQuarry/scenery.js'
+import { paths } from '../src/clearings/layout.js'
 import { quarryRoutes } from '../src/quarry.js'
-import { openDraft } from '../src/zones.js'
 
-const { floor, outlook, points, entrances, start } = oldQuarry
+const { floor, outlook, points, entrances } = oldQuarry
+const start = { x: 6, s: 3.5 }
 
 // Everywhere the knight can reach from the start, in quarter-metre steps.
 const step = 0.25, key = (x, s) => Math.round(x / step) + ',' + Math.round(s / step)
@@ -69,6 +70,11 @@ test('the scenery draws with and without motion, and only motion moves the crane
   })
 })
 
-test('only finished drafts have a practice link', () => {
-  for (const name of ['', 'nowhere', 'toString', 'highCrane', 'geode-king']) assert.equal(openDraft(name), -1)
+test('a trail is barred until its next level opens', () => {
+  const live = paths.map(([key]) => key), scene = new Group()
+  for (const o of exits) assert.equal(!!o.barred, !live.includes(o.path), o.path)
+  campScenery(scene)
+  let barriers = 0
+  scene.traverse(o => { barriers += o.name === 'barrier' })
+  assert.equal(barriers, exits.filter(o => o.barred).length)
 })

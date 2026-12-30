@@ -39,7 +39,7 @@ test('quarry routes share the mill spur and connect every level to camp', () => 
     const live = paths.find(([id]) => id === key)
     if (key === 'marketClimb' || key === 'quarrySpur') {
       assert.equal(live[1].zone, key === 'marketClimb' ? 0 : millLevels.quarryShelf.id)
-      assert.ok(live[2].closed && live[2].zone === quarryLevels.oldQuarry.id)
+      assert.ok(live[2].arrival && live[2].zone === quarryLevels.oldQuarry.id)
     } else assert.equal(live, undefined)
     for (const stop of route) assert.ok(stops.has(stop), stop)
   }

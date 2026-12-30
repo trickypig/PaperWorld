@@ -46,13 +46,13 @@ try {
   await hold(['a'], () => walked(1.35))
   await hold(['w'], () => action('Talk to the miner'))
   await page.keyboard.press('e')
-  await page.getByText('Follow the rails to Boulder Run').waitFor()
+  await page.getByText('The rails lead on to Boulder Run').waitFor()
   await page.keyboard.press('Escape')
   await shot('miner')
 
-  // The map opens without the camp on it, and nothing was saved.
+  // The map shows the camp, and nothing was saved.
   await page.keyboard.press('m')
-  await page.waitForTimeout(300)
+  assert.ok(await page.getByRole('button', { name: 'Quarry Camp' }).isVisible())
   await shot('map')
   await page.keyboard.press('Escape')
   await page.reload()

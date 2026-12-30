@@ -49,7 +49,11 @@ export function discover(p, i) {
 // Only the latter two restore supplies, in game/journey.js.
 export function arrive(p, i, s = 0, entrance = null) {
   if (zones[i].planned) throw new Error('Cannot enter a planned level: ' + zones[i].name)
-  if (!zones[i].passage) p.origin = null
+  if (!zones[i].passage) {
+    p.origin = null
+    delete p.joined
+    delete p.branchOrigin
+  }
   else if (entrance && entrance !== zones[i].passage.path) {
     // Returning from a spur (including a reload) restores the shelf's travel direction.
     p.origin = p.branchOrigin ?? endsOf(zones[i].passage)[0]
@@ -88,7 +92,9 @@ export function crossPath(p, exit) {
     arrive(p, road, 0, path)
     return
   }
-  if (to !== p.origin) p.paths[path] = true
+  // Joining a road from its spur walks only part of it, and a fall leads back to the spur's far end.
+  if (to !== p.origin && !(p.joined && zones[p.zone].passage?.spur)) p.paths[path] = true
+  if (zones[to].passage && p.origin !== to) p.joined = { zone: p.origin, path }
   arrive(p, to, 0, path)
 }
 
@@ -97,6 +103,7 @@ export function checkpoint(p) {
   if (p.origin === null) return [p.zone, p.check, p.entrance]
   // After rejoining a road, its original entrance is still the checkpoint.
   const road = zones[p.zone]?.passage
+  if (road?.spur && p.joined) return [p.joined.zone, 0, p.joined.path]
   return [p.origin, 0, road?.spur ? road.path : p.entrance]
 }
 
@@ -196,10 +203,11 @@ export function progress(p) {
     : [z.title, 'Meet Bram or explore east', 'bram']
   if (z.clearing) return [z.title, z.goal, null]
   if (z.passage) {
-    const onward = exits(i, p.origin)[1]
-    if (onward) return [z.title, 'To ' + zones[onward.to].name, null]
-    const goal = p.s > z.length - 8 ? 'Camp closed. Return to ' + zones[endsOf(z.passage)[0]].name : z.passage.goal
-    return [z.title, goal, null]
+    const [back, onward] = exits(i, p.origin)
+    // From the middle of the road, both ends are new.
+    if (z.passage.spur && p.joined)
+      return [z.title, zones[back.to].name + ' or ' + zones[onward.to].name, null]
+    return [z.title, 'To ' + zones[onward.to].name, null]
   }
   const goal = z.relic ? 'Claim the ' + z.relic + ' at the arch' : 'Travel to ' + zones[destination(i)].name
   return objective(p) ?? [z.title, goal, 'gate']

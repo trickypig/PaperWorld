@@ -6,12 +6,13 @@ const smooth = t => clamp(t) ** 2 * (3 - 2 * clamp(t))
 const mix = (a, b, t) => a + (b - a) * t
 
 // The ways out, facing dx, ds. `path` is the route key in quarry.js.
+// Drop `barred` when a trail's next level opens.
 export const exits = [
   { path: 'marketClimb', x: 6, s: 0, dx: 0, ds: -1 },
   { path: 'quarrySpur', x: -15, s: 3.6, dx: -1, ds: 0 },
-  { path: 'craneSteps', x: 15, s: 6.5, dx: 1, ds: 0 },
-  { path: 'ridgeClimb', x: -5, s: 17.6, dx: 0, ds: 1 },
-  { path: 'boulderRun', x: 9, s: 17.6, dx: 0, ds: 1 },
+  { path: 'craneSteps', x: 15, s: 6.5, dx: 1, ds: 0, barred: true },
+  { path: 'ridgeClimb', x: -5, s: 17.6, dx: 0, ds: 1, barred: true },
+  { path: 'boulderRun', x: 9, s: 17.6, dx: 0, ds: 1, barred: true },
 ]
 // Where each trail goes from there, as [x, s, height] corners.
 export const trails = {

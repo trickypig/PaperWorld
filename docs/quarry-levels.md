@@ -15,9 +15,9 @@ Start each branch from the reservation commit. Each agent owns one folder below 
 
 ## Playable approaches
 
-Market Climb (48) leaves Badger Village through the north market lane. Quarry Spur (49) branches off Quarry Shelf at the rails, 46 paces from either end. Both roads stop at striped barriers. Their definitions are in [quarryApproaches.js](../src/passages/quarryApproaches.js).
+Market Climb (48) leaves Badger Village through the north market lane. Quarry Spur (49) branches off Quarry Shelf at the rails, 46 paces from either end. Both reach Quarry Camp and work in both directions. Their definitions are in [quarryApproaches.js](../src/passages/quarryApproaches.js).
 
-When camp is ready, replace the closed endpoints in [layout.js](../src/clearings/layout.js) with the camp entrances for each route, remove the barricades and update the goals. Test the spur from both ends of the shelf and from camp.
+A knight who comes down the spur from camp joins the shelf partway. `joined` in the save remembers that, so a fall or reload there wakes them in camp and not at an end of the shelf they may never have seen. Walking on to either end doesn't count the whole shelf as walked.
 
 ## Boundaries
 
@@ -32,13 +32,13 @@ Use the route names in `quarryRoutes` for local entrances. Store coordinates and
 
 ## Quarry Camp
 
-Built, but still `planned` and off the map. Try it at `/?practice=oldQuarry` on the dev server, or open **dist/QuarryCamp.html** after building. The link never touches a save. `openDraft` in `zones.js` swaps in the finished diorama for that visit only, and works for any planned diorama here that has a `floor` and an entry in `clearings/scenery.js`.
+Playable, and on the map north of Badger Village. To visit without touching a save, open `/?practice=oldQuarry` on the dev server or **dist/QuarryCamp.html** after building.
 
 - `exits` in `layout.js` holds the five ends and `trails` continues them past the edge. The pit lies north-east, so Boulder Run leaves to the north where the camera can look down it.
+- `barred` puts a striped barrier across a trail whose next level isn't ready. Drop it when adding the path to `clearings/layout.js`. When Boulder Run opens, change what the miner says in `interactions.js`.
 - `outlook` turns the camera west at the edge above Mill Yard and lowers it at the brink of the pit. Bell Hill, the chute and the Star Pit are in view from there.
 - The mill below shows whether the sash has been cut.
-- On integration, drop `planned` and `start`, and connect the entrances.
-- Run `node tests/oldQuarry.mjs` after a build to try the shortcut in a browser.
+- After a build, run `node tests/oldQuarry.mjs` to try the shortcut and `node tests/quarryRoads.mjs` to walk the roads around camp in a browser.
 
 ## Integration
 

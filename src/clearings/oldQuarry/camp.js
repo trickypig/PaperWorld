@@ -212,7 +212,15 @@ function stores(parent, r) {
 const flags = { marketClimb: [red, cream, gold], quarrySpur: ['#397263', cream], craneSteps: ['#e0762f', '#fff3d9'], ridgeClimb: ['#a9c7d6', '#f4f7f2'] }
 function gates(parent, r) {
   const m = new Cut()
-  for (const { path, x, s, dx, ds } of exits) {
+  for (const { path, x, s, dx, ds, barred } of exits) {
+    if (barred) {
+      const g = group(parent, x + dx * 0.9, 0, -s - ds * 0.9), bar = new Cut()
+      g.name = 'barrier'
+      g.rotation.y = dx ? -Math.PI / 2 : 0
+      for (const side of [-1, 1]) bar.box(side * 1.3, 0.55, 0, 0.2, 1.1, 0.2, turquoise)
+      for (const h of [0.42, 0.9]) stripes(bar, 0, h, 0.12, 3.3, 0.28, 7)
+      bar.mesh(g)
+    }
     if (path === 'boulderRun') {
       for (const side of [-1, 1]) {
         m.box(x + side * 2.05, 1.6, -s, 0.32, 3.2, 0.32, wood)

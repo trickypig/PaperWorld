@@ -2,26 +2,36 @@ import test from 'node:test'
 import assert from 'node:assert/strict'
 import './fakeCanvas.js'
 import { Group } from 'three'
-import { arrive, checkpoint, crossPath, initial, progress, zones } from '../src/story.js'
-import { exits, leaving, walkable } from '../src/clearings/layout.js'
+import { accessible, arrive, checkpoint, crossPath, initial, progress, zones } from '../src/story.js'
+import { exits, leaving, mapLinks, walkable } from '../src/clearings/layout.js'
 import { restore } from '../src/game/save.js'
 import { passageRoad } from '../src/passageRoad.js'
 import { makeEnemy } from '../src/looks/index.js'
 import { pebblePelt, rumbleRoll } from '../src/behaviors/quarry.js'
 import { tuning } from '../src/tuning.js'
 
-test('north through the market and back without opening camp', () => {
-  const p = initial(), north = exits(0).find(o => o.path === 'marketClimb')
-  assert.ok(walkable(0, north.x, north.s) && leaving(north, north, Math.PI))
-  crossPath(p, north)
-  assert.equal(p.zone, 48)
-  assert.match(progress(p)[1], /closed camp gate/)
-  const doors = exits(p.zone, p.origin)
-  assert.equal(doors.length, 1)
-  crossPath(p, doors[0])
-  assert.equal(p.zone, 0)
-  assert.ok(walkable(0, p.x, p.s))
-  assert.deepEqual(p.paths, {})
+const camp = 42, village = 0
+const lands = p => assert.ok(walkable(p.zone, p.x, p.s), p.zone + ' ' + p.x + ',' + p.s)
+
+test('the market climb joins the village and camp in both directions', () => {
+  const p = initial()
+  for (const [from, to] of [[village, camp], [camp, village]]) {
+    const out = exits(from).find(o => o.path === 'marketClimb')
+    assert.ok(walkable(from, out.x, out.s) && leaving(out, out, Math.atan2(out.dx, -out.ds)))
+    crossPath(p, out)
+    assert.equal(p.zone, 48)
+    assert.deepEqual(checkpoint(p), [from, 0, 'marketClimb'])
+    assert.equal(restore(structuredClone(p)).zone, from)
+    const doors = exits(p.zone, p.origin)
+    assert.deepEqual(doors.map(o => o.to), [from, to])
+    assert.equal(progress(p)[1], 'To ' + zones[to].name)
+    crossPath(p, doors[1])
+    assert.equal(p.zone, to)
+    lands(p)
+  }
+  assert.deepEqual(p.paths, { marketClimb: true })
+  assert.ok(accessible(p, camp))
+  assert.ok(mapLinks(p).some(([key]) => key === 'marketClimb'))
 })
 
 test('the spur returns to the same shelf junction from either direction, even after reload', () => {
@@ -37,7 +47,7 @@ test('the spur returns to the same shelf junction from either direction, even af
     assert.equal(p.zone, 49)
     const saved = restore(structuredClone(p))
     const doors = exits(p.zone, p.origin)
-    assert.equal(doors.length, 1)
+    assert.deepEqual(doors.map(o => o.to), [38, camp])
     crossPath(p, doors[0])
     for (const knight of [saved, p]) {
       assert.equal(knight.zone, 38)
@@ -50,6 +60,53 @@ test('the spur returns to the same shelf junction from either direction, even af
       assert.equal(knight.zone, onward.to)
       assert.deepEqual(knight.paths, { quarryShelf: true })
     }
+  }
+})
+
+test('the shelf leads to camp from either direction', () => {
+  for (const from of [37, 39]) {
+    const p = initial()
+    arrive(p, from)
+    crossPath(p, exits(from).find(o => o.path === 'quarryShelf'))
+    crossPath(p, exits(p.zone, p.origin)[2])
+    crossPath(p, exits(p.zone, p.origin)[1])
+    assert.equal(p.zone, camp)
+    assert.equal(p.entrance, 'quarrySpur')
+    lands(p)
+    assert.deepEqual(p.paths, { quarrySpur: true })
+    assert.ok(mapLinks(p).some(([key]) => key === 'quarrySpur'))
+    assert.equal(restore(structuredClone(p)).zone, camp)
+  }
+})
+
+test('from camp, a fall or reload on the shelf never reveals an end the knight has not reached', () => {
+  for (const [door, to] of [[0, 37], [1, 39]]) {
+    // An earlier trip from the other side leaves nothing behind.
+    const p = initial()
+    arrive(p, 39)
+    crossPath(p, exits(39).find(o => o.path === 'quarryShelf'))
+    crossPath(p, exits(p.zone, p.origin)[2])
+    crossPath(p, exits(p.zone, p.origin)[1])
+    p.marks = { [camp]: true }
+    const down = () => {
+      crossPath(p, exits(camp).find(o => o.path === 'quarrySpur'))
+      assert.equal(restore(structuredClone(p)).zone, camp)
+      crossPath(p, exits(p.zone, p.origin)[1])
+      assert.equal(p.zone, 38)
+      assert.equal(p.origin, 37)
+    }
+    down()
+    const woken = restore(structuredClone(p))
+    assert.deepEqual([woken.zone, woken.entrance, woken.marks], [camp, 'quarrySpur', { [camp]: true }])
+    assert.equal(progress(p)[1], 'Windmill Hill or Sack Loft')
+    // Straight back up to camp, then down again.
+    crossPath(p, exits(p.zone, p.origin)[2])
+    crossPath(p, exits(p.zone, p.origin)[1])
+    assert.equal(p.zone, camp)
+    down()
+    crossPath(p, exits(p.zone, p.origin)[door])
+    assert.equal(p.zone, to)
+    assert.ok(!p.joined && !p.paths.quarryShelf)
   }
 })
 

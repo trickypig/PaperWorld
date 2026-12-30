@@ -1,6 +1,6 @@
 export const marketClimb = {
   id: 48, kind: 'road', name: 'Market Climb', path: 'marketClimb',
-  goal: 'Follow the ore buckets to the closed camp gate',
+  goal: 'Follow the ore buckets up to Quarry Camp',
   length: 104, width: 4.6, surfaces: ['cobbles', 'cart'], scenery: 'quarry',
   climb: { from: 14, to: 86, height: 12 },
   foes: [['fox', 1, 20], ['moth', -1, 35], ['pebblePelt', 2, 54], ['rumbleRoll', -1.6, 75]],
@@ -11,7 +11,7 @@ export const marketClimb = {
 
 export const quarrySpur = {
   id: 49, kind: 'road', name: 'Quarry Spur', path: 'quarrySpur',
-  goal: 'Follow the rails to the closed camp gate',
+  goal: 'Follow the rails to Quarry Camp',
   length: 96, width: 4.4, surfaces: ['trail', 'cart'], scenery: 'quarry',
   climb: { from: 9, to: 79, height: 9 },
   foes: [['spider', -1, 19], ['pebblePelt', 2.2, 37], ['rumbleRoll', -2, 56], ['pebblePelt', -2, 78]],

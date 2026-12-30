@@ -274,7 +274,7 @@ const interactions = {
     return true
   },
   miner() {
-    dialogue('The last miner in camp', '“Everyone else went home. Can’t say I blame them. The dial says it’s still the middle of the shift, and nobody has rung the bell to end it. So the stone workers down there keep digging. Follow the rails to Boulder Run if you must, but listen first. What rolls down it doesn’t stop to look.”')
+    dialogue('The last miner in camp', '“Everyone else went home. Can’t say I blame them. The dial says it’s still the middle of the shift, and nobody has rung the bell to end it. So the stone workers down there keep digging. The rails lead on to Boulder Run, but I’ve barred the way until it settles. What rolls down there doesn’t stop to look.”')
     return true
   },
   well,

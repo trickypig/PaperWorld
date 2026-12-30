@@ -24,6 +24,8 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 
 ![The knight beside the big gear and its stone platforms in Gearworks](docs/gearworks.jpg)
 
+**The Old Quarry.** Take the lane north between the market lamps in Badger Village and follow the ore buckets up **Market Climb** to **Quarry Camp**. Step back from a Pebble Pelt’s landing shadow, and sidestep a Rumble Roll so it hits the wall. In camp, read the sundial, talk to the last miner and look over the edge at the pit and Mill Yard. **Quarry Spur** leads down from the western side to the middle of Quarry Shelf. The other three trails are barred for now.
+
 **The southern route.** Cross the little bridge south through Wheatfields and follow the stream past the paper boats along **Willow Lane** to **Miller’s Pond**. Try your sword on the beaver dam. On the west bank, enter **Mosswater River** and ride the paddles from right to left. Strike the spillway bell to drop a return plank. Press **E** on the far bank to enter **The Underwheel**. Drip Newts scurry about there and blow bubbles that follow you. Pop them with your sword. Look behind the waterfall, take the path north to Mill Yard or follow the low tunnel west into Gearworks. From Mill Yard, cross the narrow plank under the flume and enter the stone cellar at the upper left of the mill.
 
 | [Willow Lane](docs/willow-lane.jpg) | [Miller’s Pond](docs/millers-pond.jpg) | [The Underwheel](docs/underwheel.jpg) |

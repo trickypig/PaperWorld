@@ -1,4 +1,4 @@
-import { openDraft } from '../zones.js'
+import { quarryLevels } from '../quarry.js'
 import { arrive, checkpoint, zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
 
 const storage = 'paperworld-1'
@@ -7,9 +7,8 @@ export const practice = mode === 'geode-king'
 // The side-scrolling area being practiced, if any. `mill` is the river's older link.
 const side = zones.findIndex(z => z.sideView && z.sideView === (mode === 'mill' ? 'river' : mode))
 export const sidePractice = side >= 0
-// An unfinished diorama being tried out, such as `oldQuarry`.
-const draft = openDraft(mode ?? '')
-export const draftPractice = draft >= 0
+// A visit to Quarry Camp, with the roads around it open.
+export const campPractice = mode === 'oldQuarry'
 
 function practiceKnight() {
   const zone = zones.findIndex(z => z.boss === 'king')
@@ -83,7 +82,11 @@ export function restore(save) {
 
 export function load() {
   if (sidePractice) return { ...initial(), zone: side, unlocked: side }
-  if (draftPractice) return { ...initial(), zone: draft, ...zones[draft].clearing.start }
+  if (campPractice) {
+    const p = initial()
+    arrive(p, quarryLevels.oldQuarry.id, 0, 'marketClimb')
+    return p
+  }
   if (practice) return practiceKnight()
   try {
     return restore(JSON.parse(localStorage.getItem(storage))) ?? initial()
@@ -95,7 +98,7 @@ export function load() {
 
 // Returns false if the browser refuses to store the save. Practice never writes one.
 export function store(p) {
-  if (practice || sidePractice || draftPractice) return true
+  if (practice || sidePractice || campPractice) return true
   try {
     localStorage.setItem(storage, JSON.stringify(p))
     return true

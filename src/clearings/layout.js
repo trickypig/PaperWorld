@@ -31,7 +31,7 @@ const village = 0, wood = 1
 
 // Odd columns and rows hold destinations. Even ones hold the connecting lines.
 export const positions = new Map([
-  [millLevels.sackLoft.id, [3, 1]], [millLevels.windmillHill.id, [5, 1]],
+  [millLevels.sackLoft.id, [3, 1]], [millLevels.windmillHill.id, [5, 1]], [quarryLevels.oldQuarry.id, [7, 1]],
   [hilltop, [9, 1]], [run, [11, 1]], [office, [13, 1]],
   [millLevels.grindingFloor.id, [1, 3]],
   [yard, [3, 3]], [fields, [5, 3]], [village, [7, 3]], [gate, [9, 3]], [bridge, [11, 3]], [wood, [13, 3]],
@@ -66,8 +66,7 @@ function millPath(key) {
   return [key, end(millLevels[route[0]]), end(millLevels[route.at(-1)])]
 }
 const fromGate = exit => at(gate, exit)
-// Camp supplies its own arrival coordinates when its entrances go live.
-const camp = { zone: quarryLevels.oldQuarry.id, closed: true }
+const camp = path => at(quarryLevels.oldQuarry.id, quarryLevels.oldQuarry.entrances[path])
 const shelf = millLevels.quarryShelf
 const spurX = passageCenter(shelf.length, shelf.spur) + 3.5
 export const paths = [
@@ -86,8 +85,8 @@ export const paths = [
   millPath('hillPasture'), millPath('quarryShelf'), millPath('loftStairs'),
   millPath('loadingDock'), millPath('hoist'), millPath('millChute'), millPath('maintenanceTunnel'),
   millPath('willowLane'), millPath('spillway'), millPath('paddleLanding'), millPath('waterside'),
-  ['marketClimb', side(village, 0, 16, 0, 1), camp],
-  ['quarrySpur', side(shelf.id, spurX, shelf.spur, 1, 0, 3), camp],
+  ['marketClimb', side(village, 0, 16, 0, 1), camp('marketClimb')],
+  ['quarrySpur', side(shelf.id, spurX, shelf.spur, 1, 0, 3), camp('quarrySpur')],
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
 ]
@@ -97,13 +96,15 @@ export function mapLinks(p) {
   const links = paths.filter(([key, a, b]) => p.paths[key] && positions.has(a.zone) && positions.has(b.zone))
   if (p.paths.spillway && p.paths.paddleLanding)
     links.push(['spillway', { zone: millLevels.millersPond.id }, { zone: millLevels.underwheel.id }])
+  // The spur joins the shelf partway along, so draw it from the hill.
+  if (p.paths.quarrySpur)
+    links.push(['quarrySpur', { zone: millLevels.windmillHill.id }, { zone: quarryLevels.oldQuarry.id }])
   return links
 }
 
 const byZone = new Map()
 for (const [path, a, b] of paths) {
   for (const [from, to] of [[a, b], [b, a]]) {
-    if (from.closed) continue
     if (!byZone.has(from.zone)) byZone.set(from.zone, [])
     byZone.get(from.zone).push({ ...from, path, to: to.zone, type: 'path', id: from.zone + 'path-' + path })
   }
@@ -115,7 +116,7 @@ export function passageOn(path) {
 // The places at both ends of a passage.
 export function endsOf(passage) {
   const [, a, b] = paths.find(([path]) => path === passage.path)
-  return [a.zone, b.closed ? null : b.zone]
+  return [a.zone, b.zone]
 }
 
 // `origin` is the place the knight came from. Only a passage needs it.
@@ -123,9 +124,8 @@ export function exits(i, origin) {
   const passage = passages.find(o => o.id === i)
   if (!passage) return byZone.get(i) ?? []
   const [a, b] = endsOf(passage)
-  const reverse = b !== null && origin === b
+  const reverse = origin === b
   const ends = reverse ? passageEnds(passage, b, a) : passageEnds(passage, a, b)
-  if (b === null) ends.pop()
   // Side exits follow the same half-turn as the road and its scenery.
   for (const exit of byZone.get(i) ?? []) {
     const flip = o => ({ x: -o.x, s: passage.length - o.s })

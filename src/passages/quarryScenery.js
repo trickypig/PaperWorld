@@ -4,7 +4,7 @@ import { passageCenter, rise } from '../passages.js'
 import { tree } from '../village.js'
 import { bucket, cable, pylon } from '../clearings/west/oreCable.js'
 
-const slate = '#41445f', brass = '#c99a45', paint = '#67958f'
+const slate = '#41445f'
 const ground = Array.from({ length: 32 }, (_, i) =>
   new Color('#95983f').lerp(new Color('#c99577'), i / 31).getHex())
 const stone = ['#83677b', '#ac7775', '#b98276', '#c99577']
@@ -58,14 +58,7 @@ export const quarry = {
     }
   },
   ends(parent, area, r) {
-    const m = new Cut(), { length } = area, high = rise(area, length)
-    // A striped timber barricade leaves room to turn back before camp.
-    for (const x of [-4, 0, 4]) m.box(x, high + 0.86, -length - 1.6, 0.28, 1.9, 0.32, paint)
-    for (const h of [0.54, 1.34]) {
-      m.box(0, high + h, -length - 1.6, 9.4, 0.43, 0.18, slate)
-      for (let j = -6; j <= 6; j++)
-        m.box(j * 0.72, high + h, -length - 1.49, 0.32, 0.45, 0.05, brass, -0.48)
-    }
+    const m = new Cut(), { length } = area
     const points = []
     for (let s = spur(area) ? 32 : 0; s <= length + 16; s += 16) {
       const x = passageCenter(length, s) - 5.4, h = rise(area, s)
