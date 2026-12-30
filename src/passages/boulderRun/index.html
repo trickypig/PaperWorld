@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,">
+<title>Boulder Run | PaperWorld</title>
+<style>
+body {margin:0; background:#443046; color:#ffe8bc; font:700 18px 'Alegreya Sans',sans-serif; touch-action:none; user-select:none}
+canvas {display:block; width:100vw; height:100dvh}
+header,footer {position:absolute; left:0; right:0; display:flex; justify-content:space-between; align-items:center; padding:14px; pointer-events:none; gap:10px}
+header {top:0; background:linear-gradient(#312034ca,transparent)}
+footer {bottom:0; background:linear-gradient(transparent,#312034dd)}
+strong {font:700 clamp(21px,4vw,32px) Alegreya,serif; text-shadow:0 2px 3px #422038}
+#hp {color:#ffb693; letter-spacing:2px}
+button,output {font:inherit; border:2px solid #f7ca83; color:inherit; background:#402c40; padding:7px 14px; border-radius:7px; box-shadow:0 3px #271830}
+button {pointer-events:auto; cursor:pointer}
+output {position:absolute; bottom:16%; left:50%; transform:translateX(-50%); text-align:center; width:max-content; max-width:80%; pointer-events:none}
+@media(max-width:600px){body{font-size:15px}header,footer{padding:8px}button{padding:8px}}
+</style>
+<canvas></canvas>
+<header><div><strong>Boulder Run</strong><br><span id="hp"></span></div><button id="turn"></button></header>
+<output hidden></output>
+<footer><span>Move &middot; arrows, WASD or drag</span><button id="restart">Retry</button><button id="jump">Jump &middot; Space</button></footer>
+<script type="module" src="./preview.js"></script>
+</html>
