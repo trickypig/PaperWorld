@@ -2,6 +2,7 @@ import { Cut, TAU, choose, cream, glow, gold, group, ink, random, red } from '..
 import { lantern } from '../../../village.js'
 import { sack } from '../../../clearings/west/farm.js'
 import { wayOut } from '../../../wayOut.js'
+import { hoistPost } from '../../../millRepair.js'
 import { ledges, loft, nook, ridge } from './level.js'
 
 const wood = '#673b30', beam = '#4a2836', oak = '#a85e34', rope = '#e6ab54'
@@ -81,7 +82,7 @@ function deck(parent, { part, x, y, width }, r) {
     }
   }
   if (part === 'belfry') for (const u of [-2.3, 2.3]) sack(m, u, 0, -0.75)
-  if (part === 'landing') for (const u of [-1.4, 2.2, 2.9]) sack(m, u, 0, -0.75)
+  if (part === 'landing') for (const u of [-0.2, 2.2, 2.9]) sack(m, u, 0, -0.75)
   m.mesh(parent, x, y)
 }
 
@@ -160,21 +161,6 @@ function keepsakes(parent, r) {
   for (let i = 0; i < 8; i++) m.box(-2.75 + Math.sin(i * TAU / 8) * 0.34, 1.06, -0.72 + Math.cos(i * TAU / 8) * 0.34, 0.11, 0.07, 0.11, '#e39a45')
   m.box(-2.12, 0.93, -0.6, 0.3, 0.05, 0.06, cream, 0, 0, 0.6)
   m.box(-1.96, 0.93, -0.46, 0.26, 0.05, 0.06, cream, 0, 0, -0.5)
-  // The prize sash runs from the window to the bell, and is tied around its frame.
-  const post = [loft.bell.x - 1.035, loft.bell.y + 2.5]
-  const sash = [[-3.9, 5.1], [3, 6.9], [10, 6.3], [17, 7.1], [25, 6.8], [32, 7.2], [40, 7], [45, 7.6], post]
-  for (let i = 1; i < sash.length; i++)
-    for (let j = 0; j < 6; j++) {
-      const at = t => [sash[i - 1][0] + (sash[i][0] - sash[i - 1][0]) * t, sash[i - 1][1] + (sash[i][1] - sash[i - 1][1]) * t - Math.sin(Math.PI * t) * 0.35]
-      const [ax, ay] = at(j / 6), [bx, by] = at((j + 1) / 6)
-      // The last stretch comes forward to the frame.
-      const z = t => i === sash.length - 1 ? -1.9 + 1.05 * t : -1.9
-      m.quad([ax, ay - 0.15, z(j / 6)], [bx, by - 0.15, z((j + 1) / 6)], [bx, by + 0.15, z((j + 1) / 6) + 0.1], [ax, ay + 0.15, z(j / 6) + 0.1], red)
-    }
-  const [px, py] = post
-  m.box(px, py, -0.75, 0.32, 0.34, 0.36, red)
-  m.blade([px, py, -0.54], [px - 0.42, py - 0.95, -0.5], 0.15, red)
-  m.blade([px, py, -0.54], [px + 0.2, py - 1.15, -0.5], 0.15, red)
   // An open chest spills its coins behind the torn sack.
   const { x, y } = nook
   m.box(x + 0.1, y + 0.24, -0.62, 0.95, 0.48, 0.6, '#8d4b30')
@@ -185,6 +171,32 @@ function keepsakes(parent, r) {
   m.blade([x - 0.8, y + 1.05, 0.98], [x - 0.95, y + 0.3, 1.05], 0.13, '#7a4635')
   for (let i = 0; i < 24; i++) m.tube(x - 1 + r() * 0.9, y + 0.01, 0.5 + r() * 0.5, 0.04 + r() * 0.09, 0.03, '#fff3d5', 6)
   m.mesh(parent)
+}
+
+// The prize sash runs from the window to the bell's frame, then over the hoist to a post on the
+// landing, where it hangs low enough to cut.
+function prizeSash(parent) {
+  const m = new Cut(), back = -1.9, front = -0.85
+  const frame = [loft.bell.x - 1.035, loft.bell.y + 2.5, front]
+  const knot = [hoistPost.x, hoistPost.y + 1.75, front + 0.2]
+  const line = [
+    [-3.9, 5.1, back], [3, 6.9, back], [10, 6.3, back], [17, 7.1, back], [25, 6.8, back], [32, 7.2, back], [40, 7, back], [45, 7.6, back],
+    frame, [55.5, 7.7, back], [61, 7.3, back], [67, 7.9, back], [71.5, 7.4, back], knot,
+  ]
+  for (let i = 1; i < line.length; i++)
+    for (let j = 0; j < 6; j++) {
+      const at = t => line[i].map((v, k) => line[i - 1][k] + (v - line[i - 1][k]) * t - (k === 1 ? Math.sin(Math.PI * t) * 0.35 : 0))
+      const [ax, ay, az] = at(j / 6), [bx, by, bz] = at((j + 1) / 6)
+      m.quad([ax, ay - 0.15, az], [bx, by - 0.15, bz], [bx, by + 0.15, bz + 0.1], [ax, ay + 0.15, az + 0.1], red)
+    }
+  for (const [x, y, z] of [frame, knot]) {
+    m.box(x, y, z + 0.1, 0.32, 0.34, 0.36, red)
+    m.blade([x, y, z + 0.31], [x - 0.42, y - 0.95, z + 0.35], 0.15, red)
+    m.blade([x, y, z + 0.31], [x + 0.2, y - 1.15, z + 0.35], 0.15, red)
+  }
+  const sash = m.mesh(parent)
+  sash.name = 'sash'
+  return sash
 }
 
 // Stairs down to the yard, past the end of the landing.
@@ -216,6 +228,10 @@ export function loftScenery(scene, { player, movers, hooks: swinging }) {
   shell(scene, r)
   for (const ledge of ledges) deck(scene, ledge, r)
   keepsakes(scene, r)
+  const sash = prizeSash(scene), post = new Cut()
+  post.box(0, 1.05, -0.85, 0.2, 2.1, 0.2, oak)
+  post.box(0, 2.12, -0.85, 0.3, 0.1, 0.3, gold)
+  post.mesh(scene, hoistPost.x, hoistPost.y)
   stairs(scene, random(3928))
   const ways = ends(scene)
   for (const [x, y] of [[1.6, 0], [loft.end + 2.6, ledges.at(-1).y]]) lantern(group(scene, x, y, -0.83), 0, 1.94, 0, 0.8, true)
@@ -235,6 +251,7 @@ export function loftScenery(scene, { player, movers, hooks: swinging }) {
   const dust = flour.mesh(scene, 0, 0, 0, 'light')
   return (dt, reduce) => {
     const t = player.time
+    sash.visible = !player.repaired
     for (const { o, lift, mesh, ropes } of loads) {
       mesh.position.set(o.x, o.y, 0)
       const { x } = o

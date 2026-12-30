@@ -2,6 +2,7 @@ import { fx } from '../audio.js'
 import { jumping } from '../game/controls.js'
 import { save } from '../game/session.js'
 import { toast } from '../game/toast.js'
+import { cutSash, freed, repaired } from '../millRepair.js'
 import { points, zones } from '../story.js'
 import { tuning } from '../tuning.js'
 import { levels, tuned } from './levels/index.js'
@@ -26,11 +27,16 @@ export function sideArea(p, onDown) {
     plank: district ? returnPlank : null,
     check: p.check,
     won: !!p.flags[bellId],
+    repaired: repaired(p),
     facing: items.find(o => o.path === p.entrance)?.ds > 0 ? -1 : 1,
     taken: id => !!p.flags[coinId(id)],
     collect(id) {
       p.flags[coinId(id)] = true
       p.coins += tuning.rewards.coin
+    },
+    cut() {
+      toast(freed(cutSash(p)))
+      save()
     },
     fell() {
       if (level.safeFalls) return

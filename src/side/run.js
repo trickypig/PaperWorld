@@ -11,7 +11,7 @@ const standing = 1.75, ducking = 0.95, girth = 0.5
 
 // The movement and rules of a side-scrolling area, without any drawing. The fields of `level`
 // are described in levels/index.js. `check` is the x of the lantern or bell to resume at.
-export function startRun(level, { sound = () => {}, check = 0, won = false, facing = 1, plank = null, taken = () => false, collect, fell } = {}) {
+export function startRun(level, { sound = () => {}, check = 0, won = false, repaired = false, facing = 1, plank = null, taken = () => false, collect, fell, cut } = {}) {
   const { bell, ledges, winds = [], bottom } = level
   const movers = (level.movers ?? []).map(m => ({ ...m }))
   const surfaces = [...ledges, ...movers]
@@ -26,7 +26,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
     (level.twoWay && check > end / 2 ? ending : starts[0])
   const p = {
     x: start.x, y: start.ledge.y, vy: 0, facing, floor: start.ledge, time: 0, check: start.x,
-    roll: 0, swing: 0, fall: 0, shove: 0, collected: coins.filter(c => c.taken).length, won,
+    roll: 0, swing: 0, fall: 0, shove: 0, collected: coins.filter(c => c.taken).length, won, repaired,
   }
   // How long the machinery has run. Striking the bell starts it.
   let power = 0
@@ -79,9 +79,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
     sound('strike')
   }
 
-  function nearBell() {
-    return Math.abs(p.x - bell.x) <= knight.reach && Math.abs(p.y - bell.y) < 1.5
-  }
+  const near = o => Math.abs(p.x - o.x) <= knight.reach && Math.abs(p.y - o.y) < 1.5
+  const nearBell = () => near(bell)
 
   // One-way tops. Compare both ends of the step so a rising platform can catch a boot.
   function surface(landing, oldY) {
@@ -176,7 +175,14 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, faci
       collect?.(coin.id)
       sound('pickup')
     }
-    if (!p.won && nearBell() && p.swing && p.swing < knight.swingTime * 0.68) {
+    const landed = p.swing && p.swing < knight.swingTime * 0.68
+    if (landed && level.sash && !p.repaired && near(level.sash)) {
+      p.facing = Math.sign(level.sash.x - p.x) || p.facing
+      p.repaired = true
+      sound('crash')
+      cut?.()
+    }
+    if (landed && !p.won && nearBell()) {
       p.facing = Math.sign(bell.x - p.x) || p.facing
       p.won = true
       if (!level.twoWay) resumeFrom(ending)

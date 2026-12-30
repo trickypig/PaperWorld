@@ -107,7 +107,9 @@ function jammed(parent, r) {
     m.quad([ax - w(i), ay, -1.15], [ax + w(i), ay, -1.1], [bx + w(i + 1), by, -1.1], [bx - w(i + 1), by, -1.15], i % 3 ? red : '#a50f2a')
   }
   for (const [u, v] of [[-1.3, -1.6], [-0.7, -2]]) m.blade([x - 0.2, y - 0.3, -0.95], [x + u, y + v, -0.9], 0.17, red)
-  m.mesh(parent)
+  const sash = m.mesh(parent)
+  sash.name = 'sash'
+  return sash
 }
 
 // The edge that catches the light, on everything the knight can stand on.
@@ -303,7 +305,7 @@ function ends(scene) {
 export function gearworksScenery(scene, { player, movers, hooks }) {
   const r = random(4141), fixed = new Cut()
   shell(scene, r)
-  jammed(scene, r)
+  const sash = jammed(scene, r)
   for (const ledge of ledges) {
     const m = new Cut()
     builders[ledge.part](m, ledge, r)
@@ -337,6 +339,7 @@ export function gearworksScenery(scene, { player, movers, hooks }) {
   let speed = player.won ? 1 : 0, spin = 0
   return (dt, reduce) => {
     const t = player.time
+    sash.visible = !player.repaired
     for (const { o, mesh, counter, ropes } of loads) {
       // The lift rests on the belt, so draw its plate just above.
       mesh.position.set(o.x, o.y + (counter ? 0.04 : 0), 0)

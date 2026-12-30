@@ -5,7 +5,12 @@ import { Group } from 'three'
 import { startBattle } from '../src/battle.js'
 import { walkable } from '../src/clearings/layout.js'
 import { restore } from '../src/game/save.js'
-import { cutSash, freed, repaired } from '../src/millRepair.js'
+import { cutSash, freed, hoistPost, repaired } from '../src/millRepair.js'
+import { landing, loft } from '../src/side/levels/sackLoft/level.js'
+import { loftScenery } from '../src/side/levels/sackLoft/scenery.js'
+import { works } from '../src/side/levels/gearworks/level.js'
+import { gearworksScenery } from '../src/side/levels/gearworks/scenery.js'
+import { startRun } from '../src/side/run.js'
 import { foes, initial, points } from '../src/story.js'
 import { tuning } from '../src/tuning.js'
 
@@ -76,4 +81,41 @@ test('crabs keep fighting in the Underwheel', () => {
   const hp = p.hp
   wait(6)
   assert.ok(p.hp < hp)
+})
+
+const swing = run => { run.attack(); for (let i = 0; i < 60; i++) run.step(1 / 120, 0, false, false) }
+
+test('the loft sash is cut beside the hoist, apart from the bell', () => {
+  let cuts = 0
+  const run = startRun(loft, { check: landing, cut: () => cuts++ }), p = run.player
+  assert.ok(!p.repaired)
+  while (p.x < hoistPost.x - 1) run.step(1 / 120, 1, false, false)
+  swing(run)
+  assert.equal(cuts, 1)
+  assert.ok(p.repaired && !p.won)
+  swing(run)
+  assert.equal(cuts, 1)
+  const again = startRun(loft, { check: landing, repaired: true, cut: () => cuts++ })
+  swing(again)
+  assert.equal(cuts, 1)
+})
+
+test('ringing the loft bell leaves the sash alone', () => {
+  const run = startRun(loft, { cut: () => assert.fail('cut the sash') }), p = run.player
+  const belfry = loft.ledges.find(l => l.part === 'belfry')
+  Object.assign(p, { x: belfry.x, y: belfry.y, floor: belfry })
+  swing(run)
+  assert.ok(p.won && !p.repaired)
+})
+
+test('the sash hangs in both side views until the repair', () => {
+  for (const [level, build] of [[loft, loftScenery], [works, gearworksScenery]]) {
+    const scene = new Group(), run = startRun(level), draw = build(scene, run)
+    const sash = scene.getObjectByName('sash')
+    for (const done of [false, true]) for (const reduce of [false, true]) {
+      run.player.repaired = done
+      draw(0.03, reduce)
+      assert.equal(sash.visible, !done)
+    }
+  }
 })

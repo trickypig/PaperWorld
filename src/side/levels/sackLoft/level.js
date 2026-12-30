@@ -1,3 +1,5 @@
+import { hoistPost } from '../../../millRepair.js'
+
 // Under the roof of the mill, from the loading window on the left to the hoist landing. The boards
 // climb to the bell in the middle, so there is a hook to pass from either end.
 const bell = { x: 50.5, y: 5.3 }
@@ -60,6 +62,7 @@ export function moving(difficulty) {
 
 export const loft = {
   bell,
+  sash: hoistPost,
   end,
   ledges,
   ...moving('normal'),
