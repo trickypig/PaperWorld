@@ -36,7 +36,7 @@ Follow a path to the edge of the scene, where warm light lies on the ground and 
 
 Walking between these areas preserves hearts and tonics. A golden apple hidden in the orchard restores your hearts once. The map fills in the routes you've walked. Rest at the fountain or use map travel to restore hearts.
 
-Progress saves in the current browser. Opening the standalone file and playing on a web server use separate saves. A fountain restores hearts and tonics and sets a respawn point. Use the map to revisit discovered areas, including the three blue signpost trails. Each trail rewards a different permanent ability.
+Progress saves in the current browser. Opening the standalone file and playing on a web server use separate saves. A fountain restores hearts and tonics and sets a respawn point. Beaten monsters return after five more visits to any levels, even the same few. Roads between levels don’t count, bosses stay beaten and opened gates stay open. Use the map to revisit discovered areas, including the three blue signpost trails. Each trail rewards a different permanent ability.
 
 | Action | Controls |
 | --- | --- |

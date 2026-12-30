@@ -64,6 +64,7 @@ export function arrive(p, i, s = 0, entrance = null) {
   const basin = zones[i].clearing && s && !entrance ? zones[i].points.find(([type]) => type === 'well') : null
   const door = basin ? null : doors.find(o => o.path === entrance) ??
     (zones[i].clearing || zones[i].offRoad ? doors.find(o => p.paths[o.path]) ?? doors[0] : null)
+  const moved = p.zone !== i
   p.zone = i
   p.entrance = door?.path ?? null
   p.x = door ? door.arrival.x : basin ? basin[1] : center(i, s)
@@ -71,6 +72,26 @@ export function arrive(p, i, s = 0, entrance = null) {
   p.s = door && !(zones[i].offRoad && s) ? door.arrival.s : s
   p.check = p.s
   if (!onSpillway(p)) discover(p, i)
+  respawn(p, i)
+  // Roads between levels don't count as visits, and neither does waking in the same level after a fall.
+  if (moved && !zones[i].passage) p.trips++
+}
+
+// Bosses stay beaten, and treasure beasts follow their own rule in gone().
+const returns = (i, f) => f.type !== zones[i].boss && !f.until
+
+export function defeat(p, f) {
+  p.cleared[f.id] = true
+  p.wins++
+  p.won[p.zone] = p.trips
+}
+
+// Beaten monsters return once the knight has made enough visits, to any levels, since the last victory here.
+function respawn(p, i) {
+  if (p.trips - (p.won[i] ?? 0) < tuning.respawn.visits) return
+  // A gate its guards were holding stays open.
+  if (zones[i].target === 'enemy' && !guardsLeft(p, i)) p.flags[i + 'guards'] = true
+  for (const f of foes(i)) if (returns(i, f)) delete p.cleared[f.id]
 }
 
 // Rest at a fountain. The knight wakes just below it after a fall, or above it if there is water below.
@@ -137,6 +158,11 @@ export const initial = () => ({
   hearts: 0,
   flags: {},
   cleared: {},
+  // Victories in all, including over monsters that have since returned.
+  wins: 0,
+  // Visits to levels so far, and how many there had been at each area's last victory.
+  trips: 0,
+  won: {},
   unlocked: 0,
   marks: {},
   paths: {},
@@ -160,8 +186,8 @@ const smithLetters = [
 ]
 export const smithFound = (p) => smithLetters.filter((o) => p.flags[o.flag])
 export const count = (p, t) => [0, 1, 2].filter((n) => p.flags[p.zone + t + n]).length
-const guardsLeft = (p) =>
-  zones[p.zone].enemies.filter((type, n) => type !== 'bat' && !p.cleared[p.zone + '-' + n]).length
+const guardsLeft = (p, i = p.zone) =>
+  p.flags[i + 'guards'] ? 0 : zones[i].enemies.filter((type, n) => type !== 'bat' && !p.cleared[i + '-' + n]).length
 // What is left of the area's own quest, or null once its gate can open.
 function objective(p) {
   const { title, goal, target, boss } = zones[p.zone]

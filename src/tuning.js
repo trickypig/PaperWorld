@@ -158,6 +158,9 @@ export const tuning = {
     claspBlock: 1,
   },
 
+  // How many visits to levels, new or not, before beaten monsters return.
+  respawn: { visits: 5 },
+
   rewards: {
     coin: 1,
     chest: { gold: 14 },

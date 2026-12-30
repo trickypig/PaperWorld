@@ -68,6 +68,8 @@ export function restore(save) {
   }
   // Saves from before difficulty levels keep the balance they were played with.
   const p = { ...initial(), difficulty: 'easy', ...save }
+  // Older saves only listed who was beaten.
+  p.wins = save.wins ?? Object.keys(p.cleared).length
   migrateWesternRoad(p)
   // Leaving the game partway along a passage returns the knight to the exit that led to it.
   if (p.origin !== null) arrive(p, ...checkpoint(p))

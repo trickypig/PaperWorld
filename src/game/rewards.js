@@ -1,5 +1,5 @@
 import { fx } from '../audio.js'
-import { checkpoint, entrance, maxHP } from '../story.js'
+import { checkpoint, defeat, entrance, maxHP } from '../story.js'
 import { tuning } from '../tuning.js'
 import { travel } from './journey.js'
 import { button, dialogue, modal, onContinue, para } from './panel.js'
@@ -44,9 +44,9 @@ export function win(f) {
   const { emberVictories, emberHeal } = tuning.relics
   // A beast that comes back pays only once.
   if (p.cleared[f.id]) return
-  p.cleared[f.id] = true
+  defeat(p, f)
   p.coins += gold
-  if (p.flags['Ember brooch'] && Object.keys(p.cleared).length % emberVictories === 0)
+  if (p.flags['Ember brooch'] && p.wins % emberVictories === 0)
     p.hp = Math.min(maxHP(p), p.hp + emberHeal)
   if (f.boss) {
     p.flags[p.zone + f.type] = true
