@@ -6,7 +6,7 @@ export const boulderRun = {
   name: 'Boulder Run',
   path: 'boulderRun',
   goal: 'Dodge the falling stones and reach the Cutting Floor',
-  length: 63,
+  length: 67.5,
   width: 3.6,
   waves: 0,
   climb: { from: 6, to: 47, height: -18 },

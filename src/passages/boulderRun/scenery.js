@@ -253,6 +253,8 @@ export function scenery(parent) {
         barrier.rotation.z = (reduce && !machine.blocked ? 1 : lift) * Math.PI / 2
       }
       gate.position.y = base + machine.gate * 2.4
+      const recoil = reduce ? 0 : machine.recoil / 0.2
+      gate.position.x = 3.15 - 0.13 * recoil * Math.cos((1 - recoil) * Math.PI * 2)
       dust.visible = machine.dust > 0 && !reduce
       const t = 1 - machine.dust / 0.65
       dust.position.y = floor + 4 * t - 6 * t * t

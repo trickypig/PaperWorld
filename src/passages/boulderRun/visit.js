@@ -18,9 +18,19 @@ export const bed = (lane, x) => height(along(lane, x)) + Math.max(0, x - 1.7) * 
 const top = 2.5, airTime = 0.7
 const { knight, hazards } = tuning
 const clamp = t => Math.max(0, Math.min(1, t))
-const warning = 0.3, rollTime = 2.58, reload = 1.6
+const warning = 0.3, rollTime = 2.58, cycle = 5.75
 export const danger = m => m.clock !== null && m.clock < warning + 2.16
-const cycle = warning + rollTime + reload
+// Seconds into the repeating cycle at level load. Only the two teaching
+// chutes are idle until the knight arrives.
+const phases = [null, null, 1.1, 4.3, 1.7, 5.1]
+const contact = rollTime + 0.86
+function feed(lane, t) {
+  // Build speed right up to the stop, then rebound a short way up the ramp.
+  const u = clamp((t - rollTime) / (contact - rollTime))
+  const bounce = clamp((t - contact) / 0.56)
+  const x = source + 3.4 * (1 - u * (0.55 + 0.45 * u)) + 0.4 * 4 * bounce * (1 - bounce)
+  return { x, s: along(lane, x), y: bed(lane, x) }
+}
 
 // Roll from rest. The lip of the bin is below the track and the stone drops
 // inside it. The same coordinates drive the chutes, pebbles and collisions.
@@ -35,7 +45,8 @@ export function roll(lane, t) {
 export function visit(turned = false, play = () => {}) {
   const p = { x: 0, s: turned ? boulderRun.length - top : top, angle: turned ? 0 : Math.PI, hp: knight.hearts, pace: 0, y: 0 }
   const machines = lanes.map((lane, i) => ({
-    lane, demo: i < 2, clock: null, gate: 0, blocked: !turned && i < 2, ball: turned && i < 2 ? null : roll(lane, 0), dust: 0,
+    lane, demo: i < 2, clock: phases[i], recoil: 0, gate: 0,
+    blocked: !turned && i < 2, ball: turned && i < 2 ? null : roll(lane, 0), dust: 0,
   }))
   const state = { p, turned, clear: turned, machines, pebbles: [], debris: 0, safe: 0, exit: null, fall: 0, hit: null }
   let air = 0, lesson = turned ? 2 : 0
@@ -49,25 +60,24 @@ export function visit(turned = false, play = () => {}) {
   function advance(machine, dt) {
     const { lane, demo } = machine
     machine.dust = Math.max(0, machine.dust - dt)
-    if (machine.clock === null) {
-      if (demo) {
-        if (lesson === 2 || lanes[lesson] !== lane || p.s < 3) return
-      } else {
-        // Start the first real delivery as the demonstration rolls clear.
-        if (state.hit || state.fall || !state.clear || Math.abs(p.s - lane) > 10.8) return
-        if (lesson < 2 && machines[1].ball.x > -1.3) return
-      }
+    const starting = machine.clock === null
+    if (starting) {
+      if (lesson === 2 || lanes[lesson] !== lane || p.s < 3) return
       machine.clock = 0
     }
-    if (machine.clock === 0 && Math.abs(p.s - lane) < 12) play('rumble')
     const prev = machine.clock - warning
     machine.clock += dt
+    const repeat = machine.clock >= cycle
+    if (repeat) machine.clock -= cycle
+    if ((starting || repeat) && Math.abs(p.s - lane) < 12) play('rumble')
     const t = machine.clock - warning
+    machine.recoil = Math.max(0, machine.recoil - dt)
     machine.gate = clamp((t + warning) / warning) * clamp((1.65 - t) / 0.32)
     for (let i = 0; i < 6; i++) {
       const age = (t + warning - i * 0.052) * 1.32
       if (age < 0 || age > rollTime) continue
       const pebble = roll(lane, age)
+      pebble.lane = lane
       pebble.s += (i % 3 - 1) * 0.44
       state.pebbles.push({ ...pebble, i })
     }
@@ -90,10 +100,11 @@ export function visit(turned = false, play = () => {}) {
       machine.clock = null
       machine.ball = null
     } else {
-      // Feed the next stone out of the dark throat, up to the closed stop.
-      const x = source + 3.4 * (1 - clamp((t - rollTime) / reload)) ** 2
-      machine.ball = { x, s: along(lane, x), y: bed(lane, x) }
-      if (machine.clock >= cycle) machine.clock = Math.abs(p.s - lane) > 13 ? null : 0
+      machine.ball = feed(lane, t)
+      if (prev < contact && t >= contact) {
+        machine.recoil = 0.2
+        if (Math.abs(p.s - lane) < 10) play('hit')
+      }
     }
   }
 
@@ -102,12 +113,6 @@ export function visit(turned = false, play = () => {}) {
     if (!p.hp) p.hp = knight.hearts
     state.turned = false
     state.safe = knight.fallSafe
-    state.pebbles.length = 0
-    for (const m of machines) {
-      m.clock = null
-      m.dust = m.gate = 0
-      m.ball = m.demo ? null : roll(m.lane, 0)
-    }
   }
 
   function tick(dt, dx = 0, ds = 0) {
@@ -167,5 +172,6 @@ export function visit(turned = false, play = () => {}) {
     if (p.s <= 1) state.exit = 'oldQuarry'
     if (p.s >= boulderRun.length - 1) state.exit = 'cuttingFloor'
   }
+  for (const machine of machines) if (!machine.demo) advance(machine, 0)
   return Object.assign(state, { jump, tick })
 }

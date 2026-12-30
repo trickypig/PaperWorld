@@ -66,13 +66,47 @@ test('a loaded chute lifts its stop, sends pebbles first and reloads after impac
   for (let cycle = 0; cycle < 2; cycle++) {
     walk(run, () => danger(m) && m.gate > 0)
     assert.equal(m.ball.x, source)
-    walk(run, () => run.pebbles.some(b => Math.abs(b.x) < 0.2))
+    walk(run, () => run.pebbles.some(b => b.lane === m.lane && Math.abs(b.x) < 0.2))
     assert.ok(m.ball.x > 2)
     walk(run, () => m.dust > 0)
     assert.ok(m.ball.x < -4)
     assert.equal(run.p.hp, hp)
     walk(run, () => !m.dust)
   }
+})
+
+test('all four regular chutes cycle while the knight stays at either entrance', () => {
+  for (const turned of [false, true]) {
+    const run = visit(turned)
+    const deliveries = [0, 0, 0, 0]
+    for (let i = 0; i < 260; i++) {
+      const old = run.machines.slice(2).map(m => m.ball.x)
+      run.tick(0.05)
+      run.machines.slice(2).forEach((m, j) => {
+        if (old[j] > 0 && m.ball.x <= 0) deliveries[j]++
+      })
+    }
+    assert.ok(deliveries.every(n => n >= 2))
+    assert.ok(run.machines.slice(0, 2).every(m => m.clock === null && !m.recoil))
+  }
+})
+
+test('a reloaded stone bangs against the closed gate, rebounds uphill and settles', () => {
+  const sounds = [], run = visit(true, sound => sounds.push(sound))
+  const m = run.machines.at(-1)
+  run.p.s = 53
+  walk(run, () => m.ball.x > source + 3)
+  walk(run, () => m.recoil > 0)
+  assert.equal(sounds.at(-1), 'hit')
+  assert.equal(m.gate, 0)
+  assert.ok(Math.abs(m.ball.x - source) < 0.06)
+  const y = m.ball.y
+  for (let i = 0; i < 16; i++) run.tick(1 / 60)
+  assert.ok(m.ball.x > source + 0.35 && m.ball.y > y)
+  for (let i = 0; i < 30; i++) run.tick(1 / 60)
+  assert.equal(m.ball.x, source)
+  assert.equal(m.gate, 0)
+  assert.equal(sounds.filter(s => s === 'hit').length, 1)
 })
 
 test('a hit costs hearts immediately and throws the knight back visibly before control returns', () => {
@@ -99,7 +133,8 @@ test('a missed jump resets to camp with the rubble cleared in either direction',
       walk(run, () => !run.fall)
       assert.equal(run.p.hp, hp - 1)
       assert.equal(run.p.s, visit().p.s)
-      assert.ok(!run.turned && run.clear && !run.pebbles.length)
+      assert.ok(!run.turned && run.clear)
+      assert.ok(run.machines.slice(2).every(m => m.clock !== null))
       walk(run, () => run.p.s > 15, 1)
     }
   }
