@@ -85,10 +85,6 @@ function frame(now) {
   const dx = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + (drag?.dx ?? 0)
   const ds = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown') + (drag?.ds ?? 0)
   run.tick(dt, sign * dx, sign * ds)
-  if (sign < 0 && !run.turned) {
-    sign = 1
-    turn.textContent = 'Start at Cutting Floor'
-  }
   const ground = height(p.s)
   hero.root.position.set(p.x, ground + p.y + 0.11, -p.s)
   hero.pivot.rotation.y = p.angle
@@ -113,7 +109,7 @@ function frame(now) {
   sun.target.position.set(0, ground, -p.s)
   const gap = gaps.some(s => (s - p.s) * sign > 1 && (s - p.s) * sign < 6)
   const msg = run.exit ? (run.exit === 'oldQuarry' ? 'Quarry Camp' : 'The Cutting Floor')
-    : run.hit ? (p.hp ? 'Boulder hit!  -' + run.hit.damage + ' hearts' : 'Knocked out! Back to camp')
+    : run.hit ? (p.hp ? 'Boulder hit!  -' + run.hit.damage + ' hearts' : 'Knocked out! Back to the start')
     : run.fall ? 'Mind the gap!' : run.safe ? 'Back on solid ground'
     : run.machines.some(m => m.blocked && m.lane - p.s < 3) ? 'Watch the chute'
     : run.debris ? 'The stone cleared the way!'

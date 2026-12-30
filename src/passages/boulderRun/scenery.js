@@ -178,7 +178,9 @@ function chute(parent, lane, r) {
     m.box(1.63, height(-z) + 1.45, z, 0.52, 0.62, 0.36, slate)
     for (const [i, color] of ['#75f5af', '#ff4820'].entries()) {
       const lens = new Cut()
-      lens.beam([1.63, height(-z) + 1.45, z - 0.2], [1.63, height(-z) + 1.45, z + 0.2], 0.21, color, 8)
+      // Cut.beam caps only its far end. Face a filled lens out of each side.
+      for (const face of [-1, 1])
+        lens.beam([1.63, height(-z) + 1.45, z], [1.63, height(-z) + 1.45, z + face * 0.25], 0.22, color, 10)
       lens.mesh(signals[i], 0, 0, 0, 'light')
     }
   }

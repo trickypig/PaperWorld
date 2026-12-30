@@ -129,19 +129,23 @@ test('a hit costs hearts immediately and slides the knight back along the ground
   assert.ok(inBay(run.p.s) && run.safe && !run.fall)
 })
 
-test('a missed jump resets to camp with the rubble cleared in either direction', () => {
+test('a missed jump returns to the original entrance facing the route with the rubble cleared', () => {
   for (const turned of [false, true]) {
     for (const gap of gaps) {
       const run = visit(turned)
-      walk(run, () => run.p.s >= 16, 1)
-      run.p.s = gap - 2
-      walk(run, () => run.fall, 1)
+      const sign = turned ? -1 : 1
+      const { s, angle } = run.p
+      if (!turned) walk(run, () => run.p.s >= 16, 1)
+      run.p.s = gap - sign * 2
+      walk(run, () => run.fall, sign)
       walk(run, () => !run.fall)
       assert.equal(run.p.hp, hp - 1)
-      assert.equal(run.p.s, visit().p.s)
-      assert.ok(!run.turned && run.clear)
+      assert.equal(run.p.s, s)
+      assert.equal(run.p.angle, angle)
+      assert.equal(run.turned, turned)
+      assert.ok(run.clear)
       assert.ok(run.machines.slice(2).every(m => m.clock !== null))
-      walk(run, () => run.p.s > 15, 1)
+      walk(run, () => (run.p.s - s) * sign > 5, sign)
     }
   }
 })

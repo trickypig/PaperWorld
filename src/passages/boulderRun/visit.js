@@ -43,7 +43,8 @@ export function roll(lane, t) {
 }
 
 export function visit(turned = false, play = () => {}) {
-  const p = { x: 0, s: turned ? boulderRun.length - top : top, angle: turned ? 0 : Math.PI, hp: knight.hearts, pace: 0, y: 0 }
+  const entrance = { x: 0, s: turned ? boulderRun.length - top : top, angle: turned ? 0 : Math.PI, y: 0 }
+  const p = { ...entrance, hp: knight.hearts, pace: 0 }
   const machines = lanes.map((lane, i) => ({
     lane, demo: i < 2, clock: phases[i], recoil: 0, gate: 0,
     blocked: !turned && i < 2, ball: turned && i < 2 ? null : roll(lane, 0), dust: 0,
@@ -109,9 +110,8 @@ export function visit(turned = false, play = () => {}) {
   }
 
   function restart() {
-    Object.assign(p, { x: 0, s: top, angle: Math.PI, y: 0 })
+    Object.assign(p, entrance)
     if (!p.hp) p.hp = knight.hearts
-    state.turned = false
     state.safe = knight.fallSafe
   }
 
