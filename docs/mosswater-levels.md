@@ -37,7 +37,7 @@ Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShe
 - `hillPasture`, `quarryShelf` and `loftStairs` are live in `clearings/layout.js`. `millPath` reads both ends from `entrances` in the two levels' `area.js`.
 - `offRoad` keeps Sack Loft off the campaign road and opens it onto its paths. `side/exits.js` decides when the knight has reached an end. The bell is optional. It stands at the top of the climb in the middle, with a hook on each side.
 - The loft has no lantern. With `twoWay` in `level.js`, a fall returns the knight to the last end they reached. `end` is the far end, since the bell isn't there.
-- The spur to the Old Quarry is blocked by a rockfall at `shelf.spur`. The prize sash is only scenery until the shared repair exists.
+- The spur to the Old Quarry is blocked by a rockfall at `shelf.spur`.
 - Run `node tests/highCountry.mjs` after a build to walk the joins in a browser.
 
 ## How the Grinding Floor connects
@@ -51,17 +51,26 @@ Run `npm run dev` and open `/northern-route.html?level=windmillHill`, `quarryShe
 ## How Gearworks connects
 
 - `millChute` comes in at the upper left, under the trapdoor. `maintenanceTunnel` leaves at the lower right for a low opening in the Underwheel’s west wall, out of the crabs’ reach.
-- The stopped machinery is a climb over the shift bell. The tunnel underneath has no moving parts and only the wheel pit to hop. It catches falls from everything except the bell and the ledges beside the pit.
+- The machinery is a climb over the shift bell, with a tunnel underneath. The tunnel has a pit to hop under each big gear, and catches falls from everything else.
+- Three stone platforms ride the left gear. They stand still until the repair, with the bottom one level with the tunnel. After it they go around with the gear, so crossing the first pit takes timing. `geared` in `level.js` marks them. The landing stops short enough that running off it never reaches the pit.
 - Movers marked `powered` in `level.js` wait at `path(0)` until the bell is struck. The lift and pistons then reach the two cabinets of coins. Tests check that no jump gets there sooner at any difficulty.
-- The big gears stay jammed by the prize sash after the bell. The counterweights drive only the brass ones. The shared repair can free the hub at `gears[1]` later.
+- The bell and the repair are separate. The counterweights drive only the brass gears, and the big ones wait for the sash around the hub at `gears[1]` to be cut.
 - Practice at `/?practice=gearworks`. Run `node tests/gearworks.mjs` after a build to check the doors in a browser.
+
+## How the repair connects
+
+- [millRepair.js](../src/millRepair.js) holds the shared flag `millRepair`, the three places to cut and the single payment. Ask `repaired(p)` rather than reading the flag. It imports nothing from the story or zones, so that level files can use it.
+- The yard and the Underwheel cut through `sashRoutine` in their `area.js`. A crab in reach takes the swing instead. The loft uses `sash` in its `level.js`, on the landing beside the hoist and out of reach of the bell.
+- Scenery checks the flag every frame, so the wheel starts as the sash falls. The paper boats go, a full cart waits on Flour Cart Road and a shop in Badger Village opens as a bakery.
+- Still to come: the towboat, which needs the Reedlands, and guards returning to work.
+- Run `node tests/millRepair.mjs` after a build to cut the sash from each place in a browser.
 
 ## Integration
 
-The southern route uses the existing river at 18. Entering by `spillway` or `paddleLanding` keeps the knight in the mill district. The two approaches share coin IDs and the lantern, with separate `spillwayPlank` and campaign `18bell` flags. Walking across the spillway preserves supplies and campaign locks. The lower grate is inspectable pending the shared repair quest. After building, run `node tests/waterways.mjs` to check the southern loop in Chrome.
+The southern route uses the existing river at 18. Entering by `spillway` or `paddleLanding` keeps the knight in the mill district. The two approaches share coin IDs and the lantern, with separate `spillwayPlank` and campaign `18bell` flags. Walking across the spillway preserves supplies and campaign locks. The lower grate is one of the three places to cut the sash. After building, run `node tests/waterways.mjs` to check the southern loop in Chrome.
 
 One integration pass handles shared paths, map positions, scenery registration, side-view registration, campaign changes and shared quest flags. Connect an entrance only when the destination and return path both work. Remove the planned flag when the route can ship. The registry already reserves all twelve numbers. Do not append a second copy of a level to `zones`.
 
-Mosswater Mill at 2 is still the legacy combat road. Old Post stays at 26. Keep the river in the existing campaign until its replacement links are ready. The quarry spur, the Reedlands, the Long Bridge and the post-repair towboat are future connections. Check the shared repair reward from the yard, loft and grate before enabling it.
+Mosswater Mill at 2 is still the legacy combat road. Old Post stays at 26. Keep the river in the existing campaign until its replacement links are ready. The quarry spur, the Reedlands, the Long Bridge and the post-repair towboat are future connections.
 
 Run `npm test`, `npm run build` and `npm run test:browser`. Check travel in both directions and reload on the road, in each new clearing and with the reward already collected.
