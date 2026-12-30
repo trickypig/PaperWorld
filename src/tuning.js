@@ -148,6 +148,7 @@ export const tuning = {
     // Bram names this amount of gold in his greeting in game.js.
     meetBram: { gold: 8 },
     returnCrown: { gold: 50 },
+    millRepair: { gold: 25 },
   },
 
   shop: {
