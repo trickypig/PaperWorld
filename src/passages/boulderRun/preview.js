@@ -77,6 +77,10 @@ function frame(now) {
   const dx = held('KeyD', 'ArrowRight') - held('KeyA', 'ArrowLeft') + (drag?.dx ?? 0)
   const ds = held('KeyW', 'ArrowUp') - held('KeyS', 'ArrowDown') + (drag?.ds ?? 0)
   run.tick(dt, sign * dx, sign * ds)
+  if (sign < 0 && !run.turned) {
+    sign = 1
+    turn.textContent = 'Start at Cutting Floor'
+  }
   const ground = height(p.s)
   hero.root.position.set(p.x, ground + p.y + 0.11, -p.s)
   hero.pivot.rotation.y = p.angle
@@ -84,7 +88,7 @@ function frame(now) {
   hero.shadePatch.rotation.x = -Math.PI / 2 + pitch(p.s)
   hero.shadePatch.position.y = 0.05 - p.y
   hero.animate(time, p.pace, Number(pace !== p.pace), 0, 0, 0, 0, reduce.matches, Math.max(0, p.y / 1.4))
-  draw(run, time, reduce.matches)
+  draw(run, reduce.matches)
   const zoom = Math.max(1, 0.91 / camera.aspect)
   const aside = sign > 0 ? Math.min(4.6, p.s * 0.5) * Math.min(1, camera.aspect) : 0
   camera.position.set(p.x * 0.35 - aside, ground + (sign > 0 ? 9.5 : 6.8) * zoom, -p.s + sign * 6.6 * zoom)

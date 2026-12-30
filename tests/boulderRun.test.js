@@ -54,19 +54,51 @@ test('each turquoise refuge is clear of gaps and rolling stones through repeated
   }
 })
 
-test('warnings precede a hit and the knight recovers on the last safe ledge', () => {
+test('a boulder hit costs a heart and returns the knight to shelter', () => {
   const run = visit(true)
   walk(run, () => run.p.s < 47, 0, -1)
   assert.ok(run.warnings.length)
   walk(run, () => run.safe)
   assert.equal(run.p.hp, tuning.knight.hearts - 1)
   assert.ok(inBay(run.p.s))
-  run.p.s = gaps[0]
-  run.tick(0.05)
-  assert.ok(run.fall)
-  walk(run, () => !run.fall)
-  assert.equal(run.p.hp, tuning.knight.hearts - 2)
-  assert.ok(!broken(run.p.s))
+})
+
+test('harmless pebbles roll downhill before every delivery, including repeats', () => {
+  for (const lane of runs) {
+    const run = visit(true)
+    run.p.s = lane.from + 2
+    for (let cycle = 0; cycle < 2; cycle++) {
+      walk(run, () => run.pebbles.length === 6)
+      const first = run.pebbles[0].s
+      run.tick(0.05)
+      assert.ok(run.pebbles[0].s > first)
+      assert.equal(run.stones.length, 0)
+      walk(run, () => run.stones.length)
+      assert.equal(run.p.hp, tuning.knight.hearts)
+      assert.ok(run.pebbles.every(p => p.s > run.stones[0].s))
+      run.p.s = lane.from - 2
+      walk(run, () => !run.stones.length)
+    }
+  }
+})
+
+test('falling at either gap resets to the top with cleared rails, even on the uphill trip', () => {
+  for (const turned of [false, true]) {
+    for (const gap of gaps) {
+      const run = visit(turned)
+      walk(run, () => run.p.s >= 16, 0, 1)
+      run.p.s = gap - 2
+      run.tick(0.05, 1)
+      walk(run, () => run.fall, 0, 1)
+      walk(run, () => !run.fall)
+      assert.equal(run.p.hp, tuning.knight.hearts - 1)
+      assert.equal(run.p.s, visit().p.s)
+      assert.equal(run.p.x, 0)
+      assert.ok(!run.turned && run.clear && !run.stones.length && !run.pebbles.length)
+      walk(run, () => run.p.s > 15, 0, 1)
+      assert.equal(run.stones.length, 0)
+    }
+  }
 })
 
 for (const turned of [false, true]) {

@@ -1,7 +1,7 @@
 import { Plane, Vector3 } from 'three'
 import { Cut, paper, choose, gold, group, random, shadow } from '../../paper.js'
 import { furnish } from '../../clearings/oldQuarry/camp.js'
-import { mesa, trails } from '../../clearings/oldQuarry/layout.js'
+import { mesa, rails, trails } from '../../clearings/oldQuarry/layout.js'
 import { sheet, torn, sunlit, receding, star } from '../../clearings/oldQuarry/stone.js'
 import { boulderRun } from './area.js'
 import { bays, broken, crossing, gaps, height, pitch, inBay, pile, runs } from './visit.js'
@@ -74,7 +74,7 @@ function pit(parent, r) {
   m.mesh(parent)
 }
 
-// Bend the batched deck and warning paint before Cut computes the face normals.
+// Bend the batched deck and gap stripes before Cut computes the face normals.
 function grade(m) {
   for (let i = 0; i < m.pos.length; i += 3) m.pos[i + 1] += height(-m.pos[i + 2])
   return m
@@ -85,16 +85,20 @@ function quarry(parent, r) {
   for (let s = 7; s < 70; s += 0.5) {
     if (broken(s + 0.25)) continue
     const z = -s - 0.25, w = inBay(s + 0.25) ? 8 : 3.4
-    const rail = 0.48 + 0.35 * Math.min(1, (s - 7) / 4)
     m.box(0, -0.6, z, w, 1, 0.5, '#90615b')
-    m.box(0, -0.13, z, w, 0.18, 0.49, choose(r, stone.slice(1)))
-    m.box(0, -0.045, z, 2.45, 0.09, 0.26, timber, 0, 0, r() * 0.06)
+    m.box(0, -0.11, z, w, 0.22, 0.49, choose(r, stone.slice(1)))
     for (const side of [-1, 1]) {
-      m.box(side * rail, 0.04, z, 0.13, 0.09, 0.5, slate)
-      m.box(side * rail, 0.09, z, 0.09, 0.02, 0.5, brass)
       if (w === 8) m.box(side * 2.85, -0.02, z, 2.2, 0.08, 0.47, teal)
-      else m.box(side * 1.55, -0.01, z, 0.12, 0.07, 0.48, foil)
     }
+  }
+  // Match the camp track in oldQuarry/camp.js, down to the sleeper spacing.
+  const join = gate + rails[0][1] - trails.boulderRun[0][1]
+  for (const [from, to] of [[join, gaps[0] - 1], [gaps[0] + 1, gaps[1] - 1], [gaps[1] + 1, 70]]) {
+    for (let s = from + 0.62; s < to - 0.12; s += 0.62)
+      m.box(0, 0.035, -s, 1.5, 0.05, 0.24, choose(r, ['#7a4a3a', '#8b5540', '#6d4038']), 0, 0, (r() - 0.5) * 0.1)
+    for (const x of [-0.48, 0.48])
+      for (let s = from; s < to; s += 0.5)
+        m.beam([x, 0.11, -s], [x, 0.11, -Math.min(to, s + 0.5)], 0.05, '#6d6578', 4)
   }
   for (const side of [-1, 1]) {
     for (let s = 10; s < 70; s += 4) {
@@ -152,24 +156,25 @@ export function scenery(parent) {
       10, [slate, '#72566b', foil, '#916576', '#b98276'])
     return { mesh: m.mesh(parent), shade: shadow(parent, 0, 0, 3.8) }
   })
-  const alerts = [crossing, pile, ...runs.map(l => l.from)].map(s => {
-    const root = group(parent), m = new Cut()
-    const lane = runs.find(l => l.from === s)
-    for (let i = 0; i < 16; i++) {
-      const t = i / 16
-      const z = lane ? -s - t * (lane.to - s) : -s
-      if (!broken(-z)) m.box(lane ? 0 : 1.6 - t * 3.2, 0.12, z, lane ? 1.5 : 0.12, 0.02, lane ? 0.2 : 1.5, '#ff622b')
-      m.box(2 + r() * 1.4, r() * 0.5, -s + r() * 2 - 1, 0.16, 0.15, 0.2, '#ecbd94', r())
-    }
-    grade(m).mesh(root, 0, 0, 0, 'light')
-    return { root, s }
+  const pebbles = Array.from({ length: 6 }, (_, i) => {
+    const m = new Cut(), size = [0.19, 0.14, 0.22, 0.16, 0.21, 0.13][i]
+    m.rings(0, 0, 0, [[-size, size * 0.5], [0, size], [size, size * 0.55]],
+      6, [slate, i % 2 ? '#dba887' : '#917282'], r())
+    return { mesh: m.mesh(parent), shade: shadow(parent, 0, 0, size * 3), size }
   })
-  return (state, time, reduce) => {
+  return (state, reduce) => {
     ceiling.constant = !state.turned && state.p.s > gate + 0.8 ? 2.6 : 10
     arch.visible = !state.turned
-    for (const { root, s } of alerts) {
-      root.visible = state.warnings.some(w => (w.from ?? w.s) === s)
-      root.position.y = reduce ? 0 : 0.06 * (1 + Math.sin(time * 22))
+    for (const { mesh, shade } of pebbles) mesh.visible = shade.visible = false
+    for (const { x, s, lift, i, t, cross } of state.pebbles) {
+      const { mesh, shade, size } = pebbles[i]
+      const bounce = reduce ? 0 : 0.15 * Math.abs(Math.sin(t * 14 + i))
+      mesh.visible = true
+      mesh.position.set(x, height(s) + 0.12 + size + lift + bounce, -s)
+      if (!reduce) mesh.rotation.set(cross ? 0 : -7 * t / size, i, -x / size)
+      shade.visible = !broken(s) && Math.abs(x) < 1.6
+      shade.position.set(x, height(s) + 0.1, -s)
+      shade.rotation.x = -Math.PI / 2 + pitch(s)
     }
     for (const { mesh, x, y, z, speed } of chips) {
       const t = state.clear ? 1 - state.debris : 0
