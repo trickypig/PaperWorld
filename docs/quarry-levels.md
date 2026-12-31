@@ -70,7 +70,11 @@ Open **dist/StarPit.html** to play all three levels after building. Practice sta
 
 Take the lift to the rim, follow the rails into the bends and look for two short gold seams near the first tunnel. Press E facing a tunnel or return rope to travel. The first crystals, mushrooms and faint lights appear in the Shaded Cut. In the Star Pit, listen for a reply to your footsteps.
 
-Ropes stop the knight. Walking or rolling off an open edge costs a heart and returns you to the last safe footing. The main route needs no jumps. To follow the Star Mite, run toward the striped edge of the broken spur and press Space just before the gap. Open the chest with E and jump back.
+Ropes stop the knight. Walking or rolling off an open edge costs a heart and returns you to the last safe footing. In the Shaded Cut, follow the coins through three crumbling bends. Hold forward and press Space just before each broken edge. Jump both cracks on the way back, too.
+
+Look left at the long fenced bend for a hanging brass hook above a chest. The shelf is beyond jumping range. With the Golden Thread, press E near the brass post to pull across, E to open the chest and E again to return. The relic is not awarded in the quarry or in practice.
+
+The main route on the bottom level needs no jumps. To follow the Star Mite, run toward the striped edge of the broken spur and press Space just before the gap. Open the chest with E and jump back.
 
 In the campaign the lift opens when the Foreman rests. The passage between the pit and Glowcap Grotto also requires the Heron’s defeat. The original Crystal Caves map unlock still only requires the Heron.
 

@@ -297,6 +297,10 @@ const interactions = {
     return true
   },
   well,
+  threadHook(o) {
+    o.pull()
+    return true
+  },
   chest,
   apple,
   page,

@@ -1,3 +1,5 @@
+import { Vector3 } from 'three'
+import { shelf, landing } from './thread.js'
 import { Cut, choose, glow, random, shade } from '../../paper.js'
 import { skies } from '../../skies.js'
 import { brass, parchment, receding, rubble, sheet, starlight, sunlit, torn, turquoise } from '../oldQuarry/stone.js'
@@ -28,6 +30,49 @@ function walls(parent, r, area, upper) {
   m.mesh(parent, 0, 0, 0, undefined, false)
 }
 
+function brokenLip(m, r, at, s) {
+  for (let i = 0; i < 12; i++) {
+    const a = i / 6 - 1, b = (i + 1) / 6 - 1
+    m.quad(at(s, a), at(s, b), at(s, b, -26), at(s, a, -26), choose(r, dark))
+    const [x, y, z] = at(s, (a + b) / 2)
+    rubble(m, r, x, y - 0.24, z, 0.24 + r() * 0.2, receding)
+  }
+}
+
+function treasure(parent, m, lit, r, area) {
+  const { x, s, width: w, depth: d, y } = shelf
+  for (let i = 5; i >= 1; i--) {
+    const rim = torn(r, { x, s, width: w + i * 0.3, depth: d + i * 0.25 }, 15)
+    sheet(m, r, rim, y - 1 - i * 4, y + 3 - i * 4, i > 1 ? dark : receding)
+  }
+  sheet(m, r, [[x - w, s - d], [x + w, s - d], [x + w, s + d], [x - w, s + d]], y - 1, y, receding, { top: '#ab8492' })
+  for (const k of [-1, 1]) rubble(m, r, x - 1.9, y, -s + k * 1.6, 0.38, receding)
+
+  // Suspended hoist and a smaller matching cleat for the return trip.
+  const hook = [x, y + 3.4, -s]
+  m.beam([x, y + 5, -s], [x, y + 23, -s], 0.065, wood)
+  m.box(x, y + 4.95, -s, 0.8, 0.6, 0.6, turquoise)
+  lit.box(x, y + 4.95, -s, 0.32, 0.65, 0.64, brass)
+  const curve = [[0,1.35],[0,0.98],[-0.44,0.55],[-0.48,0.08],[-0.24,-0.24],[0.24,-0.24],[0.51,0.04],[0.51,0.48]]
+    .map(([dx, dy]) => [x + dx, hook[1] + dy, -s])
+  curve.slice(1).forEach((end, i) => lit.beam(curve[i], end, 0.14, starlight, 7, i === 6 ? 0.02 : 0.14))
+  glow(parent, ...hook, 2.1)
+  const post = [area.edge(s, -1), y + 1.1, -s]
+  m.box(post[0], y + 0.54, -s, 0.29, 1.1, 0.29, wood)
+  lit.box(...post, 0.55, 0.22, 0.4, brass)
+  const strand = new Cut(), up = new Vector3(0, 1, 0), dir = new Vector3()
+  strand.beam([0, 0, 0], [0, 1, 0], 0.045, starlight)
+  const line = strand.mesh(parent, 0, 0, 0, 'light')
+  return (x, s, hero) => {
+    line.visible = !!hero.anchor
+    if (!line.visible) return
+    line.position.set(x, area.elevation(x, s) + hero.height + 1, -s)
+    dir.set(...(hero.anchor === landing ? post : hook)).sub(line.position)
+    line.scale.y = dir.length()
+    line.quaternion.setFromUnitVectors(up, dir.normalize())
+  }
+}
+
 function trail(m, lit, r, area, upper) {
   const colors = upper ? sunlit : skies.shadedCut.paving
   const at = (s, side, h = 0) => {
@@ -35,6 +80,7 @@ function trail(m, lit, r, area, upper) {
     return [x + side * width, y + h, -s]
   }
   for (let j = 0; j < area.length; j++) {
+    if (area.broken(j + 0.5)) continue
     const top = upper ? '#d19a76' : colors[Math.floor(j / 16)]
     m.quad(at(j, -1), at(j, 1), at(j + 1, 1), at(j + 1, -1), shade(top, 0.9 + r() * 0.16))
     for (const k of [-1, 1]) {
@@ -44,6 +90,13 @@ function trail(m, lit, r, area, upper) {
         m.quad(at(j, k, high), at(j, k, low), at(j + 1, k, low), at(j + 1, k, high),
           edge ? (upper ? parchment : '#897998') : choose(r, low < -5 ? dark : colors))
         high = low
+      }
+      if (area.section(j)[3] < 2) {
+        for (let n = 0; n < 5; n++) {
+          const [x, y, z] = at(j + r(), k)
+          rubble(m, r, x, y - 0.25 - n * 0.48, z, 0.24 + r() * 0.36, receding)
+        }
+        m.triangle(at(j, k, 0.03), at(j + 0.55, k * 0.55, 0.03), at(j + 0.28, k, 0.03), dark[1])
       }
       if (r() < 0.45) {
         const [x, y, z] = at(j + 0.4, k * 0.93)
@@ -60,6 +113,10 @@ function trail(m, lit, r, area, upper) {
       for (const k of [-1, 1]) m.beam(at(j, k * 0.22, 0.1), at(j + 1, k * 0.22, 0.1), 0.068, '#634c47', 5)
     }
   }
+  for (const [a, b] of area.cracks) {
+    brokenLip(m, r, at, a)
+    brokenLip(m, r, at, b)
+  }
   for (const [side, start, end] of area.rails) {
     const post = s => [area.edge(s, side), area.elevation(0, s) + 0.94, -s]
     for (let s = start; s <= end; s++) {
@@ -71,7 +128,7 @@ function trail(m, lit, r, area, upper) {
       if (s < end) m.beam(post(s), post(s + 1), 0.058, upper ? wood : parchment, 5)
     }
   }
-  for (const s of upper ? [49, 56] : [11, 27, 39, 51, 60]) {
+  for (const s of upper ? [49, 56] : [11, 27, 39, 60]) {
     let d = 0.8
     for (let j = 0; j < 6; j++) {
       const next = d - 0.12, t = s + (j % 2) * 0.25 + j * 0.12
@@ -107,24 +164,26 @@ export function approachScenery(parent, area) {
   trail(m, lit, r, area, upper)
   tunnel(m, r, area, upper)
   if (!upper) {
-    for (const s of [22, 44, 57]) {
-      const x = area.edge(s, s === 44 ? -1 : 1), y = area.elevation(x, s)
+    for (const s of [20, 47, 57]) {
+      const x = area.edge(s, s === 47 ? -1 : 1), y = area.elevation(x, s)
       for (const k of [-1, 0, 1]) {
         const h = (k ? 0.8 : 1.4)
         m.rings(x + k * 0.25, y, -s, [[0, 0.18], [h * 0.7, 0.16, 0.16, k * 0.18], [h, 0.01, 0.01, k * 0.29]], 5, [brass, starlight])
       }
       glow(parent, x, y + 0.6, -s, 2.4)
     }
-    for (const s of [36, 50, 61]) {
-      const x = area.edge(s, s === 50 ? 1 : -1)
+    for (const s of [32, 53, 61]) {
+      const x = area.edge(s, s === 53 ? 1 : -1)
       caps(m, lit, r, x - Math.sign(x - area.section(s)[1]) * 0.5, area.elevation(x, s), -s, 0.94)
     }
   }
+  const thread = !upper && treasure(parent, m, lit, r, area)
   m.mesh(parent)
   lit.mesh(parent, 0, 0, 0, 'light')
   const lift = upper && machinery(parent, r), stars = !upper && twinkles(parent, r, true)
   let time = 0
-  return (s, dt, x, reduce) => {
+  return (s, dt, x, reduce, hero) => {
+    if (thread) thread(x, s, hero)
     if (!reduce) time += dt
     if (upper) lift(time)
     else stars(dt, 0, reduce)

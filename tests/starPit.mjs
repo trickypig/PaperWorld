@@ -56,7 +56,18 @@ try {
     for (const [i, [forward, side]] of (reverse ? segments.toReversed() : segments).entries()) {
       const across = (reverse ? -side : side) > 0 ? 'd' : 'a'
       if (side) await page.keyboard.down(across)
-      await walk(dir, forward * (side ? Math.SQRT2 : 1))
+      if (segments === cut && (i === 2 || i === 6)) {
+        const run = forward === 6 ? 1 : 0
+        if (run) await walk(dir, run)
+        await shot(name + '-crack-' + i)
+        await page.keyboard.press('Space')
+        await walk(dir, forward - run)
+      } else if (segments === cut && i === 4) {
+        await walk(dir, 3.5)
+        await move(null, 300)
+        await shot(name + '-hook')
+        await walk(dir, 3.5)
+      } else await walk(dir, forward * (side ? Math.SQRT2 : 1))
       if (side) await page.keyboard.up(across)
       if (i === 4) await shot(name + '-bend')
     }
@@ -137,7 +148,34 @@ try {
   await page.reload()
   await ready()
   await where('Quarry Rim')
+  // Switch to practice first so the departing campaign's blur save cannot overwrite the fixture.
+  await page.goto(game + '?practice=starPit&depth=2')
+  await ready()
+  // Simulate a later visit with the relic. Practice never grants it.
+  arrive(campaign, 51, 0, 'lowerCut')
+  Object.assign(campaign, { x: 5, s: 35 })
+  campaign.flags['Golden Thread'] = true
+  await save(campaign)
+  await page.goto(game)
+  await ready()
+  await move(null, 300)
+  await interact('Use Golden Thread')
+  await move(null, 260)
+  await shot('thread-crossing')
+  await move(null, 700)
+  await interact('Open chest')
+  assert.ok((await saved()).flags['51chest'])
+  await page.reload()
+  await ready()
+  await move(null, 300)
+  await interact('Pull back to the trail')
+  await move(null, 1000)
+  await page.evaluate(() => window.dispatchEvent(new Event('blur')))
+  assert.equal((await saved()).x, 5)
   await page.setViewportSize({ width: 390, height: 844 })
+  await page.waitForTimeout(150)
+  await move(null, 800)
+  await shot('thread-phone')
   for (const [depth, name] of [[1, 'Quarry Rim'], [2, 'Shaded Cut'], [3, 'The Star Pit']]) {
     await page.goto(pathToFileURL('dist/StarPit' + (depth === 1 ? '' : depth) + '.html').href)
     await page.waitForURL(game + '?practice=starPit' + (depth === 1 ? '' : '&depth=' + depth))
@@ -146,7 +184,7 @@ try {
     await shot('pit-phone-' + depth)
   }
   assert.deepEqual(errors, [])
-  console.log('Star Pit practice, shelf jump, return route, cave seal, save and reload passed.')
+  console.log('Star Pit practice, both cracks, Golden Thread round trip, shelf jump, return route, cave seal, save and reload passed.')
 } finally {
   await browser.close()
 }
