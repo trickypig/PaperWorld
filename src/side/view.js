@@ -8,6 +8,7 @@ import { questLantern } from '../village.js'
 import { tuning } from '../tuning.js'
 import { dodgeTime } from '../dodge.js'
 import { sceneries } from './levels/scenery.js'
+import { opening } from './vista.js'
 
 // Draw any side-scrolling area. Everything particular to one comes from its level and scenery.
 export function sideView(name, run, knightState, direction = 1) {
@@ -21,10 +22,12 @@ export function sideView(name, run, knightState, direction = 1) {
   const hero = knight(scene)
   let blade
   const lamps = level.ledges.filter(l => l.checkpoint).map(l => ({ x: l.x, light: questLantern(group(stage, l.x, l.y, -0.65)) }))
-  const goal = makeItem(stage, { type: 'bell', x: bell.x, s: 0.75 })
-  goal.position.y = bell.y
-  goal.scale.setScalar(1.32)
-  glow(goal, 0, 1.36, 0.32, 2.45)
+  if (!bell.built) {
+    const goal = makeItem(stage, { type: 'bell', x: bell.x, s: 0.75 })
+    goal.position.y = bell.y
+    goal.scale.setScalar(1.32)
+    glow(goal, 0, 1.36, 0.32, 2.45)
+  }
   const pieces = coins.map(({ x, y }) => {
     const coin = makeItem(stage, { type: 'coin', x, s: 0 })
     coin.position.y = y
@@ -34,7 +37,7 @@ export function sideView(name, run, knightState, direction = 1) {
   })
   // Where a level runs both ways, look toward whichever end the knight faces.
   let look = level.twoWay ? p.facing : 1
-  let camX, height = p.y, pace = 0, runWeight = 0, airborne = 0, depth = 0
+  let camX, open = opening(level.vista, p.x), height = p.y, pace = 0, runWeight = 0, airborne = 0, depth = 0
   function draw(dt, dir) {
     if (blade !== knightState.damage) {
       blade = knightState.damage
@@ -42,7 +45,9 @@ export function sideView(name, run, knightState, direction = 1) {
     }
     const t = p.time
     // Follow the deck, not the apex of each jump. Leave room ahead to plan takeoff.
-    const span = Math.max(10.7, 9.4 / camera.aspect)
+    open += (opening(level.vista, p.x) - open) * (1 - Math.exp(-dt * 3))
+    const { wide = 1, rise = 0 } = level.vista ?? {}
+    const span = Math.max(10.7, 9.4 / camera.aspect) * (1 + (wide - 1) * open)
     const lead = Math.min(3.6, span * camera.aspect * 0.18)
     const returning = run.plank && p.won && p.facing < 0
     if (level.twoWay) look += (p.facing - look) * (1 - Math.exp(-dt * 2.5))
@@ -52,19 +57,19 @@ export function sideView(name, run, knightState, direction = 1) {
     if (p.floor) height += (p.y - height) * (1 - Math.exp(-dt * 4))
     const distance = span / (2 * Math.tan(camera.fov * Math.PI / 360))
     const tilt = 0.17
-    camera.position.set(camX, span * 0.2 + height * 0.61 + distance * Math.sin(tilt), distance * Math.cos(tilt))
+    camera.position.set(camX, span * 0.2 + height * 0.61 + rise * open + distance * Math.sin(tilt), distance * Math.cos(tilt))
     camera.rotation.x = -tilt
     light.update(camX, -4, camera.aspect)
     scene.fog.near = distance + 1
     scene.fog.far = distance + 21
     // The sky images are 2.4 times as wide as they are tall.
     const tall = Math.min(backdrop.height, backdrop.width * 2.4 / camera.aspect)
-    const wide = tall * camera.aspect / 2.4
-    scene.background.repeat.set(wide, tall)
-    scene.background.offset.set((1 - wide) * backdrop.left + camX * backdrop.drift, 1 - backdrop.top - tall)
+    const across = tall * camera.aspect / 2.4
+    scene.background.repeat.set(across, tall)
+    scene.background.offset.set((1 - across) * backdrop.left + camX * backdrop.drift, 1 - backdrop.top - tall)
 
     animate(dt, reduce)
-    for (const lamp of lamps) lamp.light(p.check >= lamp.x, t, reduce)
+    for (const lamp of lamps) lamp.light(level.twoWay ? p.check === lamp.x : p.check >= lamp.x, t, reduce)
     pieces.forEach((coin, i) => {
       coin.visible = !coins[i].taken
       if (!reduce) {

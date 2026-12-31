@@ -84,7 +84,7 @@ export function findNear() {
     }
     session.near = session.battle.nearBell() ? world.items.find(o => o.type === type) : null
     if (!session.near) return
-    if (type === 'bell') return 'Strike the bell'
+    if (type === 'bell') return levels[zones[i].sideView].verb ?? 'Strike the bell'
     return sidePractice ? 'Cross again' : verbs.gate
   }
   if (!canOpenGate(p, type)) verbs.gate = 'Check locked gate'

@@ -207,7 +207,8 @@ export function progress(p) {
   if (z.clearing?.objective) return z.clearing.objective(p)
   if (z.offRoad && p.flags[i + 'bell']) {
     const [left, right] = exits(i).filter(o => !o.ride).map(o => zones[passageOn(o.path) ?? o.to].name)
-    return [z.title, 'Left to ' + left + ' · Right to ' + right, null]
+    // `onward` stands in for a far end that isn't open yet.
+    return [z.title, 'Left to ' + left + ' · ' + (right ? 'Right to ' + right : z.onward), null]
   }
   if (onSpillway(p)) return p.flags.spillwayPlank
     ? [z.title, 'Left to the Underwheel · Right to the pond', null]

@@ -1,24 +1,23 @@
 // Play a side view the way a careful player would, for tests that cross a whole level.
 const dt = 1 / 120
-// The big gears hold still until the mill is repaired.
-const still = new WeakSet()
-const at = (deck, time) => deck.path ? deck.path(still.has(deck) ? 0 : time) : [deck.x, deck.y]
+// The big gears hold still until the mill is repaired, and a powered platform until the bell or brake is struck.
+const halted = (p, deck) => deck.geared && !p.repaired || deck.powered && !p.won
+const at = (p, deck, time) => deck.path ? deck.path(halted(p, deck) ? 0 : time) : [deck.x, deck.y]
 
 // Walk to the edge nearest the next foothold, wait until it will be in reach, then jump and steer onto it.
 export function leap(run, next) {
   const p = run.player, from = p.floor
-  for (const deck of [from, next]) if (deck.geared && !p.repaired) still.add(deck)
-  const dir = Math.sign(at(next, p.time)[0] - at(from, p.time)[0])
+  const dir = Math.sign(at(p, next, p.time)[0] - at(p, from, p.time)[0])
   const same = deck => deck === next || deck.path === next.path && !!next.path
   for (let i = 0; i < 2400; i++) {
-    const edge = at(from, p.time)[0] + dir * (from.width / 2 - 0.15)
-    const [x, y] = at(next, p.time + 0.7)
+    const edge = at(p, from, p.time)[0] + dir * (from.width / 2 - 0.15)
+    const [x, y] = at(p, next, p.time + 0.7)
     if (!p.roll && (p.x - edge) * dir >= 0 && Math.abs(x - p.x) - next.width / 2 < 3.9 && y - p.y < 1.7) break
     run.step(dt, (p.x - edge) * dir < 0 ? dir : 0, false, false)
   }
   run.jump()
   do {
-    const gap = at(next, p.time)[0] - p.x
+    const gap = at(p, next, p.time)[0] - p.x
     run.step(dt, Math.abs(gap) < 0.2 ? 0 : Math.sign(gap), true, false)
   } while (!p.floor && !p.fall)
   return !!p.floor && same(p.floor)

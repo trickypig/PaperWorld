@@ -3,13 +3,15 @@ import { river } from './river/level.js'
 import { sentinel } from './sentinel/level.js'
 import { loft } from './sackLoft/level.js'
 import { works } from './gearworks/level.js'
+import { crane } from './highCrane/level.js'
 
 // Every side-scrolling area, by the name its `sideView` gives in zones.js. To add one, make a
 // folder here with level.js and scenery.js, then list it here and in scenery.js beside this file.
 // Its practice link is `?practice=` and its name. Distances are in metres and times in seconds.
 //
 //   bell               { x, y } of the bell to strike. The zone's length must match its x,
-//                      unless the level has an `end`.
+//                      unless the level has an `end`. Optional `built` if scenery.js draws something else
+//                      to strike there, with the `sound` it makes.
 //   ledges             { x, y, width, checkpoint, depth } from left to right. x is the middle and y the
 //                      top. The knight starts at 0 on the first. A checkpoint gets a lantern.
 //                      The knight stands back by `depth` on one that is behind the path.
@@ -29,13 +31,16 @@ import { works } from './gearworks/level.js'
 //   bottom             the height at which a fall ends
 //   arrivals           x of other places on the last ledge to start from
 //   end                x of the far end, if the bell is not there
-//   twoWay             can be crossed from either end. A fall returns to the last end reached.
-//   rung               optional. What to say when the bell is struck.
+//   twoWay             can be crossed from either end. A fall returns to the last end or lantern reached.
+//   verb, rung         optional. The prompt to strike the bell, and what to say once it is struck.
+//   signs              optional. { from, to, text } to show in place of the goal while the knight is there
+//   vista              optional. { from, to, ease, wide, rise } to pull the camera back by `wide` and lift
+//                      it by `rise` between two places, easing in and out over `ease` metres
 //   safeFalls          falling costs no hearts
 //   backdrop           the part of the sky image to show, as shares of its size. `drift` is how
 //                      far it slides for each metre walked.
 //   directions, hint   help for the journal and the pause menu
-export const levels = { river, sentinel, sackLoft: loft, gearworks: works }
+export const levels = { river, sentinel, sackLoft: loft, gearworks: works, highCrane: crane }
 
 // The level as played at a difficulty.
 export const tuned = (level, difficulty) =>

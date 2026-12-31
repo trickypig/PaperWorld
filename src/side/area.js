@@ -60,20 +60,21 @@ export function sideArea(p, onDown) {
     for (let i = 0; i < steps && p.hp; i++) run.step(dt / steps, dir, jumping(), swinging)
     p.s = hero.x
     p.check = hero.check
-    // Wake at the end the knight last reached, even if they set out from the other one.
-    if (level.twoWay && check !== hero.check) p.entrance = items.find(o => o.arrival?.s === hero.check).path
+    // Wake at the end the knight last reached, even if they set out from the other one. A lantern
+    // or an end that isn't open yet keeps the way in.
+    if (level.twoWay && check !== hero.check) p.entrance = items.find(o => o.arrival?.s === hero.check)?.path ?? p.entrance
     if (!won && hero.won) {
       p.flags[bellId] = true
       if (district) toast('The return plank drops')
       else if (level.rung) toast(level.rung)
       fx('triumph')
-    } else if (check !== hero.check && !level.twoWay) toast('Lantern lit · Checkpoint')
+    } else if (check !== hero.check && (!level.twoWay || hero.floor?.checkpoint)) toast('Lantern lit · Checkpoint')
     if (!p.hp) onDown()
     else if (check !== hero.check || won !== hero.won || collected !== hero.collected || (fall && !hero.fall)) save()
   }
 
   return {
     battle: { hero, tick, attack: run.attack, dodge: x => run.dodge(direction * x), jump: run.jump, nearBell: run.nearBell },
-    world: { items, enemies: [], draw: dt => view.draw(dt, dir), dispose: view.dispose, coins: run.coins },
+    world: { items, enemies: [], hint: () => level.signs?.find(o => hero.x >= o.from && hero.x <= o.to)?.text, draw: dt => view.draw(dt, dir), dispose: view.dispose, coins: run.coins },
   }
 }

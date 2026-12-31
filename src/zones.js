@@ -25,6 +25,7 @@ import { passages } from './passages.js'
 //   sideView           a side-scrolling area, by its name in side/levels/index.js. `length` is
 //                      where its bell stands, or its far end.
 //   offRoad            a side view off the main road, left by the paths at both of its ends
+//   onward             what to say about the right end of one while it leads nowhere yet
 // Quest
 //   title, goal        shown in the journal
 //   target             three of a 'lamp', 'chime', 'letter' or 'ember', every 'enemy',

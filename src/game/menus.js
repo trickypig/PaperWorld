@@ -49,7 +49,11 @@ function showMap() {
     const line = document.createElement('i')
     line.style.gridArea = (y + v) / 2 + ' / ' + (x + u) / 2
     if (x === u) line.className = 'vertical'
-    if (x !== u && y !== v) {
+    // Draw a short diagonal between neighbors when another place fills the corner.
+    if (x !== u && y !== v && [...positions.values()].some(([a, b]) => a === u && b === y)) {
+      line.className = 'diagonal'
+      line.style.gridArea = (y + v) / 2 + ' / ' + (x + u) / 2
+    } else if (x !== u && y !== v) {
       // The path out of Frog Pool turns north at the woodland edge.
       line.className = 'corner'
       line.style.gridArea = [v + 1, x + 1, y + 1, u + 1].join(' / ')
@@ -256,7 +260,7 @@ export function menu() {
         ? '<p class="hint">' + levels[sideView].hint + ' ' +
           (sidePractice ? 'Practice leaves your saved adventure unchanged.' :
             onSpillway(p) ? 'Ring the spillway bell to drop a return plank. Press E on either bank to leave.' :
-              offRoad ? 'Press E at either end' + (exits(p.zone).some(o => o.ride) ? ', or near the bottom of the cargo hoist’s ride,' : '') + ' to leave.' : 'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
+              offRoad ? 'Press E at ' + (exits(p.zone).filter(o => !o.ride).length > 1 ? 'either end' : 'the left end') + (exits(p.zone).some(o => o.ride) ? ', or near the bottom of the cargo hoist’s ride,' : '') + ' to leave.' : 'Press E at the bell to continue to ' + zones[destination(p.zone)].name + '.') + '</p>'
         : '<p class="hint">Hold attack for repeated strikes. Dodge out of red circles and sidestep the Bramble Boar’s red path. Strike while it recovers. Dodge spider webs, which pin you in place and stop your sword. Pop a Drip Newt’s bubble with your sword before it reaches you. Hit Bats as they swoop low or roll past them. Progress saves in this browser.</p>') +
       (region ? '<p class="hint">' + regions[region].hint + '</p>' : ''),
     'menu',

@@ -488,6 +488,11 @@ kbd {
   border-top: 3px dotted #8a4928;
   margin: 22px 0 0 calc(50% - 6px);
 }
+.east-map i.diagonal {
+  place-self: center;
+  width: 30px;
+  transform: rotate(-52deg);
+}
 #panel .places {
   display: grid;
   grid-template-columns: 1fr 1fr;

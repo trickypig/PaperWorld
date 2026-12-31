@@ -26,7 +26,7 @@ Use the route names in `quarryRoutes` for local entrances. Store coordinates and
 - **Quarry Camp** keeps the existing `oldQuarry` endpoint. Own the camp ends of `marketClimb`, `quarrySpur`, `boulderRun`, `craneSteps` and `ridgeClimb`, plus the sundial.
 - **Boulder Run** runs from camp to the Cutting Floor. Reserve `boulderRun` as its two-way save path. Teach the player that rolling stones clear rubble.
 - **Cutting Floor** owns the Foreman, rubble, Bell Hill, work bell and the opening of `pitDescent`. Use `foremanResting` for the persistent outcome. Test the full encounter locally with no special items.
-- **High Crane** connects `craneSteps` to `shrineTrail`. Keep the Hanging Office on this level as an optional branch.
+- **High Crane** connects `craneSteps` to `shrineTrail`, which stays barred until there is a Fox Shrine. The Hanging Office is on this level as an optional branch for the Golden Thread.
 - **Star Pit** connects `pitDescent` to `grottoMouth`. Reuse Glowcap Grotto at 12. Leave the current Crystal Caves unlock rules intact.
 - **Broken Ridge** owns the hammer barrier between `ridgeClimb` and `frostPass`. Leave the alternative woodland route independent of this shortcut.
 
@@ -55,6 +55,20 @@ Step forward to begin. Space jumps the shockwave, K dodges the sweep and the str
 Reloading an unfinished fight starts at the entrance. The first ring saves `foremanResting`, awards gold once and opens the gate at `pitDescent`. The lift stays out of service until the Star Pit is playable. Talk to the seated Foreman for the optional boots. Taking them saves `foremanBoots` and shortens knockback by 35%.
 
 Run `node --test tests/cuttingFloor.test.js tests/quarry.test.js` for timing and route checks. After building, `node tests/cuttingFloor.mjs` plays through the encounter in Chrome, checks the reward and reloads the save. Set `SHOTS` to a folder for screenshots.
+
+## The High Crane
+
+Playable from the timber steps on the eastern side of camp, and on the map north-east of it. To visit without touching a save, open `/?practice=highCrane` on the dev server or **dist/HighCrane.html** after building.
+
+- `ledges`, `moving` and `glide` in `level.js` hold the whole layout. The first slab swings over a shelf that catches a miss. After that each moving part is met alone before a jump combines two.
+- Easy, Normal and Hard change the width, speed and reach of the slabs, the size, speed and number of buckets, and how fast the great slab glides.
+- The only work bell is on Bell Hill, so the thing to strike here is the crane's brake. `bell.built` leaves drawing it to `scenery.js`. The first release saves `45bell` and the great slab keeps gliding from then on.
+- The crossing works in both directions. The two ends and the two lanterns are checkpoints, and a fall returns the knight to whichever they reached last.
+- `vista` pulls the camera back between the mast and the shrine trail, for the Fox Shrine, Crown Hall and the sleeping guardian.
+
+When the Fox Shrine is ready, drop `barred` from `shrineTrail` in `area.js`, add its path to `clearings/layout.js` and remove `onward` and the last of the `signs`. Practice uses `onward` too. When the Golden Thread is ready, let it swing from `anchor` to reach `office`. A test checks that no ordinary jump gets there.
+
+Run `node --test tests/highCrane.test.js tests/quarry.test.js` for the crossings, timing and checkpoints. After a build, `node tests/highCrane.mjs` walks up from camp, releases the brake and falls from the jib in a browser.
 
 ## Integration
 

@@ -8,6 +8,8 @@ const longestDrop = 6
 // A swinging hook shoves the knight back for this long, at this speed. Rolling ducks under it.
 const shoveTime = 0.3, shoveSpeed = 5.5
 const standing = 1.75, ducking = 0.95, girth = 0.5
+// Walking off an edge, the knight steps up onto a surface no more than this much higher.
+const curb = 0.12
 
 // The movement and rules of a side-scrolling area, without any drawing. The fields of `level`
 // are described in levels/index.js. `check` is the x of the lantern or bell to resume at.
@@ -20,7 +22,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   // A saved crossing resumes on a safe ledge, even when saved in midair.
   const end = level.end ?? bell.x, ending = { x: end, ledge: ledges.at(-1) }
   const landings = (level.arrivals ?? []).map(x => ({ x, ledge: ending.ledge }))
-  const starts = [{ x: 0, ledge: ledges[0] }, ...ledges.filter(l => l.checkpoint).map(l => ({ x: l.x, ledge: l })), ...landings, ending]
+  const lanterns = ledges.filter(l => l.checkpoint).map(l => ({ x: l.x, ledge: l }))
+  const starts = [{ x: 0, ledge: ledges[0] }, ...lanterns, ...landings, ending]
   let start = starts.find(s => s.x === check) ??
     // An older save can hold a place that has since moved.
     (level.twoWay && check > end / 2 ? ending : starts[0])
@@ -98,6 +101,10 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     return best
   }
 
+  // A platform that has almost settled looks level, so meet it instead of dropping through the crack.
+  const stepUp = () => surfaces.find(deck =>
+    deck.y > p.y && deck.y - p.y < curb && Math.abs(p.x - deck.x) <= deck.width / 2 + 0.085) ?? null
+
   function step(dt, dir, holdingJump, swinging) {
     p.time += dt
     if (p.won) power += dt
@@ -148,18 +155,19 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     p.y += p.vy * dt
     // Keep contact on a descending platform without snapping to a ledge from below.
     if (p.floor) p.y = p.floor.y
-    const floor = surface(true, oldY)
+    const floor = surface(true, oldY) ?? (p.floor && stepUp())
     if (floor) {
       if (!p.floor && p.vy < -2) sound('step')
       p.y = footing = floor.y
       p.vy = 0
-      if (floor.checkpoint && floor.x > start.x) {
-        resumeFrom(starts.find(s => s.ledge === floor))
-        sound('save')
+      // Where a level runs both ways, whichever end or lantern the knight reached last counts.
+      const reached = level.twoWay
+        ? floor !== start.ledge && [starts[0], ...lanterns, ending].find(s => s.ledge === floor)
+        : floor.checkpoint && floor.x > start.x && lanterns.find(s => s.ledge === floor)
+      if (reached) {
+        resumeFrom(reached)
+        if (floor.checkpoint) sound('save')
       }
-      // Crossing the whole way counts, whichever end the knight set out from.
-      const far = level.twoWay && floor !== start.ledge && [starts[0], ending].find(s => s.ledge === floor)
-      if (far) resumeFrom(far)
     }
     p.floor = floor
     if (p.y <= Math.max(bottom, footing - longestDrop)) {
@@ -187,7 +195,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
       p.facing = Math.sign(bell.x - p.x) || p.facing
       p.won = true
       if (!level.twoWay) resumeFrom(ending)
-      sound('bell')
+      sound(bell.sound ?? 'bell')
     }
   }
 
