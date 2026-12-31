@@ -1,6 +1,6 @@
 import { fx } from '../audio.js'
 import { tuning } from '../tuning.js'
-import { dist, heading, statsOf } from './shared.js'
+import { dist, dropTime, hang, heading, statsOf } from './shared.js'
 
 // It pushes whatever is on the track, as it did when there were tubs to push. The shove is harmless.
 // The drop behind the knight isn't, and nor is the one behind the hog.
@@ -11,6 +11,8 @@ const clearance = 0.55
 const grace = 0.7
 // Where it pulls up, short of a railing or an open lip.
 const bumper = 0.6, foothold = 0.65
+// How long a blow keeps it awake, wherever the knight stands.
+const temper = 4
 
 const solid = (zone, x, s) => zone.clearing.brink(x, s) === null
 // Whether a straight line from the hog to a spot stays on the path.
@@ -24,7 +26,7 @@ function open(f, to, zone) {
 function line(f, { x, s }, zone) {
   for (let i = 1; i <= reach * 10; i++) {
     const end = zone.clearing.brink(f.x + x * i / 10, f.s + s * i / 10)
-    if (end) return { x, s, end, length: Math.max(0, i / 10 - (end === 'rail' ? bumper : 0)) }
+    if (end) return { x, s, end, length: Math.max(0, (i - 1) / 10 - (end === 'rail' ? bumper : 0)) }
   }
   return { x, s, end: 'spent', length: reach }
 }
@@ -48,16 +50,30 @@ function trot(f, dt, zone) {
 }
 
 export const shovehog = {
+  tick(f, dt) {
+    f.temper = Math.max(0, (f.temper ?? 0) - dt)
+    // It runs a metre out before it notices.
+    if (f.fall > dropTime - hang) {
+      f.x += f.leap.x * dt / hang
+      f.s += f.leap.s * dt / hang
+    }
+  },
+  // Hit it and it turns on the knight, even off its beat or its track.
+  struck(f) {
+    f.temper = temper
+  },
+
   prepare(f, d, dt, { p, zone, world }) {
-    f.awake = d < f.range && (!f.beat || (p.s >= f.beat[0] && p.s <= f.beat[1]))
-    if (!f.awake || !open(f, p, zone) || (f.lane && !inLane(f, p))) {
+    f.awake = d < f.range && (f.temper > 0 || !f.beat || (p.s >= f.beat[0] && p.s <= f.beat[1]))
+    const lane = f.temper > 0 ? null : f.lane
+    if (!f.awake || !open(f, p, zone) || (lane && !inLane(f, p))) {
       trot(f, dt, zone)
       return true
     }
     f.trot = null
     // One at a time. The next waits until this one has finished.
     if (world.enemies.some(o => o !== f && o.hp && o.charge && !o.charge.rest)) return true
-    const charge = line(f, f.lane ?? heading(f, p, d), zone)
+    const charge = line(f, lane ?? heading(f, p, d), zone)
     if (charge.length < 0.5) return true
     f.charge = { ...charge, remaining: charge.length, rest: 0, hit: false }
     f.wind = statsOf(f).windup
@@ -76,6 +92,11 @@ export const shovehog = {
     }
     if (c.rest) {
       c.rest = Math.max(0, c.rest - dt)
+      // Scramble back from the lip after a late hit.
+      const back = Math.min(c.back ?? 0, dt * 4)
+      f.x -= c.x * back
+      f.s -= c.s * back
+      c.back -= back
       if (!c.rest) f.charge = null
       return true
     }
@@ -94,11 +115,18 @@ export const shovehog = {
       hero.safe = Math.max(hero.safe, grace)
       fx('hit')
       // Skid to a stop behind the knight, never over the lip after them.
-      c.remaining = Math.max(0, Math.min(0.84, c.remaining - (c.end === 'open' ? foothold : 0)))
+      const room = c.remaining - (c.end === 'open' ? foothold : 0)
+      c.remaining = Math.max(0, Math.min(0.84, room))
+      // Too close to the lip: take back this step, then scramble back the rest of the way.
+      const undo = Math.min(step, Math.max(0, -room))
+      f.x -= c.x * undo
+      f.s -= c.s * undo
+      c.back = Math.max(0, -room - undo)
     }
     if (c.remaining) return true
     if (c.hit) c.rest = stats.rest / 2
     else if (c.end === 'open') {
+      f.leap = { x: c.x, s: c.s }
       drop(f)
       fx('grunt')
     } else {

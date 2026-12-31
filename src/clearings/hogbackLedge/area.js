@@ -4,6 +4,7 @@ import { behindTub, entrances, foes, path, points } from './layout.js'
 
 const { length, section, elevation } = path
 
+const home = 'Climb down to Quarry Camp'
 // `standing(n)` is whether the nth hog is still on the ledge.
 function hint(p, standing) {
   if (p.s > 72) return entrances.slateStair.barred ? 'The slate stairs are closed for now' : ''
@@ -15,7 +16,11 @@ function hint(p, standing) {
 
 function routine({ p, hero, world }) {
   const standing = n => world.enemies.some(f => f.id === hogbackLedge.id + '-' + n && f.hp && !f.fall)
-  const tell = () => { hero.hint = hint(p, standing) }
+  let turned = false
+  const tell = () => {
+    turned ||= p.s > 72
+    hero.hint = hint(p, standing) || (turned ? home : '')
+  }
   tell()
   return {
     // The ends are walled off, and an unrailed lip is open.
@@ -24,11 +29,11 @@ function routine({ p, hero, world }) {
   }
 }
 
-// Look up the climb, or back down it. On a narrow screen, step back where the path is wide, so a
-// charge and the edge it leads to are both in view.
-const tilt = 0.87, reach = 21
+// Look as far down the climb as up it, since a charge can come from either side. On a narrow screen,
+// step back where the path is wide, so a charge and the edge it leads to are both in view.
+const tilt = 0.87, reach = 21, ahead = -1
 function camera(camera, p, hero, dt) {
-  const ahead = p.entrance === 'slateStair' ? -2.4 : 4.2, [, center, y, w] = section(p.s)
+  const [, center, y, w] = section(p.s)
   const slope = Math.tan(camera.fov * Math.PI / 360) * camera.aspect, near = ahead * Math.cos(tilt), wide = w + 1.2
   const back = MathUtils.clamp((wide / slope + near) / reach, 1, 1.8)
   const slack = Math.max(0, (reach * back - near) * slope - wide)
@@ -49,7 +54,7 @@ export const hogbackLedge = {
   title: 'The ridge trail',
   goal: 'Climb past the Shovehogs to the slate stairs',
   objective(p) {
-    return [this.title, p.entrance === 'slateStair' ? 'Climb down to Quarry Camp' : this.goal, null]
+    return [this.title, p.entrance === 'slateStair' ? home : this.goal, null]
   },
   width: 16, sky: 'sunset',
   ...path, brink: (x, s) => behindTub(x, s) ? 'rail' : path.brink(x, s), entrances, points, foes, motion, routine, camera, exposed: true,

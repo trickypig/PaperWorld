@@ -113,7 +113,7 @@ export const shovehog = {
   warning: 'lane',
   build,
   // Asleep it faces along its track, or down the trail toward camp.
-  face: (f, p) => facePath(f.charge ?? f.trot ?? (f.awake ? null : f.lane ?? { x: 0, s: -1 }), f, p),
+  face: (f, p) => facePath(f.charge ?? (f.fall ? f.leap : null) ?? f.trot ?? (f.awake ? null : f.lane ?? { x: 0, s: -1 }), f, p),
   // The lane runs out into the air where nothing will stop it.
   placeWarning(f, lane) {
     if (!f.charge || f.wind <= 0) return false

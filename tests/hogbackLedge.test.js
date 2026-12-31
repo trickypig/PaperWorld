@@ -245,3 +245,57 @@ test('both edges of a landing stay on screen beside the knight, on a phone too',
     }
   }
 })
+
+// The panel and title cover the bottom and top of the screen.
+test('a hog about to charge is on screen from anywhere on its beat, going up or down', () => {
+  for (const [w, h] of [[1920, 1080], [1040, 630], [390, 844], [360, 640]]) for (const entrance of ['ridgeClimb', 'slateStair']) {
+    const camera = new PerspectiveCamera(w < h ? 57 : 44, w / h, 0.05, 200)
+    const see = (x, s) => new Vector3(x, area.elevation(x, s) + 0.4, -s).project(camera)
+    let lanes = 0, hidden = 0
+    for (const hog of [yard, hole, spine, left, right]) for (let s = hog.beat[0]; s <= hog.beat[1]; s += 0.5) for (let x = -6; x <= 11; x += 0.5) {
+      const d = Math.hypot(x - hog.x, s - hog.s)
+      if (!area.floor(x, s, 0.4) || d < 0.5 || d > 9 || hog.lane && (x < hog.x || Math.abs(s - hog.s) > 1.2)) continue
+      area.camera(camera, { x, s, entrance }, {}, 1 / 60)
+      camera.updateMatrixWorld()
+      const at = see(hog.x, hog.s), spot = [w, entrance, x, s, at.x.toFixed(2), at.y.toFixed(2)].join(' ')
+      assert.ok(Math.abs(at.x) < 0.9 && at.y > -0.6 && at.y < 0.85, spot)
+      // The open edge it is heading for, too.
+      const aim = hog.lane ?? { x: (x - hog.x) / d, s: (s - hog.s) / d }
+      let i = 1
+      while (i < 140 && !area.brink(hog.x + aim.x * i / 10, hog.s + aim.s * i / 10)) i++
+      if (area.brink(hog.x + aim.x * i / 10, hog.s + aim.s * i / 10) !== 'open') continue
+      const end = see(hog.x + aim.x * i / 10, hog.s + aim.s * i / 10)
+      lanes++
+      if (Math.abs(end.x) > 1 || Math.abs(end.y) > 1) hidden++
+    }
+    assert.ok(lanes > 400 && hidden < lanes / 100, [w, entrance, hidden, lanes].join(' '))
+  }
+})
+
+test('no hog can be beaten in its sleep, on its beat or off it', () => {
+  for (const name of names) for (const feather of [false, true]) for (const [n, hog] of [yard, hole, spine, left, right].entries())
+    for (let a = 0; a < 16; a++) {
+      const d = 2, x = hog.x + d * Math.sin(a * Math.PI / 8), s = hog.s + d * Math.cos(a * Math.PI / 8)
+      if (!area.floor(x, s, 0.4) || area.brink(x, s)) continue
+      const p = initial()
+      if (feather) p.flags['Gale feather'] = true
+      const v = visit({ x, s }, name, p), f = v.enemies[n]
+      v.enemies.splice(0, 5, f)
+      let charged = false
+      for (let i = 0; i < 6 / dt && f.hp && !charged; i++) {
+        v.battle.tick(dt, 0, 0, true)
+        charged = !!f.charge && f.wind <= 0
+      }
+      assert.ok(charged, [name, feather, n, x.toFixed(1), s.toFixed(1)].join(' '))
+    }
+})
+
+test('the way back down has its own goal', () => {
+  const v = visit({ x: 0, s: 74 })
+  v.enemies.length = 0
+  v.tick(0, -1)
+  assert.match(v.hero.hint, /closed for now/)
+  for (let i = 0; i < 90; i++) v.tick(0, -1)
+  assert.ok(v.p.s < 68)
+  assert.match(v.hero.hint, /Climb down to Quarry Camp/)
+})

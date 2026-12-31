@@ -4,6 +4,7 @@ import './fakeCanvas.js'
 import { Group } from 'three'
 import { looks, makeEnemy } from '../src/looks/index.js'
 import { startBattle } from '../src/battle.js'
+import { dropTime } from '../src/behaviors/shared.js'
 import { difficulties, setDifficulty } from '../src/difficulty.js'
 import { arrive, initial, zones } from '../src/story.js'
 import { tuning } from '../src/tuning.js'
@@ -226,4 +227,41 @@ test('every stage reads from its pose, with or without motion', () => {
   const stride = f.walked
   pose({ fall: 0.5 }, false)
   assert.ok(f.walked > stride)
+})
+
+test('a hit at the last moment still leaves the hog on the ledge', () => {
+  for (const name of names) for (let x = 3; x < 4; x += 0.05) for (const late of [0.05, 0.3, 0.6]) {
+    setDifficulty(name)
+    const f = hog(-3, 57), v = meet(x, 57, f)
+    v.until(() => f.charge)
+    // Out of reach, until it is about to go over.
+    v.hero.safe = 9
+    v.until(() => f.fall || running(f) && f.charge.remaining < late)
+    v.hero.safe = 0
+    v.tick()
+    if (!f.charge?.hit) continue
+    const spot = () => [name, x.toFixed(2), late, f.x.toFixed(2)].join(' ')
+    // Solid ground at once, even while the knight falls. Then it scrambles back from the lip.
+    for (let i = 0; i < 90; i++) {
+      assert.ok(area.floor(f.x, f.s), spot())
+      v.tick()
+    }
+    assert.ok(area.floor(f.x, f.s, 0.55), spot())
+  }
+})
+
+test('it runs on into the air before it drops, facing the way it was going', () => {
+  const f = hog(-2, 57), v = meet(0, 57, f), { face } = looks.shovehog
+  v.until(() => f.wind > 0)
+  for (let i = 0; i < 18; i++) v.tick(0, 1)
+  v.until(() => f.fall)
+  const lip = area.section(57)[3]
+  assert.ok(Math.abs(f.x - lip) < 0.25)
+  while (f.fall > dropTime - 0.25) v.tick()
+  // Clear of the rock, and short of the far side of a crack.
+  assert.ok(f.x > lip + 0.8 && f.x < lip + 1.3, f.x)
+  const { x } = f
+  assert.equal(face(f, { x: -3, s: 57 }), Math.PI / 2)
+  v.until(() => !f.hp)
+  assert.ok(f.x - x < 0.1)
 })

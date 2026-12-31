@@ -105,7 +105,8 @@ Playable from the northern trail out of camp, and on the map north-west of it. T
 - `foes` places the hogs as `[type, x, s, { beat, lane }]`. `beat` is the stretch of path a hog guards. With a `lane` it charges only along that line. Add new ones at the end, because their order is part of the save IDs.
 - Any enemy can be listed in `foes` on a clearing with `exposed` set. It keeps 0.6 m back from every edge, goes home when the knight falls, and is beaten if its behavior calls `drop`.
 - `brink(x, s)` says what a charge meets beyond the path: `'rail'` or `'open'`. The ore tub counts as a railing.
-- On a narrow screen the camera steps back on the landings, so both edges stay in view.
+- The camera looks as far down the climb as up it, so no hog can warn from off screen in either direction. On a narrow screen it steps back on the landings to keep both edges in view.
+- A hog that is struck turns on the knight for four seconds, even off its beat or its track.
 
 When Slate Steps is ready, drop `barred` from `slateStair` in `layout.js` and add its path to `clearings/layout.js`. The barrier and its hint go with it.
 

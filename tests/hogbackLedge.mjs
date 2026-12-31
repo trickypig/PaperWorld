@@ -189,27 +189,34 @@ async function climb() {
 }
 const toward = s => [area.section(s)[1], s]
 
-async function phone() {
-  const v = await visit({ width: 390, height: 844 }), { go, wait, shot } = v
+// Each stretch with its hog about to charge, and the landing again from above.
+async function warnings(name, size) {
+  const v = await visit(size), { hold, wait, shot } = v
   await v.open('?practice=hogbackLedge&difficulty=easy')
   await v.where('Hogback Ledge')
-  await shot('phone-yard')
-  await v.hold(['w'], 500)
+  await hold(['w'], 500)
   await wait(350)
-  await shot('phone-warning')
-  for (const [name, x, s, ms] of [['hole', 5, track.s, 450], ['spine', 3, 46.9, 450], ['landing', 0, 56, 450]]) {
+  await shot(name + '-yard')
+  for (const [spot, x, s, ms] of [['hole', 5, track.s, 450], ['spine', 3, 46.9, 450], ['landing', 0, 56, 450], ['descent', 0, 66, 450], ['fall', 3, 48.5, 0]]) {
     const p = initial()
     arrive(p, 52, 0, 'ridgeClimb')
     Object.assign(p, { x, s, difficulty: 'easy' })
     await v.plant(p)
+    if (spot === 'fall') {
+      // Into the bay, and watch it go by.
+      await wait(200)
+      await hold(['d'], 500)
+      await wait(850)
+    }
     await wait(ms)
-    await shot('phone-' + name)
+    await shot(name + '-' + spot)
+    assert.equal((await v.saved()).hp, p.hp)
   }
   assert.deepEqual(v.errors, [])
 }
 
 try {
-  await Promise.all([climb(), phone()])
+  await Promise.all([climb(), warnings('phone', { width: 390, height: 844 }), warnings('desktop', { width: 1040, height: 630 })])
   console.log('Camp to the slate stairs and back, the hole, the bay, reload and practice passed.')
 } finally {
   await browser.close()

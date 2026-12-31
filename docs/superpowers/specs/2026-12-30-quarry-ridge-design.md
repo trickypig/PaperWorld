@@ -141,7 +141,7 @@ These hold for all three levels, and tests should check them.
 4. **The hog's back.** The path narrows to 4.4 m with a drop on each side. The passing bays are cut like the shelters on Boulder Run. The hog waits at the top end.
 5. **The landing.** Two hogs whose charges are staggered, so there's always time to read the second. Beyond it the slate stairs begin.
 
-The camera follows the bends as it does on Quarry Rim. Coins mark the safe line, and a few sit in the bays. A fall returns the knight to their last safe footing.
+The camera follows the bends as it does on Quarry Rim, but looks as far down the climb as up it. Coins mark the safe line, and a few sit in the bays. A fall returns the knight to their last safe footing.
 
 ## 2. Slate Steps
 
