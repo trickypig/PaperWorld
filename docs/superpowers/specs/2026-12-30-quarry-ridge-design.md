@@ -2,7 +2,7 @@
 
 30 December 2026 · [Old Quarry and the Last Foreman](2026-12-29-old-quarry-design.md) · [Building Old Quarry in parallel](../../quarry-levels.md)
 
-**Status:** waiting for Ryan's approval. The three levels, their order and the mixed camera were agreed on 30 December. Everything under [Calls made while writing this up](#calls-made-while-writing-this-up) is a proposal. Numbers are starting points for playtesting.
+**Status:** approved by Ryan on 30 December 2026, including the [calls made while writing this up](#calls-made-while-writing-this-up). Numbers are starting points for playtesting.
 
 ## Why
 
@@ -63,6 +63,7 @@ A stout pit hog with a snout like a flat shovel and a miner's harness. It spent 
 - **It pushes whatever is in the way.** A charging hog carries a Slate Crab over the edge with it.
 - A hog that falls lands in the spoil heap below with a puff of dust and an indignant grunt. It comes back under the usual rule for beaten monsters.
 - It never walks off an edge. Only a charge can take it over.
+- Each one guards its own stretch of the path, and never charges across a drop to reach the knight.
 - Side-on, both creatures notice only a knight who is on their own ledge.
 
 ## The Slate Crab
@@ -75,7 +76,7 @@ Overlapping roof slates cover its front like a shield. Behind them it's soft and
 - **Edges.** It stays on its own ledge and stops at the lip.
 - **Rock beats slate.** A boulder flattens it from any side.
 
-Landing on either creature bounces the knight clear with a short hop and hurts nobody. That settles what happens when a jump falls short.
+Side-on, landing on either creature bounces the knight clear with a short hop and hurts nobody. That settles what happens when a jump falls short.
 
 ## Starting numbers
 
@@ -113,7 +114,7 @@ These hold for all three levels, and tests should check them.
 
 ## 1. Hogback Ledge
 
-*From above, 64 paces, climbing 14 m. Teaches the Shovehog.*
+*From above, 78 paces, climbing 14 m. Teaches the Shovehog.*
 
 ```text
  up to Slate Steps
@@ -136,7 +137,7 @@ These hold for all three levels, and tests should check them.
 
 1. **The yard.** Twelve metres wide with sound railings. The first hog dozes beside an ore tub and wakes as the knight comes close. A shove ends at the railing. So does the hog, which shows the dizzy opening.
 2. **The bend.** A two-metre crack, jumped as in the Shaded Cut.
-3. **The hole.** The railing has a hole the shape of a Shovehog, snout and all. The hog here lines up with it. Step aside and it goes through again.
+3. **The hole.** The railing has a hole the shape of a Shovehog, snout and all. A short stretch of track crosses the landing and runs straight out through it. The hog here only charges along the track. Step aside and it goes through again.
 4. **The hog's back.** The path narrows to 4.4 m with a drop on each side. The passing bays are cut like the shelters on Boulder Run. The hog waits at the top end.
 5. **The landing.** Two hogs whose charges are staggered, so there's always time to read the second. Beyond it the slate stairs begin.
 
