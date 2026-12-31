@@ -1,6 +1,10 @@
 import test, { afterEach } from 'node:test'
 import assert from 'node:assert/strict'
+import './fakeCanvas.js'
+import { Group, Vector3 } from 'three'
 import { startRun } from '../src/side/run.js'
+import { hazardView } from '../src/side/hazards.js'
+import { slateScenery } from '../src/side/levels/slateSteps/scenery.js'
 import { touches } from '../src/side/boulders.js'
 import { enlist } from '../src/side/enlist.js'
 import { sideExit } from '../src/side/exits.js'
@@ -304,4 +308,74 @@ test('the wedge, a beaten crab and the lantern survive a reload', () => {
   arrive(back, ledge, 0, 'slateStair')
   arrive(back, stairs, 0, 'slateStair')
   assert.ok(enlist(back).every(f => !f.gone))
+})
+
+const finite = scene => scene.traverse(o => {
+  assert.ok([...o.position.toArray(), ...o.scale.toArray(), o.rotation.x, o.rotation.y, o.rotation.z].every(Number.isFinite), o.name)
+  const at = o.geometry?.attributes.position?.array
+  if (at) for (const v of at) if (!Number.isFinite(v)) assert.fail('a corner of ' + o.name)
+})
+
+test('the steps are drawn with their landmarks, and move with and without motion', () => {
+  for (const reduce of [false, true]) {
+    const scene = new Group(), run = startRun(at('normal')), animate = slateScenery(scene, run), draw = hazardView(scene, run)
+    for (const name of ['chute', 'loader', 'wedge', 'last', 'scuffs', 'mite', 'boulder', 'pebbles', 'slateCrab']) assert.ok(scene.getObjectByName(name), name)
+    finite(scene)
+    const frames = seconds => {
+      for (let t = 0; t < seconds; t += 0.05) {
+        step(run, 0.05)
+        animate(0.05, reduce)
+        draw(0.05, run.player.time, reduce)
+      }
+      scene.traverse(o => assert.ok(o.position.toArray().every(Number.isFinite), o.name))
+    }
+    frames(12)
+    // Warned, turned around, struck, then flattened.
+    stand(run, shelf, 39.6)
+    frames(1.2)
+    run.player.safe = 9
+    stand(run, shelf, 43)
+    run.attack()
+    frames(2)
+    run.foes[0].hp = 0
+    stand(run, terrace)
+    // Hold the second one on a scuff until a boulder comes down on it.
+    for (let i = 0; i < 200 && run.foes[1].hp; i++) {
+      run.foes[1].x = 60.6
+      frames(0.05)
+    }
+    assert.ok(!run.foes[1].hp && run.foes[1].flat > 0)
+    frames(2)
+    stand(run, brink, steps.bell.x)
+    run.player.won = true
+    frames(5)
+    const last = scene.getObjectByName('last')
+    assert.ok(Math.abs(last.position.x - resting[0]) < 0.01)
+    assert.ok(!scene.getObjectByName('wedge').visible)
+  }
+})
+
+test('boulders and their pebbles are drawn where they are, and the crab faces where it looks', () => {
+  const scene = new Group(), run = startRun(at('easy'), { hurt() {} }), draw = hazardView(scene, run), named = name => { const all = []; scene.traverse(o => o.name === name && all.push(o)); return all }
+  stand(run, landing)
+  for (let i = 0; i < 200; i++) {
+    step(run, 0.05)
+    draw(0.05, run.player.time, true)
+    named('boulder').forEach((mesh, n) => {
+      const b = run.boulders[n]
+      assert.equal(mesh.visible, b.out)
+      if (b.out) assert.ok(Math.hypot(mesh.position.x - b.x, mesh.position.y - b.y) < 1e-6)
+    })
+    named('pebbles').forEach((stones, n) => { if (run.boulders[n].pebbles) assert.ok(stones.visible) })
+  }
+  const [crab] = named('slateCrab'), way = new Vector3()
+  const looks = () => new Vector3(0, 0, 1).applyQuaternion(crab.getWorldQuaternion(crab.quaternion.clone())).x
+  assert.ok(looks() < -0.9, way + looks())
+  Object.assign(run.foes[0], { facing: 1 })
+  draw(0.05, run.player.time, true)
+  assert.ok(looks() > 0.9)
+  // Nothing at all on a level without either.
+  const bare = new Group(), plain = startRun({ ...steps, foes: [], boulders: [] })
+  hazardView(bare, plain)(0.05, 0, false)
+  assert.equal(bare.children.length, 0)
 })

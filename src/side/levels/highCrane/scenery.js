@@ -3,10 +3,11 @@ import { lantern, tree } from '../../../village.js'
 import { wayOut } from '../../../wayOut.js'
 import { barrier } from '../../../clearings/oldQuarry/camp.js'
 import { star, starlight } from '../../../clearings/oldQuarry/stone.js'
+import { starMite } from '../../mite.js'
 import { highCrane } from './area.js'
 import { ledges, wheels } from './level.js'
 import { guardian, outcrop, pitWall, shrine, woods } from './valley.js'
-import { booms, brake, bucket, footings, hangingOffice, haulage, line, skyline, slab, starMite, tower } from './works.js'
+import { booms, brake, bucket, footings, hangingOffice, haulage, line, skyline, slab, tower } from './works.js'
 
 const find = part => ledges.find(l => l.part === part)
 const landing = find('landing'), nook = find('nook'), trail = find('trail'), scaffold = find('scaffold')
@@ -24,13 +25,6 @@ function stone(parent, r) {
 
 // Where the mite runs: down the leg of the scaffold, across to the shelf and into a crack.
 const run = [[scaffold.x + 1, scaffold.y], [scaffold.x + 1.45, scaffold.y - 0.1], [scaffold.x + 1.6, nook.y + 0.2], [nook.x - 2, nook.y], [nook.x + 1.7, nook.y], [nook.x + 1.9, nook.y - 0.5]]
-const legs = run.slice(1).map(([x, y], i) => Math.hypot(x - run[i][0], y - run[i][1])), distance = legs.reduce((a, b) => a + b)
-function scurry(d) {
-  let i = 0
-  while (i < legs.length - 1 && d > legs[i]) d -= legs[i++]
-  const t = Math.min(1, d / legs[i])
-  return run[i].map((v, k) => v + (run[i + 1][k] - v) * t)
-}
 
 export function craneScenery(scene, { level, player, movers }) {
   const r = random(4507)
@@ -41,7 +35,7 @@ export function craneScenery(scene, { level, player, movers }) {
   footings(scene, r)
   const slabs = movers.filter(o => o.part === 'slab')
   booms(scene, slabs)
-  const wheel = haulage(scene), hung = tower(scene, r), lever = brake(scene), mite = starMite(scene)
+  const wheel = haulage(scene), hung = tower(scene, r), lever = brake(scene), mite = starMite(scene, run)
   hangingOffice(scene, r)
   for (const [x, z, size, pine] of [[-4.6, -3.2, 0.75, true], [104.6, -2.8, 1.05, true], [107, -5, 1.1, false]])
     tree(group(scene, 0, x < 0 ? 0 : trail.y, 0), x, z, r, size, pine)
@@ -74,10 +68,7 @@ export function craneScenery(scene, { level, player, movers }) {
     }
     thrown = player.won ? reduce ? 1 : Math.min(1, thrown + dt * 2.6) : 0
     lever.rotation.z = 0.62 - 1.24 * thrown ** 2 * (3 - 2 * thrown)
-    // Three seconds of scurrying, then a wait before the next one sets out.
-    const mark = reduce ? distance - legs.at(-1) - 0.4 : (t % 7) / 3 * distance
-    mite.visible = mark < distance
-    if (mite.visible) mite.position.set(...scurry(mark), 0.95)
+    mite(t, reduce)
     if (reduce) return
     // The chain drives both wheels the same way.
     for (const mesh of wheel) mesh.rotation.z = -t * level.haul / wheels.radius

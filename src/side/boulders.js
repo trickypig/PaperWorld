@@ -37,6 +37,7 @@ export function course(points, speed) {
 // level's bell empties.
 export function stream(points, { speed, every, damage, loader = false }) {
   const { time, scuffs, beats, at } = course(points, speed)
+  const low = course(points.map(([x, y, hop]) => [x, y, hop > 0 ? hop * 0.16 : hop]), speed)
   const count = Math.ceil((time + ahead) / every), cycle = count * every
   const way = Math.sign(points.at(-1)[0] - points[0][0])
   return Array.from({ length: count }, (_, i) => {
@@ -44,6 +45,11 @@ export function stream(points, { speed, every, damage, loader = false }) {
     return {
       radius, damage, loader, way, scuffs,
       path: t => at(local(t)),
+      // The ground its pebbles skip along.
+      trail(t) {
+        const spot = low.at(local(t))
+        return spot && [spot[0], spot[1] - radius]
+      },
       // Where it struck the ground in the last `dt` seconds, if it did.
       struck(t, dt) {
         const now = local(t), n = beats.findIndex(beat => beat <= now && beat > now - dt)

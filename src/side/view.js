@@ -1,5 +1,5 @@
 import * as T from 'three'
-import { renderer, camera, flashHurt, reduce } from '../view.js'
+import { renderer, camera, clearTargets, flashHurt, marker, project, reduce } from '../view.js'
 import { sky } from '../backdrop.js'
 import { group, glow, clamp, dispose } from '../paper.js'
 import { knight } from '../actors/knight.js'
@@ -7,6 +7,7 @@ import { makeItem } from '../items.js'
 import { questLantern } from '../village.js'
 import { tuning } from '../tuning.js'
 import { dodgeTime } from '../dodge.js'
+import { hazardView } from './hazards.js'
 import { sceneries } from './levels/scenery.js'
 import { opening } from './vista.js'
 
@@ -19,6 +20,15 @@ export function sideView(name, run, knightState, direction = 1) {
   const stage = group(scene)
   stage.scale.x = direction
   const animate = sceneries[name](stage, run)
+  const drawHazards = hazardView(stage, run, {
+    make: () => marker(true),
+    place(bar, x, y, share) {
+      bar.hidden = true
+      if (!share) return
+      project(bar, direction * x, y, 0)
+      bar.firstChild.style.width = share * 100 + '%'
+    },
+  })
   const hero = knight(scene)
   let blade
   const lamps = level.ledges.filter(l => l.checkpoint).map(l => ({ x: l.x, light: questLantern(group(stage, l.x, l.y, -0.65)) }))
@@ -69,6 +79,8 @@ export function sideView(name, run, knightState, direction = 1) {
     scene.background.offset.set((1 - across) * backdrop.left + camX * backdrop.drift, 1 - backdrop.top - tall)
 
     animate(dt, reduce)
+    camera.updateMatrixWorld()
+    drawHazards(dt, t, reduce)
     for (const lamp of lamps) lamp.light(level.twoWay ? p.check === lamp.x : p.check >= lamp.x, t, reduce)
     pieces.forEach((coin, i) => {
       coin.visible = !coins[i].taken
@@ -104,6 +116,7 @@ export function sideView(name, run, knightState, direction = 1) {
     dispose() {
       light.dispose()
       dispose(scene)
+      clearTargets()
     },
   }
 }

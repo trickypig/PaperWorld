@@ -82,14 +82,15 @@ function fallingLeaves(parent, sky) {
     }
   }
 }
-function marker(bar = false) {
+export function marker(bar = false) {
   const el = document.createElement('div')
   el.className = bar ? 'bar' : 'marker'
   el.innerHTML = bar ? '<i></i>' : icons.marker
   targets.append(el)
   return el
 }
-function project(el, x, y, s) {
+export const clearTargets = () => targets.replaceChildren()
+export function project(el, x, y, s) {
   vec.set(x, y, -s).project(camera)
   el.hidden = vec.z > 1 || vec.z < 0 || Math.abs(vec.x) > 1 || Math.abs(vec.y) > 1
   if (!el.hidden)
@@ -355,7 +356,7 @@ export function makeView(p) {
       skybox.dispose()
       slash.material.dispose()
       dispose(world)
-      targets.replaceChildren()
+      clearTargets()
     },
   }
 }

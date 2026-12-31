@@ -12,6 +12,7 @@ import { pebblePelt, rumbleRoll } from './quarry.js'
 import { ram } from './ram.js'
 import { roc } from './roc.js'
 import { shovehog } from './shovehog.js'
+import { slateCrab } from './slateCrab.js'
 import { spider } from './spider.js'
 import { stag } from './stag.js'
 import { stone } from './stone.js'
@@ -48,7 +49,7 @@ export const looks = {
   crab,
   swift,
   jelly,
-  pebblePelt, rumbleRoll, shovehog,
+  pebblePelt, rumbleRoll, shovehog, slateCrab,
   ram,
   stag,
   heron,

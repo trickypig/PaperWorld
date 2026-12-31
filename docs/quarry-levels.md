@@ -15,8 +15,9 @@ Start each branch from the reservation commit. Each agent owns one folder below 
 | 50 | `quarryRim` | Quarry Rim | diorama | [clearings/starPit](../src/clearings/starPit/approaches.js) |
 | 51 | `shadedCut` | Shaded Cut | diorama | [clearings/starPit](../src/clearings/starPit/approaches.js) |
 | 52 | `hogbackLedge` | Hogback Ledge | diorama | [clearings/hogbackLedge](../src/clearings/hogbackLedge/area.js) |
+| 53 | `slateSteps` | Slate Steps | side | [side/levels/slateSteps](../src/side/levels/slateSteps/area.js) |
 
-ID 53 (`slateSteps`) is set aside for the next level of [the Ridge Trail](superpowers/specs/2026-12-30-quarry-ridge-design.md), which also covers Hogback Ledge and The Broken Ridge.
+Hogback Ledge, Slate Steps and The Broken Ridge make up [the Ridge Trail](superpowers/specs/2026-12-30-quarry-ridge-design.md).
 
 ## Playable approaches
 
@@ -111,9 +112,22 @@ Playable from the northern trail out of camp, and on the map north-west of it. T
 - A hog that is struck, or runs into something, turns on the knight for four seconds, even off its beat or its track.
 - Running into a railing, the tub or another hog costs a hog `crash` health and leaves it dizzy for `rest` seconds. Both hogs pay in a collision. Hogs that share a beat charge together, the second about 0.4 seconds after the first.
 
-When Slate Steps is ready, drop `barred` from `slateStair` in `layout.js` and add its path to `clearings/layout.js`. The barrier and its hint go with it.
-
 Run `node --test tests/hogbackLedge.test.js tests/shovehog.test.js tests/cliffFoes.test.js tests/cliffPath.test.js` for fairness, crossings both ways on every difficulty, and saves. After a build, `node tests/hogbackLedge.mjs` climbs from camp, baits the hog through its hole and walks back down in a browser.
+
+## Slate Steps
+
+Playable from the slate stairs at the top of Hogback Ledge, and on the map north of it. To visit without touching a save, open `/?practice=slateSteps` on the dev server or **dist/SlateSteps.html** after building. Add `&difficulty=hard` or `easy` to change the balance. The other side-on practice links take it too.
+
+- **Boulders.** `stream` in [boulders.js](../src/side/boulders.js) turns a course of `[x, y, hop]` points into evenly spaced boulders. A hop of 0 rolls, a number is how high it bounces on the way to that point, and `'drop'` falls. The scuffs, pebbles, rumble and thuds all follow from the course. Put its start inside rock and its end down a pit.
+- **Foes.** List them in a level's `foes` as `{ type, x }`, and copy them into `foes` in `area.js` so that the save can remember who is beaten. Add new ones at the end, because their order is part of the save IDs. Each type needs a behavior in [side/foes](../src/side/foes/index.js), numbers in `tuning.js` and a look in `looks/`.
+- Boulder speed, spacing and damage are in `settings` in `level.js`, because the scuffs must stay where they are on every difficulty. The crab's numbers are in `tuning.js`.
+- A ledge with `solid` has rock under it that nobody can walk or jump into from the side. Use it wherever the way goes up without a gap.
+- The first crab stands over the roof of the chute, so its first shove can't cost a heart on Easy or Normal. The second waits between two scuffs, and a boulder flattens it if it is drawn onto either one.
+- The thing to strike is the wedge, which saves `53bell`. `settled` is how long the last boulder takes to jam in the gap. A test checks that no jump or dodge gets across before that.
+
+When The Broken Ridge is ready, drop `barred` from `ridgeTop` in `area.js`, add its path to `clearings/layout.js` and remove `onward` and the last of the `signs`. The wedge can only be reached from below, so give a knight who arrives from the ridge first some way to fill the gap.
+
+Run `node --test tests/slateSteps.test.js tests/sideBoulders.test.js tests/slateCrab.test.js` for fairness, crossings both ways on every difficulty, and saves. After a build, `node tests/slateSteps.mjs` climbs from Hogback Ledge, strikes the crab and the wedge, and walks back down in a browser.
 
 ## Integration
 

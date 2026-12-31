@@ -65,7 +65,7 @@ const falling = difficulty => ({
 
 export const steps = {
   // The wedge.
-  bell: { x: 92.9, y: 9.2, built: true, sound: 'pick' },
+  bell: { x: 92.9, y: 9.2, built: true, sound: 'hit' },
   end,
   ledges,
   movers: [{ part: 'last', width: 2.6, powered: true, path: release }],

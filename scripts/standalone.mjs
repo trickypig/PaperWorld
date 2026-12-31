@@ -32,6 +32,7 @@ for (const [file, title, name] of [
   ['MosswaterRiver', 'Mosswater River', 'river'], ['SleepingSentinel', 'The Sleeping Sentinel', 'sentinel'],
   ['QuarryCamp', 'Quarry Camp', 'oldQuarry'], ['CuttingFloor', 'The Cutting Floor', 'cuttingFloor'],
   ['HighCrane', 'The High Crane', 'highCrane'], ['HogbackLedge', 'Hogback Ledge', 'hogbackLedge'],
+  ['SlateSteps', 'Slate Steps', 'slateSteps'],
   ['StarPit', 'Quarry Rim', 'starPit'], ['StarPit2', 'Shaded Cut', 'starPit&depth=2'],
   ['StarPit3', 'The Star Pit', 'starPit&depth=3'],
 ])

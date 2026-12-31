@@ -82,12 +82,17 @@ const moves = {
   escape: dir => ({ jump: true, input: () => -dir }),
 }
 const pause = 0.45
+// Moves are made of 25 ms beats of three steps, so that a browser can play them back frame by frame.
+export const beat = 3
 function perform(run, { jump, time = 0, input }, harm) {
   const p = run.player
   if (jump) run.jump()
-  for (let t = 0; t < time || !p.floor || t < dt * 2; t += dt) {
-    run.step(dt, input(t), true, false)
-    if (p.fall || p.shove || harm?.()) return false
+  for (let t = 0; t < time - 1e-6 || !p.floor || t < dt * 2; t += dt * beat) {
+    const way = input(t)
+    for (let i = 0; i < beat; i++) {
+      run.step(dt, way, true, false)
+      if (p.fall || p.shove || harm?.()) return false
+    }
   }
   return true
 }

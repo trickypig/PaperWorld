@@ -1,5 +1,5 @@
 import { Quaternion, Vector3 } from 'three'
-import { Cut, TAU, choose, cream, glow, gold, group, ink, red } from '../../../paper.js'
+import { Cut, TAU, choose, cream, glow, gold, group, red } from '../../../paper.js'
 import { lantern } from '../../../village.js'
 import { oak, wood } from '../../../clearings/west/farm.js'
 import { helmet } from '../../../clearings/oldQuarry/helmet.js'
@@ -265,16 +265,4 @@ export function brake(parent) {
   lever.scale.setScalar(1.25)
   glow(g, 0, 1.5, 0.3, 2.2)
   return lever
-}
-
-// A speck of gold with six quick legs, and somewhere it would like you to see.
-export function starMite(parent) {
-  const g = group(parent), m = new Cut()
-  g.name = 'mite'
-  star(m, 0, 0.12, 0, 0.15, starlight, { up: true })
-  star(m, 0, 0.12, 0.04, 0.08, gold, { up: true })
-  for (const side of [-1, 1]) for (const k of [0, 1]) m.beam([side * 0.06, 0.08, 0], [side * (0.13 + k * 0.05), 0, 0.03], 0.014, ink, 3)
-  m.mesh(g, 0, 0, 0, 'light', false)
-  glow(g, 0, 0.12, 0, 0.75)
-  return g
 }
