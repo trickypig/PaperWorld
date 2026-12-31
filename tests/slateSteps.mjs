@@ -124,6 +124,13 @@ function twin(v, save) {
   return o
 }
 const left = l => l.x - l.width / 2, right = l => l.x + l.width / 2
+// Over a crab that is about to shove, close enough to reach it with a sword.
+function vault(o, crab) {
+  o.run.jump()
+  o.until(1, () => o.p.x > crab.x + 1.3, 'the far side')
+  o.until(0, () => o.p.floor, 'a landing')
+  o.move(-1)
+}
 
 // Up from Hogback Ledge, across the gap, and all the way back.
 async function climb(name, size) {
@@ -158,10 +165,7 @@ async function climb(name, size) {
   o.until(0, () => first.wind && first.wind < 0.45, 'its warning')
   await o.catchUp('warning')
   await hint(/slates/)
-  run.jump()
-  o.until(1, () => o.p.x > first.x + 1.3, 'the far side')
-  o.until(0, () => o.p.floor, 'a landing')
-  o.move(-1)
+  vault(o, first)
   await o.catchUp('back')
   run.attack()
   o.until(0, () => !first.hp || !o.p.swing, 'the blow')
@@ -257,6 +261,16 @@ async function mishaps(name, size) {
   await o.catchUp('caught')
   assert.ok(['hood', 'two'].includes(o.p.floor.part) && !o.harm)
   assert.equal((await v.saved()).hp, p.hp)
+  assert.equal(await page.locator('.bar:visible').count(), 0)
+  // A starting sword only wounds it, which shows on its bar.
+  o.go(1, left(shelf) + 0.2)
+  o.until(0, () => crab.wind && crab.wind < 0.45, 'another warning')
+  vault(o, crab)
+  o.run.attack()
+  o.until(0, () => crab.hp < crab.max, 'the blow')
+  await o.catchUp('wounded')
+  assert.equal(await page.locator('.bar:visible').count(), 1)
+  assert.equal(await page.locator('.bar:visible i').evaluate(el => Math.round(parseFloat(el.style.width))), Math.round(crab.hp / crab.max * 100))
 
   Object.assign(p, { check: terrace.x, s: terrace.x })
   await v.plant(p)
