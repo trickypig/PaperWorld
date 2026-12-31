@@ -35,8 +35,11 @@ const gleam = new ShaderMaterial({
 
 export function twinkles(parent, r) {
   const positions = [], corners = [], flicker = []
+  let index = 0
   function light(x, y, z, size) {
     const phase = r() * TAU, speed = 0.9 + r() * 2.3
+    // Thin the field after sampling so the remaining lights keep their positions and timing.
+    if (++index % 5 === 0) return
     for (const [u, v] of [[-1, -1], [1, -1], [1, 1], [-1, -1], [1, 1], [-1, 1]]) {
       positions.push(x, y, z)
       corners.push(u, v)
