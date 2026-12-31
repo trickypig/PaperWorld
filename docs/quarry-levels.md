@@ -15,6 +15,8 @@ Start each branch from the reservation commit. Each agent owns one folder below 
 | 50 | `quarryRim` | Quarry Rim | diorama | [clearings/starPit](../src/clearings/starPit/approaches.js) |
 | 51 | `shadedCut` | Shaded Cut | diorama | [clearings/starPit](../src/clearings/starPit/approaches.js) |
 
+IDs 52 (`hogbackLedge`) and 53 (`slateSteps`) are set aside for [the Ridge Trail](superpowers/specs/2026-12-30-quarry-ridge-design.md), which also covers The Broken Ridge.
+
 ## Playable approaches
 
 Market Climb (48) leaves Badger Village through the north market lane. Quarry Spur (49) branches off Quarry Shelf at the rails, 46 paces from either end. Both reach Quarry Camp and work in both directions. Their definitions are in [quarryApproaches.js](../src/passages/quarryApproaches.js).

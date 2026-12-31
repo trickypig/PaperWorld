@@ -91,6 +91,8 @@ Open the existing rockfall at `shelf.spur` when connecting Quarry Shelf to camp.
 
 ### A step up from the countryside
 
+[The Ridge Trail](2026-12-30-quarry-ridge-design.md) proposes three levels north of camp for the Shovehog and Slate Crab.
+
 Teach each hazard on generous footing before combining it with a jump. Loose pebbles, dust, rumbling and a moving shadow warn of falling stone. Give the first shove a broad landing, then introduce exposed edges. Try a one-heart loss and a return to the last safe ledge for deep falls. A few clearly visible lower shelves can reward a deliberate drop.
 
 | Creature | Readable tell and response |
