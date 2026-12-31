@@ -26,9 +26,9 @@ export const starPit = {
   kind: 'diorama',
   name: 'The Star Pit',
   title: 'The last tunnel',
-  goal: 'Follow the star seams down to Glowcap Grotto',
+  goal: 'Descend the terraces to Glowcap Grotto',
   objective(p) {
-    return [this.title, p.entrance === 'grottoMouth' ? 'Climb the gold seams to the lift' : this.goal, null]
+    return [this.title, p.entrance === 'grottoMouth' ? 'Climb the terraces to the lift' : this.goal, null]
   },
   width: 22, length: entrances.grottoMouth.s, sky: 'starPit',
   entrances, floor, elevation, camera, motion, holes: [gap], routine: descent,
@@ -38,5 +38,5 @@ export const starPit = {
     ['coin', -9, 25], ['coin', -4, 32], ['coin', 0, 32], ['coin', 4, 32],
     ['chest', cache.x, cache.s],
   ],
-  light: { haze: '#685779', near: 26, far: 66, sun: [-10, 21, -13], target: [0, -6, -21], span: 32, reach: 105 },
+  light: { haze: '#312947', near: 26, far: 66, sun: [-10, 21, -13], target: [0, -6, -21], span: 32, reach: 105 },
 }

@@ -1,9 +1,8 @@
 import { Cut, TAU, choose, glow, group, shade } from '../../paper.js'
-import { brass, parchment, receding, rubble, slate, star, starlight } from '../oldQuarry/stone.js'
+import { brass, receding, rubble, slate, starlight } from '../oldQuarry/stone.js'
 import { drop, entrances, print } from './layout.js'
-import { seam } from './terraces.js'
 
-const night = '#1f1536', pearl = '#d2ffea', jade = '#53efdf'
+const night = '#0a0921', pearl = '#d2ffea', jade = '#53efdf'
 const rock = ['#42365d', '#3d3760', '#474675', '#514471']
 
 // Pressed into the last sheet of slate. A cut edge catches the light
@@ -76,13 +75,12 @@ export function grotto(parent, r) {
     caps(m, lit, r, k * 1.34, 0, -0.35, 0.78)
     caps(m, lit, r, k * 2.91, 0.04, 8.6, 0.75)
   }
-  seam(g, m, r, 0, 5, 0.69, 1.18)
   m.mesh(g)
   lit.mesh(g, 0, 0, 0, 'light')
   const gate = new Cut()
   for (let i = -2; i <= 2; i++) gate.box(i * 0.84, 1.72, 0, 0.7, 3.6 - i * i * 0.18, 0.19, slate)
   for (const k of [-1, 1]) gate.box(0, 1.65, 0.17, 4.9, 0.3, 0.18, brass, k * 0.62)
-  star(gate, 0, 1.65, 0.31, 0.68, parchment, { up: true })
+  gate.beam([0, 1.65, 0.3], [0, 1.65, 0.38], 0.24, night, 8)
   const bars = gate.mesh(g, 0, 0, 0.13)
   const pulse = group(g, 0, 1.75, 0.72)
   glow(pulse, 0, 0, 0, 4.6)

@@ -60,7 +60,9 @@ Run `node --test tests/cuttingFloor.test.js tests/quarry.test.js` for timing and
 
 Open **dist/StarPit.html** after building or `/?practice=starPit` on the dev server. Practice starts at the lift with the Foreman resting and the Heron beaten. Both exits work and practice leaves your campaign save alone.
 
-Follow the rails right, then follow the gold down the three cuts. The main route needs no jumps. To follow the Star Mite, run toward the striped edge of the broken spur and press Space just before the gap. Open the chest with E and jump back. A missed jump costs a heart and returns you to solid ground. Stop near the last bend to listen.
+Follow the rails right, then take the switchbacks down toward the glowcaps. Pinpoints of light twinkle in the dark below the terraces. Short veins of gold break through the rock in places.
+
+The main route needs no jumps. To follow the Star Mite, run toward the striped edge of the broken spur and press Space just before the gap. Open the chest with E and jump back. A missed jump costs a heart and returns you to solid ground. Stop near the last bend to listen.
 
 In the campaign the lift opens when the Foreman rests. The passage between the pit and Glowcap Grotto also requires the Heron’s defeat. The original Crystal Caves map unlock still only requires the Heron.
 

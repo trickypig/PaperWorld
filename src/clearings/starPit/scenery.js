@@ -1,8 +1,9 @@
 import { Cut, TAU, choose, glow, gold, group, random } from '../../paper.js'
 import { bucket, cable } from '../west/oreCable.js'
-import { brass, receding, rubble, star, starlight, turquoise } from '../oldQuarry/stone.js'
+import { brass, receding, rubble, starlight, turquoise } from '../oldQuarry/stone.js'
 import { cache, clamp, drop, entrances } from './layout.js'
-import { basin, terraces, veins } from './terraces.js'
+import { basin, terraces } from './terraces.js'
+import { twinkles } from './twinkles.js'
 import { caps, grotto } from './grotto.js'
 
 const timber = '#6c3936', iron = '#3a2a41'
@@ -18,7 +19,6 @@ function machinery(parent, r) {
     m.beam([k * 2.32, 3.3, 0.77], [k * 3, 0.08, -2], 0.17, timber, 4)
   }
   m.box(0, 3.48, 0.77, 5.44, 0.49, 0.58, turquoise)
-  star(m, 0, 3.48, 1.09, 0.64, gold, { up: true })
   m.mesh(lift)
   const gear = new Cut()
   for (let j = 0; j < 16; j++) {
@@ -28,7 +28,7 @@ function machinery(parent, r) {
     if (j % 2 === 0) gear.beam([0, 0, 0], [u, v, 0], 0.11, turquoise, 5)
   }
   gear.beam([0, 0, -0.4], [0, 0, 0.28], 0.36, brass, 9)
-  star(gear, 0, 0, 0.3, 0.29, starlight, { up: true })
+  gear.beam([0, 0, 0.28], [0, 0, 0.37], 0.19, iron, 6)
   const wheel = gear.mesh(lift, -3.25, 3.4, -1.7)
   const rope = new Cut()
   rope.beam([-12.25, 3.4, -1.7], [-11.32, 3.4, 0.77], 0.14, iron)
@@ -89,7 +89,7 @@ function outcrops(parent, r) {
 function mite(parent) {
   const g = group(parent), body = new Cut()
   body.rings(0, 0, 0, [[0, 0.22], [0.27, 0.31], [0.42, 0.21]], 7, gold)
-  star(body, 0, 0.48, 0, 0.35, starlight, { up: true })
+  body.rings(0, 0.4, 0, [[0, 0.2], [0.11, 0.12], [0.14, 0.04]], 7, starlight)
   for (const k of [-1, 1]) {
     body.tube(k * 0.13, 0.17, 0.25, 0.047, 0.12, iron, 5)
     for (const z of [-0.17, 0.17]) body.beam([0, 0.18, z], [k * 0.36, -0.03, z], 0.058, brass, 4)
@@ -112,10 +112,10 @@ export function pitScenery(parent) {
   basin(parent, r)
   terraces(parent, r)
   outcrops(parent, r)
-  const lift = machinery(parent, r), run = mite(parent), mouth = grotto(parent, r), sparkle = veins(parent, r)
+  const lift = machinery(parent, r), run = mite(parent), mouth = grotto(parent, r), sparkle = twinkles(parent, r)
   return (s, dt, x, reduce, hero, p) => {
     const pit = hero.pit
-    sparkle(pit, reduce)
+    sparkle(dt, pit.pulse, reduce)
     lift(reduce ? 0 : pit.time)
     run(pit, reduce, p.flags['46chest'])
     mouth(pit, reduce)

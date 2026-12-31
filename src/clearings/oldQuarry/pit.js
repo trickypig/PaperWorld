@@ -1,4 +1,4 @@
-import { Cut, TAU, choose, clamp, glow, gold, group, random, shade } from '../../paper.js'
+import { Cut, TAU, choose, clamp, gold, group, random, shade } from '../../paper.js'
 import { tree } from '../../village.js'
 import { bucket, cable, pylon } from '../west/oreCable.js'
 import { mill } from '../west/mill.js'
@@ -82,10 +82,9 @@ function workings(parent, r) {
   hole.rings(starPit.x, pit.floor + 0.16, -starPit.s, [[0, 3.3, 2.5], [0.02, 3.3, 2.5]], 14, '#33243f')
   for (let i = 0; i < 9; i++) {
     const a = i * 2.4, d = 0.5 + (i % 4) * 0.55
-    star(hole, starPit.x + Math.sin(a) * d * 1.2, pit.floor + 0.2, -starPit.s + Math.cos(a) * d * 0.85, 0.14 + r() * 0.2, starlight, { turn: a })
+    hole.tube(starPit.x + Math.sin(a) * d * 1.2, pit.floor + 0.2, -starPit.s + Math.cos(a) * d * 0.85, 0.045 + r() * 0.07, 0.02, '#e0eaff', 7)
   }
   hole.mesh(parent)
-  glow(parent, starPit.x, pit.floor + 1.4, -starPit.s, 11)
   return pile.mesh(parent)
 }
 
