@@ -1,10 +1,8 @@
 import { fx, unlock, sound } from '../audio.js'
 import { difficulties, difficultyOf, setDifficulty } from '../difficulty.js'
 import {
-  accessible,
   initial,
   destination,
-  mapOrder,
   maxHP,
   pages,
   pageTotal,
@@ -23,81 +21,16 @@ import { tuning } from '../tuning.js'
 import { $ } from './dom.js'
 import { refresh } from './hud.js'
 import { travel } from './journey.js'
+import { showMap } from './map/view.js'
 import { append, button, close, continuePanel, dialogue, isShown, modal, onContinue, para, paused, row } from './panel.js'
 import { directions } from './quest.js'
 import { floorPractice, quarryPractice, practice, sidePractice } from './save.js'
 import { save, session } from './session.js'
 import { levels } from '../side/levels/index.js'
-import { exits, mapLinks, positions } from '../clearings/layout.js'
+import { exits } from '../clearings/layout.js'
 import { onSpillway } from '../side/levels/river/area.js'
 
 const { shop } = tuning
-
-function showMap() {
-  const { p } = session
-  modal(
-    'The Folded Kingdom',
-    para(
-      'Travel to any place you have reached. Each journey starts at the entrance and restores your hearts.',
-    ),
-    'map',
-  )
-  const grid = document.createElement('div')
-  grid.className = 'east-map'
-  for (const [, a, b] of mapLinks(p)) {
-    const [x, y] = positions.get(a.zone), [u, v] = positions.get(b.zone)
-    const line = document.createElement('i')
-    line.style.gridArea = (y + v) / 2 + ' / ' + (x + u) / 2
-    if (x === u) line.className = 'vertical'
-    // Draw a short diagonal between neighbors when another place fills the corner.
-    if (x !== u && y !== v && [...positions.values()].some(([a, b]) => a === u && b === y)) {
-      line.className = 'diagonal'
-      line.style.gridArea = (y + v) / 2 + ' / ' + (x + u) / 2
-    } else if (x !== u && y !== v) {
-      // The path out of Frog Pool turns north at the woodland edge.
-      line.className = 'corner'
-      line.style.gridArea = [v + 1, x + 1, y + 1, u + 1].join(' / ')
-      // The hoist drops from the loft to the floor on its left.
-      if (v > y) {
-        line.className = 'corner down'
-        line.style.gridArea = [y, u, v, x].join(' / ')
-      }
-    }
-    grid.append(line)
-  }
-  for (const [i, [x, y]] of positions) {
-    const known = accessible(p, i)
-    const el = button(known ? zones[i].name : '?', () => travel(i), grid, !known)
-    // Long names break between their words where the columns are narrow.
-    if (known) el.innerHTML = zones[i].name.replace(/Wheat(?=fields)|Under(?=wheel)|Gear(?=works)/, '$&<wbr>')
-    el.style.gridArea = y + ' / ' + x
-    if (i === p.zone) el.setAttribute('aria-current', 'location')
-  }
-  $('#panel').append(grid)
-  const box = document.createElement('div')
-  box.className = 'places'
-  $('#panel').append(box)
-  mapOrder.forEach((i, position) => {
-    if (positions.has(i)) return
-    const z = zones[i]
-    if (z.stage === 1) {
-      const { name, locked } = regions[z.region]
-      const heading = document.createElement('h3')
-      heading.textContent = accessible(p, i) ? name : name + ' · ' + locked
-      box.append(heading)
-    }
-    button(
-      (i === p.zone ? '◆ ' : z.from !== undefined ? '✦ ' : (z.stage ?? position + 1) + '. ') + z.name,
-      () => travel(i),
-      box,
-      !accessible(p, i),
-    )
-  })
-  append(
-    '<p class="hint">Look for blue signposts in Lantern Wood, Sentinel Vale and Drowned Cloister to discover the three side routes.</p>',
-  )
-  button('Return to the trail', close)
-}
 
 export function showJournal() {
   const { p } = session
@@ -323,7 +256,9 @@ export function bindMenus() {
 export function menuKey(code) {
   const name = shortcuts[code]
   if (paused()) {
-    if (code === 'Escape' || (name && isShown(name))) close()
+    const back = code === 'Escape' && isShown('map') && $('.map-back')
+    if (back) back.click()
+    else if (code === 'Escape' || (name && isShown(name))) close()
     else if (code === 'KeyE' || code === 'Enter') continuePanel()
     return true
   }

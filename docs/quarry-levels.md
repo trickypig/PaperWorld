@@ -46,6 +46,8 @@ Playable, and on the map north of Badger Village. To visit without touching a sa
 
 Follow the rails north from camp and interact at the striped gate. Wait for green, then jump the broken rails with Space. At the lower landing, enter the Cutting Floor. Return south for the uphill crossing. Reloading on either leg returns to the gate where the knight entered the road.
 
+Both ends of the road draw the real levels. [foot.js](../src/passages/boulderRun/foot.js) places the Cutting Floor's yard and Foreman below the lower gate, at work or resting as the save has him. Changes to the yard show up there too. `track` in `oldQuarry/stone.js` lays the rails for both levels.
+
 The campaign and [standalone preview](../src/passages/boulderRun/index.html) share the same scenery, camera and hazards. For the standalone preview open `/src/passages/boulderRun/` on the dev server. Run `node --test tests/boulderRun.test.js tests/quarry.test.js` for the crossings and checkpoint rules.
 
 ## The Cutting Floor

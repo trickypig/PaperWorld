@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 520" preserveAspectRatio="none" aria-hidden="true" class="terrain">
+  <defs>
+    <g id="grove">
+      <use href="#pine" x="7" y="-18"/>
+      <use href="#pine" x="55" y="-6"/>
+      <use href="#pine" transform="translate(31 -9) scale(.79)"/>
+      <use href="#pine" transform="translate(-19 -6) scale(.7)"/>
+      <use href="#pine" transform="translate(12 4) scale(.61)"/>
+      <use href="#pine" transform="translate(77 -12) scale(.57)"/>
+    </g>
+    <g id="range">
+      <use href="#peak" transform="translate(-51 -2) scale(.63)"/>
+      <use href="#peak" transform="translate(41 4) scale(.77)"/>
+      <use href="#peak" transform="translate(122 -4) scale(.49)"/>
+    </g>
+    <g id="birds" fill="#814028">
+      <path d="M0 0l10 3 10-6-9 10zm27-12 8 2 7-4-6 7zM38 5l6 2 9-4-8 7z"/>
+    </g>
+    <pattern id="grass" width="119" height="87" patternUnits="userSpaceOnUse">
+      <path d="M12 42l5 9-1-11 4 9 6-6-5 9h-6zm69-23 5 4 3-7 1 8-7 1zM65 68l9-2-5 5z" fill="#ac702e"/>
+    </pattern>
+    <pattern id="furrows" width="15" height="11" patternUnits="userSpaceOnUse" patternTransform="rotate(25)">
+      <path d="M4 0V11" stroke="#a9691b" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <g opacity=".24">
+    <use href="#range" x="9" y="108"/>
+    <use href="#range" x="237" y="73"/>
+    <use href="#range" x="564" y="80"/>
+    <use href="#range" x="930" y="134"/>
+  </g>
+  <path fill="#d88a36" opacity=".27" d="M0 46l152 81L335 88l165 47 140-61 140 67 220-70v449H0z"/>
+  <path fill="#ffe5a3" d="M0 133l112-31 274 79 168-77 162 49 284-49v416H0z"/>
+  <path fill="#c29a44" opacity=".38" d="M0 166l169 103 235-88 164 16 128-58 171 45 133-41v377H0z"/>
+  <path fill="#ebbd66" d="M0 268l145-36 127 50 179-72 114 44 268-52 167 35v283H0z"/>
+  <path fill="#ffdc8a" d="M0 342l95-44 170 36 124-44 123 6 97-79 149 56 242-35v282H0z"/>
+  <path fill="#ffebb3" d="M0 397l151-79 122 26 84-35 135 56 193-101 138 62 177-11v205H0z"/>
+  <path fill="#cfa247" opacity=".53" d="M0 428l252-50 186 52 138-46 97 26 141-60 186 32v138H0z"/>
+  <path fill="#ffdf92" d="M0 407l126 57 197-30 168 50 186-59 143 29 180-66v132H0z"/>
+  <path fill="url(#furrows)" opacity=".35" d="M0 407l126 57 171-25-24 81H0zM691 446l129 14 95-26-112 86H662z"/>
+  <path fill="url(#grass)" opacity=".38" d="M0 110h1000v410H0z"/>
+  <g opacity=".55">
+    <use href="#grove" transform="translate(5 193) scale(.84)"/>
+    <use href="#grove" transform="translate(305 147) scale(.69)"/>
+    <use href="#grove" transform="translate(213 272) scale(.51)"/>
+    <use href="#grove" transform="translate(669 164) scale(.66)"/>
+    <use href="#grove" transform="translate(923 240) scale(.92)"/>
+    <use href="#grove" transform="translate(989 262) scale(.74)"/>
+    <use href="#grove" transform="translate(582 314) scale(.57)"/>
+    <use href="#grove" transform="translate(651 417) scale(.68)"/>
+    <use href="#grove" transform="translate(32 515) scale(1.21)"/>
+    <use href="#grove" transform="translate(570 515) scale(.83)"/>
+  </g>
+  <g opacity=".77">
+    <path fill="#87baba" stroke="#ffeeb1" stroke-width="5" d="M317 530l-52-62 60-58-64-48 25-42 94-44-35-49 64-62-47 64 46 50-102 52-16 23 76 53-60 62 73 61"/>
+    <path fill="#fff2b9" d="M322 498l-29-28 15 24zm-2-75 26-18-17 18zm-29-85 13-14 26-12-23 16zm68-47 37-16-15 10z"/>
+    <path stroke="#9a5330" stroke-width="9" d="M310 359l-31 38"/>
+    <path stroke="#df9952" stroke-width="6" stroke-dasharray="4 1" d="M310 359l-31 38"/>
+    <use href="#birds" x="62" y="53"/>
+    <use href="#birds" x="523" y="252"/>
+    <use href="#birds" x="882" y="70"/>
+    <use href="#birds" x="721" y="486"/>
+  </g>
+</svg>

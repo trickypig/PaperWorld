@@ -394,7 +394,7 @@ kbd {
   font: 700 22px Alegreya;
   margin: 12px 0 4px;
 }
-#panel button:not(.close) {
+#panel > button:not(.close, .map-back) {
   display: block;
   width: 100%;
   background: #71232c;
@@ -442,70 +442,6 @@ kbd {
 #panel .hint {
   font-size: 17px;
   color: #814834;
-}
-/* Leave room for the longest place names. */
-#panel:has(.east-map) {
-  width: min(760px, 95vw);
-}
-#panel .east-map {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr) clamp(4px, 1.4vw, 12px)) minmax(0, 1fr);
-  grid-template-rows: repeat(4, auto 16px) auto;
-  margin: 18px min(0px, 12vw - 62px);
-}
-#panel .east-map button:not(.close) {
-  min-width: 0;
-  margin: 0;
-  padding: 6px 1px;
-  font-size: clamp(10px, 2.1vw, 15px);
-  overflow-wrap: anywhere;
-  hyphens: auto;
-  line-height: 1.12;
-}
-#panel .east-map button[aria-current] {
-  outline: 3px solid #dd8323;
-}
-.east-map i {
-  border-top: 3px dotted #8a4928;
-  align-self: center;
-}
-.east-map i.vertical {
-  border: none;
-  border-left: 3px dotted #8a4928;
-  place-self: stretch center;
-}
-.east-map i.corner {
-  border: none;
-  border-right: 3px dotted #8a4928;
-  border-bottom: 3px dotted #8a4928;
-  align-self: stretch;
-  margin-right: calc(50% - 6px);
-  margin-bottom: 22px;
-}
-.east-map i.corner.down {
-  border: none;
-  border-left: 3px dotted #8a4928;
-  border-top: 3px dotted #8a4928;
-  margin: 22px 0 0 calc(50% - 6px);
-}
-.east-map i.diagonal {
-  place-self: center;
-  width: 30px;
-  transform: rotate(-52deg);
-}
-#panel .places {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 5px;
-}
-#panel .places button {
-  margin-top: 0;
-  padding: 9px 4px;
-  font-size: 17px;
-}
-#panel .places h3 {
-  grid-column: 1 / -1;
-  font-size: 19px;
 }
 #touch {
   display: none;

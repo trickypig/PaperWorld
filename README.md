@@ -42,7 +42,11 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 
 Follow a path to the edge of the scene, where warm light lies on the ground and leaves drift outward. Face the way out and press **E**, **Enter** or the on-screen prompt. Follow the road over **Birch Bridge** to Lantern Wood, or turn south through **Apple Orchard** and cross the stones at **Frog Pool**. The riverbank connects the bridge and pool. For the high route, leave Cider Gate by the gap in the northern hedge and climb to **Lookout Oak**, then go east to **Boar Run** and down the river to Birch Bridge. From Boar Run you can also cross the trunk to **Old Post** and descend into Lantern Wood. All these paths work both ways. The road camera returns in Lantern Wood, where the way back to Frog Pool is just past the first lamp.
 
-Walking between these areas preserves hearts and tonics. A golden apple hidden in the orchard restores your hearts once. The map fills in the routes you've walked. Rest at the fountain or use map travel to restore hearts.
+Walking between these areas preserves hearts and tonics. A golden apple hidden in the orchard restores your hearts once. Rest at the fountain or use map travel to restore hearts.
+
+**The Folded Kingdom.** Press **M** or tap the map to open your current region. Press **Esc** or tap the map icon in the upper left to see the kingdom, then pick a landmark to zoom in. Dotted paths appear as you walk them. Routes that cross a regional boundary appear on the kingdom map. Choose a known place to travel to its entrance. **M** or **×** returns to play.
+
+**Badger Valley** runs east from the village to Lantern Wood. **Mosswater** covers the western fields, mill and waterways. **Old Quarry** covers the northern terraces and pit. Look under **Crown Road** for the original journey from Mosswater Mill to Crown Hall and the three blue-signpost trails. **Crystal Caves** and **Cloud Isles** have their own maps, which show how to unlock them.
 
 Progress saves in the current browser. Opening the standalone file and playing on a web server use separate saves. A fountain restores hearts and tonics and sets a respawn point. Beaten monsters return after five more visits to any levels, even the same few. Roads between levels don’t count, bosses stay beaten and opened gates stay open. Use the map to revisit discovered areas, including the three blue signpost trails. Each trail rewards a different permanent ability.
 
@@ -117,7 +121,7 @@ Sidestep when a Cinder Cap swells to avoid its fan of spores. Roll as a Quartz C
 
 ![A Gale Ram watches the knight across a gap in Cloudbell Walk](docs/cloudbell.jpg)
 
-After defeating the Geode King in your adventure, continue from the victory screen or walk through the arch. If you've already beaten him, open the map with **M** and choose **Cloudbell Walk**. The Cloud Isles are optional and leave the story ending unchanged.
+After defeating the Geode King in your adventure, continue from the victory screen or walk through the arch. If you've already beaten him, open the map with **M**, press **Esc** for the kingdom, then choose **Cloud Isles** and **Cloudbell Walk**. The Cloud Isles are optional and leave the story ending unchanged.
 
 1. Ring the three bells in **Cloudbell Walk** from largest to smallest. Walk around the gold-edged holes. Falling costs one heart and returns you to solid ground, even if you were rolling.
 2. Defeat every creature in **Squall Strait**. A Gale Ram tries to line you up with a hole. Step out of the red strip before it blows. Dodge the Razor Swift’s dive, then strike while it rests. Move out of a Storm Jelly’s circle before lightning lands.
@@ -133,9 +137,10 @@ npm run dev
 npm test
 npm run build
 npm run test:browser
+node tests/atlas.mjs
 ```
 
-The browser tests use Playwright with installed Chrome by default. Set `BROWSER_CHANNEL=msedge` to use Edge. They exercise the production build in a temporary browser profile, using prepared saves for later areas, side-route returns, and the final battle.
+The browser tests use Playwright with installed Chrome by default. Set `BROWSER_CHANNEL=msedge` to use Edge. They exercise the production build in a temporary browser profile, using prepared saves for later areas, side-route returns, and the final battle. The atlas test opens the standalone game and checks touch navigation, phone layouts and every travel destination.
 
 ## Publish
 
@@ -145,6 +150,7 @@ The browser tests use Playwright with installed Chrome by default. Set `BROWSER_
 
 - `src/zones.js` registers areas by save ID. See [Building Mosswater Mill in parallel](docs/mosswater-levels.md) for the twelve level folders, reserved IDs and shared connections in `src/mosswater.js`.
 - `src/clearings/layout.js` pairs the entrances and defines map positions. Each clearing has its own layout and scenery files. [Starting map design](docs/superpowers/specs/2026-12-28-starting-map-design.md) describes the planned additions.
+- `src/game/map/atlas.js` groups the travel stops into regions. Giving a story level a map position takes it off Crown Road. Placed mill and quarry levels use their district maps, and other placed levels appear in Badger Valley.
 - `src/passages.js` lists the unnamed roads walked between two places, and explains how to add one. `src/passageRoad.js` builds their scenery. They have no place on the map, and share the title of their region.
 - `src/story.js` turns that data into the rules of the journey, such as which areas are open, what the journal asks for, and where items and enemies stand.
 - `src/skies.js` holds the color, light and fog theme for each backdrop. `src/decor.js` builds what stands beside the road.

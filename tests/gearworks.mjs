@@ -89,7 +89,8 @@ try {
 
   await load(40, 0, 4, { ...before, flags: { '41bell': true } })
   await key('m')
-  assert.equal(await page.locator('.east-map i').count(), 2)
+  assert.equal(await page.locator('#caption').innerText(), 'Mosswater')
+  assert.equal(await page.locator('.map-lines path').count(), 2)
   await shot('map')
   await page.getByRole('button', { name: 'Gearworks' }).click()
   assert.equal(await title(), 'Gearworks')

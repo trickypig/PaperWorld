@@ -1,7 +1,8 @@
-import { Cut, TAU, choose, glow, gold, group, shadow } from '../../paper.js'
-import { brass, clay, mauve, parchment, receding, rose, rubble, sheet, slate, star, starlight, sunlit, torn, turquoise } from '../oldQuarry/stone.js'
+import { Cut, TAU, choose, glow, gold, group, random, shadow } from '../../paper.js'
+import { brass, clay, mauve, parchment, receding, rose, rubble, sheet, slate, star, starlight, sunlit, torn, track, turquoise } from '../oldQuarry/stone.js'
 import { bell, chute, clamp, foot, height, lane, pit, summit } from './layout.js'
 
+export const seed = 4407
 const paint = '#337674', dark = '#453048', wood = '#854536', timber = '#aa6947'
 
 function cliffs(m, r, x, s, width, depth, count, step, dx, ds) {
@@ -11,12 +12,15 @@ function cliffs(m, r, x, s, width, depth, count, step, dx, ds) {
   }
 }
 
-function yard(parent, m, r) {
+function yard(parent, m, r, ahead) {
+  // Boulder Run brings its own ground up to the entrance. Cut the pieces in front of it
+  // all the same, so every other rock keeps its place, then leave them out.
+  const front = ahead ? new Cut() : m
   // Leave a notch in the mountain for the bell, high above the floor.
   for (const k of [-1, 1]) {
     cliffs(m, r, k * 16.4, k > 0 ? -1.4 : 4, 5.1, 10, 6, 1.9, k * 1.75, 0.64)
     cliffs(m, r, k * 25, 23, 11, 10, 7, 2, k, 2)
-    cliffs(m, r, k * 7, -10, 4.7, 10.3, 2, 0.75, 0, -2)
+    cliffs(front, r, k * 7, -10, 4.7, 10.3, 2, 0.75, 0, -2)
     for (let i = 0; i < 52; i++) {
       const z = -r() * 12
       if (k > 0 && z < -8) continue
@@ -34,12 +38,13 @@ function yard(parent, m, r) {
   cliffs(m, r, -2, 18.7, 1.8, 5.7, 2, 1.4, 0.3, 1.4)
   cliffs(m, r, 9.7, 17.5, 2.8, 4.3, 3, 1.7, 1, 1)
   // The floor is scored into staggered sandstone blocks.
-  m.box(0, -1.65, 0, 26, 3, 39, mauve)
-  m.box(0, -0.14, 12, 6, 0.26, 16, clay)
+  m.box(0, -1.65, -9.75, 26, 3, 19.5, mauve)
+  front.box(0, -1.65, 9.75, 26, 3, 19.5, mauve)
+  front.box(0, -0.14, 12, 6, 0.26, 16, clay)
   for (let j = -2; j < 8; j++) for (let i = -4; i < 4; i++) {
-    const x = (i + 0.5 * (j % 2)) * 4.2, z = -(j + 0.5) * 2.1
-    m.box(x, -0.12, z, 4.18, 0.24, 2.08, choose(r, ['#cb987b', '#d6a380', '#d49f7c', '#d9ab87', '#cd9979']))
-    for (let a = 0; a < 8; a++) m.box(x + 3.8 * (r() - 0.5), 0.003, z + 1.9 * (r() - 0.5), 0.08 + r() * 0.28, 0.005, 0.043, choose(r, [rose, clay, parchment]), 0, 0, r() * 0.4)
+    const x = (i + 0.5 * (j % 2)) * 4.2, z = -(j + 0.5) * 2.1, row = j < 0 ? front : m
+    row.box(x, -0.12, z, 4.18, 0.24, 2.08, choose(r, ['#cb987b', '#d6a380', '#d49f7c', '#d9ab87', '#cd9979']))
+    for (let a = 0; a < 8; a++) row.box(x + 3.8 * (r() - 0.5), 0.003, z + 1.9 * (r() - 0.5), 0.08 + r() * 0.28, 0.005, 0.043, choose(r, [rose, clay, parchment]), 0, 0, r() * 0.4)
   }
   // Surveyor's compass around the Foreman's station.
   for (let j = 0; j < 64; j++) {
@@ -49,10 +54,8 @@ function yard(parent, m, r) {
     m.box(x * 2.7, 0.017, z * 2.7 - 6.35, 0.08, 0.015, j % 4 ? 0.12 : 0.41, parchment, 0, 0, a)
   }
   star(m, 0, 0.02, -6.35, 2.18, parchment)
-  for (let i = 0; i < 34; i++) m.box(0, 0.012, i * 0.62 - 1.3, 3.12, 0.094, 0.35, i % 2 ? wood : timber)
+  track(front, random(seed), -19.7, 1.5)
   for (const k of [-1, 1]) {
-    m.box(k, 0.09, 9.1, 0.15, 0.14, 21.2, slate)
-    m.box(k, 0.17, 9.1, 0.085, 0.02, 21.2, brass)
     m.box(k * 2, 0.66, -0.5, 0.38, 1.48, 0.36, paint)
     m.tube(k * 2, 1.39, -0.5, 0.25, 0.28, starlight)
     // Shallow striped refuges at the front corners.
@@ -177,7 +180,7 @@ function machine(parent, m) {
   for (let i = -2; i <= 2; i++) bar.box(-0.22, 0, i * 0.66, 0.1, 0.87, 0.32, gold, 0, 0.48)
   const stop = bar.mesh(parent, 11.95, 2.18, z)
   // A brass pull ring on the far end of a line of little links.
-  const chain = group(parent, 2.2, 3.52, -6.1)
+  const hoist = group(parent), chain = group(hoist, 2.2, 3.52, -6.1)
   const links = new Cut()
   for (let i = 0; i < 12; i++) links.box(0, i * 0.23, 0, i % 2 ? 0.08 : 0.19, 0.26, 0.11, i % 2 ? dark : brass)
   for (let i = 0; i < 12; i++) {
@@ -185,16 +188,18 @@ function machine(parent, m) {
     links.box(Math.sin(a) * 0.36, Math.cos(a) * 0.36, 0, 0.22, 0.11, 0.16, gold, -a)
   }
   links.mesh(chain)
-  m.beam([2.2, 5.92, -6.1], [11.95, 6.32, z], 0.06, dark)
+  const cable = new Cut()
+  cable.beam([2.2, 5.92, -6.1], [11.95, 6.32, z], 0.06, dark)
   for (const [x, y, depth] of [[2.2, 5.92, -6.1], [11.95, 6.32, z]]) {
-    m.beam([x, y, depth - 0.16], [x, y, depth + 0.16], 0.53, paint, 12)
-    m.beam([x, y, depth + 0.16], [x, y, depth + 0.24], 0.33, brass, 12)
+    cable.beam([x, y, depth - 0.16], [x, y, depth + 0.16], 0.53, paint, 12)
+    cable.beam([x, y, depth + 0.16], [x, y, depth + 0.24], 0.33, brass, 12)
   }
+  cable.mesh(hoist)
   const ball = new Cut()
   ball.rings(0, 0, 0, [[-1.2, 0.64], [-0.66, 1.14], [0, 1.32], [0.14, 1.32], [0.93, 0.98], [1.27, 0.42]], 9, [mauve, slate, brass, mauve, rose])
   const stone = ball.mesh(parent)
   const shade = shadow(parent, 0, z, 3.9, 3.1)
-  return f => {
+  function draw(f) {
     const pulling = f.phase === 'pull'
     const raised = f.phase === 'rest' ? 1 : f.phase === 'ending' ? clamp(f.age / 1.6) : 0
     chain.scale.y = 1 - raised * 0.84
@@ -206,12 +211,16 @@ function machine(parent, m) {
     stone.rotation.z = (chute - x) / 1.27
     shade.position.x = x
   }
+  return { draw, hoist }
 }
 
-export function quarry(parent, r) {
+// Seen from `ahead` on Boulder Run, the yard starts at its entrance. The `hoist` hangs
+// over the middle of it, in front of a camera looking back up the road.
+export function quarry(parent, r, ahead = false) {
   const m = new Cut()
-  yard(parent, m, r)
-  const draw = [hill(parent, m, r), shaft(parent, m), machine(parent, m)]
+  yard(parent, m, r, ahead)
+  const { hoist, draw: deliver } = machine(parent, m)
+  const draw = [hill(parent, m, r), shaft(parent, m), deliver]
   m.mesh(parent)
-  return (f, reduce) => draw.forEach(fn => fn(f, reduce))
+  return { hoist, draw: (f, reduce) => draw.forEach(fn => fn(f, reduce)) }
 }
