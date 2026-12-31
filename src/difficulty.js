@@ -40,6 +40,7 @@ export const difficulties = {
       spider: { damage: 2 },
       boar: { damage: 3 },
       crab: { damage: 3 },
+      shovehog: { damage: 1 },
       swift: { damage: 2 },
       jelly: { damage: 2 },
       stag: { damage: 3 },

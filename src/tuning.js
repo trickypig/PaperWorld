@@ -24,6 +24,12 @@ const enemies = {
     health: 6, range: 9, damage: 1, windup: 0.92, cooldown: 1.3,
     speed: 2.4, keepDistance: 1, gold: 7, steady: true, chargeSpeed: 11, rest: 2.3,
   },
+  // It never pursues. `speed` is for trotting home after a charge, and `rest` is how long a railing
+  // leaves it dizzy. `knockback` pushes the knight about 3.5 m.
+  shovehog: {
+    health: 5, range: 9, damage: 0, windup: 0.95, chargeSpeed: 10, rest: 2.2, knockback: 0.265,
+    speed: 2, keepDistance: 20, steady: true, gold: 5,
+  },
   fox: {
     health: 3, range: 1.63, damage: 1, windup: 0.631, cooldown: 1.05,
     speed: 3.15, keepDistance: 1.13, gold: 4,
