@@ -103,9 +103,17 @@ export function rest(p, fountain) {
   p.entrance = null
 }
 
+// Neither end of the pit is a shortcut around an unfinished encounter.
+export function pathOpen(p, path) {
+  if (path === 'pitDescent') return !!p.flags.foremanResting
+  if (path === 'grottoMouth') return !!p.flags.foremanResting && accessible(p, entrance('caves'))
+  return true
+}
+
 // Take a way out. A path with a passage is discovered on reaching its far end.
 export function crossPath(p, exit) {
   const { path, to } = exit
+  if (!pathOpen(p, path)) return
   const road = zones[p.zone].passage?.path === path ? null : passageOn(path)
   if (road !== null) {
     if (zones[p.zone].passage) p.branchOrigin = p.origin

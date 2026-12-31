@@ -6,7 +6,7 @@ import { villager } from './actors/villagers.js'
 import { healingApple } from './clearings/orchard/diorama.js'
 import { heartPiece, moveHeart } from './clearings/pool/diorama.js'
 import { gateProgress } from './gate.js'
-import { center, zones } from './story.js'
+import { center, pathOpen, zones } from './story.js'
 
 function fountain(root) {
   const m = new Cut(),
@@ -221,6 +221,6 @@ export function moveItem(o, scene) {
   const done = !!p.flags[o.id]
   const near = scene.z.diorama || (o.s > p.s - 3.65 && o.s - p.s < 35)
   const blocking = !scene.z.diorama && clears && o.s < p.s - 1 && Math.abs(o.x - p.x) < 1.45
-  o.model.visible = near && (!done || !!stays) && !blocking
+  o.model.visible = near && (!done || !!stays) && !blocking && (o.type !== 'path' || pathOpen(p, o.path))
   if (o.model.visible) return move?.(o, { ...scene, done }) ?? marker
 }

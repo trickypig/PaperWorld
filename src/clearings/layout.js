@@ -31,13 +31,15 @@ const village = 0, wood = 1
 
 // Odd columns and rows hold destinations. Even ones hold the connecting lines.
 export const positions = new Map([
-  [quarryLevels.cuttingFloor.id, [7, 1]], [quarryLevels.highCrane.id, [9, 1]],
-  [millLevels.sackLoft.id, [3, 3]], [millLevels.windmillHill.id, [5, 3]], [quarryLevels.oldQuarry.id, [7, 3]],
-  [hilltop, [9, 3]], [run, [11, 3]], [office, [13, 3]],
-  [millLevels.grindingFloor.id, [1, 5]],
-  [yard, [3, 5]], [fields, [5, 5]], [village, [7, 5]], [gate, [9, 5]], [bridge, [11, 5]], [wood, [13, 5]],
-  [apples, [9, 7]], [pond, [11, 7]],
-  [millLevels.gearworks.id, [1, 7]], [millLevels.underwheel.id, [3, 7]], [millLevels.millersPond.id, [5, 7]],
+  // The way down into the pit starts above the Cutting Floor.
+  [quarryLevels.quarryRim.id, [7, 1]], [quarryLevels.shadedCut.id, [9, 1]], [quarryLevels.starPit.id, [11, 1]],
+  [quarryLevels.cuttingFloor.id, [7, 3]], [quarryLevels.highCrane.id, [9, 3]],
+  [millLevels.sackLoft.id, [3, 5]], [millLevels.windmillHill.id, [5, 5]], [quarryLevels.oldQuarry.id, [7, 5]],
+  [hilltop, [9, 5]], [run, [11, 5]], [office, [13, 5]],
+  [millLevels.grindingFloor.id, [1, 7]],
+  [yard, [3, 7]], [fields, [5, 7]], [village, [7, 7]], [gate, [9, 7]], [bridge, [11, 7]], [wood, [13, 7]],
+  [apples, [9, 9]], [pond, [11, 9]],
+  [millLevels.gearworks.id, [1, 9]], [millLevels.underwheel.id, [3, 9]], [millLevels.millersPond.id, [5, 9]],
 ])
 
 // A crossing pairs two exits. Turn around on arrival to reverse the journey.
@@ -68,6 +70,9 @@ function millPath(key) {
 }
 const fromGate = exit => at(gate, exit)
 const camp = path => at(quarryLevels.oldQuarry.id, quarryLevels.oldQuarry.entrances[path])
+const rim = path => at(quarryLevels.quarryRim.id, quarryLevels.quarryRim.entrances[path])
+const cut = path => at(quarryLevels.shadedCut.id, quarryLevels.shadedCut.entrances[path])
+const pit = path => at(quarryLevels.starPit.id, quarryLevels.starPit.entrances[path])
 const shelf = millLevels.quarryShelf
 const spurX = passageCenter(shelf.length, shelf.spur) + 3.5
 export const paths = [
@@ -89,6 +94,10 @@ export const paths = [
   ['marketClimb', side(village, 0, 16, 0, 1), camp('marketClimb')],
   ['boulderRun', camp('boulderRun'), at(quarryLevels.cuttingFloor.id, quarryLevels.cuttingFloor.entrances.boulderRun)],
   ['craneSteps', camp('craneSteps'), at(quarryLevels.highCrane.id, quarryLevels.highCrane.entrances.craneSteps)],
+  ['pitDescent', at(quarryLevels.cuttingFloor.id, quarryLevels.cuttingFloor.entrances.pitDescent), rim('pitDescent')],
+  ['lowerCut', rim('lowerCut'), cut('lowerCut')],
+  ['deepShaft', cut('deepShaft'), pit('deepShaft')],
+  ['grottoMouth', pit('grottoMouth'), side(12, 0, 0, 0, -1, 2.8)],
   ['quarrySpur', side(shelf.id, spurX, shelf.spur, 1, 0, 3), camp('quarrySpur')],
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],

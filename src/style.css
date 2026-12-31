@@ -450,7 +450,7 @@ kbd {
 #panel .east-map {
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr) clamp(4px, 1.4vw, 12px)) minmax(0, 1fr);
-  grid-template-rows: repeat(3, auto 16px) auto;
+  grid-template-rows: repeat(4, auto 16px) auto;
   margin: 18px min(0px, 12vw - 62px);
 }
 #panel .east-map button:not(.close) {

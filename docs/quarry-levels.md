@@ -12,6 +12,8 @@ Start each branch from the reservation commit. Each agent owns one folder below 
 | 45 | `highCrane` | The High Crane | side | [side/levels/highCrane](../src/side/levels/highCrane/area.js) |
 | 46 | `starPit` | The Star Pit | diorama | [clearings/starPit](../src/clearings/starPit/area.js) |
 | 47 | `brokenRidge` | The Broken Ridge | side | [side/levels/brokenRidge](../src/side/levels/brokenRidge/area.js) |
+| 50 | `quarryRim` | Quarry Rim | diorama | [clearings/starPit](../src/clearings/starPit/approaches.js) |
+| 51 | `shadedCut` | Shaded Cut | diorama | [clearings/starPit](../src/clearings/starPit/approaches.js) |
 
 ## Playable approaches
 
@@ -27,7 +29,7 @@ Use the route names in `quarryRoutes` for local entrances. Store coordinates and
 - **Boulder Run** runs from camp to the Cutting Floor. Reserve `boulderRun` as its two-way save path. Teach the player that rolling stones clear rubble.
 - **Cutting Floor** owns the Foreman, rubble, Bell Hill, work bell and the opening of `pitDescent`. Use `foremanResting` for the persistent outcome. Test the full encounter locally with no special items.
 - **High Crane** connects `craneSteps` to `shrineTrail`, which stays barred until there is a Fox Shrine. The Hanging Office is on this level as an optional branch for the Golden Thread.
-- **Star Pit** connects `pitDescent` to `grottoMouth`. Reuse Glowcap Grotto at 12. Leave the current Crystal Caves unlock rules intact.
+- **Star Pit** connects `pitDescent` to `grottoMouth` via `lowerCut` and `deepShaft`. Reuse Glowcap Grotto at 12. Leave the current Crystal Caves unlock rules intact.
 - **Broken Ridge** owns the hammer barrier between `ridgeClimb` and `frostPass`. Leave the alternative woodland route independent of this shortcut.
 
 ## Quarry Camp
@@ -52,9 +54,31 @@ Open `/?practice=cuttingFloor` or **dist/CuttingFloor.html** to try the fight wi
 
 Step forward to begin. Space jumps the shockwave, K dodges the sweep and the striped lane warns of a delivery. Three impacts clear the stairs. Move sideways after the whistle to dodge the charge. A miss gives 3.5 seconds on Easy, 3 on Normal and 2.5 on Hard to reach the stairs. From the far right, dodge diagonally toward the stairs to save time. Once on the stairs the knight can finish the climb safely. Strike the bell with J or click.
 
-Reloading an unfinished fight starts at the entrance. The first ring saves `foremanResting`, awards gold once and opens the gate at `pitDescent`. The lift stays out of service until the Star Pit is playable. Talk to the seated Foreman for the optional boots. Taking them saves `foremanBoots` and shortens knockback by 35%.
+Reloading an unfinished fight starts at the entrance. The first ring saves `foremanResting`, awards gold once and opens the lift at `pitDescent`. Talk to the seated Foreman for the optional boots. Taking them saves `foremanBoots` and shortens knockback by 35%.
 
 Run `node --test tests/cuttingFloor.test.js tests/quarry.test.js` for timing and route checks. After building, `node tests/cuttingFloor.mjs` plays through the encounter in Chrome, checks the reward and reloads the save. Set `SHOTS` to a folder for screenshots.
+
+## The Star Pit
+
+Open **dist/StarPit.html** to play all three levels after building. Practice starts with the Foreman resting and the Heron beaten and leaves your campaign save alone. Each level has its own map stop and checkpoint.
+
+| Level | Practice page | Dev server |
+| --- | --- | --- |
+| Quarry Rim | StarPit.html | /?practice=starPit |
+| Shaded Cut | StarPit2.html | /?practice=starPit&depth=2 |
+| The Star Pit | StarPit3.html | /?practice=starPit&depth=3 |
+
+Take the lift to the rim, follow the rails into the bends and look for two short gold seams near the first tunnel. Press E facing a tunnel or return rope to travel. The first crystals, mushrooms and faint lights appear in the Shaded Cut. In the Star Pit, listen for a reply to your footsteps.
+
+Ropes stop the knight. Walking or rolling off an open edge costs a heart and returns you to the last safe footing. In the Shaded Cut, follow the coins through three crumbling bends. Hold forward and press Space just before each broken edge. Jump both cracks on the way back, too.
+
+Look left at the long fenced bend for a hanging brass hook above a chest. The shelf is beyond jumping range. With the Golden Thread, press E near the brass post to pull across, E to open the chest and E again to return. The relic is not awarded in the quarry or in practice.
+
+The main route on the bottom level needs no jumps. To follow the Star Mite, run toward the broken spur on the right and press Space just before the gap. Open the chest with E and jump back.
+
+In the campaign the lift opens when the Foreman rests. The passage between the pit and Glowcap Grotto also requires the Heron’s defeat. The original Crystal Caves map unlock still only requires the Heron.
+
+Run `node --test tests/starPit.test.js tests/quarry.test.js` for traversal and progression. After a build, run `node tests/starPit.mjs` for all three practice pages, a round trip and save checks in Chrome.
 
 ## The High Crane
 

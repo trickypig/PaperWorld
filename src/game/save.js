@@ -11,7 +11,7 @@ const side = zones.findIndex(z => z.sideView && z.sideView === (mode === 'mill' 
 export const sidePractice = side >= 0
 // Standalone visits to the quarry never write to the campaign save.
 export const floorPractice = mode === 'cuttingFloor'
-export const quarryPractice = mode === 'oldQuarry' || floorPractice
+export const quarryPractice = mode === 'oldQuarry' || floorPractice || mode === 'starPit'
 
 function practiceKnight() {
   const zone = zones.findIndex(z => z.boss === 'king')
@@ -74,6 +74,8 @@ export function restore(save) {
   // Older saves only listed who was beaten.
   p.wins = save.wins ?? Object.keys(p.cleared).length
   migrateWesternRoad(p)
+  // The old single pit keeps its save ID and now returns via the Shaded Cut.
+  if (p.zone === quarryLevels.starPit.id && p.entrance === 'pitDescent') p.entrance = 'deepShaft'
   // Leaving the game partway along a passage returns the knight to the exit that led to it.
   if (p.origin !== null) arrive(p, ...checkpoint(p))
   // Return to the entrance if the terrain changed or the encounter reset.
@@ -90,7 +92,13 @@ export function load() {
   if (quarryPractice) {
     const p = initial()
     if (floorPractice) p.difficulty = difficultyOf(params.get('difficulty'))
-    arrive(p, quarryLevels[mode].id, 0, mode === 'oldQuarry' ? 'marketClimb' : 'boulderRun')
+    if (mode === 'starPit') {
+      p.flags.foremanResting = true
+      p.flags[bossFlag('heron')] = true
+      const level = params.get('depth') === '3' ? quarryLevels.starPit :
+        params.get('depth') === '2' ? quarryLevels.shadedCut : quarryLevels.quarryRim
+      arrive(p, level.id, 0, Object.keys(level.entrances)[0])
+    } else arrive(p, quarryLevels[mode].id, 0, floorPractice ? 'boulderRun' : 'marketClimb')
     return p
   }
   if (practice) return practiceKnight()

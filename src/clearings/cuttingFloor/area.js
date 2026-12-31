@@ -32,7 +32,7 @@ export const cuttingFloor = {
   title: 'The Last Foreman',
   goal: 'End his shift · Ring the bell on the hill',
   objective(p) {
-    return [this.title, p.flags.foremanResting ? 'The shift is over · South to Boulder Run' : this.goal, null]
+    return [this.title, p.flags.foremanResting ? 'The shift is over · Take the lift down to Quarry Rim' : this.goal, null]
   },
   restart: p => !p.flags.foremanResting,
   width: 13, points: [], entrances, floor, elevation, motion, camera, routine: shift,

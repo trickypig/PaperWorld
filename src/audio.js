@@ -14,6 +14,9 @@ export function fx(kind, freq) {
   if (!sound.enabled || !context) return
   const [hz, to, length, volume, wave] = {
     step: [91, 32, 0.076, 0.053, 'triangle'],
+    ratchet: [196, 48, 0.22, 0.068 * freq, 'sawtooth'],
+    pick: [578, 210, 0.19, 0.16 * freq, 'triangle'],
+    echo: [337, 172, 0.44, 0.065 * freq, 'sine'],
     strike: [360, 39, 0.13, 0.08, 'sawtooth'],
     hurt: [154, 43, 0.28, 0.11, 'triangle'],
     rumble: [91, 29, 1.32, 0.21, 'triangle'],

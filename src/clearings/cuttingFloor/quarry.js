@@ -141,8 +141,7 @@ function shaft(parent, m) {
   const far = -s - 2
   m.rings(x, 0, far, [[0.02, 3.2, 2.47], [0.13, 3.05, 2.32]], 14, brass)
   m.rings(x, 0, far, [[0.14, 2.88, 2.19], [0.18, 2.85, 2.15]], 14, dark)
-  for (let i = 0; i < 18; i++) star(m, x + Math.cos(i * 2.3) * (0.8 + i * 0.1), 0.2, far + 1.46 * Math.sin(i * 2.3), 0.09 + i * 0.006, gold)
-  glow(parent, x, 0.7, far, 6.8)
+  for (let i = 0; i < 18; i++) m.tube(x + Math.cos(i * 2.3) * (0.8 + i * 0.1), 0.2, far + 1.46 * Math.sin(i * 2.3), 0.025 + i * 0.002, 0.01, '#e0eaff', 7)
   m.box(x, 0.04, -s + 0.32, 3.7, 0.12, 2.2, timber)
   for (const k of [-1, 1]) {
     m.box(x + k * 2.08, 2.2, -s + 1.56, 0.49, 4.42, 0.54, paint)
@@ -150,7 +149,6 @@ function shaft(parent, m) {
     m.beam([x + k * 2, 2.76, -s + 1.56], [x + k, 4, -s + 1.56], 0.15, brass)
   }
   m.box(x, 4.14, -s + 1.56, 5.4, 0.55, 0.75, paint)
-  star(m, x, 4.17, -s + 1.96, 0.58, gold, { up: true })
   const gate = new Cut()
   for (let i = -4; i <= 4; i++) gate.box(i * 0.4, 1.27, 0, 0.19, 2.54, 0.25, wood)
   for (const y of [0.34, 2.18]) gate.box(0, y, 0.14, 4.12, 0.31, 0.21, timber)

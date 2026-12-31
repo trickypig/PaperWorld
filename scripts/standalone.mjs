@@ -28,6 +28,12 @@ const game = html
   )
 writeFileSync('dist/Paperworld.html', game)
 writeFileSync('dist/GeodeKing.html', '<!doctype html><meta charset="utf-8"><title>Geode King practice</title><meta http-equiv="refresh" content="0;url=Paperworld.html?practice=geode-king">')
-for (const [file, title, name] of [['MosswaterRiver', 'Mosswater River', 'river'], ['SleepingSentinel', 'The Sleeping Sentinel', 'sentinel'], ['QuarryCamp', 'Quarry Camp', 'oldQuarry'], ['CuttingFloor', 'The Cutting Floor', 'cuttingFloor'], ['HighCrane', 'The High Crane', 'highCrane']])
+for (const [file, title, name] of [
+  ['MosswaterRiver', 'Mosswater River', 'river'], ['SleepingSentinel', 'The Sleeping Sentinel', 'sentinel'],
+  ['QuarryCamp', 'Quarry Camp', 'oldQuarry'], ['CuttingFloor', 'The Cutting Floor', 'cuttingFloor'],
+  ['HighCrane', 'The High Crane', 'highCrane'],
+  ['StarPit', 'Quarry Rim', 'starPit'], ['StarPit2', 'Shaded Cut', 'starPit&depth=2'],
+  ['StarPit3', 'The Star Pit', 'starPit&depth=3'],
+])
   writeFileSync('dist/' + file + '.html', '<!doctype html><meta charset="utf-8"><title>' + title + '</title><meta http-equiv="refresh" content="0;url=Paperworld.html?practice=' + name + '">')
 console.log('Standalone game written to dist/Paperworld.html')
