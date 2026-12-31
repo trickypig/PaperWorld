@@ -2,8 +2,9 @@ import { Plane, Vector3 } from 'three'
 import { Cut, paper, choose, gold, group, random, shadow } from '../../paper.js'
 import { furnish } from '../../clearings/oldQuarry/camp.js'
 import { mesa, rails, trails } from '../../clearings/oldQuarry/layout.js'
-import { sheet, torn, sunlit, receding, star } from '../../clearings/oldQuarry/stone.js'
+import { sheet, torn, sunlit, receding, star, track } from '../../clearings/oldQuarry/stone.js'
 import { boulderRun } from './area.js'
+import { floor, foot } from './foot.js'
 import { bays, broken, lanes, danger, crossing, gaps, height, pitch, inBay, pile, source, along, bed, bin } from './visit.js'
 
 const slate = '#41445f', brass = '#c99a45', foil = '#ffe39a', teal = '#48847e'
@@ -59,7 +60,8 @@ function camp(parent, r) {
 function pit(parent, r) {
   const m = new Cut()
   m.box(0, -32, -28, 120, 1, 130, slate)
-  for (let s = 13; s < 80; s += 8) {
+  // The Cutting Floor has cliffs of its own.
+  for (let s = 13; s < floor; s += 8) {
     for (const side of [-1, 1]) {
       const top = Math.round(height(s) / 2) + (side > 0 ? 3 : -2)
       for (let k = -16; k < top; k++) {
@@ -80,7 +82,7 @@ function grade(m) {
 
 function quarry(parent, r) {
   const m = new Cut()
-  for (let s = 7; s < 70; s += 0.5) {
+  for (let s = 7; s < floor; s += 0.5) {
     if (broken(s + 0.25)) continue
     const z = -s - 0.25, w = inBay(s + 0.25) ? 8 : 3.4
     m.box(0, -0.6, z, w, 1, 0.5, '#90615b')
@@ -89,15 +91,10 @@ function quarry(parent, r) {
       if (w === 8) m.box(side * 2.85, -0.02, z, 2.2, 0.08, 0.47, teal)
     }
   }
-  // Match the camp track in oldQuarry/camp.js, down to the sleeper spacing.
+  // Start where the camp's rails stop and end on the Cutting Floor.
   const join = gate + rails[0][1] - trails.boulderRun[0][1]
-  for (const [from, to] of [[join, gaps[0] - 1], [gaps[0] + 1, gaps[1] - 1], [gaps[1] + 1, 70]]) {
-    for (let s = from + 0.62; s < to - 0.12; s += 0.62)
-      m.box(0, 0.035, -s, 1.5, 0.05, 0.24, choose(r, ['#7a4a3a', '#8b5540', '#6d4038']), 0, 0, (r() - 0.5) * 0.1)
-    for (const x of [-0.48, 0.48])
-      for (let s = from; s < to; s += 0.5)
-        m.beam([x, 0.11, -s], [x, 0.11, -Math.min(to, s + 0.5)], 0.05, '#6d6578', 4)
-  }
+  for (const [from, to] of [[join, gaps[0] - 1], [gaps[0] + 1, gaps[1] - 1], [gaps[1] + 1, floor + 1.5]])
+    track(m, r, from, to)
   for (const side of [-1, 1]) {
     for (let s = 10; s < 70; s += 4) {
       m.box(side * 1.35, -4, -s, 0.32, 6.9, 0.36, timber)
@@ -120,7 +117,8 @@ function quarry(parent, r) {
   }
   const arch = new Cut(), s = boulderRun.length
   for (const side of [-1, 1]) {
-    arch.box(side * 2, 2, -s, 0.4, 4, 0.4, teal)
+    // Thick enough to hide the Cutting Floor's own posts.
+    arch.box(side * 2, 2, -s, 0.54, 4, 0.54, teal)
     arch.beam([side * 2, 3.8, -s], [0, 5.3, -s], 0.24, timber, 4)
   }
   arch.box(0, 3.85, -s, 4.9, 0.35, 0.5, brass)
@@ -204,11 +202,12 @@ function placeStone(mesh, b) {
   mesh.rotation.set(-0.23 * angle, 0, angle)
 }
 
-export function scenery(parent) {
+export function scenery(parent, flags = {}) {
   const r = random(4314)
   const ceiling = camp(parent, r)
   pit(parent, r)
   const arch = quarry(parent, r)
+  const ahead = foot(parent, flags)
   const chips = Array.from({ length: 24 }, (_, i) => {
     const m = new Cut(), size = 0.32 + r() * 0.29
     m.rings(0, 0, 0, [[0, size], [size, size * 0.92], [size * 1.32, size * 0.52]], 6,
@@ -231,7 +230,8 @@ export function scenery(parent) {
       6, [slate, i % 2 ? '#dba887' : '#917282'], r())
     return { mesh: m.mesh(parent), shade: shadow(parent, 0, 0, size * 3), size }
   })
-  return (state, reduce) => {
+  return (state, reduce, time) => {
+    ahead(state, reduce, time)
     ceiling.constant = !state.turned && state.p.s > gate + 0.8 ? 2.6 : 10
     arch.visible = !state.turned
     for (const { mesh, shade } of pebbles) mesh.visible = shade.visible = false

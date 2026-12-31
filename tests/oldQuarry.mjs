@@ -52,9 +52,10 @@ try {
 
   // The map shows the camp, and nothing was saved.
   await page.keyboard.press('m')
+  assert.equal(await page.locator('#caption').innerText(), 'Old Quarry')
   assert.ok(await page.getByRole('button', { name: 'Quarry Camp' }).isVisible())
   await shot('map')
-  await page.keyboard.press('Escape')
+  await page.keyboard.press('m')
   await page.reload()
   await page.waitForSelector('#loading', { state: 'hidden' })
   assert.equal(await page.evaluate(() => localStorage.getItem('paperworld-1')), null)

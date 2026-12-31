@@ -6,7 +6,7 @@ import { boulderView, message } from './view.js'
 import { visit } from './visit.js'
 
 export function boulderArea(p, onDown) {
-  const view = boulderView(renderer, p.damage)
+  const view = boulderView(renderer, p.damage, p.flags)
   const items = points(p.zone, p.origin)
   const run = visit(turned(p.zone, p.origin), fx, true)
   const sign = run.turned ? -1 : 1

@@ -1,5 +1,12 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import './fakeCanvas.js'
+import { Group, Raycaster, Vector3 } from 'three'
+import { bell, foot as stairs, post, seat } from '../src/clearings/cuttingFloor/layout.js'
+import { floorScenery } from '../src/clearings/cuttingFloor/scenery.js'
+import { opening } from '../src/clearings/cuttingFloor/shift.js'
+import { floor } from '../src/passages/boulderRun/foot.js'
+import { scenery } from '../src/passages/boulderRun/scenery.js'
 import { boulderRun } from '../src/passages/boulderRun/area.js'
 import { along, bays, bin, broken, danger, gaps, height, inBay, lanes, pitch, roll, source, visit } from '../src/passages/boulderRun/visit.js'
 import { tuning } from '../src/tuning.js'
@@ -212,3 +219,66 @@ for (const turned of [false, true]) {
     }
   })
 }
+
+// The height of the highest visible paper at a spot, or -Infinity over a drop.
+function surface(root) {
+  root.updateMatrixWorld(true)
+  const meshes = []
+  root.traverseVisible(o => { if (o.isMesh && o.geometry.attributes.color) meshes.push(o) })
+  const ray = new Raycaster(), down = new Vector3(0, -1, 0)
+  return (x, s) => {
+    ray.set(new Vector3(x, 40, -s), down)
+    return ray.intersectObjects(meshes, false)[0]?.point.y ?? -Infinity
+  }
+}
+
+function road(flags, s = 66, turned = false) {
+  const root = new Group(), run = visit(turned)
+  run.p.s = s
+  scenery(root, flags)(run, false, 0)
+  return surface(root)
+}
+
+test('the same rails run from the road onto the Cutting Floor', () => {
+  const yard = new Group()
+  floorScenery(yard)(0, 0, 0, false, { shift: opening(false) }, { x: 0, s: 2.7, flags: {} })
+  const level = surface(yard), run = road()
+  for (const at of [(x, s) => level(x, s), (x, s) => run(x, s + floor) - height(floor)]) {
+    for (const side of [-1, 1]) {
+      assert.ok(at(side * 0.48, 1) > 0.1, 'a rail at 0.48')
+      assert.ok(at(side, 1) < 0.1, 'no rail at 1')
+    }
+  }
+})
+
+test('solid ground continues through the lower gate and leaves the last refuge, chute and bin alone', () => {
+  const at = road(), low = height(boulderRun.length)
+  // Start past the last chute's signal and stop short of the Foreman's hammer.
+  for (let s = 52; s < 71; s += 0.23) {
+    // The lower gate stands over the road.
+    if (Math.abs(s - boulderRun.length) < 0.5) continue
+    for (const x of [-1.6, -0.8, 0, 0.8, 1.6])
+      assert.ok(Math.abs(at(x, s) - low) < 0.2, 'height ' + at(x, s) + ' at ' + [x, s])
+  }
+  const lane = lanes.at(-1)
+  assert.ok(at(bin, along(lane, bin)) < low - 3)
+  for (const x of [-3.2, 3.2]) assert.ok(Math.abs(at(x, bays.at(-1)) - low) < 0.2)
+})
+
+test('the Foreman is at his post until his shift ends, then sits beside the cleared stairs', () => {
+  const working = road(), resting = road({ foremanResting: true }), low = height(boulderRun.length)
+  const above = (at, o) => at(o.x, floor + o.s) - low
+  const step = { x: bell.x, s: stairs - 0.45 }
+  assert.ok(above(working, post) > 4)
+  assert.ok(above(resting, seat) > 3 && above(resting, seat) < 4)
+  assert.ok(above(working, { x: 3, s: seat.s }) < 0.1)
+  assert.ok(above(working, step) > 0.8)
+  assert.ok(above(resting, step) < 0.4)
+})
+
+test('on the climb the pull chain is out of the way and the floor is dropped once out of sight', () => {
+  const low = height(boulderRun.length), chain = [2.2, floor + 6.1]
+  assert.ok(road()(...chain) - low > 5)
+  assert.ok(Math.abs(road({}, 65, true)(...chain) - low) < 0.1)
+  assert.ok(road({}, 40, true)(0, floor + 4) < low - 10)
+})

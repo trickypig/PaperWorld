@@ -113,7 +113,8 @@ try {
   const down = await enter('Grinding Floor')
   assert.ok(down.s < 13 && down.x === 10)
   await key('m')
-  assert.equal(await page.locator('.east-map i').count(), 2)
+  assert.equal(await page.locator('#caption').innerText(), 'Mosswater')
+  assert.equal(await page.locator('.map-lines path').count(), 2)
   await page.getByRole('button', { name: 'Grinding Floor' }).click()
   assert.equal(await title(), 'Grinding Floor')
   console.log('Hoist up and down, map lines and map travel passed')
@@ -126,7 +127,7 @@ try {
     await shot('map')
     await page.setViewportSize({ width: 390, height: 780 })
     await shot('map-phone')
-    await key('Escape')
+    await key('m')
     await page.waitForTimeout(300)
     await shot('phone')
   }

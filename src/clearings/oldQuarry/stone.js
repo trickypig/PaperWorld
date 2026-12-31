@@ -63,6 +63,15 @@ export function causeway(m, r, line, { width = 3.1, deep = 3, colors = sunlit, s
   }
 }
 
+// Straight rails and sleepers along `s`. Short lengths let a sloping road bend them.
+export function track(m, r, from, to) {
+  for (let s = from + 0.62; s < to - 0.12; s += 0.62)
+    m.box(0, 0.035, -s, 1.5, 0.05, 0.24, choose(r, ['#7a4a3a', '#8b5540', '#6d4038']), 0, 0, (r() - 0.5) * 0.1)
+  for (const x of [-0.48, 0.48])
+    for (let s = from; s < to; s += 0.5)
+      m.beam([x, 0.11, -s], [x, 0.11, -Math.min(to, s + 0.5)], 0.05, '#6d6578', 4)
+}
+
 export function rubble(m, r, x, y, z, size, colors = sunlit) {
   m.rings(x, y, z, [[0, size * 1.05], [size * 0.55, size], [size * 1.1, size * 0.5, size * 0.6]], 6, [choose(r, colors), choose(r, colors)], r() * 6)
 }

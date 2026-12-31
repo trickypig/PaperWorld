@@ -83,7 +83,8 @@ try {
   // The bell saves no place, so the knight is back at the stairs.
   await go('d', 'Mill Yard')
   await key('m')
-  assert.equal(await page.locator('.east-map i').count(), 3)
+  assert.equal(await page.locator('#caption').innerText(), 'Mosswater')
+  assert.equal(await page.locator('.map-lines path').count(), 3)
   await shot('map')
   await page.getByRole('button', { name: 'Sack Loft' }).click()
   assert.equal(await title(), 'Sack Loft')

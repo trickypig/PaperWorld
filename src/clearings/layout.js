@@ -29,7 +29,7 @@ for (const level of districtLevels) {
 const fields = millLevels.wheatfields.id, yard = millLevels.millYard.id
 const village = 0, wood = 1
 
-// Odd columns and rows hold destinations. Even ones hold the connecting lines.
+// Destinations are two units apart. Each regional map crops its part of the grid.
 export const positions = new Map([
   // The way down into the pit starts above the Cutting Floor.
   [quarryLevels.quarryRim.id, [7, 1]], [quarryLevels.shadedCut.id, [9, 1]], [quarryLevels.starPit.id, [11, 1]],
@@ -107,7 +107,8 @@ export const paths = [
 
 // The spillway is one line on the local map. The campaign keeps its own river button.
 export function mapLinks(p) {
-  const links = paths.filter(([key, a, b]) => p.paths[key] && positions.has(a.zone) && positions.has(b.zone))
+  const links = paths.filter(([key, a, b]) => p.paths[key] &&
+    (key === 'grottoMouth' || (positions.has(a.zone) && positions.has(b.zone))))
   if (p.paths.spillway && p.paths.paddleLanding)
     links.push(['spillway', { zone: millLevels.millersPond.id }, { zone: millLevels.underwheel.id }])
   // The spur joins the shelf partway along, so draw it from the hill.
