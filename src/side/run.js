@@ -1,5 +1,6 @@
 import { tuning } from '../tuning.js'
 import { dodgeTime } from '../dodge.js'
+import { ahead, touches } from './boulders.js'
 
 const { knight } = tuning
 const gravity = 26
@@ -8,16 +9,24 @@ const longestDrop = 6
 // A swinging hook shoves the knight back for this long, at this speed. Rolling ducks under it.
 const shoveTime = 0.3, shoveSpeed = 5.5
 const standing = 1.75, ducking = 0.95, girth = 0.5
+// Every shove lifts the knight off their boots this fast.
+const lift = 4.5
+// How far a boulder knocks the knight, in metres, and the share of a blow that the Foreman's Boots let through.
+const knock = 2.5, booted = 0.65
+// How far away a boulder can be heard to bounce, and how far up or down it still sounds close.
+const earshot = 14, storey = 2.2
 // Walking off an edge, the knight steps up onto a surface no more than this much higher.
 const curb = 0.12
 
 // The movement and rules of a side-scrolling area, without any drawing. The fields of `level`
 // are described in levels/index.js. `check` is the x of the lantern or bell to resume at.
-export function startRun(level, { sound = () => {}, check = 0, won = false, repaired = false, facing = 1, plank = null, taken = () => false, collect, fell, cut } = {}) {
+// `hurt(hearts)` is called for a blow, and `boots` shorten how far one shoves the knight.
+export function startRun(level, { sound = () => {}, check = 0, won = false, repaired = false, facing = 1, plank = null, taken = () => false, collect, fell, cut, hurt, boots = false } = {}) {
   const { bell, ledges, winds = [], bottom } = level
   const movers = (level.movers ?? []).map(m => ({ ...m }))
   const surfaces = [...ledges, ...movers]
   const hooks = (level.hooks ?? []).map(h => ({ ...h }))
+  const boulders = (level.boulders ?? []).map(b => ({ ...b }))
   const coins = level.coins.map(([x, y], id) => ({ x, y, id, taken: taken(id) }))
   // A saved crossing resumes on a safe ledge, even when saved in midair.
   const end = level.end ?? bell.x, ending = { x: end, ledge: ledges.at(-1) }
@@ -29,12 +38,13 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     (level.twoWay && check > end / 2 ? ending : starts[0])
   const p = {
     x: start.x, y: start.ledge.y, vy: 0, facing, floor: start.ledge, time: 0, check: start.x,
-    roll: 0, swing: 0, fall: 0, shove: 0, collected: coins.filter(c => c.taken).length, won, repaired,
+    roll: 0, swing: 0, fall: 0, shove: 0, safe: 0, collected: coins.filter(c => c.taken).length, won, repaired,
   }
   // How long the machinery has run. Striking the bell starts it.
-  let power = 0
-  let grace = 0, buffer = 0, cooldown = 0, footing = p.y, away = 0
+  let power = won ? level.settled ?? 0 : 0
+  let grace = 0, buffer = 0, cooldown = 0, footing = p.y, away = 0, pace = 0
   placeMovers()
+  placeBoulders()
 
   function placeMovers() {
     for (const deck of movers) {
@@ -46,16 +56,57 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     for (const hook of hooks) [hook.x, hook.y] = hook.path(p.time)
   }
 
+  function placeBoulders() {
+    for (const b of boulders) {
+      // Those already rolling when the loader empties still finish.
+      const spent = b.loader && p.won
+      const spot = spent && !b.out ? null : b.path(p.time)
+      b.out = !!spot
+      if (spot) [b.x, b.y] = spot
+      b.pebbles = spent && !spot ? null : b.path(p.time + ahead)
+    }
+  }
+
+  // A rumble as its pebbles arrive, a second ahead of it, then a thud each time it lands.
+  function listen(dt) {
+    for (const b of boulders) {
+      const { pebbles } = b
+      if (!pebbles) b.heard = false
+      else if (!b.heard && (p.x - pebbles[0]) * b.way < b.radius + 0.5 && (p.x - pebbles[0]) * b.way > -1 && Math.abs(pebbles[1] - b.radius - p.y) < storey) {
+        b.heard = true
+        sound('rumble')
+      }
+      const scuff = b.out && b.struck(p.time, dt)
+      const loud = scuff ? 1 - Math.hypot(scuff[0] - p.x, scuff[1] - p.y) / earshot : 0
+      if (loud > 0.05) sound('thud', loud)
+    }
+  }
+
+  function push(way, speed) {
+    away = way
+    pace = speed
+    p.shove = shoveTime
+    p.vy = lift
+    p.floor = null
+    p.roll = grace = buffer = 0
+  }
+  // A blow that carries the knight so many metres.
+  const blow = (way, metres) => push(way, metres * (boots ? booted : 1) / shoveTime)
+
+  function meetBoulders() {
+    const b = !p.safe && boulders.find(o => o.out && touches(o, p))
+    if (!b) return
+    blow(b.way, knock)
+    p.safe = knight.hurtSafe
+    hurt?.(b.damage)
+  }
+
   // Its rope reaches the roof, so jumping over is no way past.
   function shoved() {
     const reach = p.roll ? ducking : standing
     const hook = hooks.find(h => Math.abs(h.x - p.x) < girth && h.y < p.y + reach)
     if (!hook) return
-    away = Math.sign(p.x - hook.x) || -1
-    p.shove = shoveTime
-    p.vy = 4.5
-    p.floor = null
-    p.roll = grace = buffer = 0
+    push(Math.sign(p.x - hook.x) || -1, shoveSpeed)
     sound('hurt')
   }
 
@@ -72,6 +123,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     if (!p.floor || p.fall || p.shove || cooldown) return
     p.facing = Math.sign(dir) || p.facing
     p.roll = dodgeTime
+    p.safe = Math.max(p.safe, knight.dodgeSafe)
     cooldown = knight.dodgeCooldown
     sound('roll')
   }
@@ -107,9 +159,14 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
 
   function step(dt, dir, holdingJump, swinging) {
     p.time += dt
-    if (p.won) power += dt
+    if (p.won) {
+      power += dt
+      if (power >= level.settled && power - dt < level.settled) sound('crash')
+    }
     const oldY = p.y
     placeMovers()
+    placeBoulders()
+    listen(dt)
     if (p.fall) {
       p.fall = Math.max(0, p.fall - dt)
       if (!p.fall) {
@@ -117,6 +174,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
         p.x = start.x
         p.y = footing = start.ledge.y
         p.facing = level.twoWay && start.ledge === ending.ledge ? -1 : 1
+        p.safe = knight.fallSafe
         fell?.()
       }
       return
@@ -124,13 +182,14 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     cooldown = Math.max(0, cooldown - dt)
     p.swing = Math.max(0, p.swing - dt)
     p.shove = Math.max(0, p.shove - dt)
+    p.safe = Math.max(0, p.safe - dt)
     if (!p.shove) shoved()
     if (swinging) attack()
     const rolling = p.roll > dodgeTime - knight.dodgeTravel
     p.roll = Math.max(0, p.roll - dt)
     if (!rolling && dir) p.facing = Math.sign(dir)
     let speed = rolling ? p.facing * knight.dodgeSpeed : dir * knight.speed
-    if (p.shove) speed = away * shoveSpeed
+    if (p.shove) speed = away * pace
     let pull = gravity
     if (!p.floor)
       for (const wind of winds) {
@@ -177,6 +236,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
       sound('fall')
       return
     }
+    meetBoulders()
     for (const coin of coins) {
       if (coin.taken || Math.abs(coin.x - p.x) > 0.62 || Math.abs(coin.y - p.y - 1) > 1.14) continue
       coin.taken = true
@@ -202,5 +262,5 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   // What the level has to say where the knight is, before or after the bell.
   const sign = () => level.signs?.find(o => p.x >= o.from && p.x <= o.to && (o.won ?? p.won) === p.won)?.text
 
-  return { level, player: p, sign, movers, hooks, coins, plank, jump, dodge, attack, step, nearBell, below: () => surface(false) }
+  return { level, player: p, sign, movers, hooks, boulders, coins, plank, jump, dodge, attack, step, nearBell, below: () => surface(false) }
 }

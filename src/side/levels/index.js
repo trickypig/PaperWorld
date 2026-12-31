@@ -24,8 +24,12 @@ import { crane } from './highCrane/level.js'
 //                      push is in m/s, lift in m/s² and strength from 0 to 1.
 //   hooks              { path(time) } for each swinging hook. It shoves a standing knight back, and
 //                      passes over a roll. Hang it about 1.3 above the ledge.
+//   boulders           optional. Made with stream() in boulders.js. Each follows a fixed path, with its
+//                      pebbles a second ahead. A `loader` one stops coming once the bell is struck.
+//   settled            optional. How long the powered platforms take to come to rest for good. A
+//                      later visit starts from there.
 //   adjust             optional. (difficulty) => fields to replace on 'easy', 'normal' or 'hard'. Change
-//                      only movers, winds and hooks, since saves depend on the ledges and coins.
+//                      only movers, winds, hooks and boulders, since saves depend on the ledges and coins.
 //   sash               optional. { x, y } where a swing cuts the mill's prize sash.
 //   coins              [x, y] of each. Never reorder them, because save keys use the position.
 //   bottom             the height at which a fall ends

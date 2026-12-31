@@ -30,6 +30,7 @@ export function fx(kind, freq) {
     roll: [320, 79, 0.218, 0.09, 'triangle'],
     jump: [190, 540, 0.16, 0.068, 'triangle'],
     fall: [680, 60, 0.61, 0.13, 'sine'],
+    thud: [96, 31, 0.26, 0.19 * freq, 'triangle'],
     snort: [210, 88, 0.17, 0.1, 'sawtooth'],
     grunt: [148, 66, 0.3, 0.12, 'square'],
     pop: [420, 1250, 0.09, 0.1, 'sine'],
