@@ -1,7 +1,7 @@
 import { Cut, TAU, choose, gold, shade } from '../../paper.js'
 import { skies } from '../../skies.js'
 import { brass, parchment, receding, rubble, sheet, starlight, sunlit, torn } from '../oldQuarry/stone.js'
-import { cuts, drop, elevation, span } from './layout.js'
+import { benches, cuts, drop, elevation, span } from './layout.js'
 
 const depths = ['#17152f', '#2a2344', '#211b3a', '#171931']
 const ground = skies.starPit.paving
@@ -14,8 +14,8 @@ function bench(m, r, left, right, front, back, level) {
   const outline = [[left, front], [right, front], [right, back], [left, back]].flatMap(([x, s], i, corners) => {
     const [u, v] = corners[(i + 1) % 4], n = Math.ceil(Math.hypot(u - x, v - s) * 0.85)
     return Array.from({ length: n }, (_, j) => [
-      x + (u - x) * j / n + (x === u ? (r() - 0.5) * 0.25 : 0),
-      s + (v - s) * j / n + (s === v ? (r() - 0.5) * 0.34 : 0),
+      x + (u - x) * j / n + (x === u ? (r() - 0.5) * 0.14 : 0),
+      s + (v - s) * j / n + (s === v ? (r() - 0.5) * 0.14 : 0),
     ])
   })
   const layers = [0, 0.65, 1.75, 3.6, 6.4, 11, 25]
@@ -57,20 +57,11 @@ function ramp(m, r, s, i) {
         shade(ground[i], 0.55 + r() * 1.1))
     }
   }
-  // The old haulage rails peter out halfway down.
-  if (i === 0) {
-    for (let j = -6; j <= 6; j++) m.box(j * 0.93, elevation(j * 0.93, s) + 0.04, -s, 0.22, 0.09, 2.28, '#81473a', -0.35)
-    for (const z of [-0.81, 0.81]) m.beam(at(-span, 0.12, z), at(span, 0.12, z), 0.069, brass, 5)
-  }
 }
 
 export function terraces(parent, r) {
   const m = new Cut()
-  bench(m, r, -12.7, -6.03, -1.4, 6.8, 0)
-  bench(m, r, 6.03, 12.48, 1.3, 20.8, 1)
-  bench(m, r, 14.75, 20.8, 15.6, 20.4, 1)
-  bench(m, r, -12.7, -6.03, 15.2, 34.8, 2)
-  bench(m, r, 6.03, 13.1, 29.3, 45.2, 3)
+  for (const bounds of benches) bench(m, r, ...bounds)
   cuts.forEach((s, i) => ramp(m, r, s, i))
   m.mesh(parent)
   deposits(parent, r)

@@ -1,7 +1,8 @@
+import { PointLight } from 'three'
 import { Cut, TAU, choose, glow, gold, group, random } from '../../paper.js'
 import { bucket, cable } from '../west/oreCable.js'
 import { brass, receding, rubble, starlight, turquoise } from '../oldQuarry/stone.js'
-import { cache, clamp, drop, entrances } from './layout.js'
+import { cache, clamp, drop, fences, railLength } from './layout.js'
 import { basin, terraces } from './terraces.js'
 import { twinkles } from './twinkles.js'
 import { caps, grotto } from './grotto.js'
@@ -9,8 +10,8 @@ import { caps, grotto } from './grotto.js'
 const timber = '#6c3936', iron = '#3a2a41'
 
 // Only the return line is still turning. The lift itself waits on the south lip.
-function machinery(parent, r) {
-  const { x, s } = entrances.pitDescent, lift = group(parent, x, 0, -s), m = new Cut()
+export function machinery(parent, r) {
+  const lift = group(parent), m = new Cut()
   for (let j = -5; j <= 5; j++) m.box(j * 0.45, 0.06, 0, 0.42, 0.11, 3, j % 2 ? '#a56447' : '#b17351')
   for (const k of [-1, 1]) {
     m.box(k * 2.32, 1.68, 0.77, 0.37, 3.6, 0.47, turquoise)
@@ -34,10 +35,11 @@ function machinery(parent, r) {
   rope.beam([-12.25, 3.4, -1.7], [-11.32, 3.4, 0.77], 0.14, iron)
   rope.beam([-12.25, 3.4, -1.7], [-12.25, 0, -3.6], 0.17, timber, 5)
   const line = cable(rope, [[-12.25, 4.6, -1.7], [-20, 9, -8], [-25, 14, -16]], 0.75)
-  rope.mesh(parent)
+  rope.mesh(parent, 9)
   for (let j = 0; j < 3; j++) {
     const load = bucket(parent, r)
     load.position.set(...line(0.16 + j * 0.25))
+    load.position.x += 9
     load.scale.setScalar(1.75)
   }
   return t => { wheel.rotation.z = -t * 0.64 }
@@ -60,17 +62,26 @@ function outcrops(parent, r) {
     [9.4, 20.45, 1, 1.68], [19.3, 19.9, 1, 1.55], [-10, 15.55, 2, 1.24],
     [-12, 25, 2, 1.7], [-10, 34.47, 2, 2.17], [10.6, 30, 3, 1.55]]) {
     bloom(x, -level * drop, s, size)
+    const lamp = new PointLight('#ffac54', 10, 9, 1.6)
+    lamp.position.set(x, -level * drop + 1.5, -s)
+    parent.add(lamp)
     for (let j = 0; j < 6; j++)
       rubble(m, r, x + (r() - 0.5) * 2.3, -level * drop, -s + r() * 0.6, 0.18 + r() * 0.32, receding)
   }
+  // A low rope marks the climb back to the Shaded Cut.
+  for (const x of [-11.1, -6.9]) {
+    m.box(x, 0.59, 0, 0.32, 1.25, 0.32, timber)
+    light.box(x, 1.13, 0, 0.34, 0.16, 0.34, brass)
+  }
+  cable(light, [[-11.1, 0.95, 0], [-6.9, 0.95, 0]], 0.2)
   // One stranded length of the old safety line per turn.
-  for (const [x, s, level] of [[6.31, 7, 1], [-6.31, 21, 2]]) {
+  for (const [x, s, level] of fences) {
     const y = -level * drop
     for (let j = 0; j < 4; j++) {
-      const z = -s - j * 2.58
+      const z = -s - j * railLength / 3
       m.box(x, y + 0.57, z, 0.21, 1.17, 0.21, timber)
-      m.box(x, y + 1.08, z, 0.28, 0.21, 0.28, brass)
-      if (j) cable(m, [[x, y + 0.91, z], [x, y + 0.91, z + 2.58]], 0.22)
+      light.box(x, y + 1.08, z, 0.28, 0.21, 0.28, brass)
+      if (j) cable(light, [[x, y + 0.91, z], [x, y + 0.91, z + railLength / 3]], 0.22)
     }
   }
   for (const x of [12.2, 15]) {
@@ -112,11 +123,16 @@ export function pitScenery(parent) {
   basin(parent, r)
   terraces(parent, r)
   outcrops(parent, r)
-  const lift = machinery(parent, r), run = mite(parent), mouth = grotto(parent, r), sparkle = twinkles(parent, r)
+  // Cool light from the shafts falls across the otherwise dark paths.
+  for (const [x, y, s] of [[0, 1, 5], [0, -3, 18], [0, -8, 32], [9, -10, 40]]) {
+    const lamp = new PointLight(s === 40 ? '#4aefde' : '#a1bdff', 17, 11, 1.55)
+    lamp.position.set(x, y, -s)
+    parent.add(lamp)
+  }
+  const run = mite(parent), mouth = grotto(parent, r), sparkle = twinkles(parent, r)
   return (s, dt, x, reduce, hero, p) => {
     const pit = hero.pit
     sparkle(dt, pit.pulse, reduce)
-    lift(reduce ? 0 : pit.time)
     run(pit, reduce, p.flags['46chest'])
     mouth(pit, reduce)
   }

@@ -33,7 +33,7 @@ const gleam = new ShaderMaterial({
   `,
 })
 
-export function twinkles(parent, r) {
+export function twinkles(parent, r, distant = false) {
   const positions = [], corners = [], flicker = []
   let index = 0
   function light(x, y, z, size) {
@@ -46,22 +46,26 @@ export function twinkles(parent, r) {
       flicker.push(size, phase, speed)
     }
   }
-  // The deep faces beneath the ramps and the open shafts between them.
-  for (const [i, s] of cuts.entries()) {
-    for (let j = 0; j < 95; j++) {
-      const x = r() * 11.9 - 5.95
-      light(x, elevation(x, s) - 0.6 - r() * 6, -s + 2.7, 0.16 + r() ** 2 * 0.49)
+  if (distant) {
+    for (let j = 0; j < 145; j++)
+      light(r() * 28 - 14, -21 - r() * 5, -34 - r() * 33, 0.09 + r() * 0.19)
+  } else {
+    for (const [i, s] of cuts.entries()) {
+      for (let j = 0; j < 95; j++) {
+        const x = r() * 11.9 - 5.95
+        light(x, elevation(x, s) - 0.6 - r() * 6, -s + 2.7, 0.16 + r() ** 2 * 0.49)
+      }
+      for (let j = 0; j < 130; j++) {
+        light(r() * 11 - 5.5, -(i + 1) * drop - r() * 4, -s - 3 - r() * 8, 0.14 + r() * 0.43)
+      }
     }
-    for (let j = 0; j < 130; j++) {
-      light(r() * 11 - 5.5, -(i + 1) * drop - r() * 4, -s - 3 - r() * 8, 0.14 + r() * 0.43)
+    // Far wall behind the footprint, and the darkness inside the arch.
+    for (let j = 0; j < 240; j++)
+      light(r() * 20 - 15, -17 + r() * 15, -43 - r() * 3, 0.19 + r() * 0.48)
+    for (let j = 0; j < 55; j++) {
+      const a = Math.PI * r(), d = Math.sqrt(r())
+      light(9 + Math.cos(a) * d * 1.35, -3 * drop + 0.14 + Math.sin(a) * d * 2.8, -44.9, 0.085 + r() * 0.21)
     }
-  }
-  // Far wall behind the footprint, and the darkness inside the arch.
-  for (let j = 0; j < 240; j++)
-    light(r() * 20 - 15, -17 + r() * 15, -43 - r() * 3, 0.19 + r() * 0.48)
-  for (let j = 0; j < 55; j++) {
-    const a = Math.PI * r(), d = Math.sqrt(r())
-    light(9 + Math.cos(a) * d * 1.35, -3 * drop + 0.14 + Math.sin(a) * d * 2.8, -44.9, 0.085 + r() * 0.21)
   }
   const geometry = new BufferGeometry()
   geometry.setAttribute('position', new Float32BufferAttribute(positions, 3))

@@ -12,6 +12,8 @@ Start each branch from the reservation commit. Each agent owns one folder below 
 | 45 | `highCrane` | The High Crane | side | [side/levels/highCrane](../src/side/levels/highCrane/area.js) |
 | 46 | `starPit` | The Star Pit | diorama | [clearings/starPit](../src/clearings/starPit/area.js) |
 | 47 | `brokenRidge` | The Broken Ridge | side | [side/levels/brokenRidge](../src/side/levels/brokenRidge/area.js) |
+| 50 | `quarryRim` | Quarry Rim | diorama | [clearings/starPit](../src/clearings/starPit/approaches.js) |
+| 51 | `shadedCut` | Shaded Cut | diorama | [clearings/starPit](../src/clearings/starPit/approaches.js) |
 
 ## Playable approaches
 
@@ -27,7 +29,7 @@ Use the route names in `quarryRoutes` for local entrances. Store coordinates and
 - **Boulder Run** runs from camp to the Cutting Floor. Reserve `boulderRun` as its two-way save path. Teach the player that rolling stones clear rubble.
 - **Cutting Floor** owns the Foreman, rubble, Bell Hill, work bell and the opening of `pitDescent`. Use `foremanResting` for the persistent outcome. Test the full encounter locally with no special items.
 - **High Crane** connects `craneSteps` to `shrineTrail`. Keep the Hanging Office on this level as an optional branch.
-- **Star Pit** connects `pitDescent` to `grottoMouth`. Reuse Glowcap Grotto at 12. Leave the current Crystal Caves unlock rules intact.
+- **Star Pit** connects `pitDescent` to `grottoMouth` via `lowerCut` and `deepShaft`. Reuse Glowcap Grotto at 12. Leave the current Crystal Caves unlock rules intact.
 - **Broken Ridge** owns the hammer barrier between `ridgeClimb` and `frostPass`. Leave the alternative woodland route independent of this shortcut.
 
 ## Quarry Camp
@@ -58,15 +60,21 @@ Run `node --test tests/cuttingFloor.test.js tests/quarry.test.js` for timing and
 
 ## The Star Pit
 
-Open **dist/StarPit.html** after building or `/?practice=starPit` on the dev server. Practice starts at the lift with the Foreman resting and the Heron beaten. Both exits work and practice leaves your campaign save alone.
+Open **dist/StarPit.html** to play all three levels after building. Practice starts with the Foreman resting and the Heron beaten and leaves your campaign save alone. Each level has its own map stop and checkpoint.
 
-Follow the rails right, then take the switchbacks down toward the glowcaps. Pinpoints of light twinkle in the dark below the terraces. Short veins of gold break through the rock in places.
+| Level | Practice page | Dev server |
+| --- | --- | --- |
+| Quarry Rim | StarPit.html | /?practice=starPit |
+| Shaded Cut | StarPit2.html | /?practice=starPit&depth=2 |
+| The Star Pit | StarPit3.html | /?practice=starPit&depth=3 |
 
-The main route needs no jumps. To follow the Star Mite, run toward the striped edge of the broken spur and press Space just before the gap. Open the chest with E and jump back. A missed jump costs a heart and returns you to solid ground. Stop near the last bend to listen.
+Take the lift to the rim, follow the rails into the bends and look for two short gold seams near the first tunnel. Press E facing a tunnel or return rope to travel. The first crystals, mushrooms and faint lights appear in the Shaded Cut. In the Star Pit, listen for a reply to your footsteps.
+
+Ropes stop the knight. Walking or rolling off an open edge costs a heart and returns you to the last safe footing. The main route needs no jumps. To follow the Star Mite, run toward the striped edge of the broken spur and press Space just before the gap. Open the chest with E and jump back.
 
 In the campaign the lift opens when the Foreman rests. The passage between the pit and Glowcap Grotto also requires the Heron’s defeat. The original Crystal Caves map unlock still only requires the Heron.
 
-Run `node --test tests/starPit.test.js tests/quarry.test.js` for traversal and progression. After a build, run `node tests/starPit.mjs` for the offline practice page, both exits and save checks in Chrome.
+Run `node --test tests/starPit.test.js tests/quarry.test.js` for traversal and progression. After a build, run `node tests/starPit.mjs` for all three practice pages, a round trip and save checks in Chrome.
 
 ## Integration
 

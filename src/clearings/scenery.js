@@ -22,6 +22,8 @@ import { campScenery } from './oldQuarry/scenery.js'
 import { cuttingFloor } from './cuttingFloor/area.js'
 import { floorScenery } from './cuttingFloor/scenery.js'
 import { starPit } from './starPit/area.js'
+import { quarryRim, shadedCut } from './starPit/approaches.js'
+import { approachScenery } from './starPit/approachScenery.js'
 import { pitScenery } from './starPit/scenery.js'
 import { birch } from './birch/layout.js'
 import { cider } from './cider/layout.js'
@@ -38,6 +40,7 @@ const builders = new Map([
   [windmillHill, hillScenery],
   [millersPond, pondScenery], [underwheel, underwheelScenery],
   [grindingFloor, grindingScenery], [oldQuarry, campScenery],
+  [quarryRim, parent => approachScenery(parent, quarryRim)], [shadedCut, parent => approachScenery(parent, shadedCut)],
   [cuttingFloor, floorScenery], [starPit, pitScenery],
 ])
 

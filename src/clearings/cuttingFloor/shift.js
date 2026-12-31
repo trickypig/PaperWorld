@@ -236,7 +236,7 @@ function hint(f, p) {
   if (f.phase === 'ending') return f.age < 2.8 ? '“Oh.”' : f.age < 5.7 ? '“Is it that late already?”' : '“That’s enough for today.”'
   if (f.reply) return '“I heard you the first time.”'
   if (near(p, bell) <= tuning.knight.reach) return 'Swing your sword to ring the work bell'
-  if (f.phase === 'rest') return near(p, pit) < 3 ? 'Take the lift down to the Star Pit' : 'The shift is over · North to the lift, south to Boulder Run'
+  if (f.phase === 'rest') return near(p, pit) < 3 ? 'Take the lift down to Quarry Rim' : 'The shift is over · North to the lift, south to Boulder Run'
   if (p.s > foot) return 'Climb to the work bell'
   if (f.phase === 'stuck') return f.u > 0.7 ? 'Hurry! He’s pulling free!' : 'He’s stuck! Climb the stairs on the left'
   if (f.phase === 'aim' || f.phase === 'brace' || f.phase === 'charge') return 'Dodge sideways when he lowers his helmet'

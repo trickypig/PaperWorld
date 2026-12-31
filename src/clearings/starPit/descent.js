@@ -6,18 +6,13 @@ import { cache, clamp, crossing, elevation, print } from './layout.js'
 // Keep taps on the game clock so the last one can land after the knight stops.
 export function descent({ p, hero, pathOpen }, play = fx) {
   const pit = hero.pit = { time: 0, pulse: 0, mite: 0, locked: !pathOpen(p, 'grottoMouth') }
-  let steps = 0, ratchet = 0, answer = 0, echo = 0, wait = 0, stride = 0, copy = 0
+  let steps = 0, answer = 0, echo = 0, wait = 0, stride = 0, copy = 0
   function settle(dt) {
     pit.time += dt
     pit.pulse = Math.max(0, pit.pulse - dt * 1.35)
     copy = Math.max(0, copy - dt)
     const depth = -elevation(p.x, p.s)
-    const volume = clamp(1 - depth / 5.2)
     const deep = clamp((depth - 6) / 6)
-    if (volume && (ratchet -= dt) <= 0) {
-      play('ratchet', volume)
-      ratchet = 0.62
-    }
     wait = Math.max(0, wait - dt)
     const count = footfalls(hero.pace)
     if (count > steps && !hero.height && deep) {

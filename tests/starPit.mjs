@@ -12,6 +12,7 @@ const browser = await chromium.launch({
 try {
   const page = await browser.newPage({ viewport: { width: 1040, height: 630 } })
   const errors = []
+  page.on('console', msg => { if (msg.type() === 'error') errors.push(msg.text()) })
   page.on('pageerror', e => { errors.push(e.message); console.error(e.message) })
   const shot = name => process.env.SHOTS && page.screenshot({ path: process.env.SHOTS + '/' + name + '.png' })
   const game = pathToFileURL('dist/Paperworld.html').href
@@ -44,12 +45,35 @@ try {
   await page.goto(pathToFileURL('dist/StarPit.html').href)
   await page.waitForURL(game + '?practice=starPit')
   await ready()
-  await where('The Star Pit')
-  await shot('star-pit')
   const campaign = initial()
   await save(campaign)
+  const walk = async (key, distance) => move(key, 1000 * distance / 6.1)
+  async function approach(name, segments, reverse = false) {
+    await where(name)
+    await move(null, 400)
+    await shot(name + (reverse ? '-back' : ''))
+    const dir = reverse ? 's' : 'w'
+    for (const [i, [forward, side]] of (reverse ? segments.toReversed() : segments).entries()) {
+      const across = (reverse ? -side : side) > 0 ? 'd' : 'a'
+      if (side) await page.keyboard.down(across)
+      await walk(dir, forward * (side ? Math.SQRT2 : 1))
+      if (side) await page.keyboard.up(across)
+      if (i === 4) await shot(name + '-bend')
+    }
+    await walk(dir, 1.8)
+    await move(null, 380)
+    await shot(name + '-exit')
+  }
+  const rim = [[3,0],[6,1],[6,0],[12,-1],[6,0],[12,1],[6,-1],[3,0]]
+  const cut = [[2,0],[8,-1],[4,0],[14,1],[7,0],[10,-1],[6,0],[4,1],[3,0]]
+  await approach('Quarry Rim', rim)
+  await interact('Enter Shaded Cut')
+  await approach('Shaded Cut', cut)
+  await interact('Enter The Star Pit')
+  await where('The Star Pit')
+  await shot('star-pit')
   await move('d', 1500)
-  await shot('pit-rails')
+  await shot('pit-first-cut')
   await move('d', 1450)
   await move('w', 2280)
   await move(null, 450)
@@ -84,7 +108,7 @@ try {
   assert.equal(await page.locator('#hearts .lost').count(), 0)
 
   campaign.flags.foremanResting = true
-  arrive(campaign, 46, 0, 'pitDescent')
+  arrive(campaign, 46, 0, 'deepShaft')
   campaign.x = 9
   campaign.s = 42
   await save(campaign)
@@ -101,17 +125,26 @@ try {
   await move('s', 2280)
   await move('a', 2950)
   await move('s', 450)
+  await interact('Enter Shaded Cut')
+  await approach('Shaded Cut', cut, true)
+  await interact('Enter Quarry Rim')
+  await approach('Quarry Rim', rim, true)
   await interact('Enter The Cutting Floor')
   await where('The Cutting Floor')
   await move('w', 400)
-  await interact('Enter The Star Pit')
-  assert.equal((await saved()).zone, 46)
+  await interact('Enter Quarry Rim')
+  assert.equal((await saved()).zone, 50)
   await page.reload()
   await ready()
-  await where('The Star Pit')
+  await where('Quarry Rim')
   await page.setViewportSize({ width: 390, height: 844 })
-  await move(null, 600)
-  await shot('pit-phone')
+  for (const [depth, name] of [[1, 'Quarry Rim'], [2, 'Shaded Cut'], [3, 'The Star Pit']]) {
+    await page.goto(pathToFileURL('dist/StarPit' + (depth === 1 ? '' : depth) + '.html').href)
+    await page.waitForURL(game + '?practice=starPit' + (depth === 1 ? '' : '&depth=' + depth))
+    await ready()
+    await where(name)
+    await shot('pit-phone-' + depth)
+  }
   assert.deepEqual(errors, [])
   console.log('Star Pit practice, shelf jump, return route, cave seal, save and reload passed.')
 } finally {

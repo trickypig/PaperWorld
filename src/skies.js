@@ -44,8 +44,12 @@ export const skies = {
     arch: '#52536e', door: '#15717c', water: '#124467', dust: '#89fff5',
   },
   // An open quarry with warm light from the lip and cool reflected light below.
+  shadedCut: {
+    ...dark, power: 1.1, fill: '#aba6d1', below: '#614565', dust: '#b8a5bf',
+    paving: ['#ad7971', '#926172', '#746183', '#585175'],
+  },
   starPit: {
-    ...dark, power: 1.96, fill: '#b6eef9', below: '#856c9a', dust: '#ffe39a',
+    ...dark, power: 0.12, glow: 0.38, above: '#8998d9', fill: '#434b7a', below: '#241e49', dust: '#647092',
     paving: ['#d69a74', '#bd8075', '#946786', '#646184'],
   },
   // clouds.js builds the ground here.

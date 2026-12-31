@@ -21,8 +21,12 @@ test('the lift waits for the Foreman and the grotto keeps its Heron lock from bo
   p.flags.foremanResting = true
   p.hp = 2
   cross(p, 'pitDescent')
+  assert.deepEqual(checkpoint(p), [50, 3, 'pitDescent'])
+  cross(p, 'lowerCut')
+  assert.deepEqual(checkpoint(p), [51, 3, 'lowerCut'])
+  cross(p, 'deepShaft')
   assert.equal(zones[p.zone].clearing, starPit)
-  assert.deepEqual(checkpoint(p), [46, 4, 'pitDescent'])
+  assert.deepEqual(checkpoint(p), [46, 4, 'deepShaft'])
   assert.ok(mapLinks(p).some(([key]) => key === 'pitDescent'))
   cross(p, 'grottoMouth')
   assert.equal(p.zone, 46)
@@ -35,6 +39,8 @@ test('the lift waits for the Foreman and the grotto keeps its Heron lock from bo
   const back = restore(structuredClone(p))
   assert.deepEqual([back.zone, back.x, back.s], [46, 9, 40.8])
   assert.ok(floor(back.x, back.s))
+  cross(back, 'deepShaft')
+  cross(back, 'lowerCut')
   cross(back, 'pitDescent')
   assert.deepEqual([back.zone, back.hp, back.entrance], [44, 2, 'pitDescent'])
   assert.ok(back.flags.foremanResting)
@@ -46,18 +52,42 @@ test('the lift waits for the Foreman and the grotto keeps its Heron lock from bo
   assert.ok(!other.paths.grottoMouth)
 })
 
-function visit(x, s) {
+function visit(x, s, id = 46) {
   const p = initial()
   p.flags.foremanResting = true
-  arrive(p, 46, 0, 'pitDescent')
+  arrive(p, id, 0, exits(id)[0].path)
   Object.assign(p, { x, s })
-  const world = { items: points(46), enemies: [], spark() {}, hurt() {} }
+  const world = { items: points(id), enemies: [], spark() {}, hurt() {} }
   const battle = startBattle(p, world, () => {}, () => assert.fail('unexpected defeat'))
   function walk(dx, ds, seconds) {
     for (let i = 0; i < Math.round(seconds * 60); i++) battle.tick(1 / 60, dx, ds, false)
   }
   return { p, battle, walk }
 }
+
+test('saves from the single pit retain loot and return through the Shaded Cut', () => {
+  const p = initial()
+  Object.assign(p, { zone: 46, entrance: 'pitDescent', x: -9, s: 4, check: 4 })
+  p.flags.foremanResting = p.flags['46chest'] = true
+  const loaded = restore(p)
+  assert.deepEqual(checkpoint(loaded), [46, 4, 'deepShaft'])
+  assert.ok(loaded.flags['46chest'])
+  cross(loaded, loaded.entrance)
+  assert.equal(loaded.zone, 51)
+})
+
+test('all open sides on the winding trails lead to drops and every rope holds', () => {
+  for (const id of [50, 51]) {
+    const area = zones[id].clearing
+    for (const side of [-1, 1]) for (let s = 1; s < area.length; s++) {
+      const x = area.edge(s, side) - side * 1.3
+      const { battle, walk } = visit(x, s, id)
+      const guarded = area.rails.some(([k, start, end]) => k === side && s >= start && s <= end)
+      walk(side, 0, 0.45)
+      assert.equal(!!battle.hero.fall, !guarded, [id, s, side].join('/'))
+    }
+  }
+})
 
 test('the main descent is continuous and reversible with no jumps or equipment', () => {
   const { p, walk } = visit(-9, 4)
@@ -73,15 +103,34 @@ test('the main descent is continuous and reversible with no jumps or equipment',
   assert.equal(p.hp, initial().hp)
 })
 
-test('walking up to each rim lines up the next turn', () => {
-  const { p, walk } = visit(-9, 4)
-  for (const direction of [1, -1, 1]) {
-    walk(0, 1, 3)
-    walk(direction, 0, 2.95)
-    assert.ok(p.x * direction > 8.8)
+test('all three levels have open drops and visible ropes that stop a roll', () => {
+  for (const id of [50, 51, 46]) {
+    const area = zones[id].clearing
+    const x = id === 46 ? -9 : 0
+    const v = visit(x, 4, id)
+    v.walk(id === 46 ? -1 : 1, 0, 0.8)
+    assert.ok(v.battle.hero.fall)
+    v.walk(0, 0, 1)
+    assert.equal(v.p.hp, initial().hp - 1)
+    assert.ok(area.floor(v.p.x, v.p.s, 1))
+    const fence = id === 46 ? visit(8, 10) : visit(0, 0, id)
+    let side = -1
+    if (id !== 46) {
+      const [k, a, b] = area.rails[0]
+      side = k
+      fence.p.s = (a + b) / 2
+      fence.p.x = area.edge(fence.p.s, side) - side * 1.5
+    }
+    fence.battle.dodge(side, 0)
+    fence.walk(side, 0, 1.2)
+    assert.ok(!fence.battle.hero.fall && area.floor(fence.p.x, fence.p.s))
+    assert.equal(fence.p.hp, initial().hp)
   }
-  walk(0, 1, 2)
-  assert.ok(p.s > 42)
+  for (const [x, s, dx, ds] of [[0, 4, 0, 1], [0, 18, 0, -1], [0, 32, 0, 1], [18, 18, 0, 1]]) {
+    const v = visit(x, s)
+    v.walk(dx, ds, 0.55)
+    assert.ok(v.battle.hero.fall)
+  }
 })
 
 test('jumping reaches the shelf and returns, while walking or rolling off loses one heart on the near ledge', () => {
@@ -108,7 +157,7 @@ test('jumping reaches the shelf and returns, while walking or rolling off loses 
   assert.deepEqual([midair.x, midair.s], [-9, 4])
 })
 
-test('the lift fades with depth and a grounded step receives a delayed answer even after stopping', () => {
+test('a grounded step receives a delayed answer even after stopping', () => {
   const p = initial(), hero = { pace: 0 }, sounds = []
   const { settle } = descent({ p, hero, pathOpen }, (...args) => sounds.push(args))
   const advance = n => { for (let i = 0; i < n; i++) settle(0.02) }
@@ -116,8 +165,7 @@ test('the lift fades with depth and a grounded step receives a delayed answer ev
   advance(31)
   p.x = 9
   advance(30)
-  assert.equal(sounds[0][0], 'ratchet')
-  assert.ok(sounds[0][1] > sounds[1][1])
+  assert.deepEqual(sounds, [])
   sounds.length = 0
   p.s = 32
   advance(100)

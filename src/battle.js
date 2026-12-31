@@ -34,7 +34,9 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   const arrival = exits(p.zone, p.origin).find(o => o.path === p.entrance)?.arrival
   if (arrival) hero.angle = arrival.angle
   let settling = arrival && p.x === arrival.x && p.s === arrival.s
-  const footing = aboveHole(z, p.x, p.s) ? { x: 0, s: p.check } : { x: p.x, s: p.s }
+  const unsupported = (x, s, margin) => z.clearing?.exposed
+    ? !z.clearing.floor(x, s, margin) : aboveHole(z, x, s, margin)
+  const footing = unsupported(p.x, p.s) ? { x: 0, s: p.check } : { x: p.x, s: p.s }
   const gate = world.gate
   if (gate) constrainAtGate(gate, p, p.s)
   let swing = 0,
@@ -257,15 +259,15 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     hero.run += ((moving ? speed : 0) - hero.run) * approach
     hero.dodge = pose ? 1 - pose / dodgeTime : 0
     hero.attack = swing ? 1 - swing / knight.swingTime : 0
-    if (z.holes) {
-      if (!hero.height && aboveHole(z, p.x, p.s)) {
+    if (z.holes || z.clearing?.exposed) {
+      if (!hero.height && unsupported(p.x, p.s)) {
         push = null
         roll = pose = swing = hero.safe = hero.attack = hero.dodge = hero.run = 0
         hero.fall = hazards.plungeTime
         fx('fall')
         return
       }
-      if (!aboveHole(z, p.x, p.s, 1.25)) {
+      if (!hero.height && !unsupported(p.x, p.s, 1.25)) {
         footing.x = p.x
         footing.s = p.s
       }
