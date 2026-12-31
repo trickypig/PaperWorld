@@ -25,6 +25,8 @@ import { starPit } from './starPit/area.js'
 import { quarryRim, shadedCut } from './starPit/approaches.js'
 import { approachScenery } from './starPit/approachScenery.js'
 import { pitScenery } from './starPit/scenery.js'
+import { hogbackLedge } from './hogbackLedge/area.js'
+import { hogbackScenery } from './hogbackLedge/scenery.js'
 import { birch } from './birch/layout.js'
 import { cider } from './cider/layout.js'
 import { boarRun } from './boar/area.js'
@@ -42,6 +44,7 @@ const builders = new Map([
   [grindingFloor, grindingScenery], [oldQuarry, campScenery],
   [quarryRim, parent => approachScenery(parent, quarryRim)], [shadedCut, parent => approachScenery(parent, shadedCut)],
   [cuttingFloor, floorScenery], [starPit, pitScenery],
+  [hogbackLedge, hogbackScenery],
 ])
 
 export const clearingScenery = (parent, i, area) => builders.get(area)(parent)

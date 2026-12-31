@@ -125,9 +125,10 @@ function track(parent, r) {
   m.mesh(parent)
 }
 
-function cart(parent, r) {
-  const g = group(parent, mineCart.x, 0, -mineCart.s), m = new Cut()
-  g.rotation.y = 0.12
+// An ore tub, still full.
+export function cart(parent, r, { x, s, y = 0, turn }) {
+  const g = group(parent, x, y, -s), m = new Cut()
+  g.rotation.y = turn
   for (const x of [-0.5, 0.5]) for (const side of [-1, 1]) m.beam([x, 0.27, side * 0.44], [x, 0.27, side * 0.56], 0.22, iron, 9)
   m.rings(0, 0.4, 0, [[0, 0.95, 0.62], [0.72, 1.24, 0.82]], 4, turquoise, TAU / 8)
   m.rings(0, 1.12, 0, [[0, 1.26, 0.84], [0.1, 1.28, 0.86]], 4, brass, TAU / 8)
@@ -135,6 +136,7 @@ function cart(parent, r) {
   for (let i = 0; i < 9; i++) rubble(m, r, (r() - 0.5) * 1.1, 1.12, (r() - 0.5) * 0.7, 0.16 + r() * 0.14, [rose, clay, mauve, i % 4 ? rose : gold])
   m.mesh(g)
   shadow(g, 0, 0, 2.8, 2.2)
+  return g
 }
 
 // The winch that worked the High Crane. Its drum is still wound.
@@ -249,7 +251,7 @@ export function furnish(parent, r) {
   dial(parent, r)
   tents.forEach((o, i) => tent(parent, r, o, i ? '#c9705a' : turquoise))
   game(parent, r)
-  cart(parent, r)
+  cart(parent, r, { ...mineCart, turn: 0.12 })
   machine(parent)
   spill(parent, r)
   stores(parent, r)

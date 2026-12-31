@@ -67,7 +67,7 @@ function treasure(parent, m, lit, r, area) {
 
 function trail(m, lit, r, area, upper) {
   const at = cliffStone(m, r, area, upper ? {} : {
-    colors: skies.shadedCut.paving, top: j => skies.shadedCut.paving[Math.floor(j / 16)], lip: '#897998', beam: parchment,
+    colors: () => skies.shadedCut.paving, top: j => skies.shadedCut.paving[Math.floor(j / 16)], lip: '#897998', beam: parchment,
   })
   if (upper) for (let j = 0; j < 18; j++) {
     const [x, y, z] = at(j, 0)

@@ -34,13 +34,16 @@ function hog(m) {
 function shovel(parent) {
   const m = new Cut()
   m.beam([0, 0.02, -0.12], [0, -0.05, 0.2], 0.3, hide, 8, 0.34)
-  m.box(0, -0.1, 0.25, 1.12, 0.52, 0.1, clay, 0, -0.16)
-  m.box(0, 0.12, 0.23, 0.86, 0.1, 0.14, rose, 0, -0.16)
-  m.box(0, -0.36, 0.31, 1.2, 0.09, 0.2, turquoise, 0, -0.3)
+  // The scoop slopes forward, so it shows from above as well as from in front.
+  const slope = Math.atan2(0.46, 0.56), along = (t, w) => [w, 0.16 - 0.56 * t, 0.22 + 0.46 * t]
+  m.quad(along(0, -0.5), along(0, 0.5), along(1, 0.7), along(1, -0.7), clay)
+  m.quad([-0.5, 0.1, 0.14], [0.5, 0.1, 0.14], [0.66, -0.42, 0.56], [-0.66, -0.42, 0.56], hide)
+  m.box(0, 0.17, 0.2, 1.04, 0.1, 0.14, rose, 0, -slope)
+  m.box(0, -0.4, 0.69, 1.46, 0.1, 0.16, turquoise, 0, -slope)
   for (const side of [-1, 1]) {
-    m.box(side * 0.15, -0.03, 0.32, 0.13, 0.17, 0.05, ink, 0, -0.16)
-    m.box(side * 0.56, -0.12, 0.3, 0.07, 0.46, 0.2, turquoise, 0, -0.16)
-    m.beam([side * 0.42, -0.2, 0.18], [side * 0.66, 0.06, 0.34], 0.07, cream, 6, 0.012)
+    m.beam(along(0, side * 0.5), along(1, side * 0.7), 0.065, turquoise, 4)
+    m.box(side * 0.16, -0.05, 0.44, 0.14, 0.2, 0.05, ink, 0, -slope)
+    m.beam([side * 0.52, -0.18, 0.3], [side * 0.86, 0.1, 0.42], 0.075, cream, 6, 0.012)
   }
   const mesh = m.mesh(parent)
   mesh.name = 'snout'

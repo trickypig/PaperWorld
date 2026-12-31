@@ -20,7 +20,11 @@ export const path = cliffPath({
 })
 
 // The tub track across the landing. Its hog charges only along it, and out through the hole.
-export const track = { s: 33, from: 0, lane: { x: 1, s: 0 } }
+export const track = { s: 33, from: 0.35, lane: { x: 1, s: 0 } }
+
+// Parked in the corner of the yard, where nothing can be pinned behind it.
+export const tub = { x: 4.5, s: 14.8, radius: 1.15 }
+export const behindTub = (x, s) => Math.hypot(x - tub.x, s - tub.s) < tub.radius
 
 // [type, x, s, extra]. `beat` is the stretch of path each one guards. Their order is part of the
 // save IDs.

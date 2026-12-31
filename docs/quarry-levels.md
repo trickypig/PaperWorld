@@ -14,8 +14,9 @@ Start each branch from the reservation commit. Each agent owns one folder below 
 | 47 | `brokenRidge` | The Broken Ridge | side | [side/levels/brokenRidge](../src/side/levels/brokenRidge/area.js) |
 | 50 | `quarryRim` | Quarry Rim | diorama | [clearings/starPit](../src/clearings/starPit/approaches.js) |
 | 51 | `shadedCut` | Shaded Cut | diorama | [clearings/starPit](../src/clearings/starPit/approaches.js) |
+| 52 | `hogbackLedge` | Hogback Ledge | diorama | [clearings/hogbackLedge](../src/clearings/hogbackLedge/area.js) |
 
-IDs 52 (`hogbackLedge`) and 53 (`slateSteps`) are set aside for [the Ridge Trail](superpowers/specs/2026-12-30-quarry-ridge-design.md), which also covers The Broken Ridge.
+ID 53 (`slateSteps`) is set aside for the next level of [the Ridge Trail](superpowers/specs/2026-12-30-quarry-ridge-design.md), which also covers Hogback Ledge and The Broken Ridge.
 
 ## Playable approaches
 
@@ -32,7 +33,7 @@ Use the route names in `quarryRoutes` for local entrances. Store coordinates and
 - **Cutting Floor** owns the Foreman, rubble, Bell Hill, work bell and the opening of `pitDescent`. Use `foremanResting` for the persistent outcome. Test the full encounter locally with no special items.
 - **High Crane** connects `craneSteps` to `shrineTrail`, which stays barred until there is a Fox Shrine. The Hanging Office is on this level as an optional branch for the Golden Thread.
 - **Star Pit** connects `pitDescent` to `grottoMouth` via `lowerCut` and `deepShaft`. Reuse Glowcap Grotto at 12. Leave the current Crystal Caves unlock rules intact.
-- **Broken Ridge** owns the hammer barrier between `ridgeClimb` and `frostPass`. Leave the alternative woodland route independent of this shortcut.
+- **Broken Ridge** owns the hammer barrier between `ridgeTop` and `frostPass`. Leave the alternative woodland route independent of this shortcut.
 
 ## Quarry Camp
 
@@ -95,6 +96,20 @@ Playable from the timber steps on the eastern side of camp, and on the map north
 When the Fox Shrine is ready, drop `barred` from `shrineTrail` in `area.js`, add its path to `clearings/layout.js` and remove `onward` and the last of the `signs`. The brake can only be reached from the camp side, so give a knight who arrives from the shrine first some way to release it, such as a second lever on the trail. Practice uses `onward` too. When the Golden Thread is ready, let it swing from `anchor` to reach `office`. A test checks that no ordinary jump gets there.
 
 Run `node --test tests/highCrane.test.js tests/quarry.test.js` for the crossings, timing and checkpoints. After a build, `node tests/highCrane.mjs` walks up from camp, releases the brake and falls from the jib in a browser.
+
+## Hogback Ledge
+
+Playable from the northern trail out of camp, and on the map north-west of it. To visit without touching a save, open `/?practice=hogbackLedge` on the dev server or **dist/HogbackLedge.html** after building. Add `&difficulty=hard` or `easy` to change the balance. The other quarry practice links take it too.
+
+- `path` in `layout.js` holds the bends, railings, cracks and bays. The rock, the footing and the hogs all read it. [cliffPath.js](../src/clearings/cliffPath.js) does the geometry and [cliffStone.js](../src/clearings/cliffStone.js) draws it. Quarry Rim and the Shaded Cut use both.
+- `foes` places the hogs as `[type, x, s, { beat, lane }]`. `beat` is the stretch of path a hog guards. With a `lane` it charges only along that line. Add new ones at the end, because their order is part of the save IDs.
+- Any enemy can be listed in `foes` on a clearing with `exposed` set. It keeps 0.6 m back from every edge, goes home when the knight falls, and is beaten if its behavior calls `drop`.
+- `brink(x, s)` says what a charge meets beyond the path: `'rail'` or `'open'`. The ore tub counts as a railing.
+- On a narrow screen the camera steps back on the landings, so both edges stay in view.
+
+When Slate Steps is ready, drop `barred` from `slateStair` in `layout.js` and add its path to `clearings/layout.js`. The barrier and its hint go with it.
+
+Run `node --test tests/hogbackLedge.test.js tests/shovehog.test.js tests/cliffFoes.test.js tests/cliffPath.test.js` for fairness, crossings both ways on every difficulty, and saves. After a build, `node tests/hogbackLedge.mjs` climbs from camp, baits the hog through its hole and walks back down in a browser.
 
 ## Integration
 

@@ -15,24 +15,24 @@ function brokenLip(m, r, at, s) {
 // The rock under a cliff path, with its torn sides, cracks and railings. Returns at(s, side, h) for
 // a spot `side` of the way out to a lip and `h` above the path.
 //
-//   colors      layers of the cliff face
+//   colors      (metre) => layers of the cliff face there
 //   top         (metre) => color of the path there
 //   lip         the pale torn edge
 //   post, beam  caps and rails of the railings
-export function cliffStone(m, r, area, { colors = sunlit, top = () => '#d19a76', lip = parchment, post = turquoise, beam = wood } = {}) {
+export function cliffStone(m, r, area, { colors = () => sunlit, top = () => '#d19a76', lip = parchment, post = turquoise, beam = wood } = {}) {
   const at = (s, side, h = 0) => {
     const [, x, y, width] = area.section(s)
     return [x + side * width, y + h, -s]
   }
   for (let j = 0; j < area.length; j++) {
     if (area.broken(j + 0.5)) continue
-    const paving = top(j)
+    const paving = top(j), face = colors(j)
     m.quad(at(j, -1), at(j, 1), at(j + 1, 1), at(j + 1, -1), shade(paving, 0.9 + r() * 0.16))
     for (const k of [-1, 1]) {
       let high = 0
       for (const low of [-0.13, -0.92, -1.05, -2.7, -4.3, -4.5, -9, -35]) {
         m.quad(at(j, k, high), at(j, k, low), at(j + 1, k, low), at(j + 1, k, high),
-          high - low < 0.25 ? lip : choose(r, low < -5 ? deep : colors))
+          high - low < 0.25 ? lip : choose(r, low < -5 ? deep : face))
         high = low
       }
       if (area.section(j)[3] < 2) {
@@ -44,7 +44,7 @@ export function cliffStone(m, r, area, { colors = sunlit, top = () => '#d19a76',
       }
       if (r() < 0.45) {
         const [x, y, z] = at(j + 0.4, k * 0.93)
-        rubble(m, r, x, y - 0.05, z, 0.12 + r() * 0.25, colors)
+        rubble(m, r, x, y - 0.05, z, 0.12 + r() * 0.25, face)
       }
     }
     for (let k = 0; k < 11; k++) {

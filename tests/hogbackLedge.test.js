@@ -1,5 +1,9 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
+import './fakeCanvas.js'
+import { Group, PerspectiveCamera, Raycaster, Vector3 } from 'three'
+import { clearingScenery } from '../src/clearings/scenery.js'
+import { tub } from '../src/clearings/hogbackLedge/layout.js'
 import { startBattle } from '../src/battle.js'
 import { exits, mapLinks } from '../src/clearings/layout.js'
 import { difficulties, setDifficulty } from '../src/difficulty.js'
@@ -12,11 +16,12 @@ const area = quarryLevels.hogbackLedge, ledge = 52, camp = quarryLevels.oldQuarr
 const [yard, hole, spine, left, right] = area.foes.map(([, x, s, extra]) => ({ x, s, ...extra }))
 const bottom = { x: 0, s: 3 }, top = { x: 0, s: area.length - 3 }
 const names = Object.keys(difficulties)
-test.afterEach(() => setDifficulty('easy'))
+let level = 'easy'
+test.afterEach(() => setDifficulty(level = 'easy'))
 
 // Everyone in their place, less those beaten already.
 function visit({ x, s }, name = 'easy', p = initial()) {
-  setDifficulty(name)
+  if (name !== level) setDifficulty(level = name)
   if (p.zone !== ledge) arrive(p, ledge, 0, 'ridgeClimb')
   Object.assign(p, { x, s, check: s })
   const enemies = foes(ledge).filter(f => !gone(p, f)).map(f => {
@@ -69,8 +74,10 @@ test('each hog stands on its own ground, and every landing after a jump is clear
 })
 
 test('the first shove cannot cause a fall', () => {
+  // The tub shelters a few spots beside it.
+  let sheltered = 0
   for (const name of names) for (let s = yard.beat[0]; s <= yard.beat[1]; s += 0.5) for (let x = -5.5; x <= 5.5; x += 0.5) {
-    if (!area.floor(x, s, 0.3) || Math.hypot(x - yard.x, s - yard.s) > 8.9) continue
+    if (!area.floor(x, s, 0.3) || area.brink(x, s) || Math.hypot(x - yard.x, s - yard.s) > 8.9) continue
     const v = visit({ x, s }, name), [hog] = v.enemies, spot = [name, x, s].join(' ')
     // Nor can the second, wherever the first one leaves them.
     let shoves = 0, last = null, after = 0
@@ -83,8 +90,10 @@ test('the first shove cannot cause a fall', () => {
       }
       if (shoves === 2) after += dt
     }
-    assert.ok(shoves && hog.hp && area.floor(hog.x, hog.s), spot)
+    assert.ok(hog.hp && area.floor(hog.x, hog.s), spot)
+    if (!shoves) sheltered++
   }
+  assert.ok(sheltered < 5 * names.length, sheltered)
 })
 
 test('the track runs out through the hole in the railing', () => {
@@ -185,5 +194,54 @@ test('the railings and the far gate hold the knight', () => {
     const v = visit(spot)
     for (let i = 0; i < 120; i++) v.tick(dx, ds)
     assert.ok(!v.hero.fall && v.p.s > 0 && v.p.s < area.length)
+  }
+})
+
+test('the ore tub stops the knight and a charging hog', () => {
+  assert.equal(area.brink(tub.x, tub.s), 'rail')
+  const v = visit({ x: tub.x, s: tub.s - 3 }), [hog] = v.enemies
+  v.enemies.length = 0
+  for (let i = 0; i < 60; i++) v.tick(0, 1)
+  assert.ok(Math.hypot(v.p.x - tub.x, v.p.s - tub.s) >= tub.radius && v.p.s < tub.s)
+  // There is no pocket between it and the railing to be pinned in.
+  assert.ok(area.edge(tub.s, 1) - tub.x - tub.radius < 0.5)
+  const w = visit({ x: 3.3, s: 11.6 }), [charging] = w.enemies
+  Object.assign(charging, { x: 1.2, s: 9.6, home: { x: hog.x, s: hog.s } })
+  while (!charging.charge) w.tick(0.01, 0)
+  assert.equal(charging.charge.end, 'rail')
+})
+
+test('the ledge is drawn under every step, with its landmarks', () => {
+  const scene = new Group(), draw = clearingScenery(scene, ledge, area), ray = new Raycaster(), down = new Vector3(0, -1, 0)
+  for (const reduce of [false, true]) draw(33, 0.1, 5, reduce, {}, { entrance: 'ridgeClimb' })
+  scene.updateMatrixWorld(true)
+  for (const name of ['track', 'hole', 'tub', 'spoil', 'barrier', 'stairs']) assert.ok(scene.getObjectByName(name), name)
+  scene.traverse(o => { if (o.isMesh) assert.ok(o.geometry.attributes.position.array.every(Number.isFinite), o.name) })
+  const meshes = []
+  scene.traverse(o => { if (o.isMesh && o.castShadow) meshes.push(o) })
+  const spots = area.bays.map(([side, s]) => [area.section(s)[1] + side * (area.section(s)[3] + 0.8), s + 0.2])
+  for (let s = 1.5; s < area.length - 1; s += 1.5) if (!area.broken(s, 0.3)) for (const k of [-0.75, 0, 0.75]) {
+    const [, x, , w] = area.section(s)
+    if (!area.brink(x + k * w, s)) spots.push([x + k * w, s])
+  }
+  for (const [x, s] of spots) {
+    const y = area.elevation(x, s)
+    ray.set(new Vector3(x, y + 0.5, -s), down)
+    // Grass and pebbles may lie on top.
+    assert.ok(ray.intersectObjects(meshes, false).some(hit => Math.abs(hit.point.y - y) < 0.15), [x.toFixed(1), s].join(' '))
+  }
+})
+
+test('both edges of a landing stay on screen beside the knight, on a phone too', () => {
+  for (const aspect of [390 / 844, 1040 / 630]) for (const entrance of ['ridgeClimb', 'slateStair']) {
+    const camera = new PerspectiveCamera(aspect < 1 ? 57 : 44, aspect, 0.05, 200)
+    for (let s = 2; s < area.length - 1; s++) for (const k of [-0.9, 0, 0.9]) {
+      const [, center, y, w] = area.section(s), x = center + k * w, hero = {}
+      for (let i = 0; i < 90; i++) area.camera(camera, { x, s, entrance }, hero, 1 / 30)
+      camera.updateMatrixWorld()
+      const across = u => Math.abs(new Vector3(u, y, -s).project(camera).x)
+      assert.ok(across(x) < 0.9, ['knight', aspect, x, s].join(' '))
+      for (const side of [-1, 1]) assert.ok(across(center + side * w) < 1, ['edge', side, aspect.toFixed(2), x.toFixed(1), s].join(' '))
+    }
   }
 })
