@@ -1,0 +1,12 @@
+import { slateCrab } from './slateCrab.js'
+
+// How each creature behaves in a side-on level. run.js moves the knight, and handles what every
+// creature shares: a body that blocks the way, a back to bounce off, the sword and falling boulders.
+// It calls these, where `f` is the creature and `arena` is the set of helpers made in startRun().
+//
+//   width, height            Half the width of its body, and how high its back is.
+//   tick(f, dt, arena)       Move, warn and strike. `arena.within(f)` is whether the knight is on its ledge.
+//   bare(f, way)             Whether a sword from that side, -1 for the left, hurts it.
+//
+// Creatures are plain objects that keep their own state, so these must not store any.
+export const sideFoes = { slateCrab }

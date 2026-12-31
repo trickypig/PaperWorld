@@ -41,6 +41,7 @@ export const difficulties = {
       boar: { damage: 3 },
       crab: { damage: 3 },
       shovehog: { damage: 1 },
+      slateCrab: { damage: 1 },
       swift: { damage: 2 },
       jelly: { damage: 2 },
       stag: { damage: 3 },
@@ -72,6 +73,7 @@ const enemyFields = {
   cooldown: scaling.cooldown,
   reload: scaling.cooldown,
   rest: scaling.cooldown,
+  turnTime: scaling.cooldown,
   gold: scaling.gold,
 }
 

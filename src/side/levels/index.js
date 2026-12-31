@@ -26,6 +26,8 @@ import { crane } from './highCrane/level.js'
 //                      passes over a roll. Hang it about 1.3 above the ledge.
 //   boulders           optional. Made with stream() in boulders.js. Each follows a fixed path, with its
 //                      pebbles a second ahead. A `loader` one stops coming once the bell is struck.
+//   foes               optional. { type, x } of each creature, on the highest ledge there. Their order is
+//                      part of the save IDs. The area lists them too. See foes/index.js.
 //   settled            optional. How long the powered platforms take to come to rest for good. A
 //                      later visit starts from there.
 //   adjust             optional. (difficulty) => fields to replace on 'easy', 'normal' or 'hard'. Change

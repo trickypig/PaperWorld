@@ -30,6 +30,12 @@ const enemies = {
     health: 5, range: 9, damage: 0, windup: 0.95, chargeSpeed: 10, rest: 1.1, crash: 2, knockback: 0.265,
     speed: 2, keepDistance: 20, steady: true, gold: 5,
   },
+  // Only in side-on levels. `notice` is how near the knight must be, `turnTime` how long it takes to
+  // turn around and `knockback` how many metres it shoves.
+  slateCrab: {
+    health: 3, range: 2.4, damage: 0, windup: 0.8, cooldown: 0.5, notice: 6, turnTime: 0.9, knockback: 2,
+    speed: 1.6, keepDistance: 2, steady: true, gold: 5,
+  },
   fox: {
     health: 3, range: 1.63, damage: 1, windup: 0.631, cooldown: 1.05,
     speed: 3.15, keepDistance: 1.13, gold: 4,

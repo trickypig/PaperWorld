@@ -1,6 +1,7 @@
-import { tuning } from '../tuning.js'
+import { enemyHealth, tuning } from '../tuning.js'
 import { dodgeTime } from '../dodge.js'
 import { ahead, touches } from './boulders.js'
+import { sideFoes } from './foes/index.js'
 
 const { knight } = tuning
 const gravity = 26
@@ -15,18 +16,34 @@ const lift = 4.5
 const knock = 2.5, booted = 0.65
 // How far away a boulder can be heard to bounce, and how far up or down it still sounds close.
 const earshot = 14, storey = 2.2
+// How long the knight is left alone after a shove, and how high and fast a creature's back bounces them off.
+const respite = 0.7, spring = 7.5, clear = 4.6
+// How long a flattened creature lies there.
+const flattened = 1.1
 // Walking off an edge, the knight steps up onto a surface no more than this much higher.
 const curb = 0.12
 
+const fresh = level => (level.foes ?? []).map((f, n) => {
+  const hp = enemyHealth(f.type, 1)
+  return { ...f, id: String(n), hp, max: hp }
+})
+
 // The movement and rules of a side-scrolling area, without any drawing. The fields of `level`
 // are described in levels/index.js. `check` is the x of the lantern or bell to resume at.
-// `hurt(hearts)` is called for a blow, and `boots` shorten how far one shoves the knight.
-export function startRun(level, { sound = () => {}, check = 0, won = false, repaired = false, facing = 1, plank = null, taken = () => false, collect, fell, cut, hurt, boots = false } = {}) {
+// `hurt(hearts)` is called for a blow, and `boots` shorten how far one shoves the knight. `strength` is
+// the sword's. `foes` are the level's, with their health and whether they are `gone`, and `victory(f)`
+// is called as one is beaten.
+export function startRun(level, { sound = () => {}, check = 0, won = false, repaired = false, facing = 1, plank = null, taken = () => false, collect, fell, cut, hurt, boots = false, strength = 1, foes: roster = fresh(level), victory } = {}) {
   const { bell, ledges, winds = [], bottom } = level
   const movers = (level.movers ?? []).map(m => ({ ...m }))
   const surfaces = [...ledges, ...movers]
   const hooks = (level.hooks ?? []).map(h => ({ ...h }))
   const boulders = (level.boulders ?? []).map(b => ({ ...b }))
+  const foes = roster.filter(f => !f.gone).map(f => {
+    const ledge = ledges.filter(l => Math.abs(f.x - l.x) <= l.width / 2).reduce((a, b) => b.y > a.y ? b : a)
+    const home = { x: f.x, facing: f.facing ?? -1 }
+    return { ...f, ...home, home, ledge, y: ledge.y, wind: 0, turn: 0, cd: 0.4, walked: 0, flash: 0, flat: 0 }
+  })
   const coins = level.coins.map(([x, y], id) => ({ x, y, id, taken: taken(id) }))
   // A saved crossing resumes on a safe ledge, even when saved in midair.
   const end = level.end ?? bell.x, ending = { x: end, ledge: ledges.at(-1) }
@@ -43,6 +60,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   // How long the machinery has run. Striking the bell starts it.
   let power = won ? level.settled ?? 0 : 0
   let grace = 0, buffer = 0, cooldown = 0, footing = p.y, away = 0, pace = 0
+  // What the knight last stood on, and whether this swing has already met a creature.
+  let ground = p.floor, spent = false
   placeMovers()
   placeBoulders()
 
@@ -59,11 +78,11 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   function placeBoulders() {
     for (const b of boulders) {
       // Those already rolling when the loader empties still finish.
-      const spent = b.loader && p.won
-      const spot = spent && !b.out ? null : b.path(p.time)
+      const last = b.loader && p.won
+      const spot = last && !b.out ? null : b.path(p.time)
       b.out = !!spot
       if (spot) [b.x, b.y] = spot
-      b.pebbles = spent && !spot ? null : b.path(p.time + ahead)
+      b.pebbles = last && !spot ? null : b.path(p.time + ahead)
     }
   }
 
@@ -92,6 +111,84 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   }
   // A blow that carries the knight so many metres.
   const blow = (way, metres) => push(way, metres * (boots ? booted : 1) / shoveTime)
+
+  const arena = {
+    p, sound,
+    within: f => !p.fall && ground === f.ledge && p.y > f.y - 0.1 && Math.abs(p.x - f.ledge.x) <= f.ledge.width / 2,
+    shove(way, metres, hearts) {
+      if (p.safe) return
+      blow(way, metres)
+      p.safe = hearts ? knight.hurtSafe : respite
+      sound('hit')
+      if (hearts) hurt?.(hearts)
+    },
+  }
+
+  function defeat(f) {
+    Object.assign(f, { hp: 0, wind: 0, turn: 0 })
+    victory?.(f)
+  }
+
+  function moveFoes(dt) {
+    for (const f of foes) {
+      f.flash = Math.max(0, f.flash - dt)
+      f.flat = Math.max(0, f.flat - dt)
+      if (f.swipeAge !== undefined) f.swipeAge += dt
+      if (!f.hp) continue
+      const { tick, height } = sideFoes[f.type]
+      tick(f, dt, arena)
+      f.s = f.x
+      // Rock beats slate.
+      if (boulders.some(b => b.out && Math.hypot(b.x - f.x, b.y - f.y - height / 2) < b.radius + height / 2)) {
+        f.flat = flattened
+        sound('crash')
+        defeat(f)
+      }
+    }
+  }
+
+  // Nobody walks or rolls through a creature. The knight stops at its side.
+  function blockPath(oldX) {
+    for (const f of foes) {
+      const { width, height } = sideFoes[f.type], reach = width + 0.1
+      if (!f.hp || p.y >= f.y + height || p.y < f.y - standing || Math.abs(p.x - f.x) >= reach) continue
+      p.x = f.x + (Math.sign(oldX - f.x) || -f.facing) * reach
+    }
+  }
+  // Landing on one bounces the knight clear, to whichever side still has a floor.
+  function bounceOff(oldY) {
+    for (const f of foes) {
+      const { width, height } = sideFoes[f.type], top = f.y + height
+      if (!f.hp || p.vy > 0 || oldY < top || p.y >= top || Math.abs(p.x - f.x) >= width + 0.1) continue
+      const side = Math.sign(p.x - f.x) || p.facing
+      const firm = Math.abs(f.x + side * (width + 1.5) - f.ledge.x) < f.ledge.width / 2
+      p.y = top
+      push(firm ? side : -side, clear + (firm ? 0 : 2 * width / shoveTime))
+      p.vy = spring
+      sound('pop')
+      return
+    }
+  }
+
+  // Once in each swing, everything within reach.
+  function strikeFoes() {
+    if (spent) return
+    const met = foes.filter(f => f.hp && near(f)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))
+    if (!met.length) return
+    spent = true
+    p.facing = Math.sign(met[0].x - p.x) || p.facing
+    for (const f of met) {
+      if (!sideFoes[f.type].bare(f, Math.sign(p.x - f.x))) {
+        f.parry = p.time
+        sound('clink')
+        continue
+      }
+      sound('hit')
+      f.flash = 0.13
+      f.hp = Math.max(0, f.hp - strength)
+      if (!f.hp) defeat(f)
+    }
+  }
 
   function meetBoulders() {
     const b = !p.safe && boulders.find(o => o.out && touches(o, p))
@@ -131,6 +228,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   function attack() {
     if (p.swing || p.fall) return
     p.swing = knight.swingTime
+    spent = false
     sound('strike')
   }
 
@@ -175,6 +273,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
         p.y = footing = start.ledge.y
         p.facing = level.twoWay && start.ledge === ending.ledge ? -1 : 1
         p.safe = knight.fallSafe
+        ground = p.floor
+        for (const f of foes) if (f.hp) Object.assign(f, f.home, { wind: 0, turn: 0, cd: 0.6 })
         fell?.()
       }
       return
@@ -198,7 +298,9 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
         speed += wind.push * strength
         pull -= wind.lift * strength
       }
+    const oldX = p.x
     p.x = Math.max(-3, Math.min(end + 2, p.x + speed * dt))
+    blockPath(oldX)
     if (p.floor?.buffer) p.x = Math.max(p.x, p.floor.x - p.floor.width / 2 + 0.1)
 
     grace = p.floor ? 0.105 : Math.max(0, grace - dt)
@@ -229,6 +331,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
       }
     }
     p.floor = floor
+    ground = floor ?? ground
+    if (!floor) bounceOff(oldY)
     if (p.y <= Math.max(bottom, footing - longestDrop)) {
       p.fall = 0.58
       p.floor = null
@@ -236,6 +340,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
       sound('fall')
       return
     }
+    moveFoes(dt)
     meetBoulders()
     for (const coin of coins) {
       if (coin.taken || Math.abs(coin.x - p.x) > 0.62 || Math.abs(coin.y - p.y - 1) > 1.14) continue
@@ -245,6 +350,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
       sound('pickup')
     }
     const landed = p.swing && p.swing < knight.swingTime * 0.68
+    if (landed) strikeFoes()
     if (landed && level.sash && !p.repaired && near(level.sash)) {
       p.facing = Math.sign(level.sash.x - p.x) || p.facing
       p.repaired = true
@@ -262,5 +368,5 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   // What the level has to say where the knight is, before or after the bell.
   const sign = () => level.signs?.find(o => p.x >= o.from && p.x <= o.to && (o.won ?? p.won) === p.won)?.text
 
-  return { level, player: p, sign, movers, hooks, boulders, coins, plank, jump, dodge, attack, step, nearBell, below: () => surface(false) }
+  return { level, player: p, sign, movers, hooks, boulders, foes, coins, plank, jump, dodge, attack, step, nearBell, below: () => surface(false) }
 }

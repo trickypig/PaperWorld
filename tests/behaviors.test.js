@@ -3,6 +3,7 @@ import assert from 'node:assert/strict'
 import './fakeCanvas.js'
 import { Group } from 'three'
 import { behaviors } from '../src/behaviors/index.js'
+import { sideFoes } from '../src/side/foes/index.js'
 import { looks, makeEnemy } from '../src/looks/index.js'
 import { zones } from '../src/story.js'
 import { tuning } from '../src/tuning.js'
@@ -11,17 +12,18 @@ test('every enemy placed in an area has stats, a behavior and a look', () => {
   for (const zone of zones) {
     for (const type of [...zone.enemies, zone.boss].filter(Boolean)) {
       assert.ok(tuning.enemies[type], zone.name + ' ' + type + ' needs stats')
-      assert.ok(behaviors[type], zone.name + ' ' + type + ' needs a behavior')
+      assert.ok((zone.sideView ? sideFoes : behaviors)[type], zone.name + ' ' + type + ' needs a behavior')
       assert.ok(looks[type], zone.name + ' ' + type + ' needs a look')
     }
   }
-  assert.deepEqual(Object.keys(behaviors).sort(), Object.keys(tuning.enemies).sort())
+  // Some creatures only appear side-on.
+  assert.deepEqual([...new Set([...Object.keys(behaviors), ...Object.keys(sideFoes)])].sort(), Object.keys(tuning.enemies).sort())
   for (const [type, behavior] of Object.entries(behaviors))
     assert.ok(behavior.patrol || (behavior.prepare && (behavior.strike || behavior.busy)), type)
 })
 
 test('every enemy can be built and drawn while idle, warning and hurt', () => {
-  assert.deepEqual(Object.keys(looks).sort(), Object.keys(behaviors).sort())
+  assert.deepEqual(Object.keys(looks).sort(), Object.keys(tuning.enemies).sort())
   for (const type of Object.keys(looks)) {
     const p = { x: 0, s: 10 }
     const f = { type, x: 1, s: 14, hp: 5, wind: 0, flash: 0, walked: 0, aim: 0, side: 1, span: 3, flight: 0, y: 4 }
