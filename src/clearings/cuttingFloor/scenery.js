@@ -3,7 +3,7 @@ import { mauve, parchment, rose, rubble, star, starlight } from '../oldQuarry/st
 import { bell, clamp, foot, guard, height, lane } from './layout.js'
 import { chargeWidth, sweep } from './shift.js'
 import { foreman } from './foreman.js'
-import { quarry } from './quarry.js'
+import { quarry, seed } from './quarry.js'
 
 const danger = '#e62d19', light = '#ffeb78', clear = '#32e6af'
 
@@ -104,8 +104,8 @@ function fragments(parent, r) {
 }
 
 export function floorScenery(parent) {
-  const r = random(4407)
-  const yard = quarry(parent, r), pose = foreman(parent), warn = signals(parent), scatter = fragments(parent, r)
+  const r = random(seed)
+  const { draw: yard } = quarry(parent, r), pose = foreman(parent), warn = signals(parent), scatter = fragments(parent, r)
   return (_, dt, x, reduce, hero, p) => {
     const f = hero.shift
     yard(f, reduce)

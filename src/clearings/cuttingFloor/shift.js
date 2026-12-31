@@ -15,6 +15,12 @@ function target(p) {
   return { x: guard.x + x * length, s: guard.s + s * length, length }
 }
 
+// The Foreman as the knight first sees him, at work or after his last shift.
+export const opening = done => ({
+  ...(done ? seat : post), phase: done ? 'rest' : 'idle', time: 0, age: 0, u: 0,
+  cleared: done ? 3 : 0, angle: 0, walked: 0, dust: 0, ring: 0, clang: 0, reply: 0,
+})
+
 export function shift({ p, hero, world, found }) {
   const { warning, chargeSpeed, stuck, damage: hearts } = difficulties[difficultyOf(p.difficulty)].foreman
   const duration = {
@@ -25,10 +31,7 @@ export function shift({ p, hero, world, found }) {
   const done = p.flags.foremanResting
   const miner = { ...seat, type: 'foreman', prompt: 'Talk to the Foreman' }
   if (done) hero.speaker = miner
-  const f = hero.shift = {
-    ...(done ? seat : post), phase: done ? 'rest' : 'idle', time: 0, age: 0, u: 0,
-    cleared: done ? 3 : 0, angle: 0, walked: 0, dust: 0, ring: 0, clang: 0, reply: 0,
-  }
+  const f = hero.shift = opening(done)
   let start, hit, delay = 0
   const face = o => { f.angle = Math.atan2(o.x - f.x, f.s - o.s) }
   function enter(phase) {
