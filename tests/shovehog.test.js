@@ -69,20 +69,87 @@ test('roll through it and it runs off an open edge', () => {
   }
 })
 
-test('a railing stops it and leaves it dizzy', () => {
-  const f = hog(-4, 33), v = meet(-6, 33, f)
+// Bait it into the railing on the left of this landing, and step aside.
+function crashed(f, name = 'easy') {
+  setDifficulty(name)
+  const v = meet(-6, 33, f)
   v.until(() => f.wind > 0)
   assert.equal(f.charge.end, 'rail')
   for (let i = 0; i < 18; i++) v.tick(0, -1)
-  v.until(() => f.charge.rest)
-  assert.ok(f.charge.dizzy && f.charge.rest === tuning.enemies.shovehog.rest)
-  assert.ok(area.floor(f.x, f.s))
-  assert.deepEqual([f.hp, v.p.hp], [5, 5])
-  // It shakes itself and trots back to its post.
-  v.p.s = 50
-  v.wait(0.1)
-  Object.assign(v.p, { x: 0, s: 40 })
-  v.until(() => Math.hypot(f.x - f.home.x, f.s - f.home.s) < 0.1)
+  v.until(() => f.charge?.rest || !f.hp)
+  return v
+}
+
+test('a railing hurts it and leaves it dizzy for a second, then it turns and charges again', () => {
+  for (const name of names) {
+    const f = hog(-4, 33), v = crashed(f, name), { x, s } = f
+    assert.ok(f.charge.dizzy && area.floor(x, s, 0.4), name)
+    assert.deepEqual([f.hp, v.p.hp, v.won.length], [3, 5, 0], name)
+    let dizzy = 0
+    while (f.charge?.rest) {
+      assert.deepEqual([f.x, f.s], [x, s], name)
+      v.tick()
+      dizzy += dt
+    }
+    assert.ok(dizzy > 0.6 && dizzy < 1.2, name + ' ' + dizzy)
+    v.until(() => f.charge)
+    assert.ok(!v.hero.fall && f.wind > 0)
+    const d = Math.hypot(v.p.x - f.x, v.p.s - f.s)
+    assert.ok(f.charge.x * (v.p.x - f.x) + f.charge.s * (v.p.s - f.s) > d * 0.99, name)
+  }
+})
+
+test('it trots home after a crash if the knight has gone', () => {
+  const f = hog(-4, 33), v = crashed(f)
+  Object.assign(v.p, { x: 0, s: 42 })
+  assert.ok(area.floor(0, 42) && Math.hypot(4, 9) > f.range)
+  v.until(() => {
+    assert.ok(!v.hero.fall && area.floor(f.x, f.s))
+    return Math.hypot(f.x - f.home.x, f.s - f.home.s) < 0.1
+  })
+})
+
+test('the last crash beats it', () => {
+  const f = { ...hog(-4, 33), hp: 2 }, v = crashed(f)
+  assert.deepEqual([f.hp, v.won.length, v.won[0]], [0, 1, f])
+  v.wait(1)
+  assert.equal(v.won.length, 1)
+})
+
+test('two hogs that collide are both hurt and dizzy, and neither goes over the edge', () => {
+  for (const name of names) for (const asleep of [true, false]) {
+    setDifficulty(name)
+    // The second is asleep, or facing the first across the landing.
+    const f = hog(-3.5, 57), g = hog(3, 57, asleep ? { beat: [0, 1] } : {}), v = meet(asleep ? 0 : -0.3, 57, f, g)
+    v.until(() => f.wind > 0)
+    for (let i = 0; i < 24; i++) v.tick(0, 1)
+    v.until(() => f.charge?.dizzy || f.fall)
+    assert.ok(g.charge?.dizzy && !f.fall && !g.fall, name)
+    assert.deepEqual([f.hp, g.hp, v.p.hp, v.won.length], [3, 3, 5, 0], name)
+    assert.ok(g.x - f.x > 1.9 && area.floor(f.x, f.s) && area.floor(g.x, g.s), name)
+    // Even the one that was asleep is after the knight now.
+    v.until(() => running(f) || running(g))
+    assert.ok(f.awake && g.awake)
+  }
+})
+
+test('a hog can finish off another', () => {
+  const f = hog(-3.5, 57), g = { ...hog(3, 57, { beat: [0, 1] }), hp: 1 }, v = meet(0, 57, f, g)
+  v.until(() => f.wind > 0)
+  for (let i = 0; i < 24; i++) v.tick(0, 1)
+  v.until(() => f.charge?.dizzy)
+  assert.deepEqual([f.hp, g.hp, v.won.length, v.won[0]], [3, 0, 1, g])
+})
+
+test('a hog behind another makes room before it charges', () => {
+  const f = hog(-3, 57), g = hog(1.7, 57, { beat: [0, 1] }), v = meet(3, 57, f, g)
+  Object.assign(f, { x: -0.6 })
+  v.hero.safe = 9
+  for (let i = 0; i < 20; i++) {
+    v.tick()
+    assert.ok(!f.charge)
+  }
+  assert.ok(f.x < -0.9)
 })
 
 test('a hit shoves 3.5 m without costing a heart, and one on Hard', () => {
@@ -146,18 +213,37 @@ test('a hog on a track charges only along it', () => {
   assert.ok(!g.charge)
 })
 
-test('two hogs never warn or charge together', () => {
-  // Between two railings neither can fall, so they keep taking turns.
-  const a = hog(-3, 33), b = hog(-8, 34), v = meet(-6, 33, a, b)
-  const charged = new Set()
-  for (let i = 0; i < 1200; i++) {
-    v.tick()
-    const busy = [a, b].filter(f => f.charge && !f.charge.rest)
-    assert.ok(busy.length < 2)
-    busy.forEach(f => charged.add(f))
-    if (v.p.x > -4 || v.p.x < -8 || v.hero.fall) Object.assign(v.p, { x: -6, s: 33 })
+test('two hogs charge without waiting for each other', () => {
+  for (const name of names) {
+    setDifficulty(name)
+    const a = hog(-3, 57), b = hog(3, 59), v = meet(0, 57, a, b), { windup } = tuning.enemies.shovehog
+    v.until(() => a.charge)
+    let gap = 0
+    while (!b.charge) {
+      v.tick(0, 1)
+      gap += dt
+      assert.ok(gap < 1, name)
+    }
+    // The second warns while the first still does, at wherever the knight has moved to.
+    assert.ok(a.wind > 0 && gap > windup * 0.25 && gap < windup * 0.6, name + ' ' + gap)
+    assert.ok(Math.abs((v.p.x - b.x) * b.charge.s - (v.p.s - b.s) * b.charge.x) < 0.1, name)
   }
-  assert.equal(charged.size, 2)
+})
+
+test('two hogs cannot shove the knight twice in a row', () => {
+  const a = hog(-3, 57), b = hog(-3, 59), v = meet(0, 58, a, b)
+  let last = -9
+  for (let i = 0; i < 900; i++) {
+    const before = [a, b].map(f => !!f.charge?.hit)
+    v.tick()
+    if ([a, b].some((f, n) => f.charge?.hit && !before[n])) {
+      assert.ok(i * dt - last > 0.65, i * dt - last)
+      last = i * dt
+    }
+    if (!v.hero.fall && Math.abs(v.p.x) > 2.5) Object.assign(v.p, { x: 0, s: 58 })
+    a.hp = b.hp = v.p.hp = 5
+  }
+  assert.ok(last > 0)
 })
 
 test('a knight pinned on a railing walks free before the next charge', () => {
@@ -177,13 +263,20 @@ test('a knight pinned on a railing walks free before the next charge', () => {
 })
 
 test('it can be beaten with the sword while it is dizzy', () => {
-  const f = hog(-4, 33), v = meet(-6, 33, f)
-  v.until(() => f.wind > 0)
-  for (let i = 0; i < 18; i++) v.tick(0, -1)
-  v.until(() => f.charge.rest)
+  const f = { ...hog(-4, 33), hp: 4 }, v = crashed(f)
   Object.assign(v.p, { x: f.x + 1.2, s: f.s })
-  for (let i = 0; f.hp && i < 130; i++) v.battle.tick(dt, 0, 0, true)
+  for (let i = 0; f.charge?.rest && f.hp; i++) v.battle.tick(dt, 0, 0, true)
   assert.deepEqual([f.hp, v.won.length], [0, 1])
+})
+
+test('it turns around as its head clears', () => {
+  const { face } = looks.shovehog, knight = { x: 3, s: 57.001 }
+  const at = rest => face({ ...hog(0, 57), awake: true, charge: { x: -1, s: 0, rest, dizzy: true } }, knight)
+  assert.equal(at(1), -Math.PI / 2)
+  assert.equal(at(0.35), -Math.PI / 2)
+  const half = at(0.175), last = at(0.001), apart = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))
+  assert.ok(apart(half, -Math.PI / 2) > 1 && apart(half, Math.PI / 2) > 1)
+  assert.ok(apart(last, Math.PI / 2) < 0.05)
 })
 
 test('its warning lane runs out past an open edge and stops at a railing', () => {
@@ -195,6 +288,10 @@ test('its warning lane runs out past an open edge and stops at a railing', () =>
   f.charge = { x: 1, s: 0, length: 4, end: 'rail' }
   placeWarning(f, f.ring)
   assert.equal(f.ring.scale.z, 4.6)
+  // Or at another hog, 2 m past the room it has.
+  f.charge.room = 1.2
+  placeWarning(f, f.ring)
+  assert.ok(f.ring.scale.z > 2.4 && f.ring.scale.z < 3.2)
   f.wind = 0
   assert.ok(!placeWarning(f, f.ring))
 })

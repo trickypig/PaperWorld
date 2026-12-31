@@ -90,7 +90,9 @@ test('the first shove cannot cause a fall', () => {
       }
       if (shoves === 2) after += dt
     }
-    assert.ok(hog.hp && area.floor(hog.x, hog.s), spot)
+    // One that keeps running into the tub beats itself.
+    assert.ok(shoves ? hog.hp : true, spot)
+    assert.ok(area.floor(hog.x, hog.s), spot)
     if (!shoves) sheltered++
   }
   assert.ok(sheltered < 5 * names.length, sheltered)
@@ -110,24 +112,32 @@ test('the track runs out through the hole in the railing', () => {
   assert.equal(v.p.hp, 5)
 })
 
-// Walk the middle of the path. Stand still and jump over a hog when it is a quarter second away,
-// and jump each crack from just short of its lip.
+// Walk the middle of the path. Step out of the way of every charge, or jump one where there is no
+// room, and jump each crack from just short of its lip.
 function cross(from, to, name) {
   const v = visit(from, name), { p, hero, battle, enemies } = v, dir = Math.sign(to.s - from.s)
-  const { chargeSpeed } = tuning.enemies.shovehog
+  const { chargeSpeed } = tuning.enemies.shovehog, ways = Array.from({ length: 8 }, (_, i) => [Math.sin(i * Math.PI / 4), Math.cos(i * Math.PI / 4)])
+  // How far a spot is from the nearest lane still to come.
+  const clear = (x, s, lanes) => Math.min(9, ...lanes.map(({ x: hx, s: hs, charge: c }) =>
+    (x - hx) * c.x + (s - hs) * c.s < -0.5 ? 9 : Math.abs((x - hx) * c.s - (s - hs) * c.x)))
   for (let i = 0; i < 120 / dt; i++) {
     if ((to.s - p.s) * dir <= 0) return v
-    const hog = enemies.find(f => f.hp && !f.fall && f.charge && !f.charge.rest)
+    const lanes = enemies.filter(f => f.hp && !f.fall && f.charge && !f.charge.rest)
     const crack = area.cracks.find(([a, b]) => (dir > 0 ? a - p.s : p.s - b) * dir > -9 && p.s > a - 0.6 && p.s < b + 0.6)
-    if (hog && !hero.height) {
-      const { x, s } = hog.charge
-      const away = (p.x - hog.x) * x + (p.s - hog.s) * s
-      if (away > -0.5 && Math.max(0, hog.wind) + (away - 1.2) / chargeSpeed < 0.25) battle.jump()
-      if (away > -0.5) { v.tick(); continue }
-    }
-    if (crack && !hero.height) battle.jump()
-    const s = p.s + dir, dx = area.section(s)[1] - p.x, d = Math.hypot(dx, 1)
-    v.tick(dx / d, dir / d)
+    const s = p.s + dir, out = area.section(s)[1] - p.x, d = Math.hypot(out, 1)
+    let go = [out / d, dir / d]
+    if (!hero.height && clear(p.x, p.s, lanes) < 1.3) {
+      const room = ([x, s]) => area.floor(p.x + x * 1.6, p.s + s * 1.6, 0.6) && area.floor(p.x + x * 0.8, p.s + s * 0.8, 0.6) ? clear(p.x + x * 1.6, p.s + s * 1.6, lanes) : 0
+      const best = ways.reduce((a, b) => room(b) > room(a) + 0.01 ? b : a)
+      if (room(best) > 1.3) go = best
+      else {
+        const soon = Math.min(...lanes.map(f => Math.max(0, f.wind) + ((p.x - f.x) * f.charge.x + (p.s - f.s) * f.charge.s - 1.2) / chargeSpeed))
+        if (soon < 0.25) battle.jump()
+        go = [0, 0]
+      }
+    } else if (!hero.height && clear(p.x + go[0] * 0.3, p.s + go[1] * 0.3, lanes) < 1.3) go = [0, 0]
+    else if (crack && !hero.height) battle.jump()
+    v.tick(...go)
     assert.ok(!hero.fall, `${name} fell at ${p.x.toFixed(1)}, ${p.s.toFixed(1)}`)
   }
   assert.fail(`${name} stuck at ${p.x.toFixed(1)}, ${p.s.toFixed(1)}`)
@@ -298,4 +308,62 @@ test('the way back down has its own goal', () => {
   for (let i = 0; i < 90; i++) v.tick(0, -1)
   assert.ok(v.p.s < 68)
   assert.match(v.hero.hint, /Climb down to Quarry Camp/)
+})
+
+test('a hog whose shoulder meets a post or railing never goes over the edge', () => {
+  let grazed = 0
+  for (const [n, hog] of [yard, hole, spine, left, right].entries()) for (let s = hog.beat[0]; s <= hog.beat[1]; s += 0.5) for (let x = -6; x <= 11; x += 0.5) {
+    if (!area.floor(x, s, 0.4) || area.brink(x, s) || Math.hypot(x - hog.x, s - hog.s) > 8.9) continue
+    const v = visit({ x, s }), f = v.enemies[n]
+    v.enemies.splice(0, 5, f)
+    v.tick(0.1, 0)
+    if (!f.charge) v.wait(0.5)
+    if (f.charge?.end !== 'open') continue
+    const { x: ax, s: as, length } = f.charge
+    for (let d = 0; d <= length; d += 0.05) for (const k of [-0.4, 0.4])
+      if (area.brink(f.x + ax * d + as * k, f.s + as * d - ax * k) === 'rail') grazed++
+  }
+  assert.equal(grazed, 0)
+})
+
+// A knight who wanders among them for a while.
+test('no hog ever vanishes or stands on air', () => {
+  for (const name of names) for (const [n, spot] of [yard, spine, { x: 0, s: 61 }].entries()) {
+    const v = visit({ x: spot.x - (n < 1 ? 4 : 0), s: spot.s - 2 }, name), seen = new Set()
+    let crashes = 0
+    for (let i = 0; i < 40 / dt; i++) {
+      const a = Math.floor(i / 25) * 2.4, [, center, , w] = area.section(v.p.s), lost = Math.abs(v.p.s - spot.s) > 3
+      v.tick(Math.abs(v.p.x - center) > w - 1.4 ? Math.sign(center - v.p.x) : Math.sin(a), lost ? Math.sign(spot.s - v.p.s) : Math.cos(a))
+      v.p.hp = 5
+      for (const f of v.enemies) {
+        assert.ok(Number.isFinite(f.x + f.s) && (f.fall || !f.hp || area.floor(f.x, f.s)), [name, f.id, f.x, f.s].join(' '))
+        if (f.charge?.dizzy && !seen.has(f.charge)) crashes++
+        seen.add(f.charge)
+        if (f.hp && !f.fall) f.hp = f.max
+      }
+    }
+    if (n < 1) assert.ok(crashes, name + ' ' + n)
+  }
+})
+
+test('two charges at once always leave a way out, on foot', () => {
+  for (const name of names) for (let s = 56; s <= 65; s += 1.5) for (let x = -4; x <= 4; x += 2) {
+    if (!area.floor(x, s, 0.8)) continue
+    // Stand there until both have warned, think for a moment, then walk one way.
+    const ways = Array.from({ length: 12 }, (_, i) => i * Math.PI / 6)
+    const safe = ways.some(a => [0.3, 0.6].some(walk => {
+      const v = visit({ x, s }, name), pair = v.enemies.slice(3)
+      v.enemies.splice(0, 5, ...pair)
+      v.tick(0.1, 0)
+      let since = 0
+      for (let i = 0; i < 2.2 / dt; i++) {
+        if (pair.some(f => f.charge)) since += dt
+        const go = since > 0.3 && since < 0.3 + walk
+        v.tick(go ? Math.sin(a) : 0, go ? Math.cos(a) : 0)
+        if (v.hero.fall || pair.some(f => f.charge?.hit)) return false
+      }
+      return true
+    }))
+    assert.ok(safe, [name, x, s].join(' '))
+  }
 })

@@ -11,6 +11,10 @@ const clearance = 0.55
 const grace = 0.7
 // Where it pulls up, short of a railing or an open lip.
 const bumper = 0.6, foothold = 0.65
+// How far its shoulders reach to either side.
+const shoulder = 0.45
+// Another hog this near its line is in the way, and this is how far apart they are when they meet.
+const girth = 1.1, berth = 2
 // How long a blow keeps it awake, wherever the knight stands.
 const temper = 4
 
@@ -24,11 +28,38 @@ function open(f, to, zone) {
 
 // The line of a charge, on past the knight to whatever ends it.
 function line(f, { x, s }, zone) {
+  const { brink } = zone.clearing
   for (let i = 1; i <= reach * 10; i++) {
-    const end = zone.clearing.brink(f.x + x * i / 10, f.s + s * i / 10)
+    const u = f.x + x * i / 10, v = f.s + s * i / 10
+    const grazes = [-shoulder, shoulder].some(k => brink(u + s * k, v - x * k) === 'rail')
+    const end = grazes ? 'rail' : brink(u, v)
     if (end) return { x, s, end, length: Math.max(0, (i - 1) / 10 - (end === 'rail' ? bumper : 0)) }
   }
   return { x, s, end: 'spent', length: reach }
+}
+
+// The nearest hog down a line, and the room before they meet.
+function ahead(f, { x, s }, world) {
+  let next = null
+  for (const hog of world.enemies) {
+    if (hog === f || hog.type !== f.type || !hog.hp || hog.fall) continue
+    const dx = hog.x - f.x, ds = hog.s - f.s, room = Math.max(0, dx * x + ds * s - berth)
+    if (dx * x + ds * s > 0 && Math.abs(dx * s - ds * x) < girth && !(next?.room <= room)) next = { hog, room }
+  }
+  return next
+}
+
+// Stopped near an open lip, it has this far to scramble back.
+const overrun = c => c.end === 'open' ? Math.max(0, foothold - c.remaining) : 0
+
+// It sees stars for a moment, then goes for the knight wherever they stand.
+function crash(f, c, { wound }) {
+  const { crash, rest } = statsOf(f)
+  if (!wound(f, crash)) return
+  f.wind = 0
+  f.trot = null
+  f.temper = temper
+  f.charge = { ...c, rest, remaining: 0, dizzy: true, back: c.back || overrun(c) }
 }
 
 const inLane = ({ x, s, lane }, p) => {
@@ -71,36 +102,44 @@ export const shovehog = {
       return true
     }
     f.trot = null
-    // One at a time. The next waits until this one has finished.
-    if (world.enemies.some(o => o !== f && o.hp && o.charge && !o.charge.rest)) return true
+    const { windup } = statsOf(f)
+    // Two never start together. The second lets the first scrape its hoof, then joins in.
+    if (world.enemies.some(o => o !== f && o.hp && o.charge && o.wind > windup * 0.6)) return true
     const charge = line(f, lane ?? heading(f, p, d), zone)
-    if (charge.length < 0.5) return true
-    f.charge = { ...charge, remaining: charge.length, rest: 0, hit: false }
-    f.wind = statsOf(f).windup
+    // It backs off if it has no room for a run.
+    if (charge.length < 0.5 || ahead(f, charge, world)?.room < 1) {
+      trot(f, dt, zone)
+      return true
+    }
+    f.charge = { ...charge, remaining: charge.length, rest: 0, back: 0, hit: false }
+    f.wind = windup
     fx('snort')
     return true
   },
 
   // The charge counts down its own warning, then runs and rests.
-  busy(f, dt, { p, hero, world, damage, shove, drop }) {
-    const c = f.charge
+  busy(f, dt, arena) {
+    const { p, hero, world, damage, shove, drop } = arena, c = f.charge
     if (!c) return false
     const stats = statsOf(f)
+    const next = c.rest ? null : ahead(f, c, world)
     if (f.wind > 0) {
       f.wind -= dt
+      // Its lane stops at whatever will stop it.
+      c.room = next?.room ?? Infinity
       return true
     }
     if (c.rest) {
       c.rest = Math.max(0, c.rest - dt)
-      // Scramble back from the lip after a late hit.
-      const back = Math.min(c.back ?? 0, dt * 4)
+      // Scramble back from the lip.
+      const back = Math.min(c.back, dt * 4)
       f.x -= c.x * back
       f.s -= c.s * back
       c.back -= back
       if (!c.rest) f.charge = null
       return true
     }
-    const step = Math.min(c.remaining, dt * stats.chargeSpeed)
+    const step = Math.min(c.remaining, dt * stats.chargeSpeed, next?.room ?? Infinity)
     const dx = p.x - f.x, ds = p.s - f.s
     const along = dx * c.x + ds * c.s, across = Math.abs(dx * c.s - ds * c.x)
     f.x += c.x * step
@@ -123,17 +162,28 @@ export const shovehog = {
       f.s -= c.s * undo
       c.back = Math.max(0, -room - undo)
     }
+    if (next && next.room <= step) {
+      if (c.hit) c.remaining = 0
+      else {
+        fx('crash')
+        const { hog } = next
+        crash(f, c, arena)
+        crash(hog, hog.charge ?? { ...heading(hog, p, dist(hog, p)), back: 0 }, arena)
+        return true
+      }
+    }
     if (c.remaining) return true
-    if (c.hit) c.rest = stats.rest / 2
+    if (c.hit) c.rest = stats.rest
     else if (c.end === 'open') {
       f.leap = { x: c.x, s: c.s }
       drop(f)
       fx('grunt')
+    } else if (c.end === 'rail') {
+      fx('crash')
+      crash(f, c, arena)
     } else {
-      c.dizzy = c.end === 'rail'
-      c.rest = c.dizzy ? stats.rest : stats.rest / 2
+      c.rest = stats.rest
       world.spark(f.x, f.s, 0.6, 12)
-      if (c.dizzy) fx('crash')
     }
     return true
   },

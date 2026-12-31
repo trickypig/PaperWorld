@@ -56,13 +56,14 @@ A stout pit hog with a snout like a flat shovel and a miner's harness. It spent 
 | Warn | It scrapes a hoof, snorts two puffs of dust and lowers its snout. From above, a lane shows its path. Where nothing will stop it, the lane runs out past the edge. |
 | Charge | A straight run. It can't turn. |
 | Miss, open edge | Its legs keep running in the air for a moment, then it drops. It counts as a victory and pays its gold. |
-| Miss, rail or stop block | It hits its head and sits dizzy. This is the opening for the sword. |
+| Miss, rail, stop block or another hog | It hits its head, loses 2 health and sits dizzy for about a second. This is the opening for the sword. Then it turns around and charges again. A hog that gets run into is hurt and dizzy too. |
 | Hit | It shoves the knight along its path and stops short of the edge itself. |
 
 - Sidestep it, roll through it or jump over it. All three work in both views, except that there's no sidestep in a side-on level.
 - **It pushes whatever is in the way.** A charging hog carries a Slate Crab over the edge with it.
 - A hog that falls lands in the spoil heap below with a puff of dust and an indignant grunt. It comes back under the usual rule for beaten monsters.
 - It never walks off an edge. Only a charge can take it over.
+- Two on the same stretch don't take turns. The second starts its warning about 0.4 seconds after the first, so they can be baited into each other.
 - Each one guards its own stretch of the path, and never charges across a drop to reach the knight.
 - Side-on, both creatures notice only a knight who is on their own ledge.
 
@@ -87,7 +88,7 @@ Easy values belong in `tuning.js`. Normal and Hard come from the existing scalin
 | Health on Easy / Normal / Hard | 5 / 7 / 8 | 3 / 4 / 5 |
 | Warning (seconds) | 0.95 / 0.81 / 0.67 | 0.8 / 0.68 / 0.56 |
 | Speed (m/s) | charge 10 / 11.5 / 13 | walk 1.6 / 1.8 / 2.1 |
-| Opening (seconds) | dizzy 2.2 / 1.8 / 1.4 | turning 0.9 / 0.72 / 0.59 |
+| Opening (seconds) | dizzy 1.1 / 0.9 / 0.7 | turning 0.9 / 0.72 / 0.59 |
 | Shove (metres) | about 3.5 | about 2 |
 | Notices the knight at (metres) | 9 | 6 |
 | Gold | 5 | 5 |

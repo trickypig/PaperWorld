@@ -12,6 +12,8 @@ const browser = await chromium.launch({
   args: ['--enable-unsafe-swiftshader'],
 })
 const game = pathToFileURL('dist/Paperworld.html').href
+// Any small file shares the game's storage.
+const blank = pathToFileURL('package.json').href
 
 async function visit(size) {
   const page = await (await browser.newContext({ viewport: size })).newPage(), errors = []
@@ -33,7 +35,7 @@ async function visit(size) {
     open: async (query = '') => { await page.goto(game + query); await ready() },
     // Leave the game before planting a save, or its parting save would replace it.
     plant: async p => {
-      await v.open('?practice=hogbackLedge')
+      await page.goto(blank)
       await page.evaluate(data => localStorage.setItem('paperworld-1', JSON.stringify(data)), p)
       await v.open()
     },
@@ -97,7 +99,7 @@ async function climb() {
   await wait(250)
   await shot('yard-warning')
   await go(3.6, 6.4)
-  await wait(700)
+  await wait(1150)
   await shot('yard-dizzy')
   let save = await saved()
   assert.equal(save.hp, p.hp)
@@ -197,7 +199,7 @@ async function warnings(name, size) {
   await hold(['w'], 500)
   await wait(350)
   await shot(name + '-yard')
-  for (const [spot, x, s, ms] of [['hole', 5, track.s, 450], ['spine', 3, 46.9, 450], ['landing', 0, 56, 450], ['descent', 0, 66, 450], ['fall', 3, 48.5, 0]]) {
+  for (const [spot, x, s, ms] of [['hole', 5, track.s, 450], ['spine', 3, 46.9, 450], ['landing', 0, 56, 450], ['descent', 0, 66, 450], ['fall', 3, 48.5, 0], ['pair', 0, 60.5, 900], ['collide', 0, 60.9, 0]]) {
     const p = initial()
     arrive(p, 52, 0, 'ridgeClimb')
     Object.assign(p, { x, s, difficulty: 'easy' })
@@ -207,6 +209,16 @@ async function warnings(name, size) {
       await wait(200)
       await hold(['d'], 500)
       await wait(850)
+    }
+    if (spot === 'collide') {
+      // Between the two, then out from between them.
+      await wait(900)
+      await hold(['w'], 420)
+      await wait(250)
+      await shot(name + '-collide-1')
+      await wait(350)
+      await shot(name + '-collide-2')
+      await wait(450)
     }
     await wait(ms)
     await shot(name + '-' + spot)

@@ -32,7 +32,8 @@ import { swift } from './swift.js'
 //   struck(f, arena)          Survived a sword hit. The default is to stagger.
 //   defeated(f)               Clean up any move in progress.
 //
-// `arena.drop(f)` sends an enemy over an edge. It is beaten when it lands.
+// `arena.drop(f)` sends an enemy over an edge. It is beaten when it lands. `arena.wound(f, amount)`
+// hurts one some other way than the sword, and returns whether it is still standing.
 //
 // Enemies are plain objects that keep their own state, so hooks must not store any.
 export const behaviors = {

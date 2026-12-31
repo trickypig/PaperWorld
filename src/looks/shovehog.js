@@ -107,18 +107,30 @@ function build(root, shape, m) {
   }
 }
 
+// How long it takes to turn around at the end of a rest.
+const turnTime = 0.35
+function face(f, p) {
+  const c = f.charge
+  // Asleep it faces along its track, or down the trail toward camp.
+  const path = c ?? (f.fall ? f.leap : null) ?? f.trot ?? (f.awake ? null : f.lane ?? { x: 0, s: -1 })
+  const from = facePath(path, f, p)
+  if (!c?.rest || c.rest >= turnTime) return from
+  const turn = facePath(null, f, p) - from
+  return from + Math.atan2(Math.sin(turn), Math.cos(turn)) * (1 - c.rest / turnTime)
+}
+
 export const shovehog = {
   scale: 1.08,
   shadow: 1.9,
   warning: 'lane',
   build,
-  // Asleep it faces along its track, or down the trail toward camp.
-  face: (f, p) => facePath(f.charge ?? (f.fall ? f.leap : null) ?? f.trot ?? (f.awake ? null : f.lane ?? { x: 0, s: -1 }), f, p),
-  // The lane runs out into the air where nothing will stop it.
+  face,
+  // The lane runs out into the air where nothing will stop it, and ends at a hog who will.
   placeWarning(f, lane) {
     if (!f.charge || f.wind <= 0) return false
     lane.rotation.y = f.root.rotation.y
-    lane.scale.z = f.charge.length + (f.charge.end === 'open' ? 1.5 : 0.6)
+    const { length, end, room = Infinity } = f.charge
+    lane.scale.z = Math.min(length + (end === 'open' ? 1.5 : 0.6), room + 1.4)
     return true
   },
   barHeight: () => 1.9,

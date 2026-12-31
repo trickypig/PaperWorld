@@ -106,7 +106,8 @@ Playable from the northern trail out of camp, and on the map north-west of it. T
 - Any enemy can be listed in `foes` on a clearing with `exposed` set. It keeps 0.6 m back from every edge, goes home when the knight falls, and is beaten if its behavior calls `drop`.
 - `brink(x, s)` says what a charge meets beyond the path: `'rail'` or `'open'`. The ore tub counts as a railing.
 - The camera looks as far down the climb as up it, so no hog can warn from off screen in either direction. On a narrow screen it steps back on the landings to keep both edges in view.
-- A hog that is struck turns on the knight for four seconds, even off its beat or its track.
+- A hog that is struck, or runs into something, turns on the knight for four seconds, even off its beat or its track.
+- Running into a railing, the tub or another hog costs a hog `crash` health and leaves it dizzy for `rest` seconds. Both hogs pay in a collision. Hogs that share a beat charge together, the second about 0.4 seconds after the first.
 
 When Slate Steps is ready, drop `barred` from `slateStair` in `layout.js` and add its path to `clearings/layout.js`. The barrier and its hint go with it.
 

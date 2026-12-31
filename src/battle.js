@@ -115,6 +115,16 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   function shove(force) {
     push = p.flags.foremanBoots ? { ...force, x: force.x * 0.65, s: force.s * 0.65 } : force
   }
+  // Returns whether it is still standing.
+  function wound(f, amount) {
+    f.hp = Math.max(0, f.hp - amount)
+    f.flash = 0.13
+    world.spark(f.x, f.s, f.y ?? 1, f.hp ? 6 : 21)
+    if (f.hp) return true
+    behaviors[f.type].defeated?.(f)
+    onWin(f)
+    return false
+  }
   function drop(f) {
     f.fall = dropTime
     f.charge = null
@@ -139,14 +149,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       }
       if (d > (f.boss ? knight.bossReach + feather : reach)) continue
       hit = true
-      f.hp = Math.max(0, f.hp - p.damage)
-      f.flash = 0.13
-      world.spark(f.x, f.s, f.y ?? 1, f.hp ? 6 : 21)
-      if (!f.hp) {
-        behavior.defeated?.(f)
-        onWin(f)
-        continue
-      }
+      if (!wound(f, p.damage)) continue
       if (behavior.struck) behavior.struck(f, arena)
       else stagger(f)
     }
@@ -219,7 +222,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     f.walked += Math.hypot(f.x - oldX, f.s - oldS)
   }
   // What an enemy's behavior can see and do. See behaviors/index.js.
-  const arena = { p, zone: z, hero, world, move, damage, heavy, fire, shove, stagger, drop }
+  const arena = { p, zone: z, hero, world, move, damage, heavy, fire, shove, stagger, wound, drop }
   function tick(dt, x, s, held) {
     if (hero.fall) {
       hero.fall = Math.max(0, hero.fall - dt)
