@@ -33,7 +33,7 @@ const village = 0, wood = 1
 export const positions = new Map([
   // The way down into the pit starts above the Cutting Floor.
   [quarryLevels.quarryRim.id, [7, 1]], [quarryLevels.shadedCut.id, [9, 1]], [quarryLevels.starPit.id, [11, 1]],
-  [quarryLevels.cuttingFloor.id, [7, 3]], [quarryLevels.highCrane.id, [9, 3]],
+  [quarryLevels.hogbackLedge.id, [5, 3]], [quarryLevels.cuttingFloor.id, [7, 3]], [quarryLevels.highCrane.id, [9, 3]],
   [millLevels.sackLoft.id, [3, 5]], [millLevels.windmillHill.id, [5, 5]], [quarryLevels.oldQuarry.id, [7, 5]],
   [hilltop, [9, 5]], [run, [11, 5]], [office, [13, 5]],
   [millLevels.grindingFloor.id, [1, 7]],
@@ -70,6 +70,7 @@ function millPath(key) {
 }
 const fromGate = exit => at(gate, exit)
 const camp = path => at(quarryLevels.oldQuarry.id, quarryLevels.oldQuarry.entrances[path])
+const ledge = path => at(quarryLevels.hogbackLedge.id, quarryLevels.hogbackLedge.entrances[path])
 const rim = path => at(quarryLevels.quarryRim.id, quarryLevels.quarryRim.entrances[path])
 const cut = path => at(quarryLevels.shadedCut.id, quarryLevels.shadedCut.entrances[path])
 const pit = path => at(quarryLevels.starPit.id, quarryLevels.starPit.entrances[path])
@@ -94,6 +95,7 @@ export const paths = [
   ['marketClimb', side(village, 0, 16, 0, 1), camp('marketClimb')],
   ['boulderRun', camp('boulderRun'), at(quarryLevels.cuttingFloor.id, quarryLevels.cuttingFloor.entrances.boulderRun)],
   ['craneSteps', camp('craneSteps'), at(quarryLevels.highCrane.id, quarryLevels.highCrane.entrances.craneSteps)],
+  ['ridgeClimb', camp('ridgeClimb'), ledge('ridgeClimb')],
   ['pitDescent', at(quarryLevels.cuttingFloor.id, quarryLevels.cuttingFloor.entrances.pitDescent), rim('pitDescent')],
   ['lowerCut', rim('lowerCut'), cut('lowerCut')],
   ['deepShaft', cut('deepShaft'), pit('deepShaft')],

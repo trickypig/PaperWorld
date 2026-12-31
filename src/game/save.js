@@ -11,7 +11,9 @@ const side = zones.findIndex(z => z.sideView && z.sideView === (mode === 'mill' 
 export const sidePractice = side >= 0
 // Standalone visits to the quarry never write to the campaign save.
 export const floorPractice = mode === 'cuttingFloor'
-export const quarryPractice = mode === 'oldQuarry' || floorPractice || mode === 'starPit'
+export const quarryPractice = floorPractice || ['oldQuarry', 'starPit', 'hogbackLedge'].includes(mode)
+// The way each one is entered. The Star Pit picks its own by depth.
+const doors = { oldQuarry: 'marketClimb', cuttingFloor: 'boulderRun', hogbackLedge: 'ridgeClimb' }
 
 function practiceKnight() {
   const zone = zones.findIndex(z => z.boss === 'king')
@@ -91,14 +93,14 @@ export function load() {
   if (sidePractice) return { ...initial(), zone: side, unlocked: side }
   if (quarryPractice) {
     const p = initial()
-    if (floorPractice) p.difficulty = difficultyOf(params.get('difficulty'))
+    p.difficulty = difficultyOf(params.get('difficulty'))
     if (mode === 'starPit') {
       p.flags.foremanResting = true
       p.flags[bossFlag('heron')] = true
       const level = params.get('depth') === '3' ? quarryLevels.starPit :
         params.get('depth') === '2' ? quarryLevels.shadedCut : quarryLevels.quarryRim
       arrive(p, level.id, 0, Object.keys(level.entrances)[0])
-    } else arrive(p, quarryLevels[mode].id, 0, floorPractice ? 'boulderRun' : 'marketClimb')
+    } else arrive(p, quarryLevels[mode].id, 0, doors[mode])
     return p
   }
   if (practice) return practiceKnight()

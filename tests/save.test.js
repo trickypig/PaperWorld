@@ -59,3 +59,19 @@ test('saves from when levels added hearts keep their upgrades and lose only the 
   assert.deepEqual(restore(structuredClone(save)), { ...save, hp: 8 })
   assert.equal(restore({ ...save, hp: 6 }).hp, 6)
 })
+
+test('quarry practice links open their own level at a chosen difficulty and never save', async t => {
+  t.after(() => { delete globalThis.location; delete globalThis.localStorage })
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { setItem: () => assert.fail('saved') } })
+  for (const [query, zone, entrance, difficulty] of [
+    ['practice=hogbackLedge&difficulty=hard', 52, 'ridgeClimb', 'hard'], ['practice=hogbackLedge', 52, 'ridgeClimb', 'normal'],
+    ['practice=starPit&difficulty=easy', 50, 'pitDescent', 'easy'], ['practice=oldQuarry', 42, 'marketClimb', 'normal'],
+    ['practice=cuttingFloor&difficulty=hard', 44, 'boulderRun', 'hard'],
+  ]) {
+    globalThis.location = { search: '?' + query }
+    const { load, store, quarryPractice } = await import('../src/game/save.js?' + query)
+    const p = load()
+    assert.deepEqual([p.zone, p.entrance, p.difficulty], [zone, entrance, difficulty])
+    assert.ok(quarryPractice && store(p))
+  }
+})

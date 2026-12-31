@@ -6,10 +6,12 @@ import { cuttingFloor } from './clearings/cuttingFloor/area.js'
 import { highCrane } from './side/levels/highCrane/area.js'
 import { quarryRim, shadedCut } from './clearings/starPit/approaches.js'
 import { starPit } from './clearings/starPit/area.js'
+import { hogbackLedge } from './clearings/hogbackLedge/area.js'
 import { brokenRidge } from './side/levels/brokenRidge/area.js'
 
 export const quarryLevels = {
   oldQuarry, boulderRun, cuttingFloor, highCrane, starPit, brokenRidge, marketClimb, quarrySpur, quarryRim, shadedCut,
+  hogbackLedge,
 }
 
 // Entrance keys only. The middle stop of a three-stop route is the road.
@@ -24,6 +26,8 @@ export const quarryRoutes = {
   grottoMouth: ['starPit', 'glowcapGrotto'],
   craneSteps: ['oldQuarry', 'highCrane'],
   shrineTrail: ['highCrane', 'foxShrine'],
-  ridgeClimb: ['oldQuarry', 'brokenRidge'],
+  ridgeClimb: ['oldQuarry', 'hogbackLedge'],
+  slateStair: ['hogbackLedge', 'slateSteps'],
+  ridgeTop: ['slateSteps', 'brokenRidge'],
   frostPass: ['brokenRidge', 'frostpeak'],
 }

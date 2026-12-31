@@ -12,6 +12,7 @@ test('quarry save slots and view keys stay fixed across independent level builds
     oldQuarry: [42, 'diorama'], boulderRun: [43, 'road'], cuttingFloor: [44, 'diorama'],
     highCrane: [45, 'side'], starPit: [46, 'diorama'], brokenRidge: [47, 'side'],
     marketClimb: [48, 'road'], quarrySpur: [49, 'road'], quarryRim: [50, 'diorama'], shadedCut: [51, 'diorama'],
+    hogbackLedge: [52, 'diorama'],
   })
   for (const [key, area] of Object.entries(quarryLevels)) {
     const z = zones[area.id]
@@ -32,7 +33,7 @@ test('quarry routes share the mill spur and connect every level to camp', () => 
   assert.deepEqual(quarryRoutes.quarrySpur, ['quarryShelf', 'quarrySpur', 'oldQuarry'])
   assert.equal(quarryRoutes.quarrySpur, millRoutes.quarrySpur)
   assert.deepEqual(zones.slice(12, 15).map(z => z.name), ['Glowcap Grotto', 'Echo Narrows', 'Amethyst Deep'])
-  const stops = new Set([...Object.keys(quarryLevels), 'village', 'quarryShelf', 'foxShrine', 'frostpeak', 'glowcapGrotto'])
+  const stops = new Set([...Object.keys(quarryLevels), 'village', 'quarryShelf', 'foxShrine', 'frostpeak', 'glowcapGrotto', 'slateSteps'])
   const connected = new Set(['oldQuarry'])
   for (const [key, route] of Object.entries(quarryRoutes)) {
     if (key !== 'quarrySpur') assert.ok(!(key in millRoutes))
@@ -44,8 +45,9 @@ test('quarry routes share the mill spur and connect every level to camp', () => 
       assert.equal(live[1].zone, quarryLevels.oldQuarry.id)
       assert.equal(live[2].zone, quarryLevels.cuttingFloor.id)
       assert.ok(live[2].arrival && positions.has(live[2].zone))
-    } else if (key === 'craneSteps') {
-      assert.deepEqual([live[1].zone, live[2].zone], [quarryLevels.oldQuarry.id, quarryLevels.highCrane.id])
+    } else if (key === 'craneSteps' || key === 'ridgeClimb') {
+      const end = key === 'craneSteps' ? 'highCrane' : 'hogbackLedge'
+      assert.deepEqual([live[1].zone, live[2].zone], [quarryLevels.oldQuarry.id, quarryLevels[end].id])
       assert.ok(live[2].arrival && positions.has(live[2].zone))
     } else if (['pitDescent', 'lowerCut', 'deepShaft', 'grottoMouth'].includes(key)) {
       assert.deepEqual(live.slice(1).map(o => o.zone), route.map(stop => stop === 'glowcapGrotto' ? 12 : quarryLevels[stop].id))
