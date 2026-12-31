@@ -1,4 +1,4 @@
-import { Cut, TAU, choose, gold, shade } from '../../paper.js'
+import { Cut, TAU, choose, gold, random, shade } from '../../paper.js'
 import { skies } from '../../skies.js'
 import { brass, parchment, receding, rubble, sheet, starlight, sunlit, torn } from '../oldQuarry/stone.js'
 import { benches, cuts, drop, elevation, span } from './layout.js'
@@ -116,6 +116,12 @@ export function basin(parent, r) {
   for (const [x, s, h] of [[-9, 11, -6], [1.5, 12, -10], [8, 25, -11], [-2, 26, -14], [-10, 41, -12], [0, 41, -15]]) {
     stack(x, s, 2.1, 1.5, h, 5)
     for (let j = 0; j < 6; j++) rubble(m, r, x + r() * 2 - 1, h, -s + r() - 0.5, r() * 0.72, receding)
+  }
+  // A projecting shoulder of the east wall screens the cache from the trail.
+  const rock = random(46)
+  const shoulder = [[16, 11], [22, 10], [23, 14], [19, 14.8], [16, 14.5], [15.5, 13]]
+  for (const [low, high] of [[-25, -5], [-5, -2], [-2, 0.6], [0.6, 2.8]]) {
+    sheet(m, rock, shoulder, low, high, low < -2 ? depths : receding)
   }
   m.box(0, -26, -20, 92, 2, 115, '#1b1938')
   m.mesh(parent, 0, 0, 0, undefined, false)

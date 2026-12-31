@@ -7,7 +7,7 @@ export const entrances = {
   grottoMouth: { x: 9, s: 44, dx: 0, ds: 1, distance: 3.2 },
 }
 export const print = { x: 8.6, s: 36.5 }
-export const cache = { x: 18.4, s: 18 }
+export const cache = { x: 19.7, s: 16.55 }
 export const clamp = t => Math.min(1, Math.max(0, t))
 
 export function elevation(x, s) {

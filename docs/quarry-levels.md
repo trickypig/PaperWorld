@@ -74,7 +74,7 @@ Ropes stop the knight. Walking or rolling off an open edge costs a heart and ret
 
 Look left at the long fenced bend for a hanging brass hook above a chest. The shelf is beyond jumping range. With the Golden Thread, press E near the brass post to pull across, E to open the chest and E again to return. The relic is not awarded in the quarry or in practice.
 
-The main route on the bottom level needs no jumps. To follow the Star Mite, run toward the striped edge of the broken spur and press Space just before the gap. Open the chest with E and jump back.
+The main route on the bottom level needs no jumps. To follow the Star Mite, run toward the broken spur on the right and press Space just before the gap. Open the chest with E and jump back.
 
 In the campaign the lift opens when the Foreman rests. The passage between the pit and Glowcap Grotto also requires the Heron’s defeat. The original Crystal Caves map unlock still only requires the Heron.
 

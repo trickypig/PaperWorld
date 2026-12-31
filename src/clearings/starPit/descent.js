@@ -1,6 +1,6 @@
 import { fx } from '../../audio.js'
 import { footfalls } from '../../gait.js'
-import { cache, clamp, crossing, elevation, print } from './layout.js'
+import { clamp, cuts, crossing, elevation, print } from './layout.js'
 
 // Something on the other side of the rock picks up the knight's rhythm.
 // Keep taps on the game clock so the last one can land after the knight stops.
@@ -37,13 +37,13 @@ export function descent({ p, hero, pathOpen }, play = fx) {
     }
     if (echo > 0 && (echo -= dt) <= 0 && deep) play('echo', deep)
 
-    const atSpur = p.x > 6 && Math.abs(p.s - cache.s) < 5
+    const atSpur = p.x > 6 && Math.abs(p.s - cuts[1]) < 5
     if (atSpur) pit.mite = Math.min(1, pit.mite + dt / 2.6)
     else pit.mite = 0
     const uphill = p.entrance === 'grottoMouth'
     if (p.s > 40 && pit.locked) hero.hint = 'The cave is sealed · Defeat the Heron to enter'
     else if (atSpur && p.x >= 14.8) hero.hint = 'Jump back across the split to the left'
-    else if (atSpur && !p.flags['46chest']) hero.hint = 'A Star Mite! Jump right from the striped edge'
+    else if (atSpur && !p.flags['46chest']) hero.hint = 'A Star Mite! Jump right across the split'
     else if (Math.hypot(p.x - print.x, p.s - print.s) < 3.1) hero.hint = 'One footprint. Where’s the other one?'
     else if (deep && copy) hero.hint = 'Tap… tap… Someone’s digging back.'
     else if (!uphill && p.s > 24 && p.s < 32) hero.hint = 'Stop for a moment. Listen.'

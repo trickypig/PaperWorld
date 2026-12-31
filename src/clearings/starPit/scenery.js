@@ -2,7 +2,7 @@ import { PointLight } from 'three'
 import { Cut, TAU, choose, glow, gold, group, random } from '../../paper.js'
 import { bucket, cable } from '../west/oreCable.js'
 import { brass, receding, rubble, starlight, turquoise } from '../oldQuarry/stone.js'
-import { cache, clamp, drop, fences, railLength } from './layout.js'
+import { clamp, cuts, drop, fences, railLength } from './layout.js'
 import { basin, terraces } from './terraces.js'
 import { twinkles } from './twinkles.js'
 import { caps, grotto } from './grotto.js'
@@ -86,9 +86,8 @@ function outcrops(parent, r) {
   }
   for (const x of [12.2, 15]) {
     for (const k of [-1, 1]) {
-      const z = -cache.s + k * 1.48
+      const z = -cuts[1] + k * 1.48
       m.box(x, -drop + 0.21, z, 0.29, 0.45, 0.27, timber)
-      for (let j = -1; j <= 1; j++) m.box(x, -drop + 0.065, z - k * (0.7 + j * 0.4), 0.51, 0.07, 0.22, gold, 0, 0, 0.5)
     }
   }
   // The last outcrops are already home to a few of the grotto's mushrooms.
@@ -110,7 +109,7 @@ function mite(parent) {
   return (pit, reduce, gone) => {
     g.visible = !gone && pit.mite < 1
     const t = pit.mite, jump = clamp((t - 0.43) * 3)
-    g.position.set(8.1 + t * 9.2, -drop + 0.1 + 4.8 * jump * (1 - jump), -cache.s + 2.25 * (1 - t))
+    g.position.set(8.1 + t * 9.2, -drop + 0.1 + 4.8 * jump * (1 - jump), -cuts[1] + 2.25 * (1 - t))
     if (!reduce) {
       g.position.y += Math.abs(Math.sin(pit.time * 15)) * 0.12
       g.rotation.z = Math.sin(pit.time * 12) * 0.18

@@ -16,7 +16,8 @@ function camera(camera, p, hero, dt) {
   eye.s += (s - eye.s) * follow
   eye.y += (y - eye.y) * follow
   const distance = (wide ? 22 : 20) - 6 * mouth
-  const tilt = 0.9 - 0.36 * mouth
+  // Look down over the projecting wall as the knight crosses to the cache.
+  const tilt = 0.9 - 0.36 * mouth + 0.4 * clamp((eye.x - 12) / 4) * clamp((24 - eye.s) / 2)
   camera.position.set(eye.x, eye.y + distance * Math.sin(tilt), distance * Math.cos(tilt) - eye.s)
   camera.rotation.x = -tilt
 }
