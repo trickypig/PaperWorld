@@ -1,30 +1,15 @@
 import { MathUtils } from 'three'
 import { fx } from '../../audio.js'
 import { motion } from '../cuttingFloor/layout.js'
+import { cliffPath } from '../cliffPath.js'
 import { cache, cutMotion, onShelf, shelf, threadCrossing } from './thread.js'
 
-// Each [s, x, height, half-width] section is shared by the cut rock,
-// fences and footing. The first and last landings are flat.
+// The Golden Thread's shelf hangs beside the lower trail, below its own piece of floor.
 function trail(id, name, up, down, sky, sections, rails, cracks = []) {
-  const length = sections.at(-1)[0]
-  function section(s) {
-    const i = sections.findIndex(a => a[0] >= s)
-    if (i <= 0) return i === 0 ? sections[0] : sections.at(-1)
-    const a = sections[i - 1], b = sections[i], t = (s - a[0]) / (b[0] - a[0])
-    return a.map((v, k) => v + t * (b[k] - v))
-  }
+  const path = cliffPath({ sections, rails, cracks }), { length, section } = path
   const surface = sky === 'sunset'
-  const elevation = (x, s) => !surface && onShelf(x, s) ? shelf.y : section(s)[2]
-  const broken = (s, margin = 0) => cracks.some(([a, b]) => s > a - margin && s < b + margin)
-  function edge(s, side) {
-    const [, x, , w] = section(s)
-    return x + side * (w - 0.18)
-  }
-  const floor = (x, s, margin = 0) => {
-    const [, center, , w] = section(s)
-    if (!surface && onShelf(x, s, margin)) return true
-    return !broken(s, margin) && s >= margin && s <= length - margin && Math.abs(x - center) <= w - margin
-  }
+  const elevation = (x, s) => !surface && onShelf(x, s) ? shelf.y : path.elevation(x, s)
+  const floor = (x, s, margin = 0) => !surface && onShelf(x, s, margin) || path.floor(x, s, margin)
   function routine({ p, hero }) {
     const hint = !surface && threadCrossing(p, hero, cracks)
     if (hint) hint()
@@ -33,12 +18,7 @@ function trail(id, name, up, down, sky, sections, rails, cracks = []) {
       floor(x, s) {
         // Stop at the tunnel lintel or lift, but an unrailed lip is open.
         if (Math.abs(x) < 2.1 && (s < 0.5 || s > length - 0.5)) return false
-        return !rails.some(([side, a, b]) => {
-          if (s < a || s > b) return false
-          const before = (p.x - edge(p.s, side)) * side
-          const after = (x - edge(s, side)) * side
-          return before <= 0 && after > -0.3 && after > before
-        })
+        return !path.guarded(p, x, s)
       },
       settle(dt) {
         if (hint) hint()
@@ -50,7 +30,7 @@ function trail(id, name, up, down, sky, sections, rails, cracks = []) {
     }
   }
   return {
-    id, name, sky, length, kind: 'diorama', width: 16,
+    id, name, sky, kind: 'diorama', width: 16,
     title: surface ? 'The upper quarry' : 'Below the daylight',
     goal: surface ? 'Follow the bends down to the Shaded Cut' : 'Descend to the Star Pit',
     objective(p) {
@@ -60,7 +40,7 @@ function trail(id, name, up, down, sky, sections, rails, cracks = []) {
       [up]: { x: 0, s: 0, dx: 0, ds: -1, distance: 3 },
       [down]: { x: 0, s: length, dx: 0, ds: 1, distance: 3 },
     },
-    section, edge, rails, cracks, broken, floor, elevation, motion: surface ? motion : cutMotion, routine, exposed: true,
+    ...path, floor, elevation, motion: surface ? motion : cutMotion, routine, exposed: true,
     points: Array.from({ length: Math.floor((length - 6) / 4) }, (_, i) => {
       const start = 6 + i * 4
       const s = cracks.some(([a]) => a === start) ? start - 1 : start

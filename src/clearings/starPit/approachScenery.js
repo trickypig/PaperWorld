@@ -1,6 +1,7 @@
 import { Vector3 } from 'three'
 import { shelf, landing } from './thread.js'
-import { Cut, choose, glow, random, shade } from '../../paper.js'
+import { Cut, glow, random } from '../../paper.js'
+import { cliffStone } from '../cliffStone.js'
 import { skies } from '../../skies.js'
 import { brass, parchment, receding, rubble, sheet, starlight, sunlit, torn, turquoise } from '../oldQuarry/stone.js'
 import { cable } from '../west/oreCable.js'
@@ -28,15 +29,6 @@ function walls(parent, r, area, upper) {
   }
   m.box(0, -33, -30, 90, 1, 125, upper ? '#94596a' : '#15132b')
   m.mesh(parent, 0, 0, 0, undefined, false)
-}
-
-function brokenLip(m, r, at, s) {
-  for (let i = 0; i < 12; i++) {
-    const a = i / 6 - 1, b = (i + 1) / 6 - 1
-    m.quad(at(s, a), at(s, b), at(s, b, -26), at(s, a, -26), choose(r, dark))
-    const [x, y, z] = at(s, (a + b) / 2)
-    rubble(m, r, x, y - 0.24, z, 0.24 + r() * 0.2, receding)
-  }
 }
 
 function treasure(parent, m, lit, r, area) {
@@ -74,59 +66,13 @@ function treasure(parent, m, lit, r, area) {
 }
 
 function trail(m, lit, r, area, upper) {
-  const colors = upper ? sunlit : skies.shadedCut.paving
-  const at = (s, side, h = 0) => {
-    const [, x, y, width] = area.section(s)
-    return [x + side * width, y + h, -s]
-  }
-  for (let j = 0; j < area.length; j++) {
-    if (area.broken(j + 0.5)) continue
-    const top = upper ? '#d19a76' : colors[Math.floor(j / 16)]
-    m.quad(at(j, -1), at(j, 1), at(j + 1, 1), at(j + 1, -1), shade(top, 0.9 + r() * 0.16))
-    for (const k of [-1, 1]) {
-      let high = 0
-      for (const low of [-0.13, -0.92, -1.05, -2.7, -4.3, -4.5, -9, -35]) {
-        const edge = high - low < 0.25
-        m.quad(at(j, k, high), at(j, k, low), at(j + 1, k, low), at(j + 1, k, high),
-          edge ? (upper ? parchment : '#897998') : choose(r, low < -5 ? dark : colors))
-        high = low
-      }
-      if (area.section(j)[3] < 2) {
-        for (let n = 0; n < 5; n++) {
-          const [x, y, z] = at(j + r(), k)
-          rubble(m, r, x, y - 0.25 - n * 0.48, z, 0.24 + r() * 0.36, receding)
-        }
-        m.triangle(at(j, k, 0.03), at(j + 0.55, k * 0.55, 0.03), at(j + 0.28, k, 0.03), dark[1])
-      }
-      if (r() < 0.45) {
-        const [x, y, z] = at(j + 0.4, k * 0.93)
-        rubble(m, r, x, y - 0.05, z, 0.12 + r() * 0.25, colors)
-      }
-    }
-    for (let k = 0; k < 11; k++) {
-      const t = j + 0.2 + r() * 0.6, d = r() * 1.76 - 0.88
-      m.triangle(at(t, d, 0.02), at(t + 0.16, d + 0.08, 0.02), at(t - 0.11, d + 0.14, 0.02), shade(top, 0.7 + r() * 0.72))
-    }
-    if (upper && j < 18) {
-      const [x, y, z] = at(j, 0)
-      m.box(x, y + 0.02, z, 2.45, 0.08, 0.24, wood)
-      for (const k of [-1, 1]) m.beam(at(j, k * 0.22, 0.1), at(j + 1, k * 0.22, 0.1), 0.068, '#634c47', 5)
-    }
-  }
-  for (const [a, b] of area.cracks) {
-    brokenLip(m, r, at, a)
-    brokenLip(m, r, at, b)
-  }
-  for (const [side, start, end] of area.rails) {
-    const post = s => [area.edge(s, side), area.elevation(0, s) + 0.94, -s]
-    for (let s = start; s <= end; s++) {
-      const [x, y, z] = post(s)
-      if (s === start || s === end || (s - start) % 2 === 0) {
-        m.box(x, y - 0.5, z, 0.22, 1.35, 0.22, wood)
-        m.box(x, y + 0.08, z, 0.26, 0.17, 0.26, turquoise)
-      }
-      if (s < end) m.beam(post(s), post(s + 1), 0.058, upper ? wood : parchment, 5)
-    }
+  const at = cliffStone(m, r, area, upper ? {} : {
+    colors: skies.shadedCut.paving, top: j => skies.shadedCut.paving[Math.floor(j / 16)], lip: '#897998', beam: parchment,
+  })
+  if (upper) for (let j = 0; j < 18; j++) {
+    const [x, y, z] = at(j, 0)
+    m.box(x, y + 0.02, z, 2.45, 0.08, 0.24, wood)
+    for (const k of [-1, 1]) m.beam(at(j, k * 0.22, 0.1), at(j + 1, k * 0.22, 0.1), 0.068, '#634c47', 5)
   }
   for (const s of upper ? [49, 56] : [11, 27, 39, 60]) {
     let d = 0.8
