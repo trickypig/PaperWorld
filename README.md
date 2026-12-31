@@ -50,7 +50,7 @@ Walking between these areas preserves hearts and tonics. A golden apple hidden i
 
 **The Folded Kingdom.** Press **M** or tap the map to open your current region. Press **Esc** or tap the map icon in the upper left to see the kingdom, then pick a landmark to zoom in. Dotted paths appear as you walk them. Routes that cross a regional boundary appear on the kingdom map. Choose a known place to travel to its entrance. **M** or **×** returns to play.
 
-**Badger Valley** runs east from the village to Lantern Wood. **Mosswater** covers the western fields, mill and waterways. **Old Quarry** covers the northern terraces and pit. Look under **Crown Road** for the original journey from Mosswater Mill to Crown Hall and the three blue-signpost trails. **Crystal Caves** and **Cloud Isles** have their own maps, which show how to unlock them.
+**Badger Valley** runs east from the village to Lantern Wood. **Mosswater** covers the western fields, mill and waterways. **Old Quarry** covers the northern terraces, ridge and pit. Look under **Crown Road** for the original journey from Mosswater Mill to Crown Hall and the three blue-signpost trails. **Crystal Caves** and **Cloud Isles** have their own maps, which show how to unlock them.
 
 Progress saves in the current browser. Opening the standalone file and playing on a web server use separate saves. A fountain restores hearts and tonics and sets a respawn point. Beaten monsters return after five more visits to any levels, even the same few. Roads between levels don’t count, bosses stay beaten and opened gates stay open. Use the map to revisit discovered areas, including the three blue signpost trails. Each trail rewards a different permanent ability.
 

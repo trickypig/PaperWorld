@@ -210,7 +210,7 @@ The wedge plays the part of this level's bell. With the loader empty, the upper 
 
 Levels without `foes` or `boulders` must play exactly as they do now. Movement, enemies and boulders stay importable in Node without a canvas, as the crossings are today.
 
-**The map.** Another branch is redesigning it. This work only adds three entries to `positions`, proposed as Hogback `[5, 3]`, Slate Steps `[5, 1]` and Broken Ridge `[3, 3]`. The new map already picks up any quarry level that has a position.
+**The map.** The [atlas](../../../src/game/map/atlas.js) puts any quarry level with a position on the Old Quarry sheet, crops the sheet to fit and draws the routes the knight has walked. So each level only needs its entry in `positions`: Hogback `[5, 3]`, Slate Steps `[5, 1]` and Broken Ridge `[3, 3]`.
 
 ## Order of work
 
