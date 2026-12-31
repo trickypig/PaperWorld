@@ -79,7 +79,10 @@ try {
     }, { hasTouch: true }),
 
     trip({ ...high, check: mast.x, hp: 3 }, async ({ page, saved, title, action, quest, toast, hold, reload, shot }) => {
-      await hold('d', action('Release the brake'))
+      // The slab holds still, and the jib says why.
+      await hold('d', quest('held by the brake'))
+      await shot('crane-held')
+      await hold('a', action('Release the brake'))
       await shot('crane-brake')
       await page.keyboard.press('e')
       await toast('The great slab swings free')

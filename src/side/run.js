@@ -199,5 +199,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     }
   }
 
-  return { level, player: p, movers, hooks, coins, plank, jump, dodge, attack, step, nearBell, below: () => surface(false) }
+  // What the level has to say where the knight is, before or after the bell.
+  const sign = () => level.signs?.find(o => p.x >= o.from && p.x <= o.to && (o.won ?? p.won) === p.won)?.text
+
+  return { level, player: p, sign, movers, hooks, coins, plank, jump, dodge, attack, step, nearBell, below: () => surface(false) }
 }

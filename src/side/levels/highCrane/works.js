@@ -62,17 +62,15 @@ export function footings(parent, r) {
   for (const side of [-1, 1]) m.box(deck.x - 1.9 + side * 0.75, deck.y + 0.95, -1.05, 0.12, 1.9, 0.12, wood)
   m.box(deck.x - 1.9, deck.y + 1.6, -1.05, 1.9, 0.2, 0.1, oak)
   for (const [i, color] of [brass, turquoise].entries()) helmet(m, deck.x - 2.3 + i * 0.8, deck.y + 1.55, -0.8, color)
-  for (const [i, beam] of ledges.filter(l => l.part === 'beam').entries()) {
-    const { x, y, width, depth: z = 0 } = beam, back = i < 2 ? -7 : z - 1.4
+  for (const { x, y, width } of ledges.filter(l => l.part === 'beam')) {
     // Squared timbers, end on.
     for (const side of [-1, 1]) {
-      m.box(x + side * width / 4, y - 0.24, (back + z + 1) / 2, width / 2 - 0.03, 0.48, z + 1 - back, side > 0 ? planks[0] : planks[1])
-      m.box(x + side * width / 4, y - 0.24, z + 1.01, width / 2 - 0.1, 0.4, 0.04, '#ecc793')
-      m.box(x + side * width / 4, y - 0.24, z + 1.04, width / 2 - 0.42, 0.2, 0.02, '#c98a52')
+      m.box(x + side * width / 4, y - 0.24, -3, width / 2 - 0.03, 0.48, 8, side > 0 ? planks[0] : planks[1])
+      m.box(x + side * width / 4, y - 0.24, 1.01, width / 2 - 0.1, 0.4, 0.04, '#ecc793')
+      m.box(x + side * width / 4, y - 0.24, 1.04, width / 2 - 0.42, 0.2, 0.02, '#c98a52')
     }
-    m.box(x, y - 0.24, z + 0.5, width + 0.1, 0.54, 0.14, iron)
-    if (i < 2) for (const side of [-1, 1]) m.beam([x + side * 0.4, y - 3, -6.6], [x + side * 0.4, y - 0.4, -2.4], 0.11, wood, 5)
-    else trestle(m, x, y - 0.45, z, width / 2 - 0.2)
+    m.box(x, y - 0.24, 0.5, width + 0.1, 0.54, 0.14, iron)
+    for (const side of [-1, 1]) m.beam([x + side * 0.4, y - 3, -6.6], [x + side * 0.4, y - 0.4, -2.4], 0.11, wood, 5)
   }
   m.mesh(parent)
 }

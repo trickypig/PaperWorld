@@ -115,30 +115,23 @@ function glide(run, from, to, offset = 0) {
   assert.equal(p.floor, to)
 }
 
-test('the crane can be crossed from either end at every difficulty, with or without the brake', () => {
-  for (const level of versions) for (const dir of [1, -1]) for (const release of [false, true]) {
-    const name = [modes[versions.indexOf(level)], dir, release].join(' ')
+test('the crane can be crossed from either end at every difficulty once the brake is off', () => {
+  for (const level of versions) for (const dir of [1, -1]) {
+    const name = [modes[versions.indexOf(level)], dir].join(' ')
     let falls = 0
-    const run = startRun(level, { check: dir > 0 ? 0 : crane.end, fell: () => falls++ }), p = run.player
-    const [first, second, third, last] = parts(level, 'slab'), [low, high, near, far] = parts(level, 'beam'), [great] = parts(level, 'great')
+    const run = startRun(level, { check: dir > 0 ? 0 : crane.end, won: dir < 0, fell: () => falls++ }), p = run.player
+    const [first, second, third, last] = parts(level, 'slab'), [low, high] = parts(level, 'beam')
     const west = [landing, first, only('terrace'), second, third, only('scaffold'), low, high, deck]
-    const east = [last, mast], down = [jib, near, far, great, trail]
     const go = (...way) => { for (const next of way) assert.ok(leap(run, next), name + ' to ' + next.part + ' ' + next.x) }
     if (dir > 0) {
       go(...west.slice(1))
       assert.ok(load(run, 1) && unload(run, last), name + ' buckets')
       go(mast)
-      if (release) {
-        strike(run)
-        glide(run, jib, trail)
-      } else {
-        while (p.floor !== jib) run.step(dt, 1, false, false)
-        go(...down.slice(1))
-      }
+      strike(run)
+      glide(run, jib, trail)
     } else {
-      go(...down.toReversed().slice(1))
+      glide(run, trail, jib)
       while (p.floor !== mast) run.step(dt, -1, false, false)
-      if (release) strike(run)
       go(last)
       assert.ok(load(run, -1) && unload(run, deck), name + ' buckets')
       go(...west.toReversed().slice(1))
@@ -146,6 +139,40 @@ test('the crane can be crossed from either end at every difficulty, with or with
     assert.equal(falls, 0, name)
     assert.equal(p.check, dir > 0 ? crane.end : 0, name)
   }
+})
+
+test('nothing but the released slab crosses the last gap, however the knight jumps or dodges', () => {
+  // Every run-up along the last few metres, jumping at each moment of a dodge that might carry over the edge.
+  let furthest = 0
+  for (const level of versions) for (const [part, dir] of [['jib', 1], ['great', -1]])
+    for (let back = 0; back < 3.4; back += 0.15) for (let roll = 0; roll <= 48; roll += 2) {
+      const run = startRun(level), p = run.player, from = [...ledges, ...run.movers].find(o => o.part === part)
+      stand(run, from, from.x + dir * (from.width / 2 - back))
+      if (roll) { run.dodge(dir); assert.ok(p.roll) }
+      for (let i = 0; i < roll; i++) run.step(dt, dir, true, false)
+      run.jump()
+      for (let i = 0; i < 200 && !p.fall; i++) {
+        run.step(dt, dir, true, false)
+        assert.ok(!p.floor || p.floor === from, [part, 'to', p.floor?.part, 'from', back.toFixed(2), 'dodging', roll].join(' '))
+        if (part === 'jib' && p.y >= trail.y) furthest = Math.max(furthest, p.x - jib.x - jib.width / 2)
+      }
+    }
+  // Leave a clear margin, so the gap still holds if the knight's jump is tuned a little.
+  const gap = crane.movers.find(m => m.part === 'great').path(0)[0] - 1.8 - jib.x - jib.width / 2
+  assert.ok(gap - furthest > 0.8, 'jumps ' + furthest.toFixed(2) + ' of ' + gap.toFixed(2))
+})
+
+test('the jib explains the still slab until the brake is off, then points out the anchor', () => {
+  const edge = jib.x + jib.width / 2 - 0.5
+  for (const [won, text] of [[false, /held by the brake/], [true, /brass anchor/]]) {
+    const run = startRun(crane, { won })
+    assert.equal(run.sign(), undefined)
+    stand(run, jib, edge)
+    assert.match(run.sign(), text)
+    stand(run, trail, crane.end)
+    assert.match(run.sign(), /Fox Shrine is fenced off/)
+  }
+  assert.equal(startRun(plain).sign(), undefined)
 })
 
 test('missing the first slab costs nothing, and the shelf below has a way up to both sides', () => {
@@ -217,7 +244,7 @@ test('the first slab is always in reach, later ones have to be timed, and Easy l
 })
 
 test('releasing the brake sets the great slab gliding from the jib down to the shrine trail', () => {
-  // Stand in the middle, or near either edge, where the beams it passes could get in the way.
+  // Stand in the middle, or near either edge.
   for (const level of versions) for (const dir of [1, -1]) for (const offset of [-1.7, 0, 1.7]) {
     const run = startRun(level), p = run.player, great = run.movers.find(m => m.part === 'great')
     const still = [great.x, great.y]
@@ -246,7 +273,7 @@ test('no jump reaches the Hanging Office, from anywhere, before or after the bra
   for (const level of versions) for (const won of [false, true]) {
     // The great slab moves on between jumps, so they start from all along its ride.
     const run = startRun(level, { won }), p = run.player, great = run.movers.find(m => m.part === 'great')
-    for (const from of [mast, jib, trail, ...parts(level, 'beam').slice(2), ...Array(won ? 12 : 1).fill(great)])
+    for (const from of [mast, jib, trail, ...Array(won ? 12 : 1).fill(great)])
       for (const dir of [1, -1]) for (const roll of [null, 12, 30, 44]) for (const side of [-1, 0, 1]) {
         stand(run, from, from.x + side * (from.width / 2 - 0.1))
         p.roll = p.fall = 0

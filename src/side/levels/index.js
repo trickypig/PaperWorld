@@ -33,7 +33,8 @@ import { crane } from './highCrane/level.js'
 //   end                x of the far end, if the bell is not there
 //   twoWay             can be crossed from either end. A fall returns to the last end or lantern reached.
 //   verb, rung         optional. The prompt to strike the bell, and what to say once it is struck.
-//   signs              optional. { from, to, text } to show in place of the goal while the knight is there
+//   signs              optional. { from, to, text, won } to show in place of the goal while the knight is
+//                      there. With `won`, only once the bell is struck, or only until then.
 //   vista              optional. { from, to, ease, wide, rise } to pull the camera back by `wide` and lift
 //                      it by `rise` between two places, easing in and out over `ease` metres
 //   safeFalls          falling costs no hearts

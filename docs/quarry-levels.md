@@ -62,11 +62,11 @@ Playable from the timber steps on the eastern side of camp, and on the map north
 
 - `ledges`, `moving` and `glide` in `level.js` hold the whole layout. The first slab swings over a shelf that catches a miss. After that each moving part is met alone before a jump combines two.
 - Easy, Normal and Hard change the width, speed and reach of the slabs, the size, speed and number of buckets, and how fast the great slab glides.
-- The only work bell is on Bell Hill, so the thing to strike here is the crane's brake. `bell.built` leaves drawing it to `scenery.js`. The first release saves `45bell` and the great slab keeps gliding from then on.
+- The only work bell is on Bell Hill, so the thing to strike here is the crane's brake. `bell.built` leaves drawing it to `scenery.js`. The first release saves `45bell` and the great slab keeps gliding from then on. Nothing else crosses the last gap, and a test checks that no jump or dodge does.
 - The crossing works in both directions. The two ends and the two lanterns are checkpoints, and a fall returns the knight to whichever they reached last.
 - `vista` pulls the camera back between the mast and the shrine trail, for the Fox Shrine, Crown Hall and the sleeping guardian.
 
-When the Fox Shrine is ready, drop `barred` from `shrineTrail` in `area.js`, add its path to `clearings/layout.js` and remove `onward` and the last of the `signs`. Practice uses `onward` too. When the Golden Thread is ready, let it swing from `anchor` to reach `office`. A test checks that no ordinary jump gets there.
+When the Fox Shrine is ready, drop `barred` from `shrineTrail` in `area.js`, add its path to `clearings/layout.js` and remove `onward` and the last of the `signs`. The brake can only be reached from the camp side, so give a knight who arrives from the shrine first some way to release it, such as a second lever on the trail. Practice uses `onward` too. When the Golden Thread is ready, let it swing from `anchor` to reach `office`. A test checks that no ordinary jump gets there.
 
 Run `node --test tests/highCrane.test.js tests/quarry.test.js` for the crossings, timing and checkpoints. After a build, `node tests/highCrane.mjs` walks up from camp, releases the brake and falls from the jib in a browser.
 

@@ -75,6 +75,6 @@ export function sideArea(p, onDown) {
 
   return {
     battle: { hero, tick, attack: run.attack, dodge: x => run.dodge(direction * x), jump: run.jump, nearBell: run.nearBell },
-    world: { items, enemies: [], hint: () => level.signs?.find(o => hero.x >= o.from && hero.x <= o.to)?.text, draw: dt => view.draw(dt, dir), dispose: view.dispose, coins: run.coins },
+    world: { items, enemies: [], hint: run.sign, draw: dt => view.draw(dt, dir), dispose: view.dispose, coins: run.coins },
   }
 }

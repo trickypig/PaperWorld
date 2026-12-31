@@ -19,9 +19,6 @@ export const ledges = [
   { part: 'mast', x: 68.7, y: bell.y, width: 4.4, checkpoint: true },
   // The planks along the jib carry on from the mast without a step.
   { part: 'jib', x: 75.65, y: bell.y, width: 9.5 },
-  // Set back, so that the great slab passes in front. They end short of a knight riding down on it.
-  { part: 'beam', x: 82.8, y: 9.6, width: 1.4, depth: -1.6 },
-  { part: 'beam', x: 86.1, y: 8.4, width: 1.4, depth: -1.6 },
   // Hangs across the gap until there is a Golden Thread to swing from the anchor.
   { part: 'office', x: 92.5, y: 14, width: 6 },
   { part: 'trail', x: 100, y: 7.2, width: 12.2 },
@@ -58,8 +55,8 @@ export function cable(d) {
   return [to.x + way * (ax * along - ay * across), to.y + way * (ay * along + ax * across)]
 }
 
-// The great slab rests against the shrine trail. Released, it glides up to the end of the jib and back,
-// and waits this many seconds at each end.
+// The great slab rests against the shrine trail, too far to reach from the jib. Released, it glides up to
+// the end of the jib and back, and waits this many seconds at each end. Nothing else crosses the gap.
 export const glide = { low: [92, 7.2], high: [82.3, bell.y], wait: 1.4 }
 
 // How each difficulty sets the moving parts.
@@ -108,7 +105,8 @@ export const crane = {
   // Pull the camera back for the shrine, Crown Hall and the sleeping guardian.
   vista: { from: 62, to: 97, ease: 8, wide: 1.5, rise: 0.8 },
   signs: [
-    { from: 78.2, to: 80.6, text: 'A brass anchor glints above the gap · Too far to jump' },
+    { from: 77, to: 80.6, won: false, text: 'The great slab is held by the brake beside the mast' },
+    { from: 77, to: 80.6, won: true, text: 'A brass anchor glints above the gap · Too far to jump' },
     { from: 97, to: end + 2, text: 'The trail to the Fox Shrine is fenced off for now' },
   ],
   coins: [
