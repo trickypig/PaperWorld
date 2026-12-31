@@ -1,8 +1,8 @@
 import { Cut, TAU, choose, group, random, shade } from '../../paper.js'
 import { cliffStone } from '../cliffStone.js'
-import { barrier, cart } from '../oldQuarry/camp.js'
+import { cart } from '../oldQuarry/camp.js'
 import { brass, causeway, clay, mauve, parchment, receding, rose, rubble, sheet, slate, sunlit, torn, turquoise } from '../oldQuarry/stone.js'
-import { entrances, path, tub, track } from './layout.js'
+import { path, tub, track } from './layout.js'
 
 const wood = '#673e3e', oak = '#8d5b48', plank = '#b17d5a', iron = '#634c47'
 // Dusty rose at the foot of the climb, pale mauve by the hog's back, and the first cold slate on top.
@@ -134,7 +134,7 @@ function bay(parent, side, s) {
   m.mesh(parent).name = 'bay'
 }
 
-// Slabs of slate climb on past the barrier.
+// Slabs of slate climb on to the next level.
 function stairs(parent, r) {
   const m = new Cut(), y = height(path.length)
   for (let j = 0; j < 14; j++) {
@@ -147,7 +147,6 @@ function stairs(parent, r) {
     sheet(m, r, rim, y - 6, y + 0.8 + j * 0.8 + r(), cold)
   }
   m.mesh(parent).name = 'stairs'
-  if (entrances.slateStair.barred) barrier(parent, 0, y, -path.length + 0.05, 0)
 }
 
 // Dry grass, all leaning the way the wind left it.

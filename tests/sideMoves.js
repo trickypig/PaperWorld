@@ -55,3 +55,65 @@ export function board(run, suits, dir, y) {
   } while (!p.floor && !p.fall)
   return p.floor === next
 }
+
+// Put a fresh run in the same state as another, to try a move in before making it for real.
+function match(twin, run) {
+  const { player: p } = run, floor = [...run.level.ledges, ...run.movers].indexOf(p.floor)
+  const copy = back => {
+    Object.assign(twin.player, p, { floor: [...twin.level.ledges, ...twin.movers][floor], time: p.time - back })
+    run.foes.forEach((f, i) => Object.assign(twin.foes[i], f))
+    run.boulders.forEach((b, i) => Object.assign(twin.boulders[i], { out: b.out }))
+  }
+  // One still moment tells it which ledge the knight is on.
+  copy(dt)
+  twin.step(dt, 0, false, false)
+  copy(0)
+}
+// Each move lasts until the knight is standing again, then waits a moment to see what is coming.
+const moves = {
+  walk: dir => ({ time: 0.35, input: () => dir }),
+  creep: dir => ({ time: 0.08, input: () => dir }),
+  leap: dir => ({ jump: true, input: () => dir }),
+  hop: dir => ({ jump: true, input: t => t < 0.62 ? dir : 0 }),
+  skip: dir => ({ jump: true, input: t => t < 0.42 ? dir : 0 }),
+  stand: () => ({ time: 0.12, input: () => 0 }),
+  jump: () => ({ jump: true, input: () => 0 }),
+  retreat: dir => ({ time: 0.35, input: () => -dir }),
+  escape: dir => ({ jump: true, input: () => -dir }),
+}
+const pause = 0.45
+function perform(run, { jump, time = 0, input }, harm) {
+  const p = run.player
+  if (jump) run.jump()
+  for (let t = 0; t < time || !p.floor || t < dt * 2; t += dt) {
+    run.step(dt, input(t), true, false)
+    if (p.fall || p.shove || harm?.()) return false
+  }
+  return true
+}
+
+// Cross a level with boulders and creatures, looking ahead before every move. `build(run)` makes a
+// fresh run of the same level. Returns once the knight is past `goal`, or false if they get stuck.
+export function pickWay(run, dir, goal, build, limit = 150) {
+  const p = run.player
+  while (p.time < limit) {
+    if ((p.x - goal) * dir >= 0 && p.floor) return true
+    let choice
+    for (const [name, move] of Object.entries(moves)) {
+      let hurt = false
+      const twin = build(run, () => { hurt = true })
+      match(twin, run)
+      const from = twin.player.x, plan = move(dir)
+      if (!perform(twin, plan, () => hurt)) continue
+      const gained = (twin.player.x - from) * dir, landed = twin.player.floor
+      if (gained < { walk: 0.5, creep: 0.3, leap: 0.5, hop: 0.5, skip: 0.5 }[name]) continue
+      // Don't drop into anywhere that needs a climb back.
+      if (landed.part === 'nook') continue
+      if (!perform(twin, { time: pause, input: () => 0 }, () => hurt)) continue
+      choice = plan
+      break
+    }
+    if (!perform(run, choice ?? moves.stand())) return false
+  }
+  return false
+}

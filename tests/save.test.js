@@ -60,6 +60,20 @@ test('saves from when levels added hearts keep their upgrades and lose only the 
   assert.equal(restore({ ...save, hp: 6 }).hp, 6)
 })
 
+test('side-on practice links take a difficulty too, and never save', async t => {
+  t.after(() => { delete globalThis.location; delete globalThis.localStorage })
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { setItem: () => assert.fail('saved') } })
+  for (const [query, zone, difficulty] of [
+    ['practice=slateSteps&difficulty=hard', 53, 'hard'], ['practice=slateSteps', 53, 'normal'], ['practice=highCrane', 45, 'normal'],
+  ]) {
+    globalThis.location = { search: '?' + query }
+    const { load, store, sidePractice } = await import('../src/game/save.js?' + query)
+    const p = load()
+    assert.deepEqual([p.zone, p.difficulty], [zone, difficulty])
+    assert.ok(sidePractice && store(p))
+  }
+})
+
 test('quarry practice links open their own level at a chosen difficulty and never save', async t => {
   t.after(() => { delete globalThis.location; delete globalThis.localStorage })
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { setItem: () => assert.fail('saved') } })

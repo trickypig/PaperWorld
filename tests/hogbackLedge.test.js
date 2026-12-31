@@ -47,9 +47,9 @@ test('camp opens onto the ledge, and a reload wakes the knight at the end they u
   assert.deepEqual([back.zone, back.x, back.s], [ledge, bottom.x, bottom.s])
   crossPath(p, exits(ledge)[0])
   assert.deepEqual([p.zone, p.entrance, p.hp], [camp, 'ridgeClimb', 2])
-  // The slate stairs aren't built yet.
-  assert.deepEqual(exits(ledge).map(o => o.path), ['ridgeClimb'])
-  assert.ok(area.entrances.slateStair.barred)
+  // The slate stairs lead on up.
+  assert.deepEqual(exits(ledge).map(o => o.path), ['ridgeClimb', 'slateStair'])
+  assert.ok(!area.entrances.slateStair.barred)
 })
 
 test('no hog notices a knight at either end', () => {
@@ -188,7 +188,7 @@ test('hints follow the knight, and the goal follows the way they came', () => {
   assert.match(hint(5, 28.5), /through that railing/)
   assert.ok(!hint(5, 28.5, v => { v.enemies[1].hp = 0 }))
   assert.ok(!hint(0, 65))
-  assert.match(hint(0, 73), /closed for now/)
+  assert.ok(!hint(0, 73))
   assert.match(area.objective({ entrance: 'ridgeClimb' })[1], /slate stairs/)
   assert.match(area.objective({ entrance: 'slateStair' })[1], /Quarry Camp/)
 })
@@ -225,7 +225,7 @@ test('the ledge is drawn under every step, with its landmarks', () => {
   const scene = new Group(), draw = clearingScenery(scene, ledge, area), ray = new Raycaster(), down = new Vector3(0, -1, 0)
   for (const reduce of [false, true]) draw(33, 0.1, 5, reduce, {}, { entrance: 'ridgeClimb' })
   scene.updateMatrixWorld(true)
-  for (const name of ['track', 'hole', 'tub', 'spoil', 'barrier', 'stairs']) assert.ok(scene.getObjectByName(name), name)
+  for (const name of ['track', 'hole', 'tub', 'spoil', 'stairs']) assert.ok(scene.getObjectByName(name), name)
   scene.traverse(o => { if (o.isMesh) assert.ok(o.geometry.attributes.position.array.every(Number.isFinite), o.name) })
   const meshes = []
   scene.traverse(o => { if (o.isMesh && o.castShadow) meshes.push(o) })
@@ -301,13 +301,17 @@ test('no hog can be beaten in its sleep, on its beat or off it', () => {
 })
 
 test('the way back down has its own goal', () => {
+  // Reaching the top and looking back doesn't change the goal. Coming down the stairs does.
   const v = visit({ x: 0, s: 74 })
   v.enemies.length = 0
-  v.tick(0, -1)
-  assert.match(v.hero.hint, /closed for now/)
   for (let i = 0; i < 90; i++) v.tick(0, -1)
-  assert.ok(v.p.s < 68)
-  assert.match(v.hero.hint, /Climb down to Quarry Camp/)
+  assert.ok(v.p.s < 68 && !v.hero.hint)
+  const p = initial()
+  arrive(p, ledge, 0, 'ridgeClimb')
+  crossPath(p, exits(ledge).find(o => o.path === 'slateStair'))
+  crossPath(p, exits(p.zone).find(o => o.path === 'slateStair'))
+  assert.deepEqual([p.zone, p.entrance, p.s], [ledge, 'slateStair', top.s])
+  assert.match(area.objective(p)[1], /Climb down to Quarry Camp/)
 })
 
 test('a hog whose shoulder meets a post or railing never goes over the edge', () => {

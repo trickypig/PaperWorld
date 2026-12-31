@@ -39,7 +39,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   const surfaces = [...ledges, ...movers]
   const hooks = (level.hooks ?? []).map(h => ({ ...h }))
   const boulders = (level.boulders ?? []).map(b => ({ ...b }))
-  const foes = roster.filter(f => !f.gone).map(f => {
+  const rocks = ledges.filter(l => l.solid)
+  const foes = roster.map((f, n) => ({ n, ...f })).filter(f => !f.gone).map(f => {
     const ledge = ledges.filter(l => Math.abs(f.x - l.x) <= l.width / 2).reduce((a, b) => b.y > a.y ? b : a)
     const home = { x: f.x, facing: f.facing ?? -1 }
     return { ...f, ...home, home, ledge, y: ledge.y, wind: 0, turn: 0, cd: 0.4, walked: 0, flash: 0, flat: 0 }
@@ -147,6 +148,13 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     }
   }
 
+  // The rock under a solid ledge stops the knight at its face.
+  function meetRock(oldX) {
+    for (const { x, y, width } of rocks) {
+      const reach = width / 2 + 0.2
+      if (p.y < y - curb && Math.abs(p.x - x) < reach) p.x = x + Math.sign(oldX - x) * reach
+    }
+  }
   // Nobody walks or rolls through a creature. The knight stops at its side.
   function blockPath(oldX) {
     for (const f of foes) {
@@ -301,6 +309,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     const oldX = p.x
     p.x = Math.max(-3, Math.min(end + 2, p.x + speed * dt))
     blockPath(oldX)
+    meetRock(oldX)
     if (p.floor?.buffer) p.x = Math.max(p.x, p.floor.x - p.floor.width / 2 + 0.1)
 
     grace = p.floor ? 0.105 : Math.max(0, grace - dt)
@@ -366,7 +375,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   }
 
   // What the level has to say where the knight is, before or after the bell.
-  const sign = () => level.signs?.find(o => p.x >= o.from && p.x <= o.to && (o.won ?? p.won) === p.won)?.text
+  const sign = () => level.signs?.find(o => p.x >= o.from && p.x <= o.to && (o.won ?? p.won) === p.won &&
+    (o.foe === undefined || foes.some(f => f.n === o.foe && f.hp)))?.text
 
   return { level, player: p, sign, movers, hooks, boulders, foes, coins, plank, jump, dodge, attack, step, nearBell, below: () => surface(false) }
 }

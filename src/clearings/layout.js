@@ -33,6 +33,7 @@ const village = 0, wood = 1
 export const positions = new Map([
   // The way down into the pit starts above the Cutting Floor.
   [quarryLevels.quarryRim.id, [7, 1]], [quarryLevels.shadedCut.id, [9, 1]], [quarryLevels.starPit.id, [11, 1]],
+  [quarryLevels.slateSteps.id, [5, 1]],
   [quarryLevels.hogbackLedge.id, [5, 3]], [quarryLevels.cuttingFloor.id, [7, 3]], [quarryLevels.highCrane.id, [9, 3]],
   [millLevels.sackLoft.id, [3, 5]], [millLevels.windmillHill.id, [5, 5]], [quarryLevels.oldQuarry.id, [7, 5]],
   [hilltop, [9, 5]], [run, [11, 5]], [office, [13, 5]],
@@ -96,6 +97,7 @@ export const paths = [
   ['boulderRun', camp('boulderRun'), at(quarryLevels.cuttingFloor.id, quarryLevels.cuttingFloor.entrances.boulderRun)],
   ['craneSteps', camp('craneSteps'), at(quarryLevels.highCrane.id, quarryLevels.highCrane.entrances.craneSteps)],
   ['ridgeClimb', camp('ridgeClimb'), ledge('ridgeClimb')],
+  ['slateStair', ledge('slateStair'), at(quarryLevels.slateSteps.id, quarryLevels.slateSteps.entrances.slateStair)],
   ['pitDescent', at(quarryLevels.cuttingFloor.id, quarryLevels.cuttingFloor.entrances.pitDescent), rim('pitDescent')],
   ['lowerCut', rim('lowerCut'), cut('lowerCut')],
   ['deepShaft', cut('deepShaft'), pit('deepShaft')],

@@ -289,9 +289,9 @@ export function foes(i, origin) {
     return z.clearing.beasts.map((o, n) => ({ ...o, id: i + '-' + n, until: i + z.clearing.treasure }))
   if (z.clearing?.guards)
     return z.clearing.guards.map((post, n) => ({ ...post, post, id: i + '-' + n }))
-  // The rest of the open country lists its enemies as a road does. Each goes home to its own spot.
-  if (z.clearing?.foes)
-    return z.clearing.foes.map(([type, x, s, extra], n) => ({ type, x, s, ...extra, home: { x, s }, id: i + '-' + n }))
+  // The rest of the open country and the side-on levels list their enemies as a road does. Each goes home to its own spot.
+  const open = z.clearing?.foes ?? z.foes
+  if (open) return open.map(([type, x, s, extra], n) => ({ type, x, s, ...extra, home: { x, s }, id: i + '-' + n }))
   const set = z.enemies.map((type, n) => {
     const slot = 12 + ((z.length - (z.boss ? 50 : 24)) * n) / Math.max(1, z.enemies.length - 1)
     if (type === 'bat') {

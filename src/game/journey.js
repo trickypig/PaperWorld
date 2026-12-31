@@ -25,7 +25,7 @@ export function enterArea() {
   session.near = session.target = null
   const side = !!zones[p.zone].sideView
   if (p.zone === boulderRun.id) Object.assign(session, boulderArea(p, () => outcomes.down()))
-  else if (side) Object.assign(session, sideArea(p, () => outcomes.down()))
+  else if (side) Object.assign(session, sideArea(p, () => outcomes.down(), f => outcomes.win(f)))
   else {
     session.world = makeView(p)
     session.battle = startBattle(p, session.world, outcomes.win, outcomes.down, outcomes.found)

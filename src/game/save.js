@@ -90,7 +90,7 @@ export function restore(save) {
 }
 
 export function load() {
-  if (sidePractice) return { ...initial(), zone: side, unlocked: side }
+  if (sidePractice) return { ...initial(), zone: side, unlocked: side, difficulty: difficultyOf(params.get('difficulty')) }
   if (quarryPractice) {
     const p = initial()
     p.difficulty = difficultyOf(params.get('difficulty'))

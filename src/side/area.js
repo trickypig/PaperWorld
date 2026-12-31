@@ -5,6 +5,7 @@ import { toast } from '../game/toast.js'
 import { cutSash, freed, repaired } from '../millRepair.js'
 import { points, zones } from '../story.js'
 import { tuning } from '../tuning.js'
+import { enlist } from './enlist.js'
 import { levels, tuned } from './levels/index.js'
 import { onSpillway } from './levels/river/area.js'
 import { returnPlank } from './levels/river/level.js'
@@ -13,7 +14,7 @@ import { sideView } from './view.js'
 
 // Use the same controls, clock, menus and save as the roads. Distance along the trail (s) is
 // horizontal here, and only the run simulates height.
-export function sideArea(p, onDown) {
+export function sideArea(p, onDown, onWin) {
   const name = zones[p.zone].sideView
   const level = tuned(levels[name], p.difficulty)
   const items = points(p.zone)
@@ -22,8 +23,19 @@ export function sideArea(p, onDown) {
   if (district) bell.id = 'spillwayPlank'
   const bellId = bell.id
   const coinId = id => p.zone + 'coin' + id
+  const strike = hearts => {
+    p.hp = Math.max(0, p.hp - hearts)
+    fx('hurt')
+    view.hurt()
+  }
   const run = startRun(level, {
     sound: fx,
+    foes: enlist(p),
+    victory: onWin,
+    strength: p.damage,
+    boots: !!p.flags.foremanBoots,
+    // The Moon clasp softens a heavy blow, as it does on the roads.
+    hurt: hearts => strike(p.flags['Moon clasp'] ? Math.max(1, hearts - tuning.relics.claspBlock) : hearts),
     plank: district ? returnPlank : null,
     check: p.check,
     won: !!p.flags[bellId],
@@ -40,10 +52,7 @@ export function sideArea(p, onDown) {
       save()
     },
     fell() {
-      if (level.safeFalls) return
-      p.hp = Math.max(0, p.hp - tuning.hazards.fallDamage)
-      fx('hurt')
-      view.hurt()
+      if (!level.safeFalls) strike(tuning.hazards.fallDamage)
     },
   })
   // Keep saved distances measured from the pond, even when west is screen-left.
@@ -75,6 +84,6 @@ export function sideArea(p, onDown) {
 
   return {
     battle: { hero, tick, attack: run.attack, dodge: x => run.dodge(direction * x), jump: run.jump, nearBell: run.nearBell },
-    world: { items, enemies: [], hint: run.sign, draw: dt => view.draw(dt, dir), dispose: view.dispose, coins: run.coins },
+    world: { items, enemies: run.foes, hint: run.sign, draw: dt => view.draw(dt, dir), dispose: view.dispose, coins: run.coins },
   }
 }

@@ -47,6 +47,5 @@ export const points = [
 
 export const entrances = {
   ridgeClimb: { x: 0, s: 0, dx: 0, ds: -1, distance: 3 },
-  // Drop `barred` when Slate Steps opens.
-  slateStair: { x: 0, s: path.length, dx: 0, ds: 1, distance: 3, barred: true },
+  slateStair: { x: 0, s: path.length, dx: 0, ds: 1, distance: 3 },
 }
