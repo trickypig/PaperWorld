@@ -479,7 +479,7 @@ function clearingZone(clearing) {
     title: clearing.title ?? 'The eastern paths',
     goal: clearing.goal,
     target: 'explore',
-    enemies: (clearing.guards ?? clearing.beasts ?? []).map(o => o.type),
+    enemies: clearing.foes?.map(([type]) => type) ?? (clearing.guards ?? clearing.beasts ?? []).map(o => o.type),
     healthArea: 1,
     points: clearing.points,
   }

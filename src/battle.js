@@ -8,7 +8,7 @@ import { footfalls } from './gait.js'
 import { dodgeMove, dodgeTime } from './dodge.js'
 import { tuning } from './tuning.js'
 import { behaviors } from './behaviors/index.js'
-import { dist } from './behaviors/shared.js'
+import { dist, dropTime } from './behaviors/shared.js'
 
 export { dist }
 
@@ -36,6 +36,8 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   let settling = arrival && p.x === arrival.x && p.s === arrival.s
   const unsupported = (x, s, margin) => z.clearing?.exposed
     ? !z.clearing.floor(x, s, margin) : aboveHole(z, x, s, margin)
+  // Only the knight, or a charge, goes over an open edge. Everything else keeps back from it.
+  const canTread = (x, s) => canStand(x, s) && !(z.clearing?.exposed && unsupported(x, s, 0.6))
   const footing = unsupported(p.x, p.s) ? { x: 0, s: p.check } : { x: p.x, s: p.s }
   const gate = world.gate
   if (gate) constrainAtGate(gate, p, p.s)
@@ -52,8 +54,9 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     if (o.post) s = clamp(s, o.post.s - 1.5, o.post.s + 1.5)
     if (z.diorama) {
       // Slide along walls and bridge rails, including during a roll.
-      if (canStand(x, o.s)) o.x = x
-      if (canStand(o.x, s)) o.s = Math.min(s, z.length + 0.8)
+      const fits = o === p ? canStand : canTread
+      if (fits(x, o.s)) o.x = x
+      if (fits(o.x, s)) o.s = Math.min(s, z.length + 0.8)
     } else {
       const along = clamp(s, 0, z.length + 0.8),
         c = center(p.zone, along),
@@ -112,6 +115,11 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   function shove(force) {
     push = p.flags.foremanBoots ? { ...force, x: force.x * 0.65, s: force.s * 0.65 } : force
   }
+  function drop(f) {
+    f.fall = dropTime
+    f.charge = null
+    f.wind = 0
+  }
   function attack() {
     if (hero.cinematic || swing > 0 || roll > 0 || hero.webbed > 0 || hero.fall || hero.height || p.hp <= 0) return
     settling = false
@@ -122,7 +130,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       reach = knight.reach + feather
     for (const f of world.enemies) {
       const behavior = behaviors[f.type]
-      if (!f.hp || behavior.outOfReach?.(f)) continue
+      if (!f.hp || f.fall || behavior.outOfReach?.(f)) continue
       if (f.post && !z.clearing.defends(p.x, p.s)) continue
       const d = dist(f, p)
       if (d < nearest) {
@@ -211,7 +219,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     f.walked += Math.hypot(f.x - oldX, f.s - oldS)
   }
   // What an enemy's behavior can see and do. See behaviors/index.js.
-  const arena = { p, zone: z, hero, world, move, damage, heavy, fire, shove, stagger }
+  const arena = { p, zone: z, hero, world, move, damage, heavy, fire, shove, stagger, drop }
   function tick(dt, x, s, held) {
     if (hero.fall) {
       hero.fall = Math.max(0, hero.fall - dt)
@@ -219,6 +227,8 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
         Object.assign(p, footing)
         damage(hazards.fallDamage)
         hero.safe = knight.fallSafe
+        for (const f of world.enemies)
+          if (f.home && f.hp && !f.fall) Object.assign(f, f.home, { charge: null, wind: 0, cd: 0.6 })
       }
       return
     }
@@ -285,6 +295,15 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       if (f.swipeAge !== undefined) f.swipeAge += dt
       const behavior = behaviors[f.type]
       behavior.tick?.(f, dt)
+      if (f.fall) {
+        f.fall = Math.max(0, f.fall - dt)
+        if (!f.fall) {
+          f.hp = 0
+          world.spark(f.x, f.s, -6, 14)
+          onWin(f)
+        }
+        continue
+      }
       if (f.post && !z.clearing.defends(p.x, p.s)) {
         f.wind = 0
         const d = dist(f, f.post)

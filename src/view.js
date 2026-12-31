@@ -8,6 +8,7 @@ import { skies } from './skies.js'
 import { knight } from './actors/knight.js'
 import { makeEnemy } from './looks/index.js'
 import { faceKnight, swoosh } from './looks/shared.js'
+import { sunk } from './behaviors/shared.js'
 import { shots as shotModels } from './looks/shots.js'
 import { silk } from './looks/spider.js'
 import { tuning, enemyHealth } from './tuning.js'
@@ -303,8 +304,9 @@ export function makeView(p) {
       f.bar.hidden = true
       if (!active) continue
       const floor = elevation(f.x, f.s)
-      f.root.position.set(f.x, floor, -f.s)
+      f.root.position.set(f.x, floor - sunk(f), -f.s)
       if (z.holes) f.shadePatch.visible = !aboveHole(z, f.x, f.s)
+      else if (f.home) f.shadePatch.visible = !f.fall
       const returning = f.post && !z.clearing.defends(p.x, p.s) && Math.hypot(f.x - f.post.x, f.s - f.post.s) > 0.05
       f.root.rotation.y = f.angle ?? (look.face ?? faceKnight)(f, returning ? f.post : p)
       if (climbs) layFlat(f.shadePatch, Math.atan(incline(i, f.s, p.origin)), f.root.rotation.y)
@@ -312,7 +314,7 @@ export function makeView(p) {
       if (ring) {
         ring.position.set(f.x, 0.087 + floor, -f.s)
         ring.visible = look.placeWarning ? look.placeWarning(f, ring, i) : f.wind > 0
-        if (climbs && ring.visible) drape(ring, elevation)
+        if ((climbs || z.clearing?.foes) && ring.visible) drape(ring, elevation)
       }
       if (!f.boss && f.s - p.s < 12 && f.hp < f.max) {
         project(f.bar, f.x, (look.barHeight?.(f) ?? 2.2) + floor, f.s)

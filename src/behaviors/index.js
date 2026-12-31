@@ -31,6 +31,8 @@ import { swift } from './swift.js'
 //   struck(f, arena)          Survived a sword hit. The default is to stagger.
 //   defeated(f)               Clean up any move in progress.
 //
+// `arena.drop(f)` sends an enemy over an edge. It is beaten when it lands.
+//
 // Enemies are plain objects that keep their own state, so hooks must not store any.
 export const behaviors = {
   fox: melee,
