@@ -49,6 +49,8 @@ try {
     await tap(`Open ${region} map`)
     assert.equal(await page.locator('#caption').innerText(), region)
   }
+  await follow('southSteps', 'Reedlands')
+  await follow('southSteps', 'Badger Valley')
   await follow('westBridge', 'Mosswater')
   await follow('quarrySpur', 'Old Quarry')
   await follow('grottoMouth', 'Crystal Caves')

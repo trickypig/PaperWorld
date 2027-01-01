@@ -63,6 +63,8 @@ function match(twin, run) {
     Object.assign(twin.player, p, { floor: [...twin.level.ledges, ...twin.movers][floor], time: p.time - back })
     run.foes.forEach((f, i) => Object.assign(twin.foes[i], f, { charge: f.charge && { ...f.charge } }))
     run.boulders.forEach((b, i) => Object.assign(twin.boulders[i], { out: b.out }))
+    run.leapers.forEach((o, i) => Object.assign(twin.leapers[i], { out: o.out, sent: o.sent }))
+    run.movers.forEach((m, i) => m.sink && Object.assign(twin.movers[i], { y: m.y, held: m.held }))
   }
   // One still moment tells it which ledge the knight is on.
   copy(dt)

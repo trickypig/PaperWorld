@@ -46,6 +46,14 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 
 ![The knight rides the great slab past Crown Hall, the Fox Shrine and a sleeping guardian](docs/high-crane.jpg)
 
+**The Reedlands.** Take the southern steps out of Badger Village, past the two small flames, to **Rushlight Landing**, where the valley's paper is made. Light a rush beside each of the three old drying sheets to see who stood in front of them, and show Sedge what you found. Some of the reeds are Bitterns. They only see what moves, so stand still when a beak comes down. To try it and leave your save untouched, open **dist/RushlightLanding.html** after building.
+
+![Rushes burn along the boardwalks at Rushlight Landing, and shadows show on the old sheets](docs/rushlight-landing.jpg)
+
+**The Stilt Walk.** Follow the pier south from the landing. Bubbles come up a second before a Paperknife Pike leaps, so go once it lands, or swat it out of the air. Lily pads sink a moment after you step on them. Jump on a paper drum to reach the old nests, or take the pads below. Near the far end, cut the cord to unroll the last of the walkway. It stays down from then on. The lanterns are checkpoints in both directions. The stair to the Heronry is under repair until the next level is built. To try the crossing and leave your save untouched, open **dist/StiltWalk.html** after building. The [Reedlands design](docs/superpowers/specs/2027-01-01-reedlands-design.md) covers the rest of the marsh.
+
+![A Paperknife Pike leaps over a Bittern on the Stilt Walk, in front of a low sun](docs/stilt-walk.jpg)
+
 **The southern route.** Cross the little bridge south through Wheatfields and follow the stream past the paper boats along **Willow Lane** to **Miller’s Pond**. Try your sword on the beaver dam. On the west bank, enter **Mosswater River** and ride the paddles from right to left. Strike the spillway bell to drop a return plank. Press **E** on the far bank to enter **The Underwheel**. Drip Newts scurry about there and blow bubbles that follow you. Pop them with your sword. Look behind the waterfall, take the path north to Mill Yard or follow the low tunnel west into Gearworks. From Mill Yard, cross the narrow plank under the flume and enter the stone cellar at the upper left of the mill.
 
 | [Willow Lane](docs/willow-lane.jpg) | [Miller’s Pond](docs/millers-pond.jpg) | [The Underwheel](docs/underwheel.jpg) |
@@ -60,7 +68,7 @@ Walking between these areas preserves hearts and tonics. A golden apple hidden i
 
 Dotted paths appear as you walk them. Mosswater shows each path from the Grinding Floor to Sack Loft, Mill Yard and Gearworks once you’ve visited both ends. Crossings appear on the kingdom map and lead to blue signs on each region’s map. Tap a sign to view the neighboring map without moving the knight. Choose a known place to travel to its entrance.
 
-**Badger Valley** runs east from the village to Lantern Wood. **Mosswater** covers the western fields, mill and waterways. **Old Quarry** covers the northern terraces, ridge and pit. Look under **Crown Road** for the original journey from Mosswater Mill to Crown Hall and the three blue-signpost trails. **Crystal Caves** and **Cloud Isles** have their own maps, which show how to unlock them.
+**Badger Valley** runs east from the village to Lantern Wood. **Mosswater** covers the western fields, mill and waterways. **Old Quarry** covers the northern terraces, ridge and pit. **Reedlands** covers the marsh to the south. Look under **Crown Road** for the original journey from Mosswater Mill to Crown Hall and the three blue-signpost trails. **Crystal Caves** and **Cloud Isles** have their own maps, which show how to unlock them.
 
 Progress saves in the current browser. Opening the standalone file and playing on a web server use separate saves. A fountain restores hearts and tonics and sets a respawn point. Beaten monsters return after five more visits to any levels, even the same few. Roads between levels don’t count, bosses stay beaten and opened gates stay open. Use the map to revisit discovered areas, including the three blue signpost trails. Each trail rewards a different permanent ability.
 

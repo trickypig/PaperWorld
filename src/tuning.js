@@ -37,6 +37,12 @@ const enemies = {
     health: 3, range: 2.4, damage: 0, windup: 0.8, cooldown: 0.5, notice: 6, turnTime: 0.9, knockback: 2,
     speed: 1.6, keepDistance: 2, steady: true, gold: 5,
   },
+  // It only sees what moves. `notice` is how near that must be, `forget` how long the knight must hold
+  // still to be lost again, and `rest` how long its beak is stuck after a jab.
+  bittern: {
+    health: 4, range: 3.2, damage: 1, windup: 0.9, cooldown: 0.6, rest: 1.5, notice: 6.5, forget: 0.3,
+    speed: 2.1, keepDistance: 2.6, steady: true, gold: 5,
+  },
   fox: {
     health: 3, range: 1.63, damage: 1, windup: 0.631, cooldown: 1.05,
     speed: 3.15, keepDistance: 1.13, gold: 4,

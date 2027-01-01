@@ -7,6 +7,7 @@ import { healingApple } from './clearings/orchard/diorama.js'
 import { heartPiece, moveHeart } from './clearings/pool/diorama.js'
 import { gateProgress } from './gate.js'
 import { center, pathOpen, zones } from './story.js'
+import { skies } from './skies.js'
 
 function fountain(root) {
   const m = new Cut(),
@@ -89,7 +90,7 @@ function breathe(o, { t }) {
 //
 // `scene` has p (the save), z (the area), t, dt, done (already used), reduce (less motion) and spark().
 export const itemLooks = {
-  path: { build: wayOut, move: (o, { t, reduce }) => o.drift(reduce ? 0 : t) },
+  path: { build: (g, b, o, i) => wayOut(g, b, o, skies[zones[i]?.sky]?.blown), move: (o, { t, reduce }) => o.drift(reduce ? 0 : t) },
   gate: {
     build(g, b, o, i) {
       o.open = 0
@@ -203,6 +204,10 @@ export const itemLooks = {
   grate: { build() {} },
   starfall: { build() {} },
   sundial: { build() {} },
+  // Drawn with the sheet it lights.
+  rush: { stays: true, marker: 2.5, build() {} },
+  sedge: { stays: true, marker: 2.58, build: (g, b, o) => villager(g, 'sedge', o.x), move: breathe },
+  teasel: { stays: true, marker: 2.1, build: (g, b, o) => villager(g, 'teasel', o.x), move: breathe },
 }
 
 export function makeItem(parent, o, i) {

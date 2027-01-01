@@ -1,3 +1,4 @@
+import { bittern } from './bittern.js'
 import { shovehog } from './shovehog.js'
 import { slateCrab } from './slateCrab.js'
 
@@ -12,4 +13,4 @@ import { slateCrab } from './slateCrab.js'
 //                            whoever it meets is hurt as well.
 //
 // Creatures are plain objects that keep their own state, so these must not store any.
-export const sideFoes = { shovehog, slateCrab }
+export const sideFoes = { shovehog, slateCrab, bittern }

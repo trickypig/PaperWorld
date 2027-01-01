@@ -1,3 +1,5 @@
+import { boardwalk, rushlight } from './clearings/reeds/craft.js'
+import { reeds } from './clearings/reeds/plants.js'
 import { bucket, cable, pylon } from './clearings/west/oreCable.js'
 import { Cut, choose, clamp, cream, gold, random, red, shadow } from './paper.js'
 import { repaired } from './millRepair.js'
@@ -115,6 +117,16 @@ function bakery(shop) {
   return sign
 }
 
+// The top of the steps down to the Reedlands, where the boards begin.
+function southSteps(parent) {
+  const m = new Cut(), r = random(57)
+  boardwalk(m, r, { x: 0.3, z: 7.1, width: 2.7, depth: 8.9, y: 0.14, along: 'z', posts: false })
+  for (const x of [-1.5, -1.9, 2.1, 2.6, 3]) reeds(m, r, x, 0, 4 + r() * 1.4, 0.55 + r() * 0.3, 4)
+  m.mesh(parent)
+  for (const x of [-1.2, 1.8]) rushlight(parent, x, 0, 3.35, { tall: 0.8, pool: false })(true, 0, true)
+  signpost(parent, { x: 3.1, s: -3.5, direction: -1, label: 'Reedlands' })
+}
+
 export function villageSquare(parent) {
   const r = random(217), wood = new Cut()
   ground(parent, r)
@@ -138,6 +150,7 @@ export function villageSquare(parent) {
     shadow(parent, x, -s, 0.9)
   }
   for (const sign of roadSigns) signpost(parent, sign)
+  southSteps(parent)
   const buildings = shops.map(({ x, s, size, angle, stall }) => {
     const g = house(parent, x, -s, r, stall)
     g.rotation.y = angle

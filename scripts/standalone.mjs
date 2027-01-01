@@ -4,7 +4,7 @@ import { dirname, join } from 'node:path'
 // Bundle the same production build for browsers that disallow local module requests.
 const data = (file, mime) => 'data:' + mime + ';base64,' + readFileSync(join('dist', file)).toString('base64')
 const art = Object.fromEntries(
-  ['sunset', 'sentinel', 'chapel', 'cave', 'clouds'].map((name) => [name, data(name + '.png', 'image/png')]),
+  ['sunset', 'sentinel', 'chapel', 'cave', 'clouds', 'reeds'].map((name) => [name, data(name + '.png', 'image/png')]),
 )
 const html = readFileSync('dist/index.html', 'utf8')
 const entry = html.match(/<script type="module"[^>]*src="([^"]+)"><\/script>/)
@@ -35,6 +35,7 @@ for (const [file, title, name] of [
   ['SlateSteps', 'Slate Steps', 'slateSteps'], ['BrokenRidge', 'The Broken Ridge', 'brokenRidge'],
   ['StarPit', 'Quarry Rim', 'starPit'], ['StarPit2', 'Shaded Cut', 'starPit&depth=2'],
   ['StarPit3', 'The Star Pit', 'starPit&depth=3'],
+  ['RushlightLanding', 'Rushlight Landing', 'rushlightLanding'], ['StiltWalk', 'The Stilt Walk', 'stiltWalk'],
 ])
   writeFileSync('dist/' + file + '.html', '<!doctype html><meta charset="utf-8"><title>' + title + '</title><meta http-equiv="refresh" content="0;url=Paperworld.html?practice=' + name + '">')
 console.log('Standalone game written to dist/Paperworld.html')

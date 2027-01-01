@@ -6,6 +6,8 @@ Working proposal · 28 December 2026 · [Walk the map](valley.html) · [Roadmap]
 
 [Old Quarry and the Last Foreman](superpowers/specs/2026-12-29-old-quarry-design.md) covers the northern terraces, the work bell encounter and reasons to return.
 
+[The Reedlands](superpowers/specs/2027-01-01-reedlands-design.md) covers the marsh south of the village and what became of the Heron’s letter. Its first two levels are built.
+
 Open `valley.html` in a browser and pick a road. The map lets us try different orders, skip errands and see which paths change. Each step stands in for a scene we would play. Nothing here changes the game or a save.
 
 [![Four roads from Badger Village and the paths that join them around the edge of the starting area](starting-valley.png)](valley.html)

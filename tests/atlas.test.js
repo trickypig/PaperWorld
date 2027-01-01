@@ -12,7 +12,7 @@ test('every travel stop is on exactly one sheet, with the old story in play orde
     mainRoad.filter(i => !positions.has(i)))
   assert.deepEqual(atlas.road.places.filter(i => zones[i].from !== undefined), [9, 10, 11])
   for (const i of all) assert.ok(!zones[i].planned && !zones[i].passage)
-  for (const i of positions.keys()) assert.ok(['mill', 'valley', 'quarry'].includes(regionOf(i)))
+  for (const i of positions.keys()) assert.ok(['mill', 'valley', 'quarry', 'reedlands'].includes(regionOf(i)))
 })
 
 test('regional crops preserve the geography and every discovered route, including border crossings', () => {
@@ -20,8 +20,8 @@ test('regional crops preserve the geography and every discovered route, includin
   assert.deepEqual(routes(p), [])
   p.paths = Object.fromEntries(paths.map(([key]) => [key, true]))
   const drawn = routes(p)
-  assert.deepEqual(drawn.map(([key]) => key).sort(), ['grottoMouth', 'marketClimb', 'quarrySpur', 'westBridge'])
-  for (const key of ['valley', 'mill', 'quarry']) {
+  assert.deepEqual(drawn.map(([key]) => key).sort(), ['grottoMouth', 'marketClimb', 'quarrySpur', 'southSteps', 'westBridge'])
+  for (const key of ['valley', 'mill', 'quarry', 'reedlands']) {
     const { points } = atlas[key].grid
     for (const [i, [x, y]] of points) {
       assert.ok(x > 0 && x < 100 && y > 0 && y < 100)
@@ -51,6 +51,7 @@ test('each walked crossing links both local maps to one another from the correct
     ['marketClimb', 'valley', 0, 'quarry', 42],
     ['quarrySpur', 'mill', 37, 'quarry', 42],
     ['grottoMouth', 'quarry', 46, 'caves', 12],
+    ['southSteps', 'valley', 0, 'reedlands', 57],
   ]) {
     const p = initial()
     p.marks = { [a]: true, [b]: true }

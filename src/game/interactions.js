@@ -9,6 +9,8 @@ import { repaired, thank } from '../millRepair.js'
 import { open } from '../clearings/wheatfields/letters.js'
 import { millLevels } from '../mosswater.js'
 import { jammed } from '../clearings/post/layout.js'
+import { sedgeSays, teaselSays } from '../clearings/rushlightLanding/people.js'
+import { sheets } from '../clearings/rushlightLanding/layout.js'
 import { sealedLetter } from './quest.js'
 import { chooseDifficulty, showBag, showJournal } from './menus.js'
 import { button, close, dialogue } from './panel.js'
@@ -223,6 +225,33 @@ function gate() {
   return true
 }
 
+// Its picture comes up on the sheet beside it. See clearings/rushlightLanding.
+function rush(o) {
+  const { flags } = session.p
+  flags[o.id] = true
+  fx('flare')
+  const left = sheets.filter((_, n) => !flags['57rush' + n]).length
+  toast(left ? 'Somebody stood here while the paper dried' : 'Every rush along the boards catches')
+}
+
+function sedge() {
+  const { flags } = session.p, { text, gift } = sedgeSays(flags)
+  if (gift) {
+    flags.rushBundle = true
+    fx('triumph')
+  }
+  dialogue('Sedge the papermaker', text + (gift ? ' You have a bundle of rushes.' : ''))
+  return !gift
+}
+
+function teasel(o) {
+  const { flags } = session.p
+  dialogue('Teasel', teaselSays(flags))
+  flags['57teasel'] = true
+  save()
+  return true
+}
+
 // What E does to each type of item. The prompts are in quest.js. An interaction that leaves
 // the area or changes nothing returns true to skip the sparkle and save that follow.
 const interactions = {
@@ -299,6 +328,9 @@ const interactions = {
     }
     return true
   },
+  rush,
+  sedge,
+  teasel,
   well,
   threadHook(o) {
     o.pull()

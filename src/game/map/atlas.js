@@ -2,31 +2,34 @@ import { accessible, mapOrder, regions, zones } from '../../story.js'
 import { mapLinks, positions } from '../../clearings/layout.js'
 import { millLevels } from '../../mosswater.js'
 import { quarryLevels } from '../../quarry.js'
+import { reedLevels } from '../../reedlands.js'
 import { onSpillway } from '../../side/levels/river/area.js'
 
 // The same landmarks are rearranged on tall sheets. Coordinates are percentages.
 export const atlas = {
-  caves: { ...regions.caves, wide: [18, 25], tall: [25, 17] },
-  quarry: { name: 'Old Quarry', wide: [48, 22], tall: [30, 48] },
-  clouds: { ...regions.clouds, wide: [81, 24], tall: [74, 17] },
-  mill: { name: 'Mosswater', wide: [18, 70], tall: [25, 82] },
-  valley: { name: 'Badger Valley', wide: [49, 75], tall: [74, 80] },
-  road: { name: 'Crown Road', wide: [82, 66], tall: [76, 48] },
+  caves: { ...regions.caves, wide: [18, 25], tall: [25, 12] },
+  quarry: { name: 'Old Quarry', wide: [48, 21], tall: [27, 37] },
+  clouds: { ...regions.clouds, wide: [81, 24], tall: [74, 12] },
+  mill: { name: 'Mosswater', wide: [14, 69], tall: [25, 62] },
+  valley: { name: 'Badger Valley', wide: [39, 62], tall: [74, 62] },
+  reedlands: { name: 'Reedlands', wide: [63, 79], tall: [50, 86.5] },
+  road: { name: 'Crown Road', wide: [86, 64], tall: [75, 37] },
 }
 
 // Signposts use the same grid as the stops. Leave the extra column off
 // Mosswater until the knight has discovered a crossing.
 const signs = {
-  valley: { quarry: [7, 5], mill: [7, 9] },
+  valley: { quarry: [7, 5], mill: [5, 7], reedlands: [7, 9] },
   mill: { quarry: [7, 5], valley: [7, 7] },
   quarry: { mill: [5, 5], valley: [9, 5], caves: [11, 3] },
+  reedlands: { valley: [7, 9] },
 }
 
 // The district registries also contain roads and the campaign's river crossing.
 // Only placed destinations belong to the local maps. Placing a story level
 // automatically takes it off Crown Road without changing its save ID or unlocks.
 const districts = new Map()
-for (const [key, levels] of [['mill', millLevels], ['quarry', quarryLevels]])
+for (const [key, levels] of [['mill', millLevels], ['quarry', quarryLevels], ['reedlands', reedLevels]])
   for (const { id } of Object.values(levels)) districts.set(id, key)
 
 export function regionOf(i) {

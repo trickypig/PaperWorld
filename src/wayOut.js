@@ -1,13 +1,15 @@
 import { Cut, choose, group, lightPool, random } from './paper.js'
 
+const maple = ['#f3a02c', '#e2612c', '#ffcb52', '#c93a2b']
+
 // The hint that a path leads out of the scene: warm light on the ground and leaves blowing
 // along it toward the next place. `o` faces outward along dx, ds.
-export function wayOut(g, b, o) {
+export function wayOut(g, b, o, leafage = maple) {
   const { dx, ds, quiet } = o, r = random(311 + Math.round(o.x * 7 + o.s * 3))
   lightPool(g, dx ? 5.4 : 3.6, dx ? 3.6 : 5.4, quiet)
   const leaves = Array.from({ length: quiet ? 3 : 5 }, (_, j, n = quiet ? 3 : 5) => {
     const leaf = new Cut(), pivot = group(g)
-    leaf.blade([0, -0.13, 0], [0, 0.15, 0], 0.085, choose(r, ['#f3a02c', '#e2612c', '#ffcb52', '#c93a2b']))
+    leaf.blade([0, -0.13, 0], [0, 0.15, 0], 0.085, choose(r, leafage))
     leaf.mesh(pivot, 0, 0, 0, undefined, false)
     return { pivot, start: j / n + r() * 0.1, across: (r() - 0.5) * 2, height: 0.25 + r() * 0.6, spin: r() * 6 }
   })
