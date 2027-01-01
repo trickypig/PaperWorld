@@ -36,6 +36,8 @@ export function alongLane(zone, x, s, road) {
   return spot.s >= 0 && Math.hypot(x - spot.x, s - spot.s) < Math.hypot(x - road.x, s - road.s) ? spot : road
 }
 
-// What the lane needs cleared from the left side of the road.
-export const opening = (zone, side, x, s, room) => zone === wood && side < 0 && nearest(x, s).gap < room
-export const bankGap = (zone, side, s) => zone === wood && side < 0 && s >= 0 && s <= 12
+// A second gap, on the right bank between the first two lamps.
+export const woodTrail = { s: 42.4, x: 1.1, dx: 1, ds: 0 }
+const byTrail = (side, s) => side > 0 && Math.abs(s - woodTrail.s) < 2.5
+export const opening = (zone, side, x, s, room) => zone === wood && (byTrail(side, s) || (side < 0 && nearest(x, s).gap < room))
+export const bankGap = (zone, side, s) => zone === wood && (byTrail(side, s) || (side < 0 && s >= 0 && s <= 12))

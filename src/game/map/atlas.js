@@ -19,7 +19,7 @@ export const atlas = {
 // Signposts use the same grid as the stops. Leave the extra column off
 // Mosswater until the knight has discovered a crossing.
 const signs = {
-  valley: { quarry: [7, 5], mill: [5, 7], reedlands: [7, 9] },
+  valley: { quarry: [7, 3], mill: [5, 7], reedlands: [7, 9] },
   mill: { quarry: [7, 5], valley: [7, 7] },
   quarry: { mill: [5, 5], valley: [9, 5], caves: [11, 3] },
   reedlands: { valley: [7, 9] },

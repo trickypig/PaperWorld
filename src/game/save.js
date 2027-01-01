@@ -1,7 +1,10 @@
+import { foxShrine } from '../clearings/foxShrine/area.js'
+import { fireflyPath, shrineTrail } from '../passages/shrine/area.js'
+import { exits } from '../clearings/layout.js'
 import { quarryLevels } from '../quarry.js'
 import { reedLevels } from '../reedlands.js'
 import { difficultyOf } from '../difficulty.js'
-import { arrive, checkpoint, zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
+import { arrive, crossPath, checkpoint, zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
 
 const storage = 'paperworld-1'
 const params = new URLSearchParams(globalThis.location?.search)
@@ -10,7 +13,9 @@ export const practice = mode === 'geode-king'
 // The side-scrolling area being practiced, if any. `mill` is the river's older link.
 const side = zones.findIndex(z => z.sideView && z.sideView === (mode === 'mill' ? 'river' : mode))
 export const sidePractice = side >= 0
-// Standalone visits to these places never write to the campaign save.
+export const shrineStarts = { foxShrine, shrineTrail, fireflyPath }
+export const shrinePractice = Object.hasOwn(shrineStarts, mode)
+// Standalone visits never write to the campaign save.
 export const floorPractice = mode === 'cuttingFloor'
 export const quarryPractice = floorPractice || ['oldQuarry', 'starPit', 'hogbackLedge', 'rushlightLanding'].includes(mode)
 // The way each one is entered. The Star Pit picks its own by depth.
@@ -92,6 +97,14 @@ export function restore(save) {
 
 export function load() {
   if (sidePractice) return { ...initial(), zone: side, unlocked: side, difficulty: difficultyOf(params.get('difficulty')) }
+  if (shrinePractice) {
+    const p = initial(), start = shrineStarts[mode]
+    p.difficulty = difficultyOf(params.get('difficulty'))
+    const from = start === shrineTrail ? quarryLevels.highCrane : foxShrine
+    arrive(p, from.id, 0, start.path ?? 'fireflyPath')
+    if (start.path) crossPath(p, exits(p.zone).find(o => o.path === start.path))
+    return p
+  }
   if (quarryPractice) {
     const p = initial()
     p.difficulty = difficultyOf(params.get('difficulty'))
@@ -115,7 +128,7 @@ export function load() {
 
 // Returns false if the browser refuses to store the save. Practice never writes one.
 export function store(p) {
-  if (practice || sidePractice || quarryPractice) return true
+  if (practice || sidePractice || quarryPractice || shrinePractice) return true
   try {
     localStorage.setItem(storage, JSON.stringify(p))
     return true

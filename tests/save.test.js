@@ -74,6 +74,20 @@ test('side-on practice links take a difficulty too, and never save', async t => 
   }
 })
 
+test('the shrine preview opens at the bridge or either road without accessing campaign storage', async t => {
+  t.after(() => { delete globalThis.location; delete globalThis.localStorage })
+  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
+    getItem: () => assert.fail('loaded campaign'), setItem: () => assert.fail('saved practice'),
+  } })
+  for (const [mode, id, origin] of [['foxShrine', 54, null], ['shrineTrail', 55, 45], ['fireflyPath', 56, 54]]) {
+    globalThis.location = { search: '?practice=' + mode }
+    const { load, store, shrinePractice } = await import('../src/game/save.js?' + mode)
+    const p = load()
+    assert.deepEqual([p.zone, p.origin], [id, origin])
+    assert.ok(shrinePractice && store(p))
+  }
+})
+
 test('quarry practice links open their own level at a chosen difficulty and never save', async t => {
   t.after(() => { delete globalThis.location; delete globalThis.localStorage })
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { setItem: () => assert.fail('saved') } })

@@ -463,8 +463,21 @@
     gap: .1em;
     clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - .18em), 0 100%);
   }
-  [data-region="mill"] .map-content:has(> .map-link) > .stop span {
+  :is([data-region="mill"], [data-region="valley"]) .map-content:has(> .map-link) > .stop span {
     font-size: clamp(12px, 4cqw, 14px);
+  }
+  /* With the shrine and all three crossings the valley spans six columns. */
+  [data-region="valley"] .map-link {
+    max-width: 18.25%;
+    font-size: clamp(12px, 4cqw, 14px);
+    letter-spacing: -.02em;
+    translate: -50% -62%;
+  }
+  [data-region="valley"] .map-link span {
+    padding-inline: 0;
+  }
+  [data-region="valley"] .map-link[data-area="mill"] {
+    translate: -43% -66%;
   }
 }
 @container (width < 560px) {

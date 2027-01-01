@@ -298,6 +298,24 @@ const interactions = {
     )
     return true
   },
+  sunLeaf() {
+    session.p.flags.sunLeaf = true
+    fx('pickup')
+    dialogue('A letter in gold', 'The leaf is folded twice. Against the light, a line of tiny pawprints runs up its stem. At the tip, in a child’s hand, “Wait for me where the snow begins.”', 'Keep the leaf')
+  },
+  guardian() {
+    const { p } = session
+    p.flags.metFox = true
+    if (!p.flags.sunLeaf) {
+      dialogue('The folded fox', '“I used to have a name. I put it somewhere safe.” One ear turns toward the water. “Would you look under the old maple for me? The one on the east bank.”')
+    } else if (!p.flags.foxMemory) {
+      p.flags.foxMemory = true
+      fx('bell')
+      dialogue('The way to Frostpeak', '“That’s my writing! I used to walk the little ones home through the snow.” The fox holds the leaf to a lantern. One by one, lights climb the hill between the pines. “I remember every turn.”', 'Watch the lights')
+    } else {
+      dialogue('The folded fox', '“Still no name. But if you ever find the bookbinder’s list in the Starlit Archive, look for a pawprint by the first letter. I was very small.”')
+    }
+  },
   sundial() {
     dialogue('The camp sundial', 'The shadow lies where it lay seven days ago, a finger’s width short of a small inlaid star. Around the rim someone has carved, “When the long hand touches the little star, look beneath the mountain.”')
     return true

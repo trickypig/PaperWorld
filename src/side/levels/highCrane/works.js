@@ -250,8 +250,8 @@ export function hangingOffice(parent, r) {
 }
 
 // Struck once, the lever throws over and lets the great slab go.
-export function brake(parent) {
-  const { x, y } = crane.bell, g = group(parent, x, y, -0.62), m = new Cut(), l = new Cut()
+export function brake(parent, { x, y } = crane.bell) {
+  const g = group(parent, x, y, -0.62), m = new Cut(), l = new Cut()
   m.box(0, 0.22, 0, 1.1, 0.44, 0.7, dark)
   stripes(m, 0, 0.22, 0.3, 1, 0.26, 5)
   m.beam([0, 0.55, -0.3], [0, 0.55, 0.3], 0.26, brass, 12)

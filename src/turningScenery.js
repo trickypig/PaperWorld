@@ -1,6 +1,7 @@
 import { Cut, choose, dispose, gold, group, random, shade } from './paper.js'
 import { center } from './story.js'
-import { lane, nearest } from './turning.js'
+import { woodEntrance } from './passages/shrine/scenery.js'
+import { lane, nearest, woodTrail } from './turning.js'
 import { zones } from './zones.js'
 import { birch } from './clearings/birch/scenery.js'
 import { tree } from './village.js'
@@ -34,11 +35,16 @@ function waterside(parent, i, r) {
 // road, already built. Its maples give way to birches here, and one lamp post makes room for
 // the camera.
 export function turning(parent, i, chunks) {
-  for (const { chunk } of chunks)
+  for (const { chunk, start } of chunks) {
     for (const o of [...chunk.children]) {
+      if (!o.isGroup) continue
       const { x, z } = o.position
-      if (o.isGroup && x < -4 && -z > -1 && -z < 14) dispose(o)
+      if (x < -4 && -z > -1 && -z < 14) dispose(o)
+      // Make room for the stepping stones and the pair of pleated lamps.
+      if (x > woodTrail.x && Math.abs(-z - woodTrail.s) < 2.5) dispose(o)
     }
+    if (start <= woodTrail.s && start + 10 > woodTrail.s) woodEntrance(chunk, woodTrail)
+  }
   const land = group(parent), r = random(2107), m = new Cut(), details = new Cut()
   const edge = s => center(i, s) - zones[i].width
   // Level beside the lane, then gently rising to meet the cut end of the bank beyond it. It drops

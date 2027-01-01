@@ -1,4 +1,5 @@
 import { bat } from './bat.js'
+import { bellcat } from './bellcat.js'
 import { bittern } from './bittern.js'
 import { boar } from './boar.js'
 import { cap } from './cap.js'
@@ -43,6 +44,7 @@ export const behaviors = {
   moth,
   newt,
   bat,
+  bellcat,
   spider,
   boar,
   cap,

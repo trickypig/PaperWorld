@@ -13,7 +13,7 @@
 | 63 | `blottingBeds` | The Blotting Beds | side | planned |
 | 64 | `stillwater` | The Stillwater | diorama | planned |
 
-IDs 54 to 56 are held in [districts.js](../src/districts.js) for the Fox Shrine, which is being built on another branch. Delete `shrine` there when that branch is merged. The registry throws on a repeated ID, so forgetting can't go unnoticed.
+[Fox Shrine and its two roads](quarry-levels.md) use IDs 54 to 56. The Reedlands start at 57. The [district registry](../src/districts.js) rejects duplicate IDs.
 
 To add a level, replace its draft in `reedlands.js` with the real one, give it a place in `positions` and its paths in `paths` in `clearings/layout.js`, and drop `barred` from the entrance that leads to it. It then appears on the Reedlands map by itself. Update the lists in `tests/reedlands.test.js`, which say what is open so far.
 

@@ -64,6 +64,8 @@ export function findNear() {
     rush: 'Light the rush',
     sedge: 'Talk to Sedge',
     teasel: 'Talk to Teasel',
+    guardian: p.flags.sunLeaf && !p.flags.foxMemory ? 'Show the fox the leaf' : 'Talk to the fox',
+    sunLeaf: p.flags.sunLeaf ? undefined : 'Hold the leaf to the light',
   }
   if (zones[i].from !== undefined)
     verbs.gate = p.flags[zones[i].relic] ? 'Return to main road' : 'Claim relic'

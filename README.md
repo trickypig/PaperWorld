@@ -42,9 +42,21 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 
 ![The Last Foreman guards the buried stairs to Bell Hill](docs/cutting-floor.jpg)
 
-**The High Crane.** Take the timber steps on the eastern side of camp. Jump as a hanging slab swings toward you, climb the beams and ride the ore buckets around their wheels to the crane. Watch where the Star Mite goes on the way up. The gap beyond is too wide to jump, so release the brake beside the mast and ride the great slab down to the shrine trail, or back up to the crane. The lanterns are checkpoints in both directions. The trail to the Fox Shrine is still fenced off, and the Hanging Office is too far to jump. To try the climb and leave your save untouched, open **dist/HighCrane.html** after building.
+**The High Crane.** Take the timber steps on the eastern side of camp. Jump as a hanging slab swings toward you, climb the beams and ride the ore buckets around their wheels to the crane. Watch where the Star Mite goes on the way up. The gap beyond is too wide to jump, so release the brake beside the mast and ride the great slab down to the shrine trail, or back up to the crane. The lanterns are checkpoints in both directions. The path on the right leads up to Fox Shrine. If you arrive from the shrine first, use the lever on the landing to release the brake. The Hanging Office is still too far to jump. To try the climb and leave your save untouched, open **dist/HighCrane.html** after building.
 
 ![The knight rides the great slab past Crown Hall, the Fox Shrine and a sleeping guardian](docs/high-crane.jpg)
+
+**Fox Shrine.** Follow the ore buckets and red gates along **Shrine Trail** from the High Crane. A folded fox watches over a pond of floating lanterns. Talk to it on the steps or go straight across the bridge to **Firefly Path**. The path leads down to Lantern Wood. Coming the other way, look for a pair of round lanterns on the right just before the second woodland lamp.
+
+Watch for the [**Bellcat**](docs/bellcat.jpg) on both roads. Up close, it spreads its tails and swings both lanterns inward. Back out of the circle or interrupt the swing with your sword. Farther away, it crouches to pounce. Dodge when the bell rings and counter when it lands.
+
+Open **dist/FoxShrine.html** after building or visit `/?practice=foxShrine` on the dev server. Press **Esc** or tap the menu to start at any of the three levels. Practice leaves your saved adventure unchanged.
+
+![The folded fox above the koi pond at Fox Shrine](docs/fox-shrine.jpg)
+
+| [Shrine Trail](docs/shrine-trail.jpg) | [Firefly Path](docs/firefly-path.jpg) |
+| --- | --- |
+| ![The quarry cable over the first red gate](docs/shrine-trail.jpg) | ![Fireflies and paper lamps along the road down to Lantern Wood](docs/firefly-path.jpg) |
 
 **The Reedlands.** Take the southern steps out of Badger Village, past the two small flames, to **Rushlight Landing**, where the valley's paper is made. Light a rush beside each of the three old drying sheets to see who stood in front of them, and show Sedge what you found. Some of the reeds are Bitterns. They only see what moves, so stand still when a beak comes down. To try it and leave your save untouched, open **dist/RushlightLanding.html** after building.
 

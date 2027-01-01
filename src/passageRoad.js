@@ -10,7 +10,7 @@ const grass = ['#6f8038', '#93983c', '#b9a53a', '#587337', '#a8a243']
 const halfWidth = { cobbles: 2.7, cart: 1.6, trail: 1.35 }
 // How far from the middle of a climbing road the ground is folded.
 const folds = [-46, -30, -22, -17, -14, -11.5, -9.5, -7.5, -5.5, 0, 5.9, 6, 6.3, 7.5, 9.5, 11.5, 13.2, 13.6, 16, 19, 23, 30, 46]
-const step = 8
+const step = 8, flowerChance = 0.16
 
 // How much of the second surface shows at `s`. Stones go missing over the middle third.
 export const wear = (length, s) => Math.max(0, Math.min(1, (s / length - 0.33) * 3))
@@ -69,7 +69,12 @@ function stretch(parent, area, start, r) {
     if (sides?.bare(x - mid(s), s, area)) continue
     for (let k = -1; k <= 1; k++)
       details.blade([x, g, -s], [x + k * h * 0.6, g + h * (1 - r() * 0.4), -s + (r() - 0.5) * 0.3], h * 0.2, color)
-    if (r() < 0.16) details.tube(x, g + h * 0.8, -s, 0.08, 0.08, choose(r, [cream, gold, '#f0633a']), 5, 0.04)
+    const bloom = r()
+    if (bloom < flowerChance) {
+      // Keep the color draw when thinning flowers so the seeded scenery stays put.
+      const petals = choose(r, [cream, gold, '#f0633a'])
+      if (bloom < flowerChance * (sides?.flowerDensity ?? 1)) details.tube(x, g + h * 0.8, -s, 0.08, 0.08, petals, 5, 0.04)
+    }
   }
   for (const [side, from, to] of area.fence) {
     const at = s => [mid(s) + side * (width + 0.35), -s]
@@ -103,7 +108,7 @@ export function passageRoad(parent, area, turned) {
     land.rotation.y = Math.PI
     land.position.z = -length
   }
-  const ends = roadsides[area.scenery]?.ends(land, area, r)
+  const ends = roadsides[area.scenery]?.ends(land, area, r, turned)
   const chunks = []
   for (let start = -40; start < length + 40; start += step) {
     const chunk = group(land)

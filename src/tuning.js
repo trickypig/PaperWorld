@@ -43,6 +43,12 @@ const enemies = {
     health: 4, range: 3.2, damage: 1, windup: 0.9, cooldown: 0.6, rest: 1.5, notice: 6.5, forget: 0.3,
     speed: 2.1, keepDistance: 2.6, steady: true, gold: 5,
   },
+  bellcat: {
+    health: 4, range: 1.85, attackRange: 7, damage: 1, windup: 0.64, pass: 0.62, cooldown: 1.65,
+    speed: 2.8, keepDistance: 1.2, gold: 6,
+    // Inside this radius both lanterns swing together, even if the knight backs away.
+    sweep: { range: 2.4, windup: 0.74, cooldown: 1.18 },
+  },
   fox: {
     health: 3, range: 1.63, damage: 1, windup: 0.631, cooldown: 1.05,
     speed: 3.15, keepDistance: 1.13, gold: 4,

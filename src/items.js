@@ -208,6 +208,8 @@ export const itemLooks = {
   rush: { stays: true, marker: 2.5, build() {} },
   sedge: { stays: true, marker: 2.58, build: (g, b, o) => villager(g, 'sedge', o.x), move: breathe },
   teasel: { stays: true, marker: 2.1, build: (g, b, o) => villager(g, 'teasel', o.x), move: breathe },
+  guardian: { build() {} },
+  sunLeaf: { build() {} },
 }
 
 export function makeItem(parent, o, i) {
