@@ -30,5 +30,6 @@ export const quarryRoutes = {
   ridgeClimb: ['oldQuarry', 'hogbackLedge'],
   slateStair: ['hogbackLedge', 'slateSteps'],
   ridgeTop: ['slateSteps', 'brokenRidge'],
+  oreSlide: ['oldQuarry', 'brokenRidge'],
   frostPass: ['brokenRidge', 'frostpeak'],
 }

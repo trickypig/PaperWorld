@@ -49,14 +49,18 @@ test('quarry routes share the mill spur and connect every level to camp', () => 
       const end = key === 'craneSteps' ? 'highCrane' : 'hogbackLedge'
       assert.deepEqual([live[1].zone, live[2].zone], [quarryLevels.oldQuarry.id, quarryLevels[end].id])
       assert.ok(live[2].arrival && positions.has(live[2].zone))
-    } else if (key === 'slateStair') {
-      assert.deepEqual([live[1].zone, live[2].zone], [quarryLevels.hogbackLedge.id, quarryLevels.slateSteps.id])
+    } else if (['slateStair', 'ridgeTop', 'oreSlide'].includes(key)) {
+      assert.deepEqual(live.slice(1).map(o => o.zone), route.map(stop => quarryLevels[stop].id))
       assert.ok(live[2].arrival && positions.has(live[2].zone))
     } else if (['pitDescent', 'lowerCut', 'deepShaft', 'grottoMouth'].includes(key)) {
       assert.deepEqual(live.slice(1).map(o => o.zone), route.map(stop => stop === 'glowcapGrotto' ? 12 : quarryLevels[stop].id))
       assert.ok(live.slice(1).every(o => o.arrival))
       assert.ok(positions.has(quarryLevels.starPit.id))
-    } else assert.equal(live, undefined)
+    } else {
+      // The shrine and Frostpeak are still to come.
+      assert.ok(['shrineTrail', 'frostPass'].includes(key), key)
+      assert.equal(live, undefined)
+    }
     for (const stop of route) assert.ok(stops.has(stop), stop)
   }
   for (const key of Object.keys(quarryLevels)) assert.ok(!(key in millLevels))
@@ -96,6 +100,11 @@ test('Boulder Run reaches the floor and reloads at the starting gate in either d
   assert.equal(restore(structuredClone(p)).zone, floor.id)
   crossPath(p, exits(p.zone, p.origin)[1])
   assert.deepEqual([p.zone, p.hp], [camp.id, 2])
+})
+
+test('every quarry level is open, and the way to Frostpeak is not', () => {
+  for (const area of Object.values(quarryLevels)) assert.ok(!area.planned, area.name)
+  assert.ok(quarryLevels.brokenRidge.entrances.frostPass.barred)
 })
 
 test('draft quarry levels stay out of play, discovery and saves', () => {

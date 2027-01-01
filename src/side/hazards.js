@@ -52,10 +52,11 @@ function pebbles(parent, seed) {
 const guard = new MeshBasicMaterial({ color: 0xffdd84, opacity: 0.8, transparent: true, side: DoubleSide, depthWrite: false })
 
 // Boulders, creatures and whatever flies off them. `pin` puts health bars on the screen: `make()` one,
-// then `place(bar, x, y, share)` it, or hide it with a share of 0. Returns (dt, t, reduce) => {}.
+// then `place(bar, x, y, share)` it, or hide it with a share of 0. Returns (dt, t, reduce) => {}, with a
+// `burst(x, y, n)` of flecks for anything else worth a flourish.
 export function hazardView(stage, run, pin) {
   const { player: p, boulders, foes, level } = run
-  if (!boulders.length && !foes.length) return () => {}
+  if (!boulders.length && !foes.length) return Object.assign(() => {}, { burst() {} })
   const under = (x, y) => level.ledges.reduce((best, l) => Math.abs(x - l.x) <= l.width / 2 && l.y <= y + 0.1 && l.y > best ? l.y : best, -Infinity)
 
   const rolling = boulders.map((b, i) => {
@@ -93,7 +94,7 @@ export function hazardView(stage, run, pin) {
     }
   }
 
-  return (dt, t, reduce) => {
+  return Object.assign((dt, t, reduce) => {
     for (const { b, mesh, patch, g, stones } of rolling) {
       mesh.visible = patch.visible = b.out
       if (b.out) {
@@ -161,5 +162,5 @@ export function hazardView(stage, run, pin) {
       fleck.mesh.position.y += fleck.vy * dt
       fleck.mesh.rotation.set(t * 5, t * 8, t * 6)
     }
-  }
+  }, { burst })
 }

@@ -82,7 +82,6 @@ export const steps = {
     { from: -3, to: 7, text: 'White scuffs show where each boulder strikes the stone' },
     { from: 35.4, to: 47.4, foe: 0, text: 'Its slates turn a sword, but its back is bare' },
     { from: 88, to: 94, won: false, text: 'Too wide to jump · A wooden wedge holds the last boulder' },
-    { from: 103, to: end + 2, text: 'The way onto the ridge is closed for now' },
   ],
   coins: [
     [3, 1.3], [5, 1.3], [8.6, 3], [15.65, 2.5], [21, 1], [22, 1], [23, 1],

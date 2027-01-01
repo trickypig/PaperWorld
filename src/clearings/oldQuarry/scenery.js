@@ -1,5 +1,6 @@
 import { Cut, TAU, choose, random } from '../../paper.js'
 import { repaired } from '../../millRepair.js'
+import { pathOpen } from '../../story.js'
 import { oak, wood } from '../west/farm.js'
 import { trailDistance } from '../trail.js'
 import { furnish } from './camp.js'
@@ -57,11 +58,13 @@ function ground(parent, r) {
 export function campScenery(parent) {
   const r = random(4207), around = surroundings(parent, r)
   ground(parent, r)
-  furnish(parent, r)
+  const slide = furnish(parent, r)
+  slide(false)
   let time = 0
   around(0, 0, true, false)
   return (s, dt, x, reduce, hero, p) => {
     if (!reduce) time += dt
+    slide(!!p && pathOpen(p, 'oreSlide'))
     around(time, dt, reduce, repaired(p), p?.flags?.foremanResting)
   }
 }

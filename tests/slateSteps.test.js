@@ -259,7 +259,7 @@ test('difficulty changes only the boulders, and scuffs stay where they were', ()
   assert.ok(clear[0] > clear[1] && clear[1] > clear[2] && clear[2] > 3, clear.join(' '))
 })
 
-test('the signs explain the scuffs, the crab, the wedge and the closed ridge', () => {
+test('the signs explain the scuffs, the crab and the wedge', () => {
   const read = (ledge, options) => { const run = startRun(steps, options); stand(run, ledge, Math.min(end, ledge.x)); return run.sign() }
   assert.match(read(landing), /scuffs/i)
   assert.match(read(shelf), /slates/i)
@@ -267,7 +267,7 @@ test('the signs explain the scuffs, the crab, the wedge and the closed ridge', (
   assert.equal(read(shelf, { foes: [second] }), undefined)
   assert.match(read(brink), /wedge/)
   assert.doesNotMatch(read(brink, { won: true }) ?? '', /wedge/)
-  assert.match(read(ridge), /closed for now/)
+  assert.equal(read(ridge), undefined)
 })
 
 test('the level matches its area, and has room to turn around at both ends', () => {
@@ -277,7 +277,7 @@ test('the level matches its area, and has room to turn around at both ends', () 
   assert.deepEqual(slateSteps.foes.map(([type, x, s]) => ({ type, x: s })), steps.foes)
   assert.deepEqual(slateSteps.enemies, steps.foes.map(f => f.type))
   assert.ok(steps.bell.built && steps.bell.sound !== 'bell')
-  for (const text of [slateSteps.goal, slateSteps.onward, steps.directions, steps.hint, steps.rung, steps.verb]) {
+  for (const text of [slateSteps.goal, steps.directions, steps.hint, steps.rung, steps.verb]) {
     assert.ok(text)
     assert.doesNotMatch(text, /bell/i)
   }
@@ -297,9 +297,8 @@ test('Hogback opens onto the steps and back, keeping hearts and tonics', () => {
   assert.equal(sideExit(stairs, 0), undefined)
   crossPath(p, sideExit(stairs, -1.3))
   assert.deepEqual([p.zone, p.entrance, p.hp], [ledge, 'slateStair', 2])
-  // The ridge isn't built yet.
-  assert.equal(sideExit(stairs, end + 1.5), undefined)
-  assert.ok(slateSteps.entrances.ridgeTop.barred)
+  assert.equal(sideExit(stairs, end + 1.5).path, 'ridgeTop')
+  assert.ok(!slateSteps.entrances.ridgeTop.barred && !slateSteps.onward)
 })
 
 test('it is on the Old Quarry sheet, with its route drawn once walked', () => {
@@ -328,7 +327,7 @@ test('the wedge, a beaten crab and the lantern survive a reload', () => {
   const run = startRun(steps, { check: back.check, won: true, foes: enlist(back) })
   assert.deepEqual(run.foes.map(f => f.id), ['53-1'])
   assert.deepEqual([run.player.x, run.player.floor], [crest.x, crest])
-  assert.match(progress(back)[1], /Left to Hogback Ledge/)
+  assert.match(progress(back)[1], /Left to Hogback Ledge · Right to The Broken Ridge/)
   assert.deepEqual(checkpoint(back), [stairs, crest.x, 'slateStair'])
   // Enough visits elsewhere, and it is back in its place.
   back.trips += tuning.respawn.visits

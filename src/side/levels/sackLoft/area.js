@@ -17,6 +17,7 @@ export const sackLoft = {
     hoist: { x: 0, s: landing, dx: 0, ds: 1, distance: 0, ride: 'hoist' },
     loftStairs: { x: 0, s: end, dx: 0, ds: 1, distance: 0 },
   },
+  rideName: 'cargo hoist’s ride',
   width: 2.45,
   straight: true,
   sky: 'sunset',

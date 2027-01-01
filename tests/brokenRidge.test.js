@@ -7,6 +7,12 @@ import { chest, end, landing as foot, ledges, ridge } from '../src/side/levels/b
 import { tuned } from '../src/side/levels/index.js'
 import { difficulties, setDifficulty } from '../src/difficulty.js'
 import { leap, pickWay } from './sideMoves.js'
+import { enlist } from '../src/side/enlist.js'
+import { sideExit } from '../src/side/exits.js'
+import { accessible, arrive, checkpoint, crossPath, defeat, foes, gone, initial, onMainRoad, pathOpen, points, progress } from '../src/story.js'
+import { exits, mapLinks, positions } from '../src/clearings/layout.js'
+import { regionOf } from '../src/game/map/atlas.js'
+import { restore } from '../src/game/save.js'
 
 const dt = 1 / 120, names = Object.keys(difficulties)
 afterEach(() => setDifficulty('easy'))
@@ -275,4 +281,103 @@ test('the level matches its area, and has room to turn around at both ends', () 
     assert.doesNotMatch(text, /bell/i)
   }
   for (const x of [-2, 2, foot - 1, end + 2]) assert.ok(ledges.some(l => l.x - l.width / 2 < x && l.x + l.width / 2 > x))
+})
+
+const camp = 42, place = 47, stairs = 53, brake = '47bell'
+const reload = p => restore(JSON.parse(JSON.stringify(p)))
+const tubAt = y => ({ ...ridge.movers[0], y })
+
+test('Slate Steps opens onto the ridge and back, keeping hearts and tonics', () => {
+  const p = { ...initial(), hp: 2, potions: 0 }
+  arrive(p, stairs, 106, 'ridgeTop')
+  crossPath(p, exits(stairs).find(o => o.path === 'ridgeTop'))
+  assert.deepEqual([p.zone, p.check, p.entrance, p.hp, p.potions], [place, 0, 'ridgeTop', 2, 0])
+  assert.ok(p.paths.ridgeTop && accessible(p, place) && !onMainRoad(place))
+  assert.deepEqual(reload(p), p)
+  assert.match(progress(p)[1], /ore slide/)
+  assert.equal(sideExit(place, 0, ledges[0]), undefined)
+  // Frostpeak is past the rockfall.
+  assert.equal(sideExit(place, end + 2, spit), undefined)
+  crossPath(p, sideExit(place, -1.3, ledges[0]))
+  assert.deepEqual([p.zone, p.entrance, p.check, p.hp], [stairs, 'ridgeTop', 106, 2])
+})
+
+test('the slide is shut at both ends until the brake is released, and then works both ways', () => {
+  const p = initial()
+  arrive(p, camp, 0, 'marketClimb')
+  const up = exits(camp).find(o => o.path === 'oreSlide')
+  assert.ok(up && !pathOpen(p, 'oreSlide'))
+  crossPath(p, up)
+  assert.ok(p.zone === camp && !p.paths.oreSlide)
+  // The tub can't get low enough before then.
+  assert.equal(sideExit(place, 116.5, tubAt(spit.y)), undefined)
+  p.flags[brake] = true
+  const down = sideExit(place, 122, tubAt(1))
+  assert.equal(down.path, 'oreSlide')
+  arrive(p, place, foot, 'ridgeTop')
+  crossPath(p, down)
+  assert.deepEqual([p.zone, p.entrance], [camp, 'oreSlide'])
+  const { arrival } = exits(camp).find(o => o.path === 'oreSlide')
+  assert.deepEqual([p.x, p.s], [arrival.x, arrival.s])
+  assert.deepEqual(reload(p), p)
+  crossPath(p, up)
+  // It sets them down beside the tub, and a reload wakes them there too.
+  assert.deepEqual([p.zone, p.entrance, p.check, p.s], [place, 'oreSlide', foot, foot])
+  for (const q of [p, reload(p)]) {
+    const run = startRun(ridge, { check: q.check, won: true, facing: -1, fell() {} })
+    assert.deepEqual([run.player.x, run.player.floor, run.player.facing], [foot, spit, -1])
+    // So does a fall through the gap.
+    Object.assign(run.player, { x: 116.5, y: -5, floor: null })
+    until(run, () => run.player.fall)
+    until(run, () => !run.player.fall)
+    assert.deepEqual([run.player.x, run.player.facing], [foot, -1])
+  }
+  assert.deepEqual(checkpoint(p), [place, foot, 'oreSlide'])
+  assert.match(progress(p)[1], /Left to Slate Steps · Ride the ore tub down to Quarry Camp/)
+  assert.ok(brokenRidge.rideName)
+})
+
+test('the chest is in reach only from its own ledge, and the brake only from beside it', () => {
+  const run = startRun(ridge), p = run.player
+  for (const [x, y, near] of [[chest.x, spit.y, true], [chest.x - 1.4, spit.y, true], [chest.x - 1.8, spit.y, false], [chest.x + 1.4, spit.y, true], [chest.x, 1, false]]) {
+    Object.assign(p, { x, y, floor: y === spit.y ? spit : run.movers[0] })
+    assert.equal(run.nearChest(), near, x + ',' + y)
+  }
+  Object.assign(p, { x: chest.x, y: spit.y + 0.4, floor: null })
+  assert.equal(run.nearChest(), false)
+  assert.equal(startRun({ ...ridge, chest: undefined }).nearChest(), false)
+})
+
+test('the brake, the chest, beaten creatures and the lantern survive a reload', () => {
+  const p = initial()
+  arrive(p, place, 0, 'ridgeTop')
+  setDifficulty('normal')
+  assert.deepEqual(foes(place).map(f => f.id), ['47-0', '47-1', '47-2', '47-3', '47-4'])
+  assert.deepEqual(enlist(p).map(f => f.hp), [7, 7, 4, 7, 7])
+  for (const n of [0, 2, 3]) defeat(p, foes(place)[n])
+  for (const type of ['bell', 'chest']) {
+    const { id } = points(place).find(o => o.type === type)
+    assert.equal(id, '47' + type)
+    p.flags[id] = true
+  }
+  Object.assign(p, { check: halt.x, s: halt.x + 1, x: 0 })
+  const back = reload(p)
+  assert.deepEqual([back.zone, back.check, back.flags[brake], back.flags['47chest']], [place, halt.x, true, true])
+  assert.ok(gone(back, foes(place)[3]) && !gone(back, foes(place)[1]))
+  const run = startRun(ridge, { check: back.check, won: true, foes: enlist(back) })
+  assert.deepEqual(run.foes.map(f => f.id), ['47-1', '47-4'])
+  // Advice for a hog that has gone is gone as well, and the rest still fits who it is about.
+  assert.match((stand(run, siding, 29), run.sign()), /block/)
+  assert.deepEqual([run.player.time, halt.checkpoint], [0, true])
+})
+
+test('it is on the Old Quarry sheet, with its routes drawn once walked', () => {
+  const p = initial(), drawn = () => mapLinks(p).map(([key]) => key)
+  assert.equal(regionOf(place), 'quarry')
+  assert.deepEqual(positions.get(place), [3, 3])
+  for (const key of ['ridgeTop', 'oreSlide']) {
+    assert.ok(!drawn().includes(key))
+    p.paths[key] = true
+    assert.ok(drawn().includes(key))
+  }
 })

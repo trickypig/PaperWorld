@@ -228,7 +228,7 @@ export function surroundings(parent, r) {
   const pile = workings(parent, r)
   cliffs(parent, r)
   const m = new Cut()
-  for (const [path, line] of Object.entries(trails)) causeway(m, r, line, path === 'craneSteps' ? { width: 2.8, steps: true } : { deep: path === 'ridgeClimb' ? 5 : 3 })
+  for (const [path, line] of Object.entries(trails)) if (path !== 'oreSlide') causeway(m, r, line, path === 'craneSteps' ? { width: 2.8, steps: true } : { deep: path === 'ridgeClimb' ? 5 : 3 })
   // Trestles carry the crane steps across the gap.
   for (const [x, s, y] of trails.craneSteps.slice(1, 3))
     for (const side of [-1, 1]) m.beam([x + side * 0.9, -14, -s + side * 0.5], [x + side * 0.6, y, -s + side * 0.4], 0.14, wood, 5)

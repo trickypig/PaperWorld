@@ -12,6 +12,8 @@ export const exits = [
   { path: 'quarrySpur', x: -15, s: 3.6, dx: -1, ds: 0 },
   { path: 'craneSteps', x: 15, s: 6.5, dx: 1, ds: 0 },
   { path: 'ridgeClimb', x: -5, s: 17.6, dx: 0, ds: 1 },
+  // At the foot of the chute, with the cable station close behind.
+  { path: 'oreSlide', x: -14.4, s: 13.7, dx: 0, ds: 1, distance: 1.2 },
   { path: 'boulderRun', x: 9, s: 17.6, dx: 0, ds: 1 },
 ]
 // Where each trail goes from there, as [x, s, height] corners.
@@ -20,6 +22,7 @@ export const trails = {
   quarrySpur: [[-15, 3.6, 0], [-20, 2.6, -1.4], [-25, -2, -4], [-29, -10, -8]],
   craneSteps: [[15, 6.5, 0], [18.5, 7.5, 1], [22, 11, 2.6], [23.5, 15.5, 3.6]],
   ridgeClimb: [[-5, 17.6, 0], [-5, 21, 0.6], [-6.2, 26, 3], [-9.5, 31, 6], [-8, 37, 8.6]],
+  oreSlide: [[-14.4, 13.7, 0], [-14.4, 15.9, 0.3], [-14.4, 21, 5.6], [-15.6, 27, 11.5], [-18, 34, 17]],
   boulderRun: [[9, 17.6, 0], [9, 21, -0.7], [12, 27, -3.6], [19, 32, -7], [21.5, 39, -10], [17, 44, -12.6]],
 }
 
@@ -50,7 +53,7 @@ export const lumber = { x: 11.4, s: 2.6 }
 export const crates = [[-11.6, 1.9, 0.95], [-10.3, 1.4, 0.7], [1.9, 1.1, 0.75]]
 export const chute = { x: -14.4, s: 15.2 }
 // The boulder that came down the chute, on top of the sign that warned about it.
-export const fallen = { x: -13.4, s: 13.3, size: 0.75 }
+export const fallen = { x: -15.9, s: 12.7, size: 0.75 }
 
 // [x, s, radius] of each thing to walk around.
 export const solids = [
@@ -66,7 +69,7 @@ export const solids = [
 export function campFloor(x, s) {
   const gate = exits.some(o => {
     const along = (x - o.x) * o.dx + (s - o.s) * o.ds, across = (x - o.x) * o.ds - (s - o.s) * o.dx
-    return along <= 0.05 && along > -4 && Math.abs(across) < 1.6
+    return along <= 0.05 && along > -(o.distance ?? 3.5) - 0.5 && Math.abs(across) < 1.6
   })
   if (!gate && rim(x, s) > 0.72) return false
   return solids.every(([u, v, radius]) => Math.hypot(u - x, v - s) >= radius)

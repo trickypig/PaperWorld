@@ -103,8 +103,10 @@ export function rest(p, fountain) {
   p.entrance = null
 }
 
-// Neither end of the pit is a shortcut around an unfinished encounter.
+// Neither end of the pit is a shortcut around an unfinished encounter. The ore slide's tub is stuck at the
+// top until its brake is released.
 export function pathOpen(p, path) {
+  if (path === 'oreSlide') return !!p.flags['47bell']
   if (path === 'pitDescent') return !!p.flags.foremanResting
   if (path === 'grottoMouth') return !!p.flags.foremanResting && accessible(p, entrance('caves'))
   return true

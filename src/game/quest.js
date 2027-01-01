@@ -70,6 +70,11 @@ export function findNear() {
       session.near = world.items.find(o => o.path === way.path)
       return 'Enter ' + beyond(way)
     }
+    const chest = session.battle.nearChest() && world.items.find(o => o.type === 'chest' && !p.flags[o.id])
+    if (chest) {
+      session.near = chest
+      return verbs.chest
+    }
     if (sidePractice && zones[i].offRoad && session.battle.hero.won && session.battle.nearBell()) {
       session.near = world.items.find(o => o.type === 'bell')
       return 'Cross again'
