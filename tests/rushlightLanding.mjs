@@ -119,6 +119,13 @@ async function corner(name, size) {
   await v.ready()
   await v.where('Rushlight Landing')
   await play([[0, 20]])
+  // Straight down the pier. Practice here carries on into the Stilt Walk and back.
+  await page.keyboard.down('s')
+  await play([[0, 150]])
+  await page.keyboard.up('s')
+  await v.enter('The Stilt Walk')
+  await play([[1, 20], [-1, 60]])
+  await v.enter('Rushlight Landing')
   await v.saved()
   assert.deepEqual(await v.stored(), kept)
 
@@ -154,7 +161,7 @@ const visits = {
   extra: name => corner(name, { width: 1040, height: 630 }),
 }
 const crossed = 'Village to the Stilt Walk and back, with three sheets, both otters, a Bittern, a reload and the map'
-const told = { desktop: crossed, phone: crossed, extra: 'The stones, the chest, a jab and practice' }
+const told = { desktop: crossed, phone: crossed, extra: 'Practice through both levels, the stones, the chest and a jab' }
 const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(visits)
 try {
   await Promise.all(chosen.map(async name => {
