@@ -1,5 +1,10 @@
 import test, { afterEach } from 'node:test'
 import assert from 'node:assert/strict'
+import './fakeCanvas.js'
+import { Box3, Group, Raycaster, Vector3 } from 'three'
+import { hazardView } from '../src/side/hazards.js'
+import { ridgeScenery } from '../src/side/levels/brokenRidge/scenery.js'
+import { sceneries } from '../src/side/levels/scenery.js'
 import { startRun } from '../src/side/run.js'
 import { touches } from '../src/side/boulders.js'
 import { brokenRidge } from '../src/side/levels/brokenRidge/area.js'
@@ -380,4 +385,77 @@ test('it is on the Old Quarry sheet, with its routes drawn once walked', () => {
     p.paths[key] = true
     assert.ok(drawn().includes(key))
   }
+})
+
+test('the way up the slide can never lead a knight to a gap on Slate Steps that nobody has filled', () => {
+  // The brake is past the ridge's only other way in, and that is past the wedge.
+  const p = initial()
+  assert.ok(!pathOpen(p, 'oreSlide') && !accessible(p, place))
+  assert.deepEqual(exits(place).map(o => o.path), ['ridgeTop', 'oreSlide'])
+})
+
+test('the ridge is drawn with its landmarks through everything that happens there, with and without motion', () => {
+  assert.equal(sceneries.brokenRidge, ridgeScenery)
+  for (const reduce of [false, true]) {
+    const scene = new Group(), run = startRun(at('normal'), { hurt() {}, fell() {} }), p = run.player
+    const animate = ridgeScenery(scene, run), draw = hazardView(scene, run), find = name => scene.getObjectByName(name)
+    for (const name of ['rails', 'block', 'chute', 'tub', 'slide', 'brake', 'rockfall', 'camp', 'peak', 'scuffs', 'boulder', 'shovehog', 'slateCrab']) assert.ok(find(name), name)
+    scene.traverse(o => { for (const v of o.geometry?.attributes.position?.array ?? []) if (!Number.isFinite(v)) assert.fail('a corner of ' + o.name) })
+    const frames = (seconds, ready = () => false) => {
+      for (let t = 0; t < seconds && !ready(); t += 0.05) {
+        step(run, 0.05)
+        animate(0.05, reduce)
+        draw(0.05, p.time, reduce)
+        scene.traverse(o => assert.ok([...o.position.toArray(), ...o.scale.toArray(), o.rotation.x, o.rotation.y, o.rotation.z].every(Number.isFinite), o.name))
+      }
+    }
+    const [one, two, crab, three, four] = run.foes
+    // Over the edge, into the block, a hit, a crab carried off, and one under a boulder.
+    for (const [hog, ledge, x, ready] of [[one, track, 13, () => one.fall], [two, siding, 30, () => two.charge?.dizzy], [three, long, 52.9, () => crab.fall || !crab.hp]]) {
+      stand(run, ledge, x)
+      frames(6, () => rushing(hog) && Math.abs(hog.x - p.x) < 5.4)
+      run.jump()
+      frames(3, ready)
+      assert.ok(ready(), 'hog ' + hog.n)
+      frames(1)
+    }
+    for (let i = 0; i < 900 && four.hp; i++) {
+      Object.assign(p, { x: right(top) - 0.3, y: top.y, vy: 0, floor: top, shove: 0, safe: 1 })
+      frames(0.05)
+    }
+    assert.ok(four.flat > 0)
+    frames(0.5)
+    const tub = find('tub'), lever = find('lever').rotation.z
+    release(run)
+    frames(5)
+    assert.ok(Math.abs(tub.position.x - run.movers[0].x) < 1e-6 && Math.abs(tub.position.y - run.movers[0].y) < 1e-6 && tub.position.y < 8)
+    assert.ok(Math.abs(find('lever').rotation.z - lever) > 0.5)
+    frames(9)
+  }
+})
+
+test('what is drawn agrees with what stops the knight', () => {
+  const scene = new Group(), run = startRun(ridge)
+  ridgeScenery(scene, run)
+  scene.updateMatrixWorld(true)
+  const box = name => new Box3().setFromObject(scene.getObjectByName(name))
+  const stop = box('block')
+  assert.ok(Math.abs(stop.min.x - left(block)) < 0.25 && Math.abs(stop.max.x - right(block)) < 0.25 && Math.abs(stop.max.y - block.y) < 0.15)
+  const tub = box('tub')
+  assert.ok(Math.abs(tub.min.x - right(crown)) < 0.15 && Math.abs(tub.max.x - left(spit)) < 0.15)
+  // The rockfall stands just past the furthest that anyone can walk, and is taller than they can jump.
+  const fall = box('rockfall')
+  assert.ok(fall.min.x > end + 2 && fall.min.x < end + 3.2 && fall.max.y > spit.y + 5)
+  // Nothing in front of the path hides it.
+  for (const name of ['brake', 'slide', 'chute']) assert.ok(box(name).max.z < 1.6, name)
+  // The slide's rails run behind whoever is riding, and every crack is on the outside of the rock.
+  assert.ok(box('slideRails').max.z < tub.min.z + 0.05)
+  const cracks = scene.getObjectByName('cracks'), slab = scene.getObjectByName('slab'), { position } = cracks.geometry.attributes
+  for (let i = 0; i < position.count; i++) {
+    const spot = new Vector3().fromBufferAttribute(position, i).applyMatrix4(cracks.matrixWorld)
+    const [hit] = new Raycaster(new Vector3(spot.x, spot.y, 20), new Vector3(0, 0, -1)).intersectObject(slab)
+    assert.ok(!hit || hit.point.z < spot.z, 'a crack is buried at ' + spot.toArray())
+  }
+  // Camp is a long way down.
+  assert.ok(box('camp').max.y < spit.y - 4)
 })

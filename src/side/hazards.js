@@ -8,8 +8,9 @@ import { sideFoes } from './foes/index.js'
 
 const stone = ['#59627f', '#6f7996', '#4a5270', '#8690aa'], chalk = '#eef0f2'
 
-// A lump of slate with a chalky band, so that its roll can be seen. A `flat` one can be stood on.
-export function lump(size, seed, { flat = false } = {}) {
+// A lump of slate with a chalky band, so that its roll can be seen. A `flat` one can be stood on,
+// and a `plain` one has never rolled anywhere.
+export function lump(size, seed, { flat = false, plain = false } = {}) {
   const m = new Cut(), r = random(seed), n = 9
   const layers = [[-0.96, 0.34], [-0.72, 0.72], [-0.3, 0.98], [0.12, 1.02], ...flat ? [[0.55, 0.98], [0.84, 0.88], [0.97, 0.7]] : [[0.55, 0.86], [0.86, 0.52], [0.97, 0.36]]]
   let last
@@ -28,6 +29,7 @@ export function lump(size, seed, { flat = false } = {}) {
     })
     last = ring
   })
+  if (plain) return m
   // White where it has struck, and one glint of the gold everyone came for.
   for (const [a, h] of [[0.2, 0.3], [2.4, -0.35], [4.3, 0.5]]) {
     const d = size * 1.02, x = Math.sin(a) * d * Math.cos(h), y = d * Math.sin(h), z = Math.cos(a) * d * Math.cos(h)

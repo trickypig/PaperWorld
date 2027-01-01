@@ -5,14 +5,14 @@ import { ledges } from './level.js'
 
 export const cold = ['#7c86a0', '#8f97ad', '#6d7690', '#a3a5b5']
 const under = ['#5f6985', '#6d7690', '#545d79', '#7c86a0'], paving = ['#b9bfcd', '#adb4c5', '#c5c9d4']
-const frost = ['#fff8f0', '#ffffff', '#f3dfe4', '#e6ccd8'], straw = ['#b59a5a', '#9c8a55', '#c9ac66']
+export const frost = ['#fff8f0', '#ffffff', '#f3dfe4', '#e6ccd8'], straw = ['#b59a5a', '#9c8a55', '#c9ac66']
 const deep = -12
 // The peaks are past the end of the haze, so they are painted in its colors instead.
-const distant = new MeshBasicMaterial({ vertexColors: true, map: paper.map, side: paper.side, fog: false })
+export const distant = new MeshBasicMaterial({ vertexColors: true, map: paper.map, side: paper.side, fog: false })
 
 // Split slate under a ledge. The top sheet ends where the knight can stand, and the rest go straight
-// down, so that a pit is as wide as it looks.
-export function steppe(m, r, { x, y, width }) {
+// down, so that a pit is as wide as it looks. `snow`, from 0 to 1, lies on top and hangs over the front.
+export function steppe(m, r, { x, y, width }, snow = 0) {
   const half = width / 2 - 0.06
   sheet(m, r, torn(r, { x, s: 0.1, width: half, depth: 1.2, power: 8 }, 32, 0.07), y - 0.34, y, cold, { top: choose(r, paving), foil: 0.12 })
   for (let k = 0, top = y - 0.34; top > deep; k++) {
@@ -28,6 +28,27 @@ export function steppe(m, r, { x, y, width }) {
     else if (pick < 0.6) rubble(m, r, u, y, -0.95, 0.06 + r() * 0.1, cold)
     else for (const k of [-1, 0, 1]) m.blade([u, y, -1], [u + k * 0.13, y + 0.18 + r() * 0.26, -0.95], 0.045, choose(r, straw))
   }
+  if (snow) drift(m, r, { x, y, width }, snow)
+}
+
+// Patches of torn white, thickest at the back, with a ragged hem over the front edge.
+function drift(m, r, { x, y, width }, snow) {
+  for (let i = 0; i < width * snow * 3; i++) {
+    const size = 0.3 + r() * 0.55, u = x + (r() - 0.5) * (width - size * 2 - 0.1), back = r() < 0.6
+    m.rings(u, y - 0.005, back ? -0.75 - r() * 0.3 : 0.9 - r() * 0.3, [[0, size, size * 0.34], [0.02 + r() * 0.03, size * 0.9, size * 0.28]], 9, choose(r, frost), r())
+  }
+  for (let u = x - width / 2 + 0.25; u < x + width / 2 - 0.2; u += 0.2)
+    if (r() < snow) m.blade([u, y + 0.03, 1.2], [u + (r() - 0.5) * 0.12, y - 0.1 - r() * 0.34 * snow, 1.27], 0.13, choose(r, frost))
+}
+
+export const wood = '#673e3e', oak = '#8d5b48'
+const dark = '#241c33'
+// A mouth in the rock that boulders roll out of: dark behind, with a timber frame around it.
+export function mouth(m, x, y, reach) {
+  // The rock's own face, and the back of the tunnel as far as the roof covers it.
+  m.box(x - 0.03, y + 0.66, 0, 0.05, 1.32, 1.9, dark)
+  m.box(x - reach / 2, y + 0.66, -1.06, reach, 1.32, 0.08, dark)
+  for (const z of [-0.95, 1.08]) m.box(x - 0.12, y + 0.66, z, 0.2, 1.34, 0.2, wood)
 }
 
 // How high the ground is behind `x`, so that the hill climbs with the steps.
