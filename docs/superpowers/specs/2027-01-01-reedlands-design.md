@@ -33,7 +33,7 @@ Reed paper remembers whoever stood in front of it while it dried. Light a rush b
 | Rushlight Landing | A nest with a chick and his shadow in it, sharing a fish |
 | Rushlight Landing | Two herons at the edge of the water, one the right way up |
 | Rushlight Landing | Evening. His shadow reaches right across the sheet, and only just touches his feet |
-| The Stilt Walk | He has made himself a crown of rushes, and is looking at how it suits his shadow |
+| The Stilt Walk | He has made a crown of rushes, to see how it suits his shadow |
 | The Heronry | A row of herons flying off to the north. One is looking back down at the water |
 | Postman's Ford | The postman, knocking on nothing |
 | The Blotting Beds | The crown again. It's gold now, and there is no shadow under it |
@@ -75,7 +75,7 @@ The sun sits lower and paler over open water. Green, straw and milk, with the vi
 
 Three rules hold it together.
 
-1. **No red except the knight's.** No maples, awnings, banners or berries. Cords and flowers are straw, cream or violet. The hood should be the only red thing on the screen until something is about to hit it.
+1. **No red except the knight's.** No maples, awnings, banners or berries. Cords and flowers are straw, cream or violet. The hood should be the only red thing on the screen until something is about to hit it. Chests and checkpoint lanterns keep theirs, because they look the same everywhere.
 2. **Light is small.** One flame lights a few metres. If a whole scene is bright, that's the sky.
 3. **Count the ink.** None at the landing. A thread or two in the water by the end of the Stilt Walk. Half the channel on the Long Punt. All of it at the Stillwater. The player should be able to tell how far south they are from the color of the water.
 
@@ -174,7 +174,7 @@ The way south is open from the start. The bundle is a keepsake that gets used at
 1. **Watch one leap.** A pike crosses the first gap in plain sight of the landing. Go when it lands.
 2. **The pads.** Three lily pads that sink a second after the knight steps on. There's a sandbar under them, so a slow crossing costs wet boots. A Lantern Snail is on its way to some coins down there.
 3. **The Bittern.** Alone, on a wide deck with nothing else going on. Then a lantern.
-4. **High road, low road.** Sheets of paper stretched over hoops are as tight as drums. Land on one and it throws the knight up to the old nests, where most of the coins are. Anyone who misses lands on the low road, which is pads and pikes. Both come out at the same place.
+4. **High road, low road.** Sheets of paper stretched over hoops are as tight as drums. Land on one and it throws the knight up to the old nests, where most of the coins are. Anyone who misses lands on the low road, which is two deeper pads with a pike between them. Both come out at the same place.
 5. **Slots.** Two gaps in a long deck with a pike going over from one to the other, and a Bittern in the middle. Standing still is right, but not just anywhere. Wet marks on the boards show where the pike comes through.
 6. **The mat.** The last stretch of walkway is rolled up and tied. Cut the cord and it unrolls across 12 metres of water, and stays there.
 7. **The end of the walk.** A chest, a sheet that somebody still keeps lit, and a first look at the Heronry. The stair up to it is under repair until the next level is built.
@@ -261,7 +261,7 @@ Easy values go in `tuning.js`. Normal and Hard come from the scaling in `difficu
 | Reach (metres) | 3.2 | |
 | Opening (seconds) | 1.5 / 1.2 / 0.98 | |
 | Hearts | 1 / 1 / 2 | 0 / 0 / 1, and a knock of about 1.8 m |
-| Seconds between leaps | | 3.6 / 3.1 / 2.6 |
+| Seconds between leaps | | 3.6 / 3.1 / 2.6, and 0.8 longer for the one over the slots |
 | Gold | 5 | |
 
 ## What has to be built
