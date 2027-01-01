@@ -42,9 +42,19 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 
 ![The Last Foreman guards the buried stairs to Bell Hill](docs/cutting-floor.jpg)
 
-**The High Crane.** Take the timber steps on the eastern side of camp. Jump as a hanging slab swings toward you, climb the beams and ride the ore buckets around their wheels to the crane. Watch where the Star Mite goes on the way up. The gap beyond is too wide to jump, so release the brake beside the mast and ride the great slab down to the shrine trail, or back up to the crane. The lanterns are checkpoints in both directions. The trail to the Fox Shrine is still fenced off, and the Hanging Office is too far to jump. To try the climb and leave your save untouched, open **dist/HighCrane.html** after building.
+**The High Crane.** Take the timber steps on the eastern side of camp. Jump as a hanging slab swings toward you, climb the beams and ride the ore buckets around their wheels to the crane. Watch where the Star Mite goes on the way up. The gap beyond is too wide to jump, so release the brake beside the mast and ride the great slab down to the shrine trail, or back up to the crane. The lanterns are checkpoints in both directions. The path on the right leads up to Fox Shrine. If you arrive from the shrine first, use the lever on the landing to release the brake. The Hanging Office is still too far to jump. To try the climb and leave your save untouched, open **dist/HighCrane.html** after building.
 
 ![The knight rides the great slab past Crown Hall, the Fox Shrine and a sleeping guardian](docs/high-crane.jpg)
+
+**Fox Shrine.** Follow the ore buckets and red gates along **Shrine Trail** from the High Crane. A folded fox watches over a pond of floating lanterns. Talk to it on the steps or go straight across the bridge to **Firefly Path**. The path leads down to Lantern Wood. Coming the other way, look for a pair of round lanterns on the right just before the second woodland lamp.
+
+Open **dist/FoxShrine.html** after building or visit `/?practice=foxShrine` on the dev server. Press **Esc** or tap the menu to start at any of the three levels. Practice leaves your saved adventure unchanged.
+
+![The folded fox above the koi pond at Fox Shrine](docs/fox-shrine.jpg)
+
+| [Shrine Trail](docs/shrine-trail.jpg) | [Firefly Path](docs/firefly-path.jpg) |
+| --- | --- |
+| ![The quarry cable over the first red gate](docs/shrine-trail.jpg) | ![Fireflies and paper lamps along the road down to Lantern Wood](docs/firefly-path.jpg) |
 
 **The southern route.** Cross the little bridge south through Wheatfields and follow the stream past the paper boats along **Willow Lane** to **Miller’s Pond**. Try your sword on the beaver dam. On the west bank, enter **Mosswater River** and ride the paddles from right to left. Strike the spillway bell to drop a return plank. Press **E** on the far bank to enter **The Underwheel**. Drip Newts scurry about there and blow bubbles that follow you. Pop them with your sword. Look behind the waterfall, take the path north to Mill Yard or follow the low tunnel west into Gearworks. From Mill Yard, cross the narrow plank under the flume and enter the stone cellar at the upper left of the mill.
 

@@ -24,7 +24,7 @@ import { travel } from './journey.js'
 import { showMap } from './map/view.js'
 import { append, button, close, continuePanel, dialogue, isShown, modal, onContinue, para, paused, row } from './panel.js'
 import { directions } from './quest.js'
-import { floorPractice, quarryPractice, practice, sidePractice } from './save.js'
+import { floorPractice, quarryPractice, practice, sidePractice, shrinePractice, shrineStarts } from './save.js'
 import { save, session } from './session.js'
 import { levels } from '../side/levels/index.js'
 import { exits } from '../clearings/layout.js'
@@ -190,6 +190,7 @@ export function menu() {
       (!session.battle.attack ? '' : row('Swing sword', 'J or click') + row('Dodge', 'K')) +
       (sidePractice ? '' : row('Drink tonic', 'H') + row('Map, satchel, journal', 'M, I, Q')) +
       (floorPractice ? '<p class="hint">Practice leaves your saved adventure unchanged. Change difficulty to restart the fight.</p>' :
+        shrinePractice ? '<p class="hint">Choose a starting point for a fresh visit. Your saved adventure stays unchanged.</p>' :
         quarryPractice ? '<p class="hint">Practice leaves your saved adventure unchanged. Face a path and press E to travel.</p>' : sideView
         ? '<p class="hint">' + levels[sideView].hint + ' ' +
           (sidePractice ? 'Practice leaves your saved adventure unchanged.' :
@@ -211,6 +212,16 @@ export function menu() {
     unlock()
     menu()
   })
+  if (shrinePractice) {
+    for (const [key, area] of Object.entries(shrineStarts)) {
+      button('Start at ' + area.name, () => {
+        const url = new URL(location.href)
+        url.searchParams.set('practice', key)
+        location.replace(url)
+      })
+    }
+    return
+  }
   if (practice || sidePractice || quarryPractice) {
     button(quarryPractice ? 'Restart level' : sidePractice ? 'Restart crossing' : 'Restart Geode King practice', () => location.reload())
     button('Return to saved adventure', () => location.assign(location.pathname))

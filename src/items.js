@@ -203,6 +203,8 @@ export const itemLooks = {
   grate: { build() {} },
   starfall: { build() {} },
   sundial: { build() {} },
+  guardian: { build() {} },
+  sunLeaf: { build() {} },
 }
 
 export function makeItem(parent, o, i) {

@@ -75,7 +75,7 @@ try {
       await page.getByRole('button', { name: 'The High Crane' }).click()
       assert.equal(await title(), 'The High Crane')
       await page.keyboard.press('Escape')
-      assert.match(await page.locator('#panel').innerText(), /Press E at the left end to leave/)
+      assert.match(await page.locator('#panel').innerText(), /Press E at either end to leave/)
       console.log('Camp to the crane and back, by key and touch, with a reload and the map, passed')
     }, { hasTouch: true }),
 
@@ -87,7 +87,7 @@ try {
       await shot('crane-brake')
       await page.keyboard.press('e')
       await toast('The great slab swings free')
-      await quest('Left to Quarry Camp · Ride the great slab to the right')
+      await quest('Left to Quarry Camp · Right to Shrine Trail')
       assert.ok((await saved()).flags['45bell'])
       await hold('d', quest('A brass anchor glints'))
       await shot('crane-view')
@@ -97,19 +97,15 @@ try {
       assert.deepEqual([fallen.zone, fallen.check, fallen.entrance], [45, mast.x, 'craneSteps'])
       await reload()
       assert.equal(await title(), 'The High Crane')
-      await quest('Ride the great slab to the right')
+      await quest('Right to Shrine Trail')
       assert.ok((await saved()).flags['45bell'])
       console.log('Brake, view, fall and reload from the lantern passed')
     }),
 
-    trip({ ...high, check: crane.end, flags: { '45bell': true } }, async ({ page, saved, quest, hold, shot }) => {
-      await quest('The trail to the Fox Shrine is fenced off for now')
-      await hold('d', page.waitForTimeout(700))
-      await page.keyboard.press('e')
-      await shot('crane-trail')
-      assert.ok(await page.locator('#interact').isHidden())
-      assert.equal((await saved()).zone, 45)
-      console.log('Barred shrine trail passed')
+    trip({ ...high, check: crane.end, flags: { '45bell': true } }, async ({ go }) => {
+      assert.equal((await go('d', 'Shrine Trail')).origin, 45)
+      assert.equal((await go('s', 'The High Crane')).check, crane.end)
+      console.log('Shrine trail round trip passed')
     }),
 
     trip({ zone: 0 }, async ({ page, saved, title, quest, start }) => {

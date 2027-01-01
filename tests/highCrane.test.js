@@ -115,6 +115,18 @@ function glide(run, from, to, offset = 0) {
   assert.equal(p.floor, to)
 }
 
+test('the trail lever starts the same slab on a first approach from Lantern Wood', () => {
+  for (const level of versions) {
+    const run = startRun(level, { check: level.end, facing: -1 })
+    assert.ok(!run.player.won && run.nearBell())
+    run.attack()
+    stepFor(run, 0.4)
+    assert.ok(run.player.won)
+    assert.equal(run.player.facing, -1)
+    glide(run, trail, jib)
+  }
+})
+
 test('the crane can be crossed from either end at every difficulty once the brake is off', () => {
   for (const level of versions) for (const dir of [1, -1]) {
     const name = [modes[versions.indexOf(level)], dir].join(' ')
@@ -170,7 +182,8 @@ test('the jib explains the still slab until the brake is off, then points out th
     stand(run, jib, edge)
     assert.match(run.sign(), text)
     stand(run, trail, crane.end)
-    assert.match(run.sign(), /Fox Shrine is fenced off/)
+    if (won) assert.equal(run.sign(), undefined)
+    else assert.match(run.sign(), /brake by the trail/)
   }
   assert.equal(startRun(plain).sign(), undefined)
 })
@@ -332,10 +345,9 @@ test('the crane steps lead up from camp and back, keeping hearts and tonics', ()
   assert.ok(!points(tower).some(o => o.type === 'gate'))
 })
 
-test('the shrine trail stays shut, and a knight who reaches it can wake there', () => {
-  assert.deepEqual(exits(tower).map(o => o.path), ['craneSteps'])
-  assert.ok(highCrane.entrances.shrineTrail.barred)
-  assert.equal(sideExit(tower, crane.end + 2), undefined)
+test('the shrine trail opens to the right, and a knight who reaches it can wake there', () => {
+  assert.deepEqual(exits(tower).map(o => o.path), ['craneSteps', 'shrineTrail'])
+  assert.equal(sideExit(tower, crane.end + 2).path, 'shrineTrail')
   for (const check of [deck.x, mast.x, crane.end]) {
     const p = initial()
     arrive(p, tower, 0, 'craneSteps')
@@ -347,12 +359,12 @@ test('the shrine trail stays shut, and a knight who reaches it can wake there', 
   }
 })
 
-test('the quest names the one way out once the brake is off', () => {
+test('the quest names both ways out once the brake is off', () => {
   const p = initial()
   arrive(p, tower, 0, 'craneSteps')
   assert.deepEqual(progress(p), [highCrane.title, highCrane.goal, 'bell'])
   p.flags[tower + 'bell'] = true
-  assert.deepEqual(progress(p), [highCrane.title, 'Left to Quarry Camp · Ride the great slab to the right', null])
+  assert.deepEqual(progress(p), [highCrane.title, 'Left to Quarry Camp · Right to Shrine Trail', null])
 })
 
 test('the camera pulls back only for the view from the crane, without a jolt', () => {
@@ -372,7 +384,7 @@ test('the crane draws with and without motion, and the brake lever shows whether
   run.player.won = true
   for (let i = 0; i < 20; i++) draw(0.1, false)
   assert.ok(Math.sign(lever.rotation.z) === -Math.sign(set))
-  for (const name of ['guardian', 'shrine', 'anchor', 'barrier', 'mite']) assert.ok(scene.getObjectByName(name), name)
+  for (const name of ['guardian', 'shrine', 'anchor', 'trailBrake', 'mite']) assert.ok(scene.getObjectByName(name), name)
   scene.updateMatrixWorld()
   scene.traverse(o => {
     assert.ok(o.matrixWorld.elements.every(Number.isFinite))

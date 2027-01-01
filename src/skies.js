@@ -1,3 +1,4 @@
+import { evening } from './passages/shrine/sky.js'
 import { gold, red } from './paper.js'
 
 const autumn = ['#c75725', '#fad261', '#b39a38', '#9b4333', '#e78628']
@@ -42,6 +43,15 @@ export const skies = {
     paving: ['#485975', '#526085', '#596889', '#46667a', '#635f87'],
     base: '#292b43', scraps: ['#66acab', '#9986df', '#91eada', '#384059'],
     arch: '#52536e', door: '#15717c', water: '#124467', dust: '#89fff5',
+  },
+  firefly: {
+    ...dark, backdrop: evening, fog: '#586389', sun: '#ffd8aa', power: 1.58, fill: '#b9c0ee', below: '#77598c',
+    span: 0.535, tall: 0.95, drop: 0.025, leaf: '#ffba41',
+    paving: ['#996341', '#b08b6a', '#b07847'],
+  },
+  foxShrine: {
+    ...dark, sun: '#ffdb9c', power: 2.05, fill: '#f7cfe2', above: '#bfd1ff', below: '#9d6885',
+    paving: ['#678691', '#789692', '#9fafa1'], leaf: '#ffac46',
   },
   // An open quarry with warm light from the lip and cool reflected light below.
   shadedCut: {

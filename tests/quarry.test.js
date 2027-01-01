@@ -12,7 +12,7 @@ test('quarry save slots and view keys stay fixed across independent level builds
     oldQuarry: [42, 'diorama'], boulderRun: [43, 'road'], cuttingFloor: [44, 'diorama'],
     highCrane: [45, 'side'], starPit: [46, 'diorama'], brokenRidge: [47, 'side'],
     marketClimb: [48, 'road'], quarrySpur: [49, 'road'], quarryRim: [50, 'diorama'], shadedCut: [51, 'diorama'],
-    hogbackLedge: [52, 'diorama'], slateSteps: [53, 'side'],
+    hogbackLedge: [52, 'diorama'], slateSteps: [53, 'side'], shrineTrail: [55, 'road'],
   })
   for (const [key, area] of Object.entries(quarryLevels)) {
     const z = zones[area.id]
@@ -56,9 +56,11 @@ test('quarry routes share the mill spur and connect every level to camp', () => 
       assert.deepEqual(live.slice(1).map(o => o.zone), route.map(stop => stop === 'glowcapGrotto' ? 12 : quarryLevels[stop].id))
       assert.ok(live.slice(1).every(o => o.arrival))
       assert.ok(positions.has(quarryLevels.starPit.id))
+    } else if (key === 'shrineTrail') {
+      assert.deepEqual(live.slice(1).map(o => o.zone), [45, 54])
+      assert.deepEqual(route, ['highCrane', 'shrineTrail', 'foxShrine'])
     } else {
-      // The shrine and Frostpeak are still to come.
-      assert.ok(['shrineTrail', 'frostPass'].includes(key), key)
+      assert.equal(key, 'frostPass')
       assert.equal(live, undefined)
     }
     for (const stop of route) assert.ok(stops.has(stop), stop)

@@ -16,6 +16,9 @@ Start each branch from the reservation commit. Each agent owns one folder below 
 | 51 | `shadedCut` | Shaded Cut | diorama | [clearings/starPit](../src/clearings/starPit/approaches.js) |
 | 52 | `hogbackLedge` | Hogback Ledge | diorama | [clearings/hogbackLedge](../src/clearings/hogbackLedge/area.js) |
 | 53 | `slateSteps` | Slate Steps | side | [side/levels/slateSteps](../src/side/levels/slateSteps/area.js) |
+| 54 | `foxShrine` | Fox Shrine | diorama | [clearings/foxShrine](../src/clearings/foxShrine/area.js) |
+| 55 | `shrineTrail` | Shrine Trail | road | [passages/shrine](../src/passages/shrine/area.js) |
+| 56 | `fireflyPath` | Firefly Path | road | [passages/shrine](../src/passages/shrine/area.js) |
 
 Hogback Ledge, Slate Steps and The Broken Ridge make up [the Ridge Trail](superpowers/specs/2026-12-30-quarry-ridge-design.md).
 
@@ -32,7 +35,7 @@ Use the route names in `quarryRoutes` for local entrances. Store coordinates and
 - **Quarry Camp** keeps the existing `oldQuarry` endpoint. Own the camp ends of `marketClimb`, `quarrySpur`, `boulderRun`, `craneSteps` and `ridgeClimb`, plus the sundial.
 - **Boulder Run** runs from camp to the Cutting Floor. Reserve `boulderRun` as its two-way save path. Teach the player that rolling stones clear rubble.
 - **Cutting Floor** owns the Foreman, rubble, Bell Hill, work bell and the opening of `pitDescent`. Use `foremanResting` for the persistent outcome. Test the full encounter locally with no special items.
-- **High Crane** connects `craneSteps` to `shrineTrail`, which stays barred until there is a Fox Shrine. The Hanging Office is on this level as an optional branch for the Golden Thread.
+- **High Crane** connects `craneSteps` to `shrineTrail`, the road east to Fox Shrine. The Hanging Office is on this level as an optional branch for the Golden Thread.
 - **Star Pit** connects `pitDescent` to `grottoMouth` via `lowerCut` and `deepShaft`. Reuse Glowcap Grotto at 12. Leave the current Crystal Caves unlock rules intact.
 - **Broken Ridge** connects `ridgeTop` to `oreSlide`, and owns the hammer barrier before `frostPass`. Leave the alternative woodland route independent of this shortcut.
 
@@ -96,7 +99,9 @@ Playable from the timber steps on the eastern side of camp, and on the map north
 - The crossing works in both directions. The two ends and the two lanterns are checkpoints, and a fall returns the knight to whichever they reached last.
 - `vista` pulls the camera back between the mast and the shrine trail, for the Fox Shrine, Crown Hall and the sleeping guardian.
 
-When the Fox Shrine is ready, drop `barred` from `shrineTrail` in `area.js`, add its path to `clearings/layout.js` and remove `onward` and the last of the `signs`. The brake can only be reached from the camp side, so give a knight who arrives from the shrine first some way to release it, such as a second lever on the trail. Practice uses `onward` too. When the Golden Thread is ready, let it swing from `anchor` to reach `office`. A test checks that no ordinary jump gets there.
+The lever by the trail releases the same brake as the one beside the mast. The shrine is on the Badger Valley map. Both roads work before and after meeting the fox. Run `node tests/foxShrine.mjs` after building to check the full route and practice menu.
+
+When the Golden Thread is ready, let it swing from `anchor` to reach `office`. A test checks that no ordinary jump gets there.
 
 Run `node --test tests/highCrane.test.js tests/quarry.test.js` for the crossings, timing and checkpoints. After a build, `node tests/highCrane.mjs` walks up from camp, releases the brake and falls from the jib in a browser.
 
@@ -149,6 +154,6 @@ Run `node --test tests/brokenRidge.test.js tests/sideShovehog.test.js` for fairn
 
 Run `node --test tests/quarry.test.js tests/<key>.test.js` with your level key. Use a unique preview name if needed. Follow [Mosswater's examples](mosswater-levels.md) for each view.
 
-One integration pass owns the shared files, map positions, live paths, side and scenery registration, shared items and flags. Keep the Windmill Hill and Sack Loft exits available when returning from the spur. Fox Shrine and Frostpeak are future endpoints. Coordinate the cave entrance with campaign progression before opening it.
+One integration pass owns the shared files, map positions, live paths, side and scenery registration, shared items and flags. Keep the Windmill Hill and Sack Loft exits available when returning from the spur. Frostpeak is a future endpoint. Coordinate the cave entrance with campaign progression before opening it.
 
 Remove the planned flag only for ready levels. Update route tests to check both ends of newly live paths. Verify both travel directions, checkpoint reloads and the settled Foreman. Run `npm test` and `npm run build`.

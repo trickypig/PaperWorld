@@ -103,7 +103,7 @@ export function passageRoad(parent, area, turned) {
     land.rotation.y = Math.PI
     land.position.z = -length
   }
-  const ends = roadsides[area.scenery]?.ends(land, area, r)
+  const ends = roadsides[area.scenery]?.ends(land, area, r, turned)
   const chunks = []
   for (let start = -40; start < length + 40; start += step) {
     const chunk = group(land)

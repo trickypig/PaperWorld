@@ -320,7 +320,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   }
 
   const near = o => Math.abs(p.x - o.x) <= knight.reach && Math.abs(p.y - o.y) < 1.5
-  const nearBell = () => near(bell)
+  const nearBell = () => near(bell) || (!!level.secondLever && near(level.secondLever))
   // Standing beside it. The sword has a longer reach than a hand.
   const nearChest = () => !!level.chest && !!p.floor && Math.abs(p.x - level.chest.x) < 1.6 && Math.abs(p.y - level.chest.y) < 1
 
@@ -449,7 +449,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
       cut?.()
     }
     if (landed && !p.won && nearBell()) {
-      p.facing = Math.sign(bell.x - p.x) || p.facing
+      const lever = near(bell) ? bell : level.secondLever
+      p.facing = Math.sign(lever.x - p.x) || p.facing
       p.won = true
       if (!level.twoWay) resumeFrom(ending)
       sound(bell.sound ?? 'bell')

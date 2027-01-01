@@ -108,7 +108,7 @@ function landscape(paper, key, area, links) {
     const el = stop(paper, i, i === session.p.zone ? flag : '◆', true)
     place(el, points.get(i))
   }
-  for (const [, , end] of crossings) place(signpost(paper, end), points.get(end))
+  for (const end of new Set(crossings.map(link => link[2]))) place(signpost(paper, end), points.get(end))
 }
 
 function itinerary(paper, key, places, links) {

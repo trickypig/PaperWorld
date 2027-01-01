@@ -94,6 +94,8 @@ export function moving(difficulty) {
 
 export const crane = {
   bell,
+  // The lever at the landing releases the same brake for travelers from the wood.
+  secondLever: { x: 96.4, y: ledges.at(-1).y },
   end,
   ledges,
   ...moving('normal'),
@@ -107,7 +109,7 @@ export const crane = {
   signs: [
     { from: 77, to: 80.6, won: false, text: 'The great slab is held by the brake beside the mast' },
     { from: 77, to: 80.6, won: true, text: 'A brass anchor glints above the gap · Too far to jump' },
-    { from: 97, to: end + 2, text: 'The trail to the Fox Shrine is fenced off for now' },
+    { from: 94, to: end + 2, won: false, text: 'Release the brake by the trail to ride up to the crane' },
   ],
   coins: [
     [4.9, 2.2], [7.4, 2.5], [9.9, 2.2], [20.4, 3.2], [23.2, 4.3], [26, 4], [35, 5.9], [38.2, 7.2],
@@ -117,6 +119,6 @@ export const crane = {
   ],
   // Crown Hall slides into view as the wall of the pit ends.
   backdrop: { width: 0.6, height: 0.75, left: 0.16, top: 0.02, drift: 0.003 },
-  directions: 'The steps at the left end lead down to Quarry Camp, and the shrine trail is at the right end. Jump as a hanging slab swings toward you, climb the beams, then ride the ore buckets up to the crane. Release the brake beside the mast to set the great slab gliding down to the trail. The Hanging Office is too far to jump. The lanterns mark your checkpoints.',
-  hint: 'Jump as a slab swings toward you, and ride the ore buckets around the loop. Release the brake at the top to free the great slab. Falling costs a heart and returns you to the last lantern or end you reached.',
+  directions: 'The steps at the left end lead down to Quarry Camp, and the shrine trail is at the right end. Jump as a hanging slab swings toward you, climb the beams, then ride the ore buckets up to the crane. Release the brake at the mast or the trail to ride the great slab either way. The Hanging Office is too far to jump. The lanterns mark your checkpoints.',
+  hint: 'Jump as a slab swings toward you, and ride the ore buckets around the loop. Release the brake at either end of the great slab’s route. Falling costs a heart and returns you to the last lantern or end you reached.',
 }

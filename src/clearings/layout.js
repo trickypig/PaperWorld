@@ -12,7 +12,8 @@ import { millLevels, millRoutes } from '../mosswater.js'
 import { districtLevels } from '../districts.js'
 import { post } from './post/area.js'
 import { exits as postEnds } from './post/layout.js'
-import { laneEnd } from '../turning.js'
+import { foxShrine } from './foxShrine/area.js'
+import { laneEnd, woodTrail } from '../turning.js'
 import { exits as gaps } from './orchard/grove.js'
 
 // Save IDs are independent of registration order.
@@ -36,7 +37,7 @@ export const positions = new Map([
   [quarryLevels.slateSteps.id, [5, 1]], [quarryLevels.brokenRidge.id, [3, 3]],
   [quarryLevels.hogbackLedge.id, [5, 3]], [quarryLevels.cuttingFloor.id, [7, 3]], [quarryLevels.highCrane.id, [9, 3]],
   [millLevels.sackLoft.id, [3, 5]], [millLevels.windmillHill.id, [5, 5]], [quarryLevels.oldQuarry.id, [7, 5]],
-  [hilltop, [9, 5]], [run, [11, 5]], [office, [13, 5]],
+  [hilltop, [9, 5]], [run, [11, 5]], [office, [13, 5]], [foxShrine.id, [15, 3]],
   [millLevels.grindingFloor.id, [1, 7]],
   [yard, [3, 7]], [fields, [5, 7]], [village, [7, 7]], [gate, [9, 7]], [bridge, [11, 7]], [wood, [13, 7]],
   [apples, [9, 9]], [pond, [11, 9]],
@@ -98,6 +99,8 @@ export const paths = [
   ['marketClimb', side(village, 0, 16, 0, 1), camp('marketClimb')],
   ['boulderRun', camp('boulderRun'), at(quarryLevels.cuttingFloor.id, quarryLevels.cuttingFloor.entrances.boulderRun)],
   ['craneSteps', camp('craneSteps'), at(quarryLevels.highCrane.id, quarryLevels.highCrane.entrances.craneSteps)],
+  ['shrineTrail', at(quarryLevels.highCrane.id, quarryLevels.highCrane.entrances.shrineTrail), at(foxShrine.id, foxShrine.entrances.shrineTrail)],
+  ['fireflyPath', at(foxShrine.id, foxShrine.entrances.fireflyPath), quiet(at(wood, woodTrail))],
   ['ridgeClimb', camp('ridgeClimb'), ledge('ridgeClimb')],
   ['slateStair', ledge('slateStair'), steps('slateStair')],
   ['ridgeTop', steps('ridgeTop'), crossing('ridgeTop')],

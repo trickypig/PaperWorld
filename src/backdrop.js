@@ -13,7 +13,7 @@ export function sky(scene, index) {
     scene.background = scene.fog.color
   } else {
     scene.fog = new T.Fog(z.fog ?? theme.fog, theme.near, theme.far)
-    texture = new T.TextureLoader().load(window.paperworldArt?.[z.sky] || './' + z.sky + '.png')
+    texture = theme.backdrop?.() ?? new T.TextureLoader().load(window.paperworldArt?.[z.sky] || './' + z.sky + '.png')
     texture.colorSpace = T.SRGBColorSpace
     scene.background = texture
   }

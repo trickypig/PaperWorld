@@ -1,10 +1,8 @@
 import { Cut, choose, cream, group, random } from '../../../paper.js'
 import { lantern, tree } from '../../../village.js'
 import { wayOut } from '../../../wayOut.js'
-import { barrier } from '../../../clearings/oldQuarry/camp.js'
 import { star, starlight } from '../../../clearings/oldQuarry/stone.js'
 import { starMite } from '../../mite.js'
-import { highCrane } from './area.js'
 import { ledges, wheels } from './level.js'
 import { guardian, outcrop, pitWall, shrine, woods } from './valley.js'
 import { booms, brake, bucket, footings, hangingOffice, haulage, line, skyline, slab, tower } from './works.js'
@@ -40,10 +38,15 @@ export function craneScenery(scene, { level, player, movers }) {
   for (const [x, z, size, pine] of [[-4.6, -3.2, 0.75, true], [104.6, -2.8, 1.05, true], [107, -5, 1.1, false]])
     tree(group(scene, 0, x < 0 ? 0 : trail.y, 0), x, z, r, size, pine)
   for (const [x, y] of [[2.4, 0], [95, trail.y]]) lantern(group(scene, x, y, -0.85), 0, 1.94, 0, 0.8, true)
-  if (highCrane.entrances.shrineTrail.barred) barrier(scene, trail.x + 1.6, trail.y, -0.1, -0.5)
-  const way = { x: -2.4, s: 0, dx: -1, ds: 0, quiet: true }, out = group(scene, way.x, 0, 0)
-  out.scale.setScalar(0.6)
-  wayOut(out, null, way)
+  const lower = brake(scene, level.secondLever)
+  lower.name = 'trailBrake'
+  const ways = [-1, 1].map(dx => {
+    const way = { x: dx < 0 ? -2.4 : trail.x, s: 0, dx, ds: 0, quiet: true }
+    const out = group(scene, way.x, dx < 0 ? 0 : trail.y, 0)
+    out.scale.setScalar(0.6)
+    wayOut(out, null, way)
+    return way
+  })
 
   const loads = movers.map(o => {
     const mesh = o.part === 'bucket' ? bucket(scene, r, o.width) : slab(scene, r, o.width, o.part === 'great')
@@ -67,14 +70,14 @@ export function craneScenery(scene, { level, player, movers }) {
       ropes[n](hook, top)
     }
     thrown = player.won ? reduce ? 1 : Math.min(1, thrown + dt * 2.6) : 0
-    lever.rotation.z = 0.62 - 1.24 * thrown ** 2 * (3 - 2 * thrown)
+    lower.rotation.z = lever.rotation.z = 0.62 - 1.24 * thrown ** 2 * (3 - 2 * thrown)
     mite(t, reduce)
     if (reduce) return
     // The chain drives both wheels the same way.
     for (const mesh of wheel) mesh.rotation.z = -t * level.haul / wheels.radius
     hung.rotation.z = 0.05 * Math.sin(t * 0.8)
     breathe(t)
-    way.drift(t)
+    for (const way of ways) way.drift(t)
     mist.forEach(({ mesh, pace }, i) => { mesh.position.x = Math.sin(t * pace * 0.4 + i) * 1.8 })
     dust.position.set(Math.sin(t * 0.3) * 0.6, Math.sin(t * 0.21) * 0.4, 0)
   }
