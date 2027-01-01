@@ -25,10 +25,11 @@ const enemies = {
     speed: 2.4, keepDistance: 1, gold: 7, steady: true, chargeSpeed: 11, rest: 2.3,
   },
   // It never pursues. `speed` is for trotting home, `rest` is its pause after any charge and `crash`
-  // is what running into something costs it. `knockback` pushes the knight about 3.5 m.
+  // is what running into something costs it. `knockback` pushes the knight about 3.5 m. Side-on,
+  // `shove` is that in metres and `turnTime` is how long it takes to turn around.
   shovehog: {
     health: 5, range: 9, damage: 0, windup: 0.95, chargeSpeed: 10, rest: 1.1, crash: 2, knockback: 0.265,
-    speed: 2, keepDistance: 20, steady: true, gold: 5,
+    shove: 3.5, turnTime: 0.35, speed: 2, keepDistance: 20, steady: true, gold: 5,
   },
   // Only in side-on levels. `notice` is how near the knight must be, `turnTime` how long it takes to
   // turn around and `knockback` how many metres it shoves.

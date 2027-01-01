@@ -3,7 +3,7 @@ import { brass, clay, rose, slate, turquoise } from '../clearings/oldQuarry/ston
 import { facePath } from './shared.js'
 import { walkingBeast } from './walking.js'
 
-const hide = '#a9675f', belly = '#d9a78b', dark = '#663d36'
+const hide = '#a9675f', belly = '#d9a78b', dark = '#663d36', size = 1.08
 
 // A strap around the barrel of the body, which lies along z.
 function strap(m, z, rx, ry, y, width) {
@@ -102,7 +102,12 @@ function build(root, shape, m) {
       mesh.position.set(mesh.side * (0.2 + 0.5 * (1 - u)), 0.42 + 0.2 * (1 - u), 1.3 + 0.7 * (1 - u))
       mesh.scale.setScalar(0.5 + 1.1 * (1 - u))
     }
-    stars.visible = !!rest && !!f.charge.dizzy
+    // Under a boulder, legs and all.
+    const thin = f.flat > 0 ? 0.14 : 1
+    root.scale.set(size * (2 - thin) ** 0.5, size * thin, size * (2 - thin) ** 0.5)
+    stars.visible = thin < 1 || !!rest && !!f.charge.dizzy
+    stars.scale.y = 1 / thin
+    stars.position.y = thin < 1 ? 0.5 / thin : 1.5
     stars.rotation.y = reduce ? 0 : t * 4
   }
 }
@@ -120,7 +125,7 @@ function face(f, p) {
 }
 
 export const shovehog = {
-  scale: 1.08,
+  scale: size,
   shadow: 1.9,
   warning: 'lane',
   build,

@@ -61,7 +61,7 @@ function match(twin, run) {
   const { player: p } = run, floor = [...run.level.ledges, ...run.movers].indexOf(p.floor)
   const copy = back => {
     Object.assign(twin.player, p, { floor: [...twin.level.ledges, ...twin.movers][floor], time: p.time - back })
-    run.foes.forEach((f, i) => Object.assign(twin.foes[i], f))
+    run.foes.forEach((f, i) => Object.assign(twin.foes[i], f, { charge: f.charge && { ...f.charge } }))
     run.boulders.forEach((b, i) => Object.assign(twin.boulders[i], { out: b.out }))
   }
   // One still moment tells it which ledge the knight is on.

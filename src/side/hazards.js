@@ -4,6 +4,7 @@ import { parchment, star, starlight } from '../clearings/oldQuarry/stone.js'
 import { makeEnemy } from '../looks/index.js'
 import { statsOf } from '../behaviors/shared.js'
 import { ahead, radius } from './boulders.js'
+import { sideFoes } from './foes/index.js'
 
 const stone = ['#59627f', '#6f7996', '#4a5270', '#8690aa'], chalk = '#eef0f2'
 
@@ -65,7 +66,8 @@ export function hazardView(stage, run, pin) {
   const crowd = foes.map(f => {
     const model = makeEnemy(stage, f.type, 1)
     model.root.name = f.type
-    return { f, ...model, bar: pin?.make(), hp: f.hp, parry: f.parry }
+    if (model.ring) model.ring.name = model.look.warning
+    return { f, ...model, bar: pin?.make(), hp: f.hp, parry: f.parry, spin: 0 }
   })
   const ward = new Mesh(new RingGeometry(0.62, 0.72, 32), guard)
   ward.rotation.x = -Math.PI / 2
@@ -119,19 +121,29 @@ export function hazardView(stage, run, pin) {
     }
 
     for (const one of crowd) {
-      const { f, root, shadePatch, look, walk, bar } = one
+      const { f, root, shadePatch, look, walk, bar, ring } = one
       if (!reduce && f.hp < one.hp) burst(f.x, f.y + 0.7, f.hp ? 6 : 20)
       if (!reduce && f.parry !== one.parry) burst(f.x + f.facing * 0.9, f.y + 0.8, 5, 2)
       Object.assign(one, { hp: f.hp, parry: f.parry })
-      root.visible = f.hp > 0 || f.flat > 0
+      root.visible = f.hp > 0 || f.flat > 0 || f.fall > 0
       const share = f.hp && f.hp < f.max ? f.hp / f.max : 0
       if (bar) pin.place(bar, f.x, f.y + look.barHeight(f), share)
+      // The lane of a charge runs to whatever will stop it, or on out over the edge.
+      if (ring) ring.visible = f.wind > 0
+      if (ring?.visible) {
+        const { way, end, open } = f.charge
+        ring.position.set(f.x, f.y + 0.09, 0)
+        ring.rotation.y = way * Math.PI / 2
+        ring.scale.z = Math.max(0.1, (end - f.x) * way + (open ? 1 : sideFoes[f.type].width))
+      }
       if (!root.visible) continue
-      root.position.set(f.x, f.y, 0)
+      root.position.set(f.x, f.y, f.z)
+      one.spin = f.fall && !f.hang && !reduce ? one.spin + dt * 5 : 0
+      root.rotation.z = -Math.sign(f.vx ?? 0) * one.spin
       // It turns around by way of the camera, which shows its claws and then its back.
       const turned = f.turn ? 1 - f.turn / statsOf(f).turnTime : 0
       root.rotation.y = f.facing * 1.32 * Math.cos(turned * Math.PI)
-      shadePatch.visible = !f.flat
+      shadePatch.visible = !f.flat && !f.fall
       walk(f, dt, t, reduce)
     }
 
