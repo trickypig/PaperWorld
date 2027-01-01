@@ -14,6 +14,7 @@ const dark = { near: 9, far: 39, sun: '#ffedcc', glow: 1.45, above: '#c1dbff' }
 //   grass, maple, scraps           plants on the verge and paper blowing across the road
 //   arch, door, water              the gate at the end and the water below
 //   leaf, dust                     what drifts through the air
+//   blown                          optional. What the wind carries along a way out
 export const skies = {
   sunset: {
     ...day, fog: '#b96972', power: 2.46, fill: '#ffe5cf', below: '#f5adad',
@@ -21,6 +22,15 @@ export const skies = {
     paving: ['#ad7b70', '#aa7972', '#c08c77', '#ce9577', '#cd9380', '#b58171', '#986e6e', '#e1a483'],
     base: '#754747', stone: '#955c52', bank: '#8b4229', grass: autumn, maple: '#d81724', scraps,
     arch: '#ab8062', door: '#9e3037', water: '#38788b', leaf: '#f33726',
+  },
+  // Open water under a low, pale sun. Seeds drift instead of maple leaves.
+  reeds: {
+    ...day, fog: '#c3d8bf', sun: '#fff0c4', power: 2.3, fill: '#eef3dc', above: '#f3fbf0', below: '#a3b893', glow: 1.5,
+    span: 0.522, tall: 1.58, drop: -0.759,
+    paving: ['#d9b56b', '#c9a055', '#e3c27a', '#b98f4a'],
+    base: '#6d6a44', stone: '#8c8a63', bank: '#8e9a45', grass: ['#8e9a45', '#e3b557', '#b7ad4f', '#5f7f4b'],
+    scraps: ['#f7ebcb', '#e3b557', '#8e9a45', '#7c93a0'],
+    arch: '#b98f4a', door: '#3f5f4a', water: '#2f7476', dust: '#fff6da', blown: ['#f7ebcb', '#e3b557', '#b7ad4f', '#fff6da'],
   },
   sentinel: {
     ...day, fog: '#99aba2', power: 2.46, fill: '#ffe5cf', below: '#f5adad',

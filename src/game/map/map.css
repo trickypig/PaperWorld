@@ -442,6 +442,10 @@
   .landmark {
     height: min(25cqw, 19cqh);
   }
+  /* The kingdom is four rows deep here. */
+  .region .landmark {
+    height: min(25cqw, 14cqh);
+  }
   .map-lines.tall { display: block; }
   .map-lines.wide { display: none; }
   .map-sheet:not([data-region="world"]) .map-content {

@@ -1,4 +1,5 @@
 import { quarryLevels } from '../quarry.js'
+import { reedLevels } from '../reedlands.js'
 import { difficultyOf } from '../difficulty.js'
 import { arrive, checkpoint, zones, foes, bossFlag, center, initial, maxHP } from '../story.js'
 
@@ -9,11 +10,11 @@ export const practice = mode === 'geode-king'
 // The side-scrolling area being practiced, if any. `mill` is the river's older link.
 const side = zones.findIndex(z => z.sideView && z.sideView === (mode === 'mill' ? 'river' : mode))
 export const sidePractice = side >= 0
-// Standalone visits to the quarry never write to the campaign save.
+// Standalone visits to these places never write to the campaign save.
 export const floorPractice = mode === 'cuttingFloor'
-export const quarryPractice = floorPractice || ['oldQuarry', 'starPit', 'hogbackLedge'].includes(mode)
+export const quarryPractice = floorPractice || ['oldQuarry', 'starPit', 'hogbackLedge', 'rushlightLanding'].includes(mode)
 // The way each one is entered. The Star Pit picks its own by depth.
-const doors = { oldQuarry: 'marketClimb', cuttingFloor: 'boulderRun', hogbackLedge: 'ridgeClimb' }
+const doors = { oldQuarry: 'marketClimb', cuttingFloor: 'boulderRun', hogbackLedge: 'ridgeClimb', rushlightLanding: 'southSteps' }
 
 function practiceKnight() {
   const zone = zones.findIndex(z => z.boss === 'king')
@@ -100,7 +101,7 @@ export function load() {
       const level = params.get('depth') === '3' ? quarryLevels.starPit :
         params.get('depth') === '2' ? quarryLevels.shadedCut : quarryLevels.quarryRim
       arrive(p, level.id, 0, Object.keys(level.entrances)[0])
-    } else arrive(p, quarryLevels[mode].id, 0, doors[mode])
+    } else arrive(p, (quarryLevels[mode] ?? reedLevels[mode]).id, 0, doors[mode])
     return p
   }
   if (practice) return practiceKnight()

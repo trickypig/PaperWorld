@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="map-symbols" aria-hidden="true">
   <defs>
-    <!-- Folded trees, roofs and crags shared by the six miniatures. -->
+    <!-- Folded trees, roofs and crags shared by the seven miniatures. -->
     <g id="pine">
       <path fill="#73422f" d="M-2 0v-17h4V0z"/>
       <path fill="#567052" d="M0-49l-12 24h5l-9 17L0-4l15-4-9-17h5z"/>
@@ -123,6 +123,24 @@
       <use href="#pine" transform="translate(173 109) scale(.58)"/>
     </g>
 
+    <g id="map-reedlands">
+      <path fill="#8e9a45" d="M4 104l42-18 62-6 66 5 42 20-41 14-118 2z"/>
+      <path fill="#4f9f92" d="M10 107l48-13 58 5 62-9 32 16-48 13-98 2z"/>
+      <path fill="#a9dcc6" d="M34 105l44-5-9 4 33 2-52 5zm96 6 48-9-17 8 22 1-46 5z"/>
+      <circle cx="148" cy="38" r="21" fill="#fff0b4"/>
+      <path stroke="#67777c" stroke-width="5" fill="none" d="M163 104l4-52-3-38M166 62l-22-16m22 2 24-15m-25 1-13-16"/>
+      <path fill="#57524a" d="M130 40h28l-7 11h-15zm48-11h26l-7 11h-13z"/>
+      <path fill="#b58845" d="M8 83l104 0 0 6H8z"/>
+      <path stroke="#6f5a48" stroke-width="4" d="M16 87v23m24-23v19m24-19v19m24-19v21m20-21v23"/>
+      <path fill="#d8a64c" d="M44 83V60h36v23z"/>
+      <path fill="#4a4338" d="M56 83V66h11v17z"/>
+      <path fill="#e3b557" d="M36 62l14-25h25l15 25z"/>
+      <path fill="#b58845" d="M36 62l14-25h6l-7 25zm24 0 3-25h5l3 25z"/>
+      <path stroke="#3f5f4a" stroke-width="3" fill="none" d="M14 117c2-20 0-31-4-44m14 46c1-16 5-29 10-39m91 41c-1-18 3-31 9-42m4 43c0-14-3-24-8-33m70 31c1-17 5-27 11-35m-3 36c1-12-1-22-5-30"/>
+      <path stroke="#7a5230" stroke-width="6" stroke-linecap="round" d="M11 76l-2-8m25 13 4-9m96 8 5-9m66 15 5-8"/>
+      <path fill="#ffb84d" d="M104 82l-4-10 5-13 5 13z"/>
+      <path fill="#fff3c0" d="M104 81l-2-7 3-7 2 7z"/>
+    </g>
     <g id="map-caves">
       <path fill="#655075" d="M8 102l30-29 8-20 24-9 16-23 37-9 23 20 24 8 18 38 27 26-72 16-88-1z"/>
       <path fill="#96678a" d="M8 102l30-29 8-20 24-9 16-23 37-9-14 22-21 5-27 44z"/>

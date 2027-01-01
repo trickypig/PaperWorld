@@ -1,5 +1,6 @@
 import { villageFloor } from '../villageLayout.js'
 import { quarryLevels } from '../quarry.js'
+import { reedLevels } from '../reedlands.js'
 import { passageCenter, passageEnds, passages } from '../passages.js'
 import { cider, exits as gateways } from './cider/layout.js'
 import { birch, uphill as bank } from './birch/layout.js'
@@ -41,6 +42,7 @@ export const positions = new Map([
   [yard, [3, 7]], [fields, [5, 7]], [village, [7, 7]], [gate, [9, 7]], [bridge, [11, 7]], [wood, [13, 7]],
   [apples, [9, 9]], [pond, [11, 9]],
   [millLevels.gearworks.id, [1, 9]], [millLevels.underwheel.id, [3, 9]], [millLevels.millersPond.id, [5, 9]],
+  [reedLevels.rushlightLanding.id, [7, 11]], [reedLevels.stiltWalk.id, [7, 13]],
 ])
 
 // A crossing pairs two exits. Turn around on arrival to reverse the journey.
@@ -77,6 +79,7 @@ const crossing = path => at(quarryLevels.brokenRidge.id, quarryLevels.brokenRidg
 const rim = path => at(quarryLevels.quarryRim.id, quarryLevels.quarryRim.entrances[path])
 const cut = path => at(quarryLevels.shadedCut.id, quarryLevels.shadedCut.entrances[path])
 const pit = path => at(quarryLevels.starPit.id, quarryLevels.starPit.entrances[path])
+const marsh = (key, path) => at(reedLevels[key].id, reedLevels[key].entrances[path])
 const shelf = millLevels.quarryShelf
 const spurX = passageCenter(shelf.length, shelf.spur) + 3.5
 export const paths = [
@@ -107,6 +110,8 @@ export const paths = [
   ['deepShaft', cut('deepShaft'), pit('deepShaft')],
   ['grottoMouth', pit('grottoMouth'), side(12, 0, 0, 0, -1, 2.8)],
   ['quarrySpur', side(shelf.id, spurX, shelf.spur, 1, 0, 3), camp('quarrySpur')],
+  ['southSteps', side(village, 0.3, -2.65, 0, -1), marsh('rushlightLanding', 'southSteps')],
+  ['stiltWalk', marsh('rushlightLanding', 'stiltWalk'), marsh('stiltWalk', 'stiltWalk')],
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
 ]

@@ -102,6 +102,7 @@ export function showBag() {
       row('Gold', p.coins) +
       (p.heartPieces ? row('Heart pieces', p.heartPieces) : '') +
       (p.flags.pondPearl ? row('Sunken Shrine', 'River pearl') : '') +
+      (p.flags.rushBundle ? row('Rushlight Landing', 'Bundle of rushes') : '') +
       row('Lost pages', pages(p) + ' / ' + pageTotal) +
       row('Sun tonics', p.potions),
     'bag',

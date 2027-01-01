@@ -1,5 +1,6 @@
 import { Cut, group, cream, gold, ink, shadow } from '../paper.js'
 import { helmet } from '../clearings/oldQuarry/helmet.js'
+import { deckle, net, otter } from './otter.js'
 
 export function badger(parent, color) {
   const root = group(parent),
@@ -77,18 +78,20 @@ function pick(m) {
   for (const side of [-1, 1]) m.beam([0.54, 1.2, 0.2], [0.54 + side * 0.46, 1.06, 0.2], 0.075, '#5b5468', 5, 0.02)
 }
 
-// Everyone the knight can meet. `holds` adds what they carry.
+// Everyone the knight can meet. `holds` adds what they carry, and `body` is who they are if not a badger.
 export const villagers = {
   bram: { color: '#476268', holds: hammer },
   pip: { color: '#819644' },
   miller: { color: '#b76032' },
   miner: { color: '#67958f', holds: pick },
+  sedge: { color: '#5f7f6b', body: otter, holds: deckle },
+  teasel: { color: '#c79a45', body: (g, color) => otter(g, color, 0.72), holds: net },
 }
 
 // Stand a villager beside the road, turned toward the middle. `x` is where they stand.
 export function villager(parent, name, x) {
-  const { color, holds } = villagers[name]
-  const body = badger(parent, color)
+  const { color, holds, body: build = badger } = villagers[name]
+  const body = build(parent, color)
   body.rotation.y = -Math.sign(x) * 0.48
   if (!holds) return
   const m = new Cut()

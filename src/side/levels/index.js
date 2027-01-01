@@ -6,6 +6,7 @@ import { works } from './gearworks/level.js'
 import { crane } from './highCrane/level.js'
 import { steps } from './slateSteps/level.js'
 import { ridge } from './brokenRidge/level.js'
+import { walk } from './stiltWalk/level.js'
 
 // Every side-scrolling area, by the name its `sideView` gives in zones.js. To add one, make a
 // folder here with level.js and scenery.js, then list it here and in scenery.js beside this file.
@@ -19,25 +20,31 @@ import { ridge } from './brokenRidge/level.js'
 //                      The knight stands back by `depth` on one that is behind the path.
 //                      One with a `buffer` stops a walk or roll at its left end. Jump to leave.
 //                      The rock below a `solid` one can't be walked or jumped into from the side.
+//                      One with a `bounce` is a drum, and throws the knight up at that many m/s.
 //   movers             { width, path(time) } for each moving platform. path returns [x, y].
 //                      A `powered` one waits at path(0) until the bell is struck, then runs.
 //                      A `geared` one waits there until the mill is repaired.
 //                      exitBelow is the height it must sink to before its way out opens.
+//                      One with a `sink` has an x and y in place of a path. It goes `down` by `depth`
+//                      once the knight has stood on it for `after`, and comes back `up` without them.
 //   winds              { from, to, push, lift, strength(time) } for wind that carries a jump.
 //                      push is in m/s, lift in m/s² and strength from 0 to 1.
 //   hooks              { path(time) } for each swinging hook. It shoves a standing knight back, and
 //                      passes over a roll. Hang it about 1.3 above the ledge.
 //   boulders           optional. Made with stream() in boulders.js. Each follows a fixed path, with its
 //                      pebbles a second ahead. A `loader` one stops coming once the bell is struck.
+//   leapers            optional. Made with leaper() in leapers.js. Each pike follows a fixed arc, with
+//                      bubbles a second ahead, and a swat sends it home until the next.
 //   foes               optional. { type, x } of each creature, on the highest ledge there. Their order is
 //                      part of the save IDs. The area lists them too. See foes/index.js.
 //   settled            optional. How long the powered platforms take to come to rest for good. A
-//                      later visit starts from there.
+//                      later visit starts from there. `settles` is the sound they make then.
 //   adjust             optional. (difficulty) => fields to replace on 'easy', 'normal' or 'hard'. Change
-//                      only movers, winds, hooks and boulders, since saves depend on the ledges and coins.
+//                      only movers, winds, hooks, boulders and leapers, since saves depend on the ledges and coins.
 //   sash               optional. { x, y } where a swing cuts the mill's prize sash.
 //   coins              [x, y] of each. Never reorder them, because save keys use the position.
 //   bottom             the height at which a fall ends
+//   water              optional. The height of the water that the leapers come out of
 //   arrivals           x of other places on the last ledge to start from
 //   end                x of the far end, if the bell is not there
 //   twoWay             can be crossed from either end. A fall returns to the last end or lantern reached.
@@ -52,7 +59,7 @@ import { ridge } from './brokenRidge/level.js'
 //   backdrop           the part of the sky image to show, as shares of its size. `drift` is how
 //                      far it slides for each metre walked.
 //   directions, hint   help for the journal and the pause menu
-export const levels = { river, sentinel, sackLoft: loft, gearworks: works, highCrane: crane, slateSteps: steps, brokenRidge: ridge }
+export const levels = { river, sentinel, sackLoft: loft, gearworks: works, highCrane: crane, slateSteps: steps, brokenRidge: ridge, stiltWalk: walk }
 
 // The level as played at a difficulty.
 export const tuned = (level, difficulty) =>

@@ -17,7 +17,7 @@ const { hazards, knight, relics } = tuning
 
 export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   const projectiles = []
-  const hero = { angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0, fall: 0 }
+  const hero = { angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0, fall: 0, still: 1 }
   const z = zones[p.zone]
   const motion = z.clearing?.motion?.(hero)
   // Some clearings direct their own beasts, or answer to the sword.
@@ -269,6 +269,8 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       hero.pace += dt * speed * 13
       if (!hero.height && footfalls(hero.pace) > landed) fx('step')
     }
+    // How long the knight has held still, for anything that only sees what moves.
+    hero.still = moving || dr || pose || push || swing > 0 || hero.height ? 0 : hero.still + dt
     hero.run += ((moving ? speed : 0) - hero.run) * approach
     hero.dodge = pose ? 1 - pose / dodgeTime : 0
     hero.attack = swing ? 1 - swing / knight.swingTime : 0

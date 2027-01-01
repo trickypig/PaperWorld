@@ -1,4 +1,5 @@
 import { bat } from './bat.js'
+import { bittern } from './bittern.js'
 import { boar } from './boar.js'
 import { cap } from './cap.js'
 import { crab } from './crab.js'
@@ -49,7 +50,7 @@ export const looks = {
   crab,
   swift,
   jelly,
-  pebblePelt, rumbleRoll, shovehog, slateCrab,
+  pebblePelt, rumbleRoll, shovehog, slateCrab, bittern,
   ram,
   stag,
   heron,
