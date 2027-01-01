@@ -96,8 +96,9 @@ function wedge(parent) {
   return g
 }
 
-// Down the end of the first step and into a crack below it.
-const route = [[one.x + 3.6, one.y], [right(one) + 0.08, one.y], [right(one) + 0.16, nook.y + 0.1], [nook.x, nook.y], [nook.x + 0.9, nook.y], [nook.x + 1.1, nook.y - 0.6]]
+// Down the end of the first step, out along the shelf to show that it's safe, and back into the crack
+// between the two rocks.
+const route = [[one.x + 3.6, one.y], [right(one) + 0.08, one.y], [right(one) + 0.16, nook.y + 0.1], [left(nook) + 0.3, nook.y], [left(nook) + 1.3, nook.y], [left(nook) + 0.1, nook.y], [left(nook) + 0.05, nook.y - 0.6]]
 
 // How far below the top of the last boulder its middle is.
 const middle = boulder * 0.97

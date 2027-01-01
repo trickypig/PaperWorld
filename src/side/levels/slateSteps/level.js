@@ -10,8 +10,9 @@ const span = (part, from, to, y, extra = { solid: true }) => ({ part, x: (from +
 export const ledges = [
   span('landing', -5, 7, 0),
   span('one', 10.2, 20.2, 1.2),
-  // Under the second pit, for anyone who follows the Star Mite down.
-  span('nook', 20.2, 22.6, -0.3),
+  // Across the foot of the second gap, for anyone who follows the Star Mite down. It reaches the far
+  // wall, because a knight who runs after it comes down most of the way over.
+  span('nook', 20.2, 23.8, -0.3),
   span('two', 23.8, 35.4, 2.4),
   // The timber roof of the chute. It catches whoever the first crab shoves back.
   span('hood', 32, 35.4, 4, {}),
@@ -84,7 +85,7 @@ export const steps = {
     { from: 103, to: end + 2, text: 'The way onto the ridge is closed for now' },
   ],
   coins: [
-    [3, 1.3], [5, 1.3], [8.6, 3], [15.65, 2.5], [20.7, 1], [21.4, 1], [22.1, 1],
+    [3, 1.3], [5, 1.3], [8.6, 3], [15.65, 2.5], [21, 1], [22, 1], [23, 1],
     [27, 3.7], [30, 3.7], [33.7, 5.3], [38.4, 6.5], [44.4, 6.5], [49.4, 6.5], [53, 6.5],
     [56.6, 8.1], [63.9, 9], [71.1, 9.4], [76, 8.9], [79, 8.9], [83.4, 10.5],
     [98.5, 10.1], [104.6, 10.5],

@@ -123,6 +123,7 @@ Playable from the slate stairs at the top of Hogback Ledge, and on the map north
 - Boulder speed, spacing and damage are in `settings` in `level.js`, because the scuffs must stay where they are on every difficulty. The crab's numbers are in `tuning.js`.
 - A ledge with `solid` has rock under it that nobody can walk or jump into from the side. Use it wherever the way goes up without a gap.
 - The first crab stands over the roof of the chute, so its first shove can't cost a heart on Easy or Normal. The second waits between two scuffs, and a boulder flattens it if it is drawn onto either one.
+- The Star Mite between the first two steps shows that the low shelf there is safe. Boulders pass over all of it, and it holds three coins. The shelf reaches the far wall, because a knight who runs off the edge comes down 2.2 m out.
 - The thing to strike is the wedge, which saves `53bell`. `settled` is how long the last boulder takes to jam in the gap. A test checks that no jump or dodge gets across before that.
 
 When The Broken Ridge is ready, drop `barred` from `ridgeTop` in `area.js`, add its path to `clearings/layout.js` and remove `onward` and the last of the `signs`. The wedge can only be reached from below, so give a knight who arrives from the ridge first some way to fill the gap.

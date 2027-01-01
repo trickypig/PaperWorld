@@ -195,22 +195,49 @@ test('a crab at home is safe under the bounce, and one drawn onto either scuff i
   }
 })
 
-test('the drop below the second pit finds its coins and a way back', () => {
-  for (const [from, dir] of [[one, 1], [two, -1]]) {
-    let falls = 0
-    const run = startRun({ ...steps, boulders: [] }, { fell: () => falls++ }), p = run.player
+test('whoever follows the Star Mite over the edge lands on its shelf, finds the coins and can climb back', () => {
+  const quiet = { ...steps, boulders: [] }
+  // Over either edge at a run with the key held down, at a dodge, or letting go at any point on the way.
+  for (const [from, dir] of [[one, 1], [two, -1]]) for (const dodge of [false, true]) for (let hold = 0.2; hold < 1.6; hold += 0.1) {
+    const label = `${from.part} ${dodge ? 'dodge' : 'run'} ${hold.toFixed(1)}`
+    const run = startRun(quiet, { fell: () => assert.fail('fell from ' + label) }), p = run.player
     stand(run, from, from.x + dir * (from.width / 2 - 0.4))
-    for (let i = 0; i < 3 / dt && p.floor !== nook; i++) run.step(dt, p.x * dir > nook.x * dir ? 0 : dir, false, false)
-    assert.equal(p.floor, nook)
-    for (const way of [-1, 1]) for (let i = 0; i < 1 / dt && Math.abs(p.x + way * 0.3 - nook.x) < nook.width / 2; i++) run.step(dt, way, false, false)
-    assert.ok(p.collected >= 3)
-    assert.ok(leap(run, one))
-    assert.equal(falls, 0)
+    if (dodge) run.dodge(dir)
+    step(run, hold, dir)
+    step(run, 1)
+    // A dodge off the higher side can carry right across to the first step.
+    assert.ok(p.floor === nook || dodge && from === two && p.floor === one, label)
   }
-  // Boulders cross above it.
-  const run = startRun(at('hard'), { hurt: () => assert.fail('hit in the nook') })
-  stand(run, nook)
-  for (let i = 0; i < 15 / dt; i++) { run.step(dt, 0, false, false); run.player.safe = 0 }
+  const run = startRun(quiet), p = run.player
+  stand(run, one, right(one) - 0.4)
+  step(run, 1.5, 1)
+  step(run, 1, -1)
+  assert.equal(p.collected, 3)
+  assert.ok(leap(run, one))
+  // Boulders cross above all of it.
+  for (let x = left(nook) + 0.25; x < right(nook); x += 0.5) {
+    const under = startRun(at('hard'), { hurt: () => assert.fail('hit on the shelf at ' + x) })
+    stand(under, nook, x)
+    for (let i = 0; i < 15 / dt; i++) { under.step(dt, 0, false, false); under.player.safe = 0 }
+  }
+})
+
+test('the Star Mite lands on the shelf and turns back into the crack between the rocks', () => {
+  const scene = new Group(), run = startRun(steps), draw = slateScenery(scene, run), mite = scene.getObjectByName('mite')
+  const seen = []
+  for (let t = 0; t < 7; t += 0.02) {
+    run.player.time = t
+    draw(0.02, false)
+    if (mite.visible) seen.push([mite.position.x, mite.position.y])
+  }
+  const down = seen.filter(([, y]) => Math.abs(y - nook.y) < 0.05).map(([x]) => x), turn = down.indexOf(Math.max(...down))
+  assert.ok(down[turn] > left(nook) + 0.8 && down[turn] < nook.x, 'turns at ' + down[turn])
+  assert.ok(turn < down.length - 10 && down.at(-1) < left(nook) + 0.3, 'last seen on the shelf at ' + down.at(-1))
+  const [x, y] = seen.at(-1)
+  assert.ok(Math.abs(x - left(nook)) < 0.2 && y < nook.y - 0.4, 'goes in at ' + [x, y])
+  // Without motion it waits on the shelf.
+  draw(0.02, true)
+  assert.ok(mite.visible && Math.abs(mite.position.y - nook.y) < 0.01 && mite.position.x > left(nook))
 })
 
 test('every coin can be reached, and a reload never offers one twice', () => {
