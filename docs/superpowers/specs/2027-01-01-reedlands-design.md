@@ -1,0 +1,298 @@
+# The Reedlands
+
+1 January 2027 · [Lore](../../lore.md) · [Starting valley](../../starting-valley.md) · [Roadmap](../../roadmap.md) · [Building the Reedlands](../../reedlands-levels.md)
+
+**Status:** first draft. Ryan asked for the design and the first two levels together, so nothing here has been approved yet. The choices that are easiest to get wrong are under [Calls to check](#calls-to-check). Numbers are starting points for playtesting.
+
+## In one paragraph
+
+Go down the southern steps of Badger Village and the red maples stop. This is the marsh where paper comes from. Otters cut the reeds, pound them and hang the wet sheets out to dry. It is also where the Crowned Heron hatched, and where he was a small bird with one good friend, which was his shadow. The knight finds out what happened between them by lighting small lamps, and learns that the letter at the heart of the story was never refused. It was delivered at the wrong time of day.
+
+## Which part of the story
+
+**The Heron before the crown.** Everywhere else, he is the villain at the end of the road. Here he is somebody who used to live round the corner.
+
+The lost pages already say three things that nobody explains:
+
+- The Heron wrote to his shadow. *“Please stay when the sun goes down.”* It came back unopened.
+- When the ink rose, the first thing it swallowed was the king's own reflection.
+- *“Fold the corner of this page. Even a very small shadow can find a home there.”*
+
+The Reedlands answers the first, shows what became of the second and lets the knight act on the third.
+
+**Why the letter came back.** It was addressed to *my shadow, at the water's edge*. The postman's round reached the water at dusk, when there is nobody there. The ledger at Postman's Ford has the same line seven evenings running. *Called at dusk. Nobody in.* On the eighth it says *Returned.* The Heron took that for an answer. He stole the sun because of the hour of the last post.
+
+**What he could have been told.** Every otter in the marsh knows that a shadow doesn't leave at sundown. It waits for somebody to light a rush. That is the “much smaller kindness” the last page hints at, and here it is an ordinary household object.
+
+### How the knight learns it
+
+Reed paper remembers whoever stood in front of it while it dried. Light a rush behind an old sheet and their shadow comes up. These **shadow sheets** tell the story in pictures, a few in each level, with a line or two of text at most. They can be missed, and nothing depends on seeing them all.
+
+| Where | The sheet |
+| --- | --- |
+| Rushlight Landing | A nest with a chick and his shadow in it, sharing a fish |
+| Rushlight Landing | Two herons at the edge of the water, one the right way up |
+| Rushlight Landing | Evening. His shadow reaches right across the sheet, and only just touches his feet |
+| The Stilt Walk | He has made himself a crown of rushes, and is looking at how it suits his shadow |
+| The Heronry | A row of herons flying off to the north. One is looking back down at the water |
+| Postman's Ford | The postman, knocking on nothing |
+| The Blotting Beds | The crown again. It's gold now, and there is no shadow under it |
+
+### Other ways to go
+
+1. **The Heron's childhood (picked).** It uses what the lore has already planted, and changes how the final fight feels without changing what happens in it. It settles part of an [open question](../../brainstorming.md) about the shadow.
+2. **A kingdom drowned in ink.** The lore suggests rising ink could swallow a southern kingdom. The stakes are bigger, but it needs a cast, a history and a city before the first level means anything. The ink is kept here as the danger that gets worse towards the south.
+3. **A local errand, like the miller's sash.** Cheapest, and good company for the mill. It would leave a whole region with nothing to say about the sun.
+
+## Themes
+
+| Theme | In the story | In the player's hands |
+| --- | --- | --- |
+| **Small lights** | A rush dipped in tallow does what a stolen sun couldn't. | Light rushes to bring up shadows, calm wasps and, at the end, give a reflection somewhere to live. |
+| **Hold still** | Herons hunt by waiting. The king forgot how. | The new creatures watch for movement. Every other region teaches the knight to dodge. This one teaches them to stop. |
+| **What the water gives back** | Boats, letters and reflections all wash up here. The first crease ran downhill, and this is the bottom. | Things lost upstream turn up downstream. Reflections show what was there seven days ago. |
+| **Where paper comes from** | The whole world is folded from this stuff, and somebody has to make it. | Stretched sheets to bounce on, mats to unroll, blotting paper to soak up ink. |
+
+The tone is quieter than the quarry. Keep the jokes dry and let people be busy.
+
+## Palette
+
+The sun sits lower and paler over open water. Green, straw and milk, with the village's red left behind at the top of the steps.
+
+![The nine Reedlands colors, from husk gold to ink](../../reedlands-palette.png)
+
+| Color | Use |
+| --- | --- |
+| Husk `#E3B557` | Sunlit reeds, thatch, boardwalks in the light |
+| Sedge `#8E9A45` | Living reeds, lily pads, grass on the banks |
+| Deep rush `#3F5F4A` | Reeds in shade, the far side of a reed bed |
+| Celadon `#79B8A4` | Shallow water. Safe to be near |
+| Bottle `#2F7476` | Deep water. A fall |
+| Pulp `#F7EBCB` | Paper, herons' breasts, mist, anything folded by hand |
+| Heron grey `#7C93A0` | Old timber, far trees, nests, anything that belonged to him |
+| Rushlight `#FFB84D` | Flames and what they fall on. Nothing else glows |
+| Ink `#231F3A` | Shadows on the sheets, and the water in the south |
+
+Three rules hold it together.
+
+1. **No red except the knight's.** No maples, awnings, banners or berries. Cords and flowers are straw, cream or violet. The hood should be the only red thing on the screen until something is about to hit it.
+2. **Light is small.** One flame lights a few metres. If a whole scene is bright, that's the sky.
+3. **Count the ink.** None at the landing. A thread or two in the water by the end of the Stilt Walk. Half the channel on the Long Punt. All of it at the Stillwater. The player should be able to tell how far south they are from the color of the water.
+
+Shapes are upright and thin, in bundles, with one thing bent. Repeat the circle of a nest in lily pads, drums, the papermaker's vat and the crown.
+
+## Creatures
+
+| Creature | What it does | Tell and answer | First met |
+| --- | --- | --- | --- |
+| **Bittern** (built) | A reed-striped bird that points its beak at the sky and believes nobody can see it. It creeps up while the knight is moving, and jabs. | It sways when there's no wind. The beak comes down and a lane shows where it will strike. **Hold still** and it loses you and goes back to being a reed. Or get out of the lane and hit it while its beak is stuck in the boards. | Rushlight Landing |
+| **Paperknife Pike** (built) | A long silver fish, sharp along one edge, with a handle for a tail. It leaps the same arc over and over, opening anything in the way. | Bubbles come up a second before it does. Go after it lands, stand under the top of the arc, or swat it out of the air. | The Stilt Walk |
+| **Lantern Snail** (built) | Harmless. A light in a shell, going somewhere at its own pace. | Follow it. It does for the marsh what the Star Mite does for the quarry. | The Stilt Walk |
+| **Paper Wasps** | They chew reeds into pulp and hang their nests over paths. | They come for whoever runs or swings nearby. A lit rush makes them drowsy. So does walking past slowly. | The Sodden Mile |
+| **Blot** | A drop of ink with legs. Hit it and it splits. | It can't cross clean water. Lead it to some, or knock it in. | The Long Punt |
+| **The Young Heron** | The king's reflection, still doing what reflections do. | See [The Stillwater](#8-the-stillwater). | The Stillwater |
+
+The Drip Newts and spiders from the mill district belong here too.
+
+**People.** The marsh folk are otters. **Sedge** is the papermaker at the landing. She was a pup when the Heron was a chick. **Teasel** is her grandchild, who fishes paper boats out of the rushes and has strong views about them. The **postman** is a badger called **Mr. Dace**, still on his round. He is proud of never having lost a letter, which is true.
+
+## The map
+
+```text
+                        Badger Village
+                              │ southSteps
+  Miller's Pond ┄┄┄┄┄ 1 Rushlight Landing [D] ── 3 The Sodden Mile [R] ── 4 Postman's Ford [D] ── Lantern Wood
+  Mill Yard ┄towboat┄┄┄┄┘     │                          ┆                       │
+                              │ stiltWalk          Apple Orchard                 │
+                        2 The Stilt Walk [S]                                     │ nestPath
+                              │ nestStair                                        │
+                        5 The Heronry [D] ───────────────────────────────────────┘
+                              │ inkChannel
+                        6 The Long Punt [R]
+                              │ blottingBank
+                        7 The Blotting Beds [S]
+                              │ stillwater
+                        8 The Stillwater [D]
+```
+
+D is an open diorama, R a road and S a side-on adventure. Solid lines are walked both ways. Dotted ones are the connections that the valley has been saving: the jetty at Miller's Pond, the towboat that runs after the mill repair, and the field gate at the bottom of the orchard. Each of them gives the landing another way home.
+
+The first five make a loop with the village and the wood, open from the start. Six to eight go one way down, with the towboat to bring the knight back.
+
+| # | ID | Key | Level | View | State |
+| --- | --- | --- | --- | --- | --- |
+| 1 | 57 | `rushlightLanding` | Rushlight Landing | Diorama | Built |
+| 2 | 58 | `stiltWalk` | The Stilt Walk | Side-on | Built |
+| 3 | 59 | `soddenMile` | The Sodden Mile | Road | Planned |
+| 4 | 60 | `postmansFord` | Postman's Ford | Diorama | Planned |
+| 5 | 61 | `heronry` | The Heronry | Diorama | Planned |
+| 6 | 62 | `longPunt` | The Long Punt | Road | Planned |
+| 7 | 63 | `blottingBeds` | The Blotting Beds | Side-on | Planned |
+| 8 | 64 | `stillwater` | The Stillwater | Diorama | Planned |
+
+The Fox Shrine branch is using 54 to 56, so this starts at 57.
+
+### 1. Rushlight Landing
+
+*From above. A village square for people who live on water. Teaches the rushes and the Bittern.*
+
+```text
+                 up to Badger Village
+                         ║
+   Teasel, boats     ┌───╨───┐        Sedge's hut
+      ╭──────╮       │ sheet │      ╭────────────╮
+      │ sheet╞═══════╡  vat  ╞══════╡ racks, bales│
+      ╰──╥───╯       │       │      ╰─────╥──────╯
+     reeds║          └───╥───┘            ║ reeds
+      ╭───╨──╮  stones   ║           ╭────╨───╮
+      │ chest│ ◦  ◦  ◦  ◦║           │ bittern│
+      ╰──────╯           ║           │ sheet  │
+     (bittern)           ║           ╰────────╯
+                   to the Stilt Walk
+```
+
+1. **The yard.** The vat, the pounding hammer and the first drying sheet, in view from the steps. Light the rush beside it. Nothing here can hurt anyone.
+2. **West.** Teasel has a net and a heap of soggy boats, and explains the birds. “They only see you if you move. I've had one look straight at me while I ate a whole sandwich.”
+3. **East.** Sedge works outside her hut. Beyond her, a path runs down into the reeds to the third sheet. One of the reeds has an eye. The spit is wide enough to walk around it, and the water is fenced off by rushes, so a jab costs a heart at worst.
+4. **The quiet corner.** A second Bittern stands over a narrow path with a chest at the end. Here holding still is much the easier answer.
+5. **All three lit.** Rushes along every boardwalk catch, and stay lit for good. Sedge finally looks up. “That one came every day, the summer I was a pup. He went north to be somebody.” She gives the knight a **bundle of rushes**.
+
+The way south is open from the start. The bundle is a keepsake that gets used at the Stillwater, and anybody who arrives there without one finds three on the bank.
+
+### 2. The Stilt Walk
+
+*Side-on, about 115 m. Teaches sinking pads, paper drums and leaping pikes, then mixes them with the Bittern.*
+
+```text
+                       nest ▁▁▁▁            ▁▁▁▁ nest
+                              ╲            ╱    ╲
+ L ─╮   ╭── · · · ──╮  bittern ╲          ╱      ╲  slot  bittern slot            ~~~~mat~~~~  chest, sheet
+    │ ⌒ │ pads over │ ────────L─▼─drum···drum─    ──▌│▐──────────▌│▐── L  ─ cord ┄┄┄┄┄┄┄┄┄┄┄┄ ───────────
+ ~~~~pike~~ a bar ~~~~~~~~~~~~~~~~~pads and pikes~~~~pike~~~~~~~~pike~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+```
+
+1. **Watch one leap.** A pike crosses the first gap in plain sight of the landing. Go when it lands.
+2. **The pads.** Three lily pads that sink a second after the knight steps on. There's a sandbar under them, so a slow crossing costs wet boots. A Lantern Snail is on its way to some coins down there.
+3. **The Bittern.** Alone, on a wide deck with nothing else going on. Then a lantern.
+4. **High road, low road.** Sheets of paper stretched over hoops are as tight as drums. Land on one and it throws the knight up to the old nests, where most of the coins are. Anyone who misses lands on the low road, which is pads and pikes. Both come out at the same place.
+5. **Slots.** Two gaps in a long deck with a pike going over from one to the other, and a Bittern in the middle. Standing still is right, but not just anywhere. Wet marks on the boards show where the pike comes through.
+6. **The mat.** The last stretch of walkway is rolled up and tied. Cut the cord and it unrolls across 12 metres of water, and stays there.
+7. **The end of the walk.** A chest, a sheet that somebody still keeps lit, and a first look at the Heronry. The stair up to it is under repair until the next level is built.
+
+### 3. The Sodden Mile
+
+*A road. The old post road to Lantern Wood, half under water.*
+
+The camera stays behind the knight while the causeway dips in and out of the marsh. Dry stretches have a milestone each, in Mr. Dace's handwriting, getting shorter-tempered towards the middle. Wasps hang their nests from the willows. Running past wakes them. Halfway along, a gate leads up into the bottom of the Apple Orchard.
+
+### 4. Postman's Ford
+
+*From above. Stepping stones that look like lines of writing from the far bank.*
+
+Mr. Dace's hut stands on the east side with the ledger open on the counter. Read it and the whole story turns over. Nobody comments. The [smith's second letter](../../starting-valley.md#the-sword-can-take-several-outings), on tempering, is in a nest under a red anvil seal. A heart piece is under the boardwalk. Beyond the ford, the wood's lower bridge comes in behind the fox.
+
+### 5. The Heronry
+
+*From above, and tall. Seven dead trees, forty nests, one family still at home.*
+
+Climb a stair that winds around the biggest trunk. The camera turns to look out over the marsh, as it does on Lookout Oak. His nest is at the top and much too small. It's lined with drafts. *Please stay. Would you consider staying. If it's something I did.* From up here the player sees the ink for the first time, lying across the south like a shadow with nothing to cast it. This is the hub for the second half of the region.
+
+### 6. The Long Punt
+
+*A road, ridden. The punt moves and the knight does the rest.*
+
+Stand on a punt drifting down a narrowing channel. Duck branches, hop from one punt to another and keep the Blots off. The left side of the water is clear and the right is ink. The knight's reflection keeps up on the left. On the right it is standing still, a little way back, watching.
+
+### 7. The Blotting Beds
+
+*Side-on. The otters' last line against the ink.*
+
+Huge sheets of blotting paper hang in rows and drink it. The ink level rises and falls. Wet sheets go dark and tear underfoot, and dry ones hold. Light the kilns to dry them. Pikes here have gone black and no longer send up bubbles, but they do throw a ripple.
+
+### 8. The Stillwater
+
+*From above. A round black pool, as still as glass.*
+
+**He can't be beaten by hitting him.** The Young Heron stands on the far side of the pool, drawn in ink and wearing no crown. He copies the knight. Walk left and he walks left. Every swing at him comes back across the water and lands on the knight.
+
+Three rush-holders stand around the edge. He only strikes when the knight moves, and the knight only has to stop for him to stop too. Carry a light between strikes, set it down, stand still. With each rush lit, a little more of a shadow shows up under his feet. At the third he looks down and sees it. He folds his legs and sits beside it.
+
+It's the Last Foreman's lesson from the other side. There, the danger clears the path. Here, the knight has been making the danger all along.
+
+> “Oh,” says the heron. “You waited.”
+
+He isn't talking to the knight.
+
+**Afterwards.** The ink draws back as far as the Long Punt. At Crown Hall, a knight who has been here finds a rush burning in the window. The Heron sees it once during the fight, and hesitates. The ending keeps its question about what became of him, and gains one line.
+
+## Connections to open later
+
+| Key | Between | Needs |
+| --- | --- | --- |
+| `pondJetty` | Miller's Pond and the landing | A western boardwalk past Teasel. Reserved in `mosswater.js` |
+| `towboat` | Mill Yard and the landing | The mill repair. A boat is already tied up at the landing with nobody in it |
+| `fieldGate` | Apple Orchard and the Sodden Mile | The gate in `orchard/grove.js` |
+| `lowerBridge` | Postman's Ford and Lantern Wood | A second lower arrival in the wood |
+
+## Rules for the first two levels
+
+These should have tests.
+
+1. No creature can notice a knight who is standing at an entrance, an exit or a lantern.
+2. Standing still from the moment a beak comes down always works, on every difficulty.
+3. The first Bittern on the Stilt Walk can't knock anybody into the water, and nor can the first pads drown them.
+4. Bubbles run a full second ahead of every pike, and it always follows the same arc.
+5. There is somewhere to stand on the slotted deck where neither the pike nor a still Bittern can reach.
+6. Gaps are 2 to 3.9 m with rises of 1.6 m at most, apart from the drums. No gap needs a roll, a relic or a hit from a pike.
+7. The low road can be crossed in both directions without using a drum, except to climb out at each end.
+8. Every warning can be read from a pose and a sound, so it still works with reduced motion.
+9. Falling costs one heart, as elsewhere.
+
+## Starting numbers
+
+Easy values go in `tuning.js`. Normal and Hard come from the scaling in `difficulty.js`.
+
+| | Bittern | Paperknife Pike |
+| --- | --- | --- |
+| Health on Easy / Normal / Hard | 4 / 5 / 6 | One swat sends it home |
+| Warning (seconds) | 1.1 / 0.94 / 0.77 | Bubbles, always 1 |
+| Loses a still knight after (seconds) | 0.4 | |
+| Notices at (metres) | 6.5 | |
+| Reach (metres) | 3.2 | |
+| Opening (seconds) | 1.5 / 1.2 / 0.98 | |
+| Hearts | 1 / 1 / 2 | 0 / 0 / 1, and a knock of about 1.8 m |
+| Seconds between leaps | | 3.6 / 3.1 / 2.6 |
+| Gold | 5 | |
+
+## What has to be built
+
+| Part | Today | Change |
+| --- | --- | --- |
+| Village | The path runs south to a gap in the fence and stops | An exit, the top of a boardwalk and the first two rush lamps |
+| Map | Three local sheets and the signs between them | A Reedlands sheet and landmark |
+| Skies | Five paintings | A marsh painting and a `reeds` theme |
+| Side-on platforms, `side/run.js` | Ledges and platforms on a fixed path | Ledges that `bounce`, and platforms that `sink` under weight |
+| Side-on hazards | Hooks and boulders | `leapers`, on a fixed arc over time so that tests can time them |
+| Stillness, `battle.js` and `side/run.js` | Only Frog Pool knows if the knight is waiting | How long the knight has been still, for any creature to read |
+| Bittern | | One set of numbers and one model, with a behavior for each view |
+
+Levels that use none of this must play exactly as they do now.
+
+## Calls to check
+
+Easiest to change now, and harder once the next levels are built.
+
+- **The letter was returned because of the hour.** This decides part of an open question in the lore. It says the shadow never refused, and that the theft rests on a misunderstanding. If you'd like to keep that open, only the ledger at Postman's Ford has to change.
+- **The region has no boss fight.** The Stillwater is solved by stopping, which follows the Foreman's precedent.
+- **Holding still is the region's answer to danger.** It's new, and it has to feel tense and not slow. The Stilt Walk is the place to find out.
+- **Otters** are the first people in the valley who aren't badgers.
+- **Drums and sinking pads** are for the whole side-on engine, and could turn up in the Cloud Isles.
+- **The region is open from the first minute**, like the mill and the quarry. Nothing checks how far the story has got.
+
+## First playtest
+
+- Does anybody work out the Bittern without being told by Teasel?
+- Is creeping up on one funny? It should be.
+- On the Stilt Walk, do people find the high road on purpose or by accident?
+- After three sheets, ask who the small heron is. If nobody guesses, the third picture needs work. If everybody guesses after the first, the rest can be quieter.
+- Does the knight still look like the brightest thing in the scene?
