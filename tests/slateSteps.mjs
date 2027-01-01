@@ -76,10 +76,17 @@ async function visit(name, size) {
   return v
 }
 
+// The visits take turns in one process and share its difficulty, so each copy sets its own again
+// before it moves.
+let chosen
+function choose(name) {
+  if (chosen !== name) setDifficulty(chosen = name)
+}
+
 // A copy of the run the page has just made from `save`. Its moves reach the page when it is told to
 // catch up().
 function twin(v, save) {
-  setDifficulty(save.difficulty)
+  choose(save.difficulty)
   const level = tuned(steps, save.difficulty)
   const options = {
     check: save.check, won: !!save.flags['53bell'],
@@ -93,6 +100,7 @@ function twin(v, save) {
     jump() { moves.push('Space'); real.jump() },
     attack() { moves.push('KeyJ'); real.attack() },
     step(d, dir, ...rest) {
+      choose(save.difficulty)
       if (idle++ % beat === 0) {
         const last = moves.at(-1)
         if (Array.isArray(last) && last[0] === dir) last[1]++
@@ -101,7 +109,10 @@ function twin(v, save) {
       real.step(d, dir, ...rest)
     },
   }
-  const build = (from, harm) => startRun(level, { won: from.player.won, hurt: harm, fell: harm })
+  const build = (from, harm) => {
+    choose(save.difficulty)
+    return startRun(level, { won: from.player.won, hurt: harm, fell: harm })
+  }
   const p = run.player
   const o = {
     run, p, get harm() { return hurt + falls },
