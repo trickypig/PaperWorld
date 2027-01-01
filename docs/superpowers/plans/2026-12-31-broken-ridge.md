@@ -96,13 +96,13 @@ test('it never walks off its ledge, however the knight tempts it')
 | `long` | 49.2 to 67.2 | 3.6 | crab at 57.2, third hog at 61.7 |
 | `first` | 70.2 to 76.6 | 4.8 | |
 | `second` | 79.6 to 86 | 6 | |
-| `top` | 89 to 101 | 7.2 | fourth hog, at 94.3, under the high bounce |
+| `top` | 89 to 101 | 7.2 | fourth hog, at 93.3, under the high bounce |
 | `perch` | 101 to 107 | 8.8 | lantern |
 | `crown` | 107 to 115 | 8.8 | the view |
 | tub | 115 to 118 | 8.8 | powered, ride down |
 | `spit` | 118 to 129 | 8.8 | brake at 121.4, chest at 123.9, rockfall from 126 |
 
-Boulders: `[103, 7.2], [97.6, 7.2, 0], [91, 7.2, 2.6], [84.6, 6, 1.7], [80.6, 6, 0], [74.8, 4.8, 1.7], [70.2, 4.8, 0], [68.2, -3, 'drop']`, at the speeds and spacing of Slate Steps. They never stop.
+Boulders: `[103, 7.2], [96.6, 7.2, 0], [90, 7.2, 2.6], [84.6, 6, 1.7], [80.6, 6, 0], [74.8, 4.8, 1.7], [70.2, 4.8, 0], [68.2, -3, 'drop']`, at the speeds and spacing of Slate Steps. They never stop.
 
 The tub waits at the top as a bridge until the brake is released. Then it waits 2.2 s, runs down a curve to `[122.5, 0.6]` in 3.6 s, waits 1.8 s and winches up in 5.5 s. `exitBelow` is 2.2.
 

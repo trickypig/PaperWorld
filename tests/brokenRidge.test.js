@@ -1,0 +1,278 @@
+import test, { afterEach } from 'node:test'
+import assert from 'node:assert/strict'
+import { startRun } from '../src/side/run.js'
+import { touches } from '../src/side/boulders.js'
+import { brokenRidge } from '../src/side/levels/brokenRidge/area.js'
+import { chest, end, landing as foot, ledges, ridge } from '../src/side/levels/brokenRidge/level.js'
+import { tuned } from '../src/side/levels/index.js'
+import { difficulties, setDifficulty } from '../src/difficulty.js'
+import { leap, pickWay } from './sideMoves.js'
+
+const dt = 1 / 120, names = Object.keys(difficulties)
+afterEach(() => setDifficulty('easy'))
+const at = name => { setDifficulty(name); return tuned(ridge, name) }
+const only = part => ledges.find(l => l.part === part)
+const [landing, pit, track, sump, siding, block, halt, long, first, second, top, perch, crown, spit] =
+  ['landing', 'catch', 'track', 'sump', 'siding', 'block', 'halt', 'long', 'first', 'second', 'top', 'perch', 'crown', 'spit'].map(only)
+const left = l => l.x - l.width / 2, right = l => l.x + l.width / 2
+const step = (run, seconds, dir = 0) => { for (let i = 0; i < Math.round(seconds / dt); i++) run.step(dt, dir, true, false) }
+const stand = (run, ledge, x = ledge.x) => Object.assign(run.player, { x, y: ledge.y, vy: 0, floor: ledge, shove: 0 })
+function until(run, ready, limit = 15, act = () => 0) {
+  for (let i = 0; i < limit / dt; i++) {
+    if (ready()) return i * dt
+    run.step(dt, act() ?? 0, true, false)
+  }
+  assert.fail('waited too long')
+}
+const rushing = f => !!f.charge && !f.wind && !f.charge.rest
+function release(run) {
+  const p = run.player
+  stand(run, spit, ridge.bell.x - 1)
+  run.attack()
+  step(run, 0.4)
+  assert.ok(p.won)
+}
+
+test('a careful starting knight crosses both ways on every difficulty, past every hog, crab and boulder', () => {
+  for (const name of names) for (const dir of [1, -1]) {
+    const level = at(name), label = name + (dir > 0 ? ' out' : ' back')
+    let harm = 0
+    const options = { hurt: () => harm++, fell: () => harm++ }
+    const build = (run, hurt) => startRun(level, { won: run.player.won, hurt, fell: hurt })
+    const run = startRun(level, { ...options, check: dir > 0 ? 0 : foot, won: dir < 0 }), p = run.player
+    assert.ok(pickWay(run, dir, dir > 0 ? end : 0, build, { sight: 1.5 }), label + ' stuck at ' + p.x.toFixed(1))
+    assert.equal(harm, 0, label)
+    assert.equal(p.check, dir > 0 ? end : 0, label)
+  }
+})
+
+test('gaps are 2 to 3.9 m and rises at most 1.6 m', () => {
+  const way = [landing, track, siding, halt, long, first, second, top, perch, crown, spit]
+  for (let i = 1; i < way.length; i++) {
+    const gap = left(way[i]) - right(way[i - 1]), rise = way[i].y - way[i - 1].y
+    assert.ok(Math.abs(gap) <= 1e-9 || (gap >= 2 && gap <= 3.9), way[i].part + ' gap ' + gap)
+    assert.ok(rise >= -1e-9 && rise <= 1.6 + 1e-9, way[i].part + ' rise ' + rise)
+  }
+  assert.ok(block.solid && block.y - track.y <= 1.6 && Math.abs(left(block) - left(siding)) < 1e-9)
+  assert.ok(spit.y - landing.y > 8)
+  // Out of a pit that has a floor, back the way they came.
+  for (const [low, up] of [[pit, landing], [pit, track], [sump, track]]) {
+    const run = startRun({ ...ridge, foes: [], boulders: [] })
+    stand(run, low)
+    assert.ok(leap(run, up), low.part + ' to ' + up.part)
+  }
+})
+
+test('the first hog can never cost a heart on Easy or Normal with its first shove, from anywhere on its ledge', () => {
+  for (const name of ['easy', 'normal']) for (const boots of [false, true]) for (let x = left(track) + 0.1; x < right(track); x += 0.2) {
+    let harm = 0
+    const run = startRun(at(name), { boots, fell: () => harm++, hurt: () => harm++ }), [hog] = run.foes, p = run.player
+    if (Math.abs(hog.x - x) < 1.1) continue
+    stand(run, track, x)
+    until(run, () => p.shove)
+    const way = Math.sign(p.x - hog.x)
+    // Hold on toward the drop, the worst thing to do.
+    step(run, 0.3, way)
+    until(run, () => p.floor || p.fall, 2, () => way)
+    assert.ok(!harm && [landing, pit, track, sump].includes(p.floor), name + ' from ' + x.toFixed(1) + ' ends on ' + p.floor?.part)
+  }
+})
+
+test('the second hog cannot push anyone off its ledge', () => {
+  for (const name of names) for (let x = right(block) + 0.25; x < right(siding) - 0.2; x += 0.3) {
+    const run = startRun(at(name), { fell: () => assert.fail('fell from ' + x) }), hog = run.foes[1], p = run.player
+    if (Math.abs(hog.x - x) < 1.1) continue
+    stand(run, siding, x)
+    for (let i = 0; i < 9 / dt; i++) {
+      run.step(dt, 0, false, false)
+      assert.ok([siding, block].includes(p.floor) || p.y >= siding.y && p.x > left(block) && p.x < right(siding), name + ' from ' + x + ' at ' + p.x)
+    }
+  }
+})
+
+test('nobody notices, and no boulder touches, a knight at either end or at a lantern', () => {
+  for (const name of names) for (const ledge of [landing, halt, perch, crown, spit])
+    for (const x of [Math.max(-3, left(ledge) + 0.05), ledge.x, Math.min(end + 2, right(ledge) - 0.05)]) {
+      let harm = 0
+      const run = startRun(at(name), { hurt: () => harm++ }), p = run.player
+      stand(run, ledge, x)
+      for (let i = 0; i < 12 / dt; i++) {
+        run.step(dt, 0, false, false)
+        p.safe = 0
+        assert.ok(!p.shove && run.foes.every(f => !f.awake), [name, ledge.part, x].join(' '))
+      }
+      assert.equal(harm, 0, [name, ledge.part, x].join(' '))
+    }
+  assert.deepEqual(ledges.filter(l => l.checkpoint), [halt, perch])
+  assert.ok(foot > left(spit) + 1 && end + 2 < right(spit))
+})
+
+test('landings have 3 m clear of a waiting hog or crab', () => {
+  const run = startRun(ridge)
+  assert.deepEqual(run.foes.map(f => [f.type, f.ledge.part]), [['shovehog', 'track'], ['shovehog', 'siding'], ['slateCrab', 'long'], ['shovehog', 'long'], ['shovehog', 'top']])
+  for (const f of run.foes) for (const edge of [left(f.ledge), right(f.ledge)]) assert.ok(Math.abs(f.x - edge) > 3 + 1, f.type + ' at ' + f.x)
+})
+
+test('a miss sends the first hog over onto the shelf below, and the second into its stop block', () => {
+  for (const name of names) {
+    const run = startRun(at(name)), [one, two] = run.foes, p = run.player
+    stand(run, track, 13)
+    until(run, () => rushing(one) && one.x - p.x < 4)
+    run.jump()
+    until(run, () => one.fall)
+    until(run, () => one.z > 0)
+    assert.ok(Math.abs(one.y - pit.y) < 0.3, name + ' lands at ' + one.y)
+    stand(run, siding, 30)
+    until(run, () => rushing(two) && two.x - p.x < 4)
+    run.jump()
+    until(run, () => two.charge?.dizzy)
+    assert.ok(two.hp === two.max - 2 && Math.abs(two.x - 1 - right(block)) < 0.15, name)
+  }
+})
+
+test('draw the third hog and it clears the crab away', () => {
+  for (const name of names) {
+    const beaten = [], run = startRun(at(name), { victory: f => beaten.push(f.n) }), [,, crab, hog] = run.foes, p = run.player
+    // Far enough along to be seen, and back again before the crab arrives.
+    stand(run, long, hog.x - 8.9)
+    until(run, () => hog.wind > 0)
+    for (let i = 0; i < 9 / dt && !beaten.length; i++) {
+      const near = Math.abs(crab.x - p.x)
+      if (p.floor && !p.shove && near < 4.2 && rushing(hog) && hog.x - crab.x < 2.2) run.jump()
+      run.step(dt, p.x > left(long) + 1 && !rushing(hog) ? -1 : 0, true, false)
+    }
+    assert.deepEqual(beaten, [2], name + ' the crab goes first')
+    until(run, () => hog.fall)
+    assert.ok(beaten.includes(3) && p.floor !== null | p.y > long.y - 1, name)
+  }
+})
+
+test('a hog at home is safe under the bounce, and one that runs into the wall can be flattened there', () => {
+  for (const name of names) {
+    const level = at(name), home = startRun(level)
+    stand(home, perch)
+    step(home, 40)
+    assert.ok(home.foes.every(f => f.hp), name)
+    const won = [], run = startRun(level, { victory: f => won.push(f) }), hog = run.foes[4], p = run.player
+    // Hold it at the wall, where the boulders come out.
+    for (let i = 0; i < 40 / dt && hog.hp; i++) {
+      Object.assign(p, { x: right(top) - 0.3, y: top.y, vy: 0, floor: top, shove: 0, safe: 1 })
+      run.step(dt, 0, false, false)
+      if (hog.hp) assert.ok(hog.flat === 0)
+    }
+    assert.deepEqual(won, [hog], name)
+  }
+})
+
+test('boulders never stop, and each one passes above the first lantern’s way up', () => {
+  const run = startRun(at('easy'), { won: true })
+  step(run, 20)
+  assert.ok(run.boulders.some(b => b.out))
+  // How long the middle step stays clear between them.
+  const clear = names.map(name => {
+    const level = at(name), times = []
+    let was = false
+    for (let t = 0; t < 40; t += dt) {
+      const now = level.boulders.some(b => b.path(t) && touches({ x: b.path(t)[0], y: b.path(t)[1] }, { x: 82, y: second.y }))
+      if (now && !was) times.push(t)
+      was = now
+    }
+    return times[2] - times[1]
+  })
+  assert.ok(clear[0] > clear[1] && clear[1] > clear[2] && clear[2] > 3, clear.join(' '))
+})
+
+test('the tub is a bridge until the brake is released, and then runs down and back', () => {
+  const run = startRun(ridge), [tub] = run.movers
+  assert.ok(Math.abs(left(tub) - right(crown)) < 1e-9 && Math.abs(right(tub) - left(spit)) < 1e-9 && tub.y === spit.y)
+  stand(run, crown, right(crown) - 1)
+  let lowest = Infinity
+  for (let i = 0; i < 1 / dt; i++) { run.step(dt, 1, false, false); lowest = Math.min(lowest, run.player.y) }
+  assert.ok(run.player.floor === spit && lowest === spit.y, 'walks straight across')
+  step(run, 5)
+  assert.deepEqual([tub.x, tub.y], ridge.movers[0].path(0))
+  release(run)
+  const ys = []
+  for (let i = 0; i < 40 / dt; i++) { run.step(dt, 0, false, false); ys.push(tub.y) }
+  assert.ok(Math.min(...ys) < tub.exitBelow && tub.exitBelow < crown.y - 5)
+  // Long enough at each end to step on or off.
+  const held = y => { let best = 0, n = 0; for (const v of ys) { n = Math.abs(v - y) < 0.02 ? n + 1 : 0; best = Math.max(best, n) } return best * dt }
+  assert.ok(held(spit.y) >= 2, 'top for ' + held(spit.y))
+  // It never jumps.
+  for (let i = 1; i < ys.length; i++) assert.ok(Math.abs(ys[i] - ys[i - 1]) < 0.12)
+})
+
+test('the tub carries a knight who stands still down and up again, from any spot on it', () => {
+  // Right at the lip they are standing on the ridge as well, and stay there.
+  for (const offset of [-1.4, -0.7, 0, 0.7, 1.4]) {
+    const run = startRun(ridge, { won: true, check: foot, fell: () => assert.fail('fell at ' + offset) }), [tub] = run.movers, p = run.player
+    Object.assign(p, { x: tub.x + offset, y: tub.y, floor: tub })
+    let low = Infinity
+    for (let i = 0; i < 14 / dt; i++) {
+      run.step(dt, 0, false, false)
+      // The rock beside it may nudge them in a little.
+      assert.ok(p.floor === tub && Math.abs(p.x - tub.x - offset) < 0.15, offset + ' at ' + p.time)
+      low = Math.min(low, p.y)
+      // Out of the way of the spit before it slides beneath.
+      if (p.x + 0.3 > left(spit) + 0.3) assert.ok(p.y + 1.9 < spit.y - 0.5 || p.y === spit.y || tub.x - tub.path(0)[0] < 0.3, 'bumps its head at ' + [p.x, p.y])
+    }
+    assert.ok(low < tub.exitBelow)
+  }
+})
+
+test('the gap can be jumped both ways while the tub is away', () => {
+  for (const [from, to, dir] of [[crown, spit, 1], [spit, crown, -1]]) {
+    const run = startRun(ridge, { won: true, check: foot, fell: () => assert.fail('fell') }), [tub] = run.movers, p = run.player
+    until(run, () => tub.y < 3)
+    stand(run, from, from.x + dir * (from.width / 2 - 0.3))
+    run.jump()
+    step(run, 0.1, dir)
+    until(run, () => p.floor, 3, () => dir)
+    assert.equal(p.floor, to)
+  }
+})
+
+test('every coin can be reached, and the chest stands clear of the brake and the rockfall', () => {
+  for (const [x, y] of ridge.coins)
+    assert.ok([...ledges, { x: 116.5, y: spit.y, width: 3 }].some(o => Math.abs(x - o.x) < o.width / 2 + 2.4 && y - o.y > 0.5 && y - o.y < 3.6), x + ',' + y)
+  assert.equal(new Set(ridge.coins.map(String)).size, ridge.coins.length)
+  assert.equal(chest.y, spit.y)
+  assert.ok(chest.x - ridge.bell.x > 2 && chest.x < right(spit) - 4)
+})
+
+test('difficulty changes only the boulders, and scuffs stay where they were', () => {
+  const versions = names.map(at)
+  for (const level of versions) {
+    for (const key of ['ledges', 'coins', 'bell', 'bottom', 'end', 'movers', 'foes', 'arrivals', 'chest']) assert.equal(level[key], ridge[key])
+    assert.deepEqual(level.boulders[0].scuffs, ridge.boulders[0].scuffs)
+  }
+  assert.deepEqual(versions.map(l => l.boulders[0].damage), [1, 1, 2])
+})
+
+test('the signs explain the hog, the crab, the brake and the rockfall', () => {
+  const read = (ledge, x, options) => { const run = startRun(ridge, options); stand(run, ledge, x); return run.sign() }
+  assert.match(read(landing, 5), /turn/i)
+  assert.match(read(siding, 29), /block|stop/i)
+  assert.match(read(long, 51), /crab/i)
+  assert.match(read(crown, 113), /brake/i)
+  assert.doesNotMatch(read(crown, 113, { won: true }) ?? '', /brake/i)
+  assert.match(read(spit, 125.6), /hammer/i)
+  assert.match(read(spit, 125.6, { won: true }), /hammer/i)
+  // Once the hog has gone, so has its advice.
+  const hogs = startRun(ridge).foes.filter(f => f.n !== 0)
+  assert.equal(read(track, 12, { foes: hogs.map(f => ({ ...f })) }), undefined)
+})
+
+test('the level matches its area, and has room to turn around at both ends', () => {
+  assert.equal(brokenRidge.length, end)
+  assert.deepEqual(brokenRidge.points, [['bell', 0, ridge.bell.x], ['chest', 0, chest.x]])
+  assert.equal(brokenRidge.healthArea, 1)
+  assert.deepEqual(brokenRidge.foes.map(([type, x, s]) => ({ type, x: s })), ridge.foes)
+  assert.deepEqual(brokenRidge.enemies, ridge.foes.map(f => f.type))
+  assert.ok(ridge.bell.built && ridge.bell.sound !== 'bell')
+  for (const text of [brokenRidge.goal, brokenRidge.onward, ridge.directions, ridge.hint, ridge.rung, ridge.verb]) {
+    assert.ok(text)
+    assert.doesNotMatch(text, /bell/i)
+  }
+  for (const x of [-2, 2, foot - 1, end + 2]) assert.ok(ledges.some(l => l.x - l.width / 2 < x && l.x + l.width / 2 > x))
+})

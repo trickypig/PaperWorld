@@ -5,6 +5,7 @@ import { loft } from './sackLoft/level.js'
 import { works } from './gearworks/level.js'
 import { crane } from './highCrane/level.js'
 import { steps } from './slateSteps/level.js'
+import { ridge } from './brokenRidge/level.js'
 
 // Every side-scrolling area, by the name its `sideView` gives in zones.js. To add one, make a
 // folder here with level.js and scenery.js, then list it here and in scenery.js beside this file.
@@ -46,11 +47,12 @@ import { steps } from './slateSteps/level.js'
 //                      only while the creature at that place in `foes` stands.
 //   vista              optional. { from, to, ease, wide, rise } to pull the camera back by `wide` and lift
 //                      it by `rise` between two places, easing in and out over `ease` metres
+//   chest              optional. { x, y } of a chest, which the area lists too
 //   safeFalls          falling costs no hearts
 //   backdrop           the part of the sky image to show, as shares of its size. `drift` is how
 //                      far it slides for each metre walked.
 //   directions, hint   help for the journal and the pause menu
-export const levels = { river, sentinel, sackLoft: loft, gearworks: works, highCrane: crane, slateSteps: steps }
+export const levels = { river, sentinel, sackLoft: loft, gearworks: works, highCrane: crane, slateSteps: steps, brokenRidge: ridge }
 
 // The level as played at a difficulty.
 export const tuned = (level, difficulty) =>

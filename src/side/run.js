@@ -61,9 +61,9 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   const p = {
     x: start.x, y: start.ledge.y, vy: 0, facing, floor: start.ledge, time: 0, check: start.x,
     roll: 0, swing: 0, fall: 0, shove: 0, safe: 0, collected: coins.filter(c => c.taken).length, won, repaired,
+    // How long the machinery has run. Striking the bell starts it.
+    power: won ? level.settled ?? 0 : 0,
   }
-  // How long the machinery has run. Striking the bell starts it.
-  let power = won ? level.settled ?? 0 : 0
   let grace = 0, buffer = 0, cooldown = 0, footing = p.y, away = 0, pace = 0
   // What the knight last stood on, and whether this swing has already met a creature.
   let ground = p.floor, spent = false
@@ -74,7 +74,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     for (const deck of movers) {
       const oldX = deck.x
       deck.previousY = deck.y;
-      [deck.x, deck.y] = deck.path(deck.powered ? power : deck.geared && !p.repaired ? 0 : p.time)
+      [deck.x, deck.y] = deck.path(deck.powered ? p.power : deck.geared && !p.repaired ? 0 : p.time)
       if (deck === p.floor) p.x += deck.x - oldX
     }
     for (const hook of hooks) [hook.x, hook.y] = hook.path(p.time)
@@ -345,8 +345,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   function step(dt, dir, holdingJump, swinging) {
     p.time += dt
     if (p.won) {
-      power += dt
-      if (power >= level.settled && power - dt < level.settled) sound('crash')
+      p.power += dt
+      if (p.power >= level.settled && p.power - dt < level.settled) sound('crash')
     }
     const oldY = p.y
     placeMovers()
