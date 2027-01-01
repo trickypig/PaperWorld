@@ -1,6 +1,6 @@
 # Building the Reedlands
 
-[Level design](superpowers/specs/2027-01-01-reedlands-design.md) · [Levels and routes](../src/reedlands.js) · [Shared marsh art](../src/clearings/reeds/plants.js)
+[Level design](superpowers/specs/2027-01-01-reedlands-design.md) · [Levels and routes](../src/reedlands.js) · [Shared marsh art](../src/clearings/reeds/plants.js) · [Registry tests](../tests/reedlands.test.js)
 
 | ID | Key | Area | Kind | Folder |
 | --- | --- | --- | --- | --- |
@@ -15,7 +15,7 @@
 
 IDs 54 to 56 are held in [districts.js](../src/districts.js) for the Fox Shrine, which is being built on another branch. Delete `shrine` there when that branch is merged. The registry throws on a repeated ID, so forgetting can't go unnoticed.
 
-To add a level, replace its draft in `reedlands.js` with the real one, give it a place in `positions` and its paths in `paths` in `clearings/layout.js`, and drop `barred` from the entrance that leads to it. It then appears on the Reedlands map by itself.
+To add a level, replace its draft in `reedlands.js` with the real one, give it a place in `positions` and its paths in `paths` in `clearings/layout.js`, and drop `barred` from the entrance that leads to it. It then appears on the Reedlands map by itself. Update the lists in `tests/reedlands.test.js`, which say what is open so far.
 
 ## Shared by the region
 
