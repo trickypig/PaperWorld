@@ -52,7 +52,9 @@ Follow a path to the edge of the scene, where warm light lies on the ground and 
 
 Walking between these areas preserves hearts and tonics. A golden apple hidden in the orchard restores your hearts once. Rest at the fountain or use map travel to restore hearts.
 
-**The Folded Kingdom.** Press **M** or tap the map to open your current region. Press **Esc** or tap the map icon in the upper left to see the kingdom, then pick a landmark to zoom in. Dotted paths appear as you walk them. Routes that cross a regional boundary appear on the kingdom map. Choose a known place to travel to its entrance. **M** or **×** returns to play.
+**The Folded Kingdom.** Press **M** or tap the map to open your current region. Press **Esc** or tap the map icon in the upper left to see the kingdom, then pick a landmark to zoom in. Tap the flag or your location at the bottom of any map to return to your current region. **M** or **×** returns to play.
+
+Dotted paths appear as you walk them. Mosswater shows each path from the Grinding Floor to Sack Loft, Mill Yard and Gearworks once you’ve visited both ends. Crossings appear on the kingdom map and lead to blue signs on each region’s map. Tap a sign to view the neighboring map without moving the knight. Choose a known place to travel to its entrance.
 
 **Badger Valley** runs east from the village to Lantern Wood. **Mosswater** covers the western fields, mill and waterways. **Old Quarry** covers the northern terraces, ridge and pit. Look under **Crown Road** for the original journey from Mosswater Mill to Crown Hall and the three blue-signpost trails. **Crystal Caves** and **Cloud Isles** have their own maps, which show how to unlock them.
 

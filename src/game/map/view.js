@@ -19,7 +19,14 @@ const lock = `<svg class="lock" aria-hidden="true" viewBox="0 0 20 22" fill="cur
 function sheet(title, hint, region = 'world') {
   modal(title, landmarks +
     `<div class="map-sheet" data-region="${region}">${terrain}<div class="map-content"></div></div>
-     <div class="map-foot"><b>${flag}${zones[session.p.zone].name}</b><span>${hint}</span></div>`, 'map')
+     <div class="map-foot"></div>`, 'map')
+  const foot = $('.map-foot')
+  const here = button('', showMap, foot)
+  here.innerHTML = flag + `<b id="current-location">${zones[session.p.zone].name}</b>`
+  here.title = 'Show current region'
+  here.setAttribute('aria-label', here.title)
+  here.setAttribute('aria-describedby', 'current-location')
+  foot.insertAdjacentHTML('beforeend', `<span>${hint}</span>`)
   return $('.map-content')
 }
 
@@ -35,7 +42,8 @@ function drawRoutes(links, position, shape = '') {
     const [x, y] = position(a), [u, v] = position(b)
     const bend = shape ? .1 : .036
     const cx = (x + u) / 2 + (v - y) * bend, cy = (y + v) / 2 - (u - x) * bend
-    return `<path data-route="${name}" d="M${x} ${y} Q${cx} ${cy} ${u} ${v}"/>`
+    const crossing = !shape && typeof b === 'string'
+    return `<path data-route="${name}"${crossing ? ' class="crossing"' : ''} d="M${x} ${y} Q${cx} ${cy} ${u} ${v}"/>`
   })
   return `<svg class="map-lines ${shape}" aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">${lines.join('')}</svg>`
 }
@@ -82,21 +90,40 @@ function stop(paper, i, label, hidden = false) {
   return el
 }
 
-function landscape(paper, key, { points, columns }) {
-  paper.style.setProperty('--columns', columns)
-  paper.innerHTML = picture(key) + drawRoutes(routes(session.p, key), i => points.get(i))
-  for (const [i, point] of points) {
-    const el = stop(paper, i, i === session.p.zone ? flag : '◆', true)
-    place(el, point)
-  }
+function signpost(paper, key) {
+  const el = button('', () => zoom(key), paper)
+  el.className = 'map-link'
+  el.dataset.area = key
+  el.setAttribute('aria-label', `Open ${atlas[key].name} map`)
+  el.innerHTML = `<span>${icons.map}${atlas[key].name}</span>`
+  return el
 }
 
-function itinerary(paper, key, places) {
+function landscape(paper, key, area, links) {
+  const crossings = links.filter(([, , end]) => typeof end === 'string')
+  const { points, columns } = crossings.length ? area.linkedGrid : area.grid
+  paper.style.setProperty('--columns', columns)
+  paper.innerHTML = picture(key) + drawRoutes(links, i => points.get(i))
+  for (const i of area.places) {
+    const el = stop(paper, i, i === session.p.zone ? flag : '◆', true)
+    place(el, points.get(i))
+  }
+  for (const [, , end] of crossings) place(signpost(paper, end), points.get(end))
+}
+
+function itinerary(paper, key, places, links) {
   const main = places.filter(i => zones[i].from === undefined)
   const trails = places.filter(i => zones[i].from !== undefined)
   paper.innerHTML = (key === 'road' ? '' : picture(key)) + '<div class="stages"></div>'
   const stages = paper.querySelector('.stages')
   main.forEach((i, n) => stop(stages, i, zones[i].stage ?? n + 1))
+  // The cave route leaves from the first stage, directly below its card.
+  for (const link of links) {
+    const [, i, end] = link
+    const sign = signpost(stages, end)
+    sign.style.gridColumn = main.indexOf(i) + 1
+    sign.insertAdjacentHTML('afterbegin', drawRoutes([link], id => id === i ? [50, 0] : [50, 100]))
+  }
   if (trails.length) {
     paper.insertAdjacentHTML('beforeend', '<div class="forks"><strong>Blue signposts</strong></div>')
     const forks = paper.querySelector('.forks')
@@ -122,7 +149,8 @@ function zoom(key) {
   back.innerHTML = icons.map + 'World'
   back.setAttribute('aria-label', 'Back to world map')
   $('.map-sheet').before(back)
-  if (area.grid) landscape(paper, key, area.grid)
-  else itinerary(paper, key, area.places)
+  const links = routes(session.p, key)
+  if (area.grid) landscape(paper, key, area, links)
+  else itinerary(paper, key, area.places, links)
   back.focus({ preventScroll: true })
 }

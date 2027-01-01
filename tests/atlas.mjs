@@ -24,6 +24,7 @@ try {
   assert.equal(await page.locator('#caption').innerText(), 'Badger Valley')
   assert.equal(await page.locator('.stop:enabled').count(), 1)
   assert.equal(await page.locator('.unknown').count(), 8)
+  assert.equal(await page.locator('.map-link').count(), 0)
   await tap('Back to world map')
   await tap(/Crown Road/)
   assert.equal(await page.locator('.stop:enabled').count(), 0)
@@ -42,6 +43,25 @@ try {
   await ready()
   await tap('World map')
   assert.equal(await page.locator('#caption').innerText(), 'Badger Valley')
+  // Follow the blue signs in both directions without travelling to a stop.
+  const follow = async (path, region) => {
+    assert.equal(await page.locator(`.map-lines .crossing[data-route="${path}"]`).count(), 1)
+    await tap(`Open ${region} map`)
+    assert.equal(await page.locator('#caption').innerText(), region)
+  }
+  await follow('westBridge', 'Mosswater')
+  await follow('quarrySpur', 'Old Quarry')
+  await follow('grottoMouth', 'Crystal Caves')
+  await follow('grottoMouth', 'Old Quarry')
+  await follow('marketClimb', 'Badger Valley')
+  await follow('marketClimb', 'Old Quarry')
+  await follow('quarrySpur', 'Mosswater')
+  await tap('Show current region')
+  assert.equal(await page.locator('#caption').innerText(), 'Badger Valley')
+  await follow('westBridge', 'Mosswater')
+  await follow('westBridge', 'Badger Valley')
+  const staying = await page.evaluate(() => JSON.parse(localStorage.getItem('paperworld-1')))
+  assert.deepEqual([staying.zone, staying.hp, staying.trips], [save.zone, save.hp, save.trips])
   await tap('Back to world map')
   const areas = await world.locator('[data-area]').evaluateAll(buttons => buttons.map(b => b.dataset.area))
   const seen = []
@@ -50,7 +70,7 @@ try {
     const fits = async () => {
       const clipped = await page.locator('.map-sheet').evaluate(sheet => {
         const box = sheet.getBoundingClientRect()
-        return [...sheet.querySelectorAll('button, .stop span, .region strong, .region small')].filter(el => {
+        return [...sheet.querySelectorAll('button, .stop span, .map-link span, .region strong, .region small')].filter(el => {
           const r = el.getBoundingClientRect()
           return r.top < box.top || r.left < box.left || r.right > box.right || r.bottom > box.bottom
         }).map(el => el.innerText)
@@ -79,6 +99,9 @@ try {
   assert.match(await page.locator('.stop[aria-current]').innerText(), /Ember Hollow/)
   await page.keyboard.press('Escape')
   assert.ok(await world.isVisible())
+  await page.getByRole('button', { name: 'Show current region' }).press('Enter')
+  assert.equal(await page.locator('#caption').innerText(), 'Crown Road')
+  await page.keyboard.press('Escape')
   await tap(/Old Quarry/)
   await page.keyboard.press('m')
   await tap('World map')

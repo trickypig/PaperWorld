@@ -107,10 +107,14 @@ export const paths = [
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
 ]
 
-// The spillway is one line on the local map. The campaign keeps its own river button.
 export function mapLinks(p) {
-  const links = paths.filter(([key, a, b]) => p.paths[key] &&
-    (key === 'grottoMouth' || (positions.has(a.zone) && positions.has(b.zone))))
+  const links = paths.filter(([key, a, b]) => {
+    if (key === 'grottoMouth') return p.paths[key]
+    if (!positions.has(a.zone) || !positions.has(b.zone)) return false
+    // Show the Grinding Floor's doors between known places, even if met by another route.
+    return p.paths[key] || (millLevels.grindingFloor.entrances[key] && p.marks[a.zone] && p.marks[b.zone])
+  })
+  // The spillway is one line on the local map. The campaign keeps its own river button.
   if (p.paths.spillway && p.paths.paddleLanding)
     links.push(['spillway', { zone: millLevels.millersPond.id }, { zone: millLevels.underwheel.id }])
   // The spur joins the shelf partway along, so draw it from the hill.

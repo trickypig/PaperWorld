@@ -32,12 +32,53 @@ test('regional crops preserve the geography and every discovered route, includin
       }
     }
     for (const link of routes(p, key)) {
-      assert.ok(points.has(link[1]) && points.has(link[2]))
-      drawn.push(link)
+      assert.ok(points.has(link[1]))
+      if (typeof link[2] === 'number') {
+        assert.ok(points.has(link[2]))
+        drawn.push(link)
+      } else {
+        assert.ok(atlas[key].linkedGrid.points.has(link[2]))
+      }
     }
   }
   const keys = list => list.map(([name]) => name).sort()
   assert.deepEqual(keys(drawn), keys(mapLinks(p)))
+})
+
+test('each walked crossing links both local maps to one another from the correct stops', () => {
+  for (const [path, from, a, to, b] of [
+    ['westBridge', 'valley', 0, 'mill', 27],
+    ['marketClimb', 'valley', 0, 'quarry', 42],
+    ['quarrySpur', 'mill', 37, 'quarry', 42],
+    ['grottoMouth', 'quarry', 46, 'caves', 12],
+  ]) {
+    const p = initial()
+    p.marks = { [a]: true, [b]: true }
+    assert.deepEqual(routes(p, from), [])
+    assert.deepEqual(routes(p, to), [])
+    p.paths[path] = true
+    assert.deepEqual(routes(p, from), [[path, a, to]])
+    assert.deepEqual(routes(p, to), [[path, b, from]])
+    assert.deepEqual(routes(p), [[path, from, to]])
+  }
+})
+
+test('Mosswater shows the Grinding Floor connections as both ends become known', () => {
+  const yard = 28, loft = 39, floor = 40, gears = 41
+  const p = initial()
+  p.marks = { [floor]: true, [gears]: true }
+  p.paths.millChute = true
+  assert.deepEqual(routes(p, 'mill'), [['millChute', floor, gears]])
+
+  p.marks[loft] = true
+  p.marks[yard] = true
+  assert.deepEqual(routes(p, 'mill').sort(), [
+    ['hoist', loft, floor],
+    ['loadingDock', yard, floor],
+    ['millChute', floor, gears],
+  ])
+  assert.deepEqual(p.paths, { millChute: true })
+  assert.deepEqual(routes(p), [])
 })
 
 test('the spillway and roads mark a region without becoming fast travel destinations', () => {

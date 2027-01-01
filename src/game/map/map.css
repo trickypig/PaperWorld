@@ -78,12 +78,19 @@
   font-size: clamp(15px, 2.25vw, 19px);
   line-height: 1.13;
 }
-.map-foot b {
+.map-foot button {
   display: flex;
   align-items: center;
   gap: 6px;
+  padding-block: .5em;
+  margin-block: -.5em;
   color: #ffda83;
 }
+.map-foot b {
+  text-decoration: underline dotted;
+  text-underline-offset: .2em;
+}
+.map-foot button:hover b { text-decoration-style: solid; }
 .map-foot span {
   text-align: right;
 }
@@ -130,6 +137,9 @@
 .map-lines path {
   vector-effect: non-scaling-stroke;
 }
+.map-lines .crossing {
+  stroke: #23576c;
+}
 .map-lines.tall {
   display: none;
 }
@@ -148,7 +158,7 @@
 #panel:has(.map-sheet) button:focus-visible {
   outline-offset: -4px;
 }
-.region, .map-content > .stop {
+.region, .map-content > .stop, .map-content > .map-link {
   position: absolute;
   left: var(--x);
   top: var(--y);
@@ -238,6 +248,17 @@
   left: 57%;
   top: 51%;
 }
+[data-region="valley"] .map-content:has(> .map-link) > .landmark,
+[data-region="quarry"] .map-content:has(> .map-link) > .landmark {
+  width: 22%;
+  height: 30%;
+  left: 76.5%;
+  top: 69%;
+}
+[data-region="mill"] .map-content:has(> .map-link) > .landmark {
+  width: 21%;
+  left: 2%;
+}
 .map-content:has(> .stop) {
   bottom: min(6cqh, 28px);
 }
@@ -295,6 +316,51 @@
 #panel .stop:focus-visible {
   outline: 3px solid #9d1f35;
   outline-offset: 2px;
+}
+
+/* A blue folded-map ribbon opens a neighboring sheet. */
+.map-content > .map-link {
+  max-width: calc(96% / var(--columns));
+}
+.map-sheet .map-link {
+  width: max-content;
+  min-height: 44px;
+  font: 700 clamp(14px, min(2.7cqw, 5cqh), 20px)/1.05 'Alegreya Sans';
+  color: var(--paper);
+}
+.map-link span {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: .35em;
+  background: #19465c;
+  padding: .34em .85em;
+  border-block: 2px solid var(--gold);
+  clip-path: polygon(0 0, 100% 0, calc(100% - .38em) 50%, 100% 100%, 0 100%, .38em 50%);
+  text-wrap: balance;
+}
+.map-link svg:not(.map-lines) {
+  width: 1.25em;
+  height: 1.25em;
+  flex: none;
+  color: var(--gold);
+}
+.map-link:is(:hover, :focus-visible) span {
+  background: #20617a;
+  text-decoration: underline;
+}
+.stages:has(.map-link) {
+  row-gap: 6cqh;
+}
+.stages .map-link {
+  position: relative;
+  isolation: isolate;
+  justify-self: center;
+}
+.stages .map-lines {
+  top: -6cqh;
+  height: calc(6cqh + 16px);
+  z-index: -1;
 }
 
 /* The unplaced campaign stops keep their sequence and their blue signposts. */
@@ -382,6 +448,21 @@
     transform-origin: var(--tall-x) var(--tall-y);
   }
 }
+@container (width < 480px) and (height >= 280px) {
+  .map-sheet .map-link {
+    width: 100%;
+    font-size: clamp(13px, 4.4cqw, 16px);
+  }
+  .map-link span {
+    flex-direction: column;
+    padding: .3em .25em;
+    gap: .1em;
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 50% calc(100% - .18em), 0 100%);
+  }
+  [data-region="mill"] .map-content:has(> .map-link) > .stop span {
+    font-size: clamp(12px, 4cqw, 14px);
+  }
+}
 @container (width < 560px) {
   .map-content > .stop:not(.unknown) span {
     padding: .24em .12em;
@@ -415,6 +496,13 @@
   .forks small { font-size: .9em; }
 }
 @container (height < 280px) {
+  .map-lines .crossing { stroke-dasharray: 1 6; }
+  .map-sheet .map-link {
+    font-size: 13px;
+  }
+  .map-link span {
+    padding: .28em .6em;
+  }
   .region {
     font-size: clamp(14px, 3cqw, 17px);
   }

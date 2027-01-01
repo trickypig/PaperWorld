@@ -14,6 +14,14 @@ export const atlas = {
   road: { name: 'Crown Road', wide: [82, 66], tall: [76, 48] },
 }
 
+// Signposts use the same grid as the stops. Leave the extra column off
+// Mosswater until the knight has discovered a crossing.
+const signs = {
+  valley: { quarry: [7, 5], mill: [7, 9] },
+  mill: { quarry: [7, 5], valley: [7, 7] },
+  quarry: { mill: [5, 5], valley: [9, 5], caves: [11, 3] },
+}
+
 // The district registries also contain roads and the campaign's river crossing.
 // Only placed destinations belong to the local maps. Placing a story level
 // automatically takes it off Crown Road without changing its save ID or unlocks.
@@ -29,7 +37,10 @@ export function regionOf(i) {
 for (const [key, area] of Object.entries(atlas)) {
   area.places = mapOrder.filter(i => regionOf(i) === key)
   if (!area.places.length) delete atlas[key]
-  else if (area.places.every(i => positions.has(i))) area.grid = localMap(area.places)
+  else if (area.places.every(i => positions.has(i))) {
+    area.grid = localMap(area.places)
+    area.linkedGrid = localMap(area.places, signs[key])
+  }
 }
 
 export function currentRegion(p) {
@@ -44,25 +55,28 @@ export function openPlaces(p, area) {
 }
 
 // Crop the original grid around each region, leaving a half-cell margin.
-function localMap(places) {
-  const cells = places.map(i => positions.get(i))
+function localMap(places, neighbors = {}) {
+  const keys = [...places, ...Object.keys(neighbors)]
+  const cells = keys.map(i => positions.get(i) ?? neighbors[i])
   const x = cells.map(([col]) => col), y = cells.map(([, row]) => row)
   const left = Math.min(...x) - 1, top = Math.min(...y) - 1
   const width = Math.max(...x) + 1 - left, height = Math.max(...y) + 1 - top
-  const points = new Map(places.map((i, n) => [i, [
+  const points = new Map(keys.map((i, n) => [i, [
     100 * (x[n] - left) / width, 100 * (y[n] - top) / height,
   ]]))
   return { points, columns: width / 2 }
 }
 
-// A walked route appears once, either between two landmarks on the world
-// sheet or between two stops on a single local sheet.
+// On local sheets a crossing runs from a stop ID to the neighboring region's
+// key. The world sheet draws it once between the two regions.
 export function routes(p, region) {
   const result = []
   for (const [path, a, b] of mapLinks(p)) {
     const from = regionOf(a.zone), to = regionOf(b.zone)
     if (from !== to) {
       if (!region) result.push([path, from, to])
+      else if (region === from) result.push([path, a.zone, to])
+      else if (region === to) result.push([path, b.zone, from])
     } else if (region === from) result.push([path, a.zone, b.zone])
   }
   return result
