@@ -21,7 +21,7 @@ function encounter(zone, origin, gap) {
     for (let t = 0; t < time - 1e-6; t += 0.01) battle.tick(0.01, 0, 0, held)
   }
   wait(0.01)
-  assert.equal(cat.wind, stats.windup)
+  assert.equal(cat.wind, gap <= stats.sweep.range ? stats.sweep.windup : stats.windup)
   return { cat, p, battle, wait, stats, wins }
 }
 
@@ -49,7 +49,7 @@ test('the Bellcat lands on the marked slope in either direction, hits once and l
 })
 
 test('a sidestep after takeoff escapes the pounce and the sword cannot hit it in the air', () => {
-  const { cat, p, battle, wait, stats } = encounter(56, 54, 1.9)
+  const { cat, p, battle, wait, stats } = encounter(56, 54, 3)
   wait(stats.windup + stats.pass / 2)
   const { x, s } = cat.pounce
   assert.ok(dist(cat, p) < tuning.knight.reach)
@@ -62,12 +62,56 @@ test('a sidestep after takeoff escapes the pounce and the sword cannot hit it in
   assert.equal(p.hp, initial().hp)
 })
 
-test('striking during the crouch interrupts the pounce', () => {
-  const { cat, p, battle, wait, stats } = encounter(55, 45, 1.6)
-  battle.attack()
-  assert.equal(cat.wind, 0)
-  assert.equal(cat.hp, stats.health - p.damage)
-  wait(stats.windup + stats.pass)
+test('within reach both lanterns swing for one hit, without moving the cat', () => {
+  const { cat, p, wait, stats } = encounter(56, 54, 2.3)
+  const { x, s } = cat, { sweep } = stats
+  assert.ok(cat.sweeping && cat.look.placeWarning(cat, cat.ring))
+  assert.equal(cat.ring.scale.x * cat.range, sweep.range)
+  wait(sweep.windup - 0.04)
+  assert.equal(p.hp, initial().hp)
+  wait(0.06)
+  assert.ok(!cat.sweeping && !cat.pounce && cat.swipeAge < 0.05)
+  assert.equal(cat.look.placeWarning(cat, cat.ring), false)
+  assert.equal(p.hp, initial().hp - stats.damage)
+  assert.deepEqual([cat.x, cat.s], [x, s])
+  wait(sweep.cooldown / 2)
+  assert.equal(p.hp, initial().hp - stats.damage)
+})
+
+test('retreat makes the swing miss, then the next attack uses the smaller landing circle', () => {
+  const { cat, p, battle, wait, stats } = encounter(55, 54, 1.6)
+  assert.ok(cat.look.placeWarning(cat, cat.ring))
+  for (let i = 0; i < 30; i++) battle.tick(0.01, 0, -1, false)
+  assert.ok(dist(cat, p) > stats.sweep.range)
+  wait(stats.sweep.windup - 0.25)
   assert.ok(!cat.pounce && cat.cd > 0)
   assert.equal(p.hp, initial().hp)
+  wait(cat.cd + stats.windup + 0.05)
+  assert.ok(cat.pounce && cat.look.placeWarning(cat, cat.ring))
+  assert.equal(cat.ring.scale.x, 1)
+})
+
+test('closing during a crouch gives the full swing warning and a timed dodge still works', () => {
+  const { cat, p, battle, wait, stats } = encounter(56, 54, 3)
+  wait(stats.windup - 0.14)
+  for (let i = 0; i < 11; i++) battle.tick(0.01, 0, 1, false)
+  assert.ok(cat.sweeping && cat.wind > stats.sweep.windup - 0.04)
+  wait(cat.wind - 0.05)
+  battle.dodge(0, 1)
+  wait(0.08)
+  assert.ok(!cat.pounce && dist(cat, p) < stats.sweep.range)
+  assert.equal(p.hp, initial().hp)
+})
+
+test('a sword hit can interrupt either warning', () => {
+  for (const gap of [1.6, 3]) {
+    const { cat, p, battle, wait, stats } = encounter(55, 45, gap)
+    if (gap > tuning.knight.reach) p.flags['Gale feather'] = true
+    battle.attack()
+    assert.equal(cat.wind, 0)
+    assert.equal(cat.hp, stats.health - p.damage)
+    wait(Math.max(stats.windup, stats.sweep.windup))
+    assert.ok(!cat.pounce && !cat.sweeping && cat.cd > 0)
+    assert.equal(p.hp, initial().hp)
+  }
 })

@@ -1,13 +1,34 @@
 import { fx } from '../audio.js'
 import { dist, heading, inRange, statsOf } from './shared.js'
 
+// Running under a crouching cat starts a fresh warning. Backing out of a
+// lantern swing makes it miss, so never switch back to a leap mid-swing.
+function checkReach(f, d) {
+  const { sweep } = statsOf(f)
+  if (!f.sweeping && d <= sweep.range) {
+    f.sweeping = true
+    f.wind = sweep.windup
+  }
+}
+
 export const bellcat = {
   prepare(f, d) {
     if (!inRange(f, d)) return false
     f.wind = statsOf(f).windup
+    checkReach(f, d)
     return true
   },
-  strike(f, d, { p, world, move }) {
+  warn: checkReach,
+  strike(f, d, { p, world, move, damage, heavy }) {
+    if (f.sweeping) {
+      const { sweep, damage: hearts } = statsOf(f)
+      f.sweeping = false
+      f.swipeAge = 0
+      f.cd = sweep.cooldown
+      fx('clink')
+      if (d <= sweep.range) damage(heavy(hearts))
+      return
+    }
     // Land to one side so the knight doesn't hide the cat from the road camera.
     // At the verge, switch paws and land on the open side instead.
     const side = f.x < p.x ? -1 : 1, along = p.s + (f.s < p.s ? -0.65 : 0.65)
@@ -41,10 +62,11 @@ export const bellcat = {
   },
   outOfReach: f => !!f.pounce,
   struck(f, { stagger }) {
-    // Catch it in its crouch to interrupt the leap.
     if (f.wind > 0) {
+      const stats = statsOf(f)
+      f.cd = f.sweeping ? stats.sweep.cooldown : stats.cooldown
       f.wind = 0
-      f.cd = statsOf(f).cooldown
+      f.sweeping = false
     }
     stagger(f)
   },
