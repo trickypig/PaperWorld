@@ -201,6 +201,12 @@ async function mishaps(name, size) {
   save = await o.catchUp('woken')
   assert.deepEqual([save.hp, o.p.x, o.harm], [p.hp - 1, halt.x, 1])
 
+  // Past the brake, by the chest, the way back to it is on the left.
+  Object.assign(p, { check: end, s: end, hp: save.hp })
+  await v.plant(p)
+  await v.play([[0, 2]])
+  await v.hint(/free the ore slide.*← 3 m/)
+
   arrive(p, 42, 0, 'ridgeClimb')
   Object.assign(p, { x: -13, s: 10.4, hp: save.hp })
   await v.plant(p)
@@ -223,10 +229,14 @@ const visits = {
   phone: name => cross(name, { width: 390, height: 844 }),
   extra: name => mishaps(name, { width: 1040, height: 630 }),
 }
+const crossed = 'Slate Steps to the rockfall, down the slide to camp and back, with hogs, a crab, the brake, the chest and two reloads'
+const told = { desktop: crossed, phone: crossed, extra: 'A shove, a fall, the shut slide and practice' }
 const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(visits)
 try {
-  await Promise.all(chosen.map(name => visits[name](name)))
-  console.log(chosen.join(', ') + ': Slate Steps to the rockfall, down the slide to camp and back, with hogs, a crab, the brake, the chest, two reloads, a shove, a fall and practice, passed.')
+  await Promise.all(chosen.map(async name => {
+    await visits[name](name)
+    console.log(name + ': ' + told[name] + ', passed.')
+  }))
 } finally {
   await browser.close()
 }

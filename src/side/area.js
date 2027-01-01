@@ -84,6 +84,7 @@ export function sideArea(p, onDown, onWin) {
 
   return {
     battle: { hero, tick, attack: run.attack, dodge: x => run.dodge(direction * x), jump: run.jump, nearBell: run.nearBell, nearChest: run.nearChest },
-    world: { items, enemies: run.foes, hint: run.sign, draw: dt => view.draw(dt, dir), dispose: view.dispose, spark: view.spark, coins: run.coins },
+    // `behind` points back toward the start on the screen.
+    world: { behind: direction < 0 ? '→' : '←', items, enemies: run.foes, hint: run.sign, draw: dt => view.draw(dt, dir), dispose: view.dispose, spark: view.spark, coins: run.coins },
   }
 }
