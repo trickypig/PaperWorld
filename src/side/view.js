@@ -38,6 +38,13 @@ export function sideView(name, run, knightState, direction = 1) {
     goal.scale.setScalar(1.32)
     glow(goal, 0, 1.36, 0.32, 2.45)
   }
+  // Open, it is gone, as it is beside the roads.
+  const chest = level.chest && makeItem(stage, { type: 'chest', x: level.chest.x, s: 0.55 })
+  if (chest) {
+    chest.name = 'chest'
+    chest.position.y = level.chest.y
+    glow(chest, 0, 0.7, 0.3, 2.2)
+  }
   const pieces = coins.map(({ x, y }) => {
     const coin = makeItem(stage, { type: 'coin', x, s: 0 })
     coin.position.y = y
@@ -82,6 +89,7 @@ export function sideView(name, run, knightState, direction = 1) {
     camera.updateMatrixWorld()
     drawHazards(dt, t, reduce)
     for (const lamp of lamps) lamp.light(level.twoWay ? p.check === lamp.x : p.check >= lamp.x, t, reduce)
+    if (chest) chest.visible = !knightState.flags[knightState.zone + 'chest']
     pieces.forEach((coin, i) => {
       coin.visible = !coins[i].taken
       if (!reduce) {
@@ -113,6 +121,7 @@ export function sideView(name, run, knightState, direction = 1) {
   return {
     draw,
     hurt: flashHurt,
+    spark: () => reduce || drawHazards.burst(p.x, p.y + 0.9, 20),
     dispose() {
       light.dispose()
       dispose(scene)

@@ -10,7 +10,7 @@ export const slateCrab = {
   width,
   height: 1.1,
 
-  tick(f, dt, { p, within, shove, sound }) {
+  tick(f, dt, { p, within, shove, walk, sound }) {
     const stats = tuning.enemies.slateCrab
     const dx = p.x - f.x, gap = Math.abs(dx)
     f.cd = Math.max(0, f.cd - dt)
@@ -41,13 +41,7 @@ export const slateCrab = {
       sound('clack')
       return
     }
-    // Up to the lip and no further.
-    const room = f.ledge.width / 2 - width
-    const goal = f.awake ? p.x - way * stats.keepDistance : f.home.x
-    const x = Math.max(f.ledge.x - room, Math.min(f.ledge.x + room, goal))
-    const pace = Math.min(Math.abs(x - f.x), dt * stats.speed)
-    f.x = pace < dt * stats.speed ? x : f.x + Math.sign(x - f.x) * pace
-    f.walked += pace
+    walk(f, f.awake ? p.x - way * stats.keepDistance : f.home.x, dt * stats.speed)
   },
 
   bare: (f, way) => way !== f.facing,

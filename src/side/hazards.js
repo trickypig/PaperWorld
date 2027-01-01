@@ -4,11 +4,13 @@ import { parchment, star, starlight } from '../clearings/oldQuarry/stone.js'
 import { makeEnemy } from '../looks/index.js'
 import { statsOf } from '../behaviors/shared.js'
 import { ahead, radius } from './boulders.js'
+import { sideFoes } from './foes/index.js'
 
 const stone = ['#59627f', '#6f7996', '#4a5270', '#8690aa'], chalk = '#eef0f2'
 
-// A lump of slate with a chalky band, so that its roll can be seen. A `flat` one can be stood on.
-export function lump(size, seed, { flat = false } = {}) {
+// A lump of slate with a chalky band, so that its roll can be seen. A `flat` one can be stood on,
+// and a `plain` one has never rolled anywhere.
+export function lump(size, seed, { flat = false, plain = false } = {}) {
   const m = new Cut(), r = random(seed), n = 9
   const layers = [[-0.96, 0.34], [-0.72, 0.72], [-0.3, 0.98], [0.12, 1.02], ...flat ? [[0.55, 0.98], [0.84, 0.88], [0.97, 0.7]] : [[0.55, 0.86], [0.86, 0.52], [0.97, 0.36]]]
   let last
@@ -27,6 +29,7 @@ export function lump(size, seed, { flat = false } = {}) {
     })
     last = ring
   })
+  if (plain) return m
   // White where it has struck, and one glint of the gold everyone came for.
   for (const [a, h] of [[0.2, 0.3], [2.4, -0.35], [4.3, 0.5]]) {
     const d = size * 1.02, x = Math.sin(a) * d * Math.cos(h), y = d * Math.sin(h), z = Math.cos(a) * d * Math.cos(h)
@@ -51,10 +54,11 @@ function pebbles(parent, seed) {
 const guard = new MeshBasicMaterial({ color: 0xffdd84, opacity: 0.8, transparent: true, side: DoubleSide, depthWrite: false })
 
 // Boulders, creatures and whatever flies off them. `pin` puts health bars on the screen: `make()` one,
-// then `place(bar, x, y, share)` it, or hide it with a share of 0. Returns (dt, t, reduce) => {}.
+// then `place(bar, x, y, share)` it, or hide it with a share of 0. Returns (dt, t, reduce) => {}, with a
+// `burst(x, y, n)` of flecks for anything else worth a flourish.
 export function hazardView(stage, run, pin) {
   const { player: p, boulders, foes, level } = run
-  if (!boulders.length && !foes.length) return () => {}
+  if (!boulders.length && !foes.length) return Object.assign(() => {}, { burst() {} })
   const under = (x, y) => level.ledges.reduce((best, l) => Math.abs(x - l.x) <= l.width / 2 && l.y <= y + 0.1 && l.y > best ? l.y : best, -Infinity)
 
   const rolling = boulders.map((b, i) => {
@@ -65,7 +69,8 @@ export function hazardView(stage, run, pin) {
   const crowd = foes.map(f => {
     const model = makeEnemy(stage, f.type, 1)
     model.root.name = f.type
-    return { f, ...model, bar: pin?.make(), hp: f.hp, parry: f.parry }
+    if (model.ring) model.ring.name = model.look.warning
+    return { f, ...model, bar: pin?.make(), hp: f.hp, parry: f.parry, spin: 0 }
   })
   const ward = new Mesh(new RingGeometry(0.62, 0.72, 32), guard)
   ward.rotation.x = -Math.PI / 2
@@ -91,7 +96,7 @@ export function hazardView(stage, run, pin) {
     }
   }
 
-  return (dt, t, reduce) => {
+  return Object.assign((dt, t, reduce) => {
     for (const { b, mesh, patch, g, stones } of rolling) {
       mesh.visible = patch.visible = b.out
       if (b.out) {
@@ -119,19 +124,29 @@ export function hazardView(stage, run, pin) {
     }
 
     for (const one of crowd) {
-      const { f, root, shadePatch, look, walk, bar } = one
+      const { f, root, shadePatch, look, walk, bar, ring } = one
       if (!reduce && f.hp < one.hp) burst(f.x, f.y + 0.7, f.hp ? 6 : 20)
       if (!reduce && f.parry !== one.parry) burst(f.x + f.facing * 0.9, f.y + 0.8, 5, 2)
       Object.assign(one, { hp: f.hp, parry: f.parry })
-      root.visible = f.hp > 0 || f.flat > 0
+      root.visible = f.hp > 0 || f.flat > 0 || f.fall > 0
       const share = f.hp && f.hp < f.max ? f.hp / f.max : 0
       if (bar) pin.place(bar, f.x, f.y + look.barHeight(f), share)
+      // The lane of a charge runs to whatever will stop it, or on out over the edge.
+      if (ring) ring.visible = f.wind > 0
+      if (ring?.visible) {
+        const { way, end, open } = f.charge
+        ring.position.set(f.x, f.y + 0.09, 0)
+        ring.rotation.y = way * Math.PI / 2
+        ring.scale.z = Math.max(0.1, (end - f.x) * way + (open ? 1 : sideFoes[f.type].width))
+      }
       if (!root.visible) continue
-      root.position.set(f.x, f.y, 0)
+      root.position.set(f.x, f.y, f.z)
+      one.spin = f.fall && !f.hang && !reduce ? one.spin + dt * 5 : 0
+      root.rotation.z = -Math.sign(f.vx ?? 0) * one.spin
       // It turns around by way of the camera, which shows its claws and then its back.
       const turned = f.turn ? 1 - f.turn / statsOf(f).turnTime : 0
       root.rotation.y = f.facing * 1.32 * Math.cos(turned * Math.PI)
-      shadePatch.visible = !f.flat
+      shadePatch.visible = !f.flat && !f.fall
       walk(f, dt, t, reduce)
     }
 
@@ -149,5 +164,5 @@ export function hazardView(stage, run, pin) {
       fleck.mesh.position.y += fleck.vy * dt
       fleck.mesh.rotation.set(t * 5, t * 8, t * 6)
     }
-  }
+  }, { burst })
 }

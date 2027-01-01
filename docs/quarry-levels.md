@@ -34,7 +34,7 @@ Use the route names in `quarryRoutes` for local entrances. Store coordinates and
 - **Cutting Floor** owns the Foreman, rubble, Bell Hill, work bell and the opening of `pitDescent`. Use `foremanResting` for the persistent outcome. Test the full encounter locally with no special items.
 - **High Crane** connects `craneSteps` to `shrineTrail`, which stays barred until there is a Fox Shrine. The Hanging Office is on this level as an optional branch for the Golden Thread.
 - **Star Pit** connects `pitDescent` to `grottoMouth` via `lowerCut` and `deepShaft`. Reuse Glowcap Grotto at 12. Leave the current Crystal Caves unlock rules intact.
-- **Broken Ridge** owns the hammer barrier between `ridgeTop` and `frostPass`. Leave the alternative woodland route independent of this shortcut.
+- **Broken Ridge** connects `ridgeTop` to `oreSlide`, and owns the hammer barrier before `frostPass`. Leave the alternative woodland route independent of this shortcut.
 
 ## Quarry Camp
 
@@ -126,9 +126,24 @@ Playable from the slate stairs at the top of Hogback Ledge, and on the map north
 - The Star Mite between the first two steps shows that the low shelf there is safe. Boulders pass over all of it, and it holds three coins. The shelf reaches the far wall, because a knight who runs off the edge comes down 2.2 m out.
 - The thing to strike is the wedge, which saves `53bell`. `settled` is how long the last boulder takes to jam in the gap. A test checks that no jump or dodge gets across before that.
 
-When The Broken Ridge is ready, drop `barred` from `ridgeTop` in `area.js`, add its path to `clearings/layout.js` and remove `onward` and the last of the `signs`. The wedge can only be reached from below, so give a knight who arrives from the ridge first some way to fill the gap.
+The wedge can only be reached from below. That is safe, because the brake that opens the ore slide is past the only other way onto the ridge, so nobody arrives from above before filling the gap.
 
 Run `node --test tests/slateSteps.test.js tests/sideBoulders.test.js tests/slateCrab.test.js` for fairness, crossings both ways on every difficulty, and saves. After a build, `node tests/slateSteps.mjs` climbs from Hogback Ledge, strikes the crab and the wedge, and walks back down in a browser.
+
+## The Broken Ridge
+
+Playable from the top of Slate Steps and, once the brake is released, from the ore slide at Quarry Camp. To visit without touching a save, open `/?practice=brokenRidge` on the dev server or **dist/BrokenRidge.html** after building. Add `&difficulty=hard` or `easy` to change the balance.
+
+- **Shovehogs, side-on.** The behavior is in [side/foes/shovehog.js](../src/side/foes/shovehog.js). `arena.limit` finds what ends a charge: the edge of its ledge, a `solid` ledge beside it, or something standing on it. It runs over an open edge and is beaten. A wall, a block or another hog costs it `crash` health and leaves it dizzy for `rest` seconds.
+- A creature with `rushes(f)` carries off whatever it meets, the knight or a crab. A crab that goes over the edge in front of a hog is beaten too.
+- The first hog's track has floors under the pits on both sides, so its first shove can't cost a heart on Easy or Normal. The second's ledge is closed at both ends. Keep both so.
+- The high bounce on the top step comes down by the fourth hog. Draw it there and a boulder flattens it.
+- **The ore slide.** The tub is a `powered` mover with `part: 'tub'`. The `oreSlide` entrance names it in `ride`, and a knight can leave from it once it is below `exitBelow`. The thing to strike is the brake, which saves `47bell` and opens the slide at both ends.
+- **The chest.** `chest` in `level.js` is where it stands, and a `chest` point in `area.js` saves `47chest`. Any side-on level can have one.
+- `vista` pulls the camera back over the crown. [heights.js](../src/side/levels/brokenRidge/heights.js) builds what it shows.
+- The rockfall waits for the forge hammer. To open it, drop `barred` from `frostPass` in `area.js`, add its path to `clearings/layout.js`, let the hammer break `rockfall` in `scenery.js`, and move `end` and the last two `signs`.
+
+Run `node --test tests/brokenRidge.test.js tests/sideShovehog.test.js` for fairness, crossings both ways on every difficulty, and saves. After a build, `node tests/brokenRidge.mjs` crosses from Slate Steps, rides down to camp and back, and walks back down in a browser. [sidePage.js](../tests/sidePage.js) holds what the side-on browser scripts share.
 
 ## Integration
 

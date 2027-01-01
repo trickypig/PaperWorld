@@ -1,3 +1,4 @@
+import { shovehog } from './shovehog.js'
 import { slateCrab } from './slateCrab.js'
 
 // How each creature behaves in a side-on level. run.js moves the knight, and handles what every
@@ -7,6 +8,8 @@ import { slateCrab } from './slateCrab.js'
 //   width, height            Half the width of its body, and how high its back is.
 //   tick(f, dt, arena)       Move, warn and strike. `arena.within(f)` is whether the knight is on its ledge.
 //   bare(f, way)             Whether a sword from that side, -1 for the left, hurts it.
+//   rushes(f)                Optional. While true it runs past the knight instead of blocking the way, and
+//                            whoever it meets is hurt as well.
 //
 // Creatures are plain objects that keep their own state, so these must not store any.
-export const sideFoes = { slateCrab }
+export const sideFoes = { shovehog, slateCrab }

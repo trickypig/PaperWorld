@@ -6,12 +6,12 @@ import { lump } from '../../hazards.js'
 import { starMite } from '../../mite.js'
 import { slateSteps } from './area.js'
 import { boulder, ledges, resting, steps } from './level.js'
-import { bruises, cold, jaws, mountain, seam, steppe } from './rock.js'
+import { bruises, cold, jaws, mountain, mouth, seam, steppe } from './rock.js'
 
 const find = part => ledges.find(l => l.part === part)
 const left = l => l.x - l.width / 2, right = l => l.x + l.width / 2
 const [landing, one, nook, hood, shelf, crest, brink, ridge] = ['landing', 'one', 'nook', 'hood', 'shelf', 'crest', 'brink', 'ridge'].map(find)
-const wood = '#673e3e', oak = '#8d5b48', plank = '#b17d5a', iron = '#4a4458', dark = '#241c33'
+const wood = '#673e3e', oak = '#8d5b48', plank = '#b17d5a', iron = '#4a4458'
 
 function stone(parent, r) {
   const m = new Cut()
@@ -23,14 +23,6 @@ function stone(parent, r) {
   for (let i = 0; i < 9; i++) m.box(left(landing) - 0.3 - i * 0.55, -0.12 - i * 0.34, 0, 0.6, 0.22, 2, choose(r, cold))
   for (let i = 0; i < 9; i++) m.box(right(ridge) + 0.1 + i * 0.6, ridge.y + 0.1 + i * 0.32, -0.4 - i * 0.3, 0.7, 0.32, 2.2, choose(r, cold))
   m.mesh(parent)
-}
-
-// A mouth in the rock that boulders roll out of: dark behind, with a timber frame around it.
-function mouth(m, x, y, reach) {
-  // The rock's own face, and the back of the tunnel as far as the roof covers it.
-  m.box(x - 0.03, y + 0.66, 0, 0.05, 1.32, 1.9, dark)
-  m.box(x - reach / 2, y + 0.66, -1.06, reach, 1.32, 0.08, dark)
-  for (const z of [-0.95, 1.08]) m.box(x - 0.12, y + 0.66, z, 0.2, 1.34, 0.2, wood)
 }
 
 // The roof over the first chute is strong enough to stand on.

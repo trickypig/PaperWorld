@@ -61,7 +61,7 @@ function match(twin, run) {
   const { player: p } = run, floor = [...run.level.ledges, ...run.movers].indexOf(p.floor)
   const copy = back => {
     Object.assign(twin.player, p, { floor: [...twin.level.ledges, ...twin.movers][floor], time: p.time - back })
-    run.foes.forEach((f, i) => Object.assign(twin.foes[i], f))
+    run.foes.forEach((f, i) => Object.assign(twin.foes[i], f, { charge: f.charge && { ...f.charge } }))
     run.boulders.forEach((b, i) => Object.assign(twin.boulders[i], { out: b.out }))
   }
   // One still moment tells it which ledge the knight is on.
@@ -82,6 +82,8 @@ const moves = {
   escape: dir => ({ jump: true, input: () => -dir }),
 }
 const pause = 0.45
+// Don't drop into anywhere that needs a climb back.
+const low = floor => ['nook', 'catch', 'sump'].includes(floor.part)
 // Moves are made of 25 ms beats of three steps, so that a browser can play them back frame by frame.
 export const beat = 3
 function perform(run, { jump, time = 0, input }, harm) {
@@ -97,9 +99,23 @@ function perform(run, { jump, time = 0, input }, harm) {
   return true
 }
 
+// Whether some way of moving on from here stays out of trouble for that many seconds.
+const ways = [moves.walk, moves.retreat, moves.leap, moves.escape, moves.jump, () => ({ time: 0.35, input: () => 0 })]
+function clear(run, dir, build, seconds) {
+  if (seconds <= 0) return true
+  return ways.some(move => {
+    let hurt = false
+    const twin = build(run, () => { hurt = true })
+    match(twin, run)
+    const from = twin.player.time
+    return perform(twin, move(dir), () => hurt) && clear(twin, dir, build, seconds - (twin.player.time - from))
+  })
+}
+
 // Cross a level with boulders and creatures, looking ahead before every move. `build(run)` makes a
-// fresh run of the same level. Returns once the knight is past `goal`, or false if they get stuck.
-export function pickWay(run, dir, goal, build, limit = 150) {
+// fresh run of the same level. With `sight`, a move must also leave a way out of trouble for that many
+// seconds. Returns once the knight is past `goal`, or false if they get stuck.
+export function pickWay(run, dir, goal, build, { limit = 150, sight = 0 } = {}) {
   const p = run.player
   while (p.time < limit) {
     if ((p.x - goal) * dir >= 0 && p.floor) return true
@@ -112,11 +128,20 @@ export function pickWay(run, dir, goal, build, limit = 150) {
       if (!perform(twin, plan, () => hurt)) continue
       const gained = (twin.player.x - from) * dir, landed = twin.player.floor
       if (gained < { walk: 0.5, creep: 0.3, leap: 0.5, hop: 0.5, skip: 0.5 }[name]) continue
-      // Don't drop into anywhere that needs a climb back.
-      if (landed.part === 'nook') continue
-      if (!perform(twin, { time: pause, input: () => 0 }, () => hurt)) continue
+      if (low(landed)) continue
+      if (sight ? !clear(twin, dir, build, sight) : !perform(twin, { time: pause, input: () => 0 }, () => hurt)) continue
       choice = plan
       break
+    }
+    // With no way forward, wait, unless waiting is what would hurt.
+    if (!choice && sight) {
+      const wary = [moves.stand, moves.jump, moves.retreat, moves.escape, moves.walk]
+      choice = wary.map(move => move(dir)).find(plan => {
+        let hurt = false
+        const twin = build(run, () => { hurt = true })
+        match(twin, run)
+        return perform(twin, plan, () => hurt) && !low(twin.player.floor) && clear(twin, dir, build, sight)
+      })
     }
     if (!perform(run, choice ?? moves.stand())) return false
   }

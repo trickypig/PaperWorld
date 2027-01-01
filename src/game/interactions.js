@@ -274,11 +274,14 @@ const interactions = {
     return true
   },
   miner() {
-    if (session.p.flags.foremanResting) {
-      dialogue('The last miner in camp', '“He sat down? I’d forgotten he could bend his knees. I’ll take him his lunch.”')
+    const { flags } = session.p
+    const slide = flags['47bell'] ? ' And the ore slide’s running again! I can hear the tub from my bunk.”'
+      : ' And don’t wait for a ride up the ore slide. Somebody left the tub on the ridge with its brake on.”'
+    if (flags.foremanResting) {
+      dialogue('The last miner in camp', '“He sat down? I’d forgotten he could bend his knees. I’ll take him his lunch.' + slide)
       return true
     }
-    dialogue('The last miner in camp', '“Everyone else went home. Can’t say I blame them. The dial says it’s still the middle of the shift, and nobody has rung the bell to end it. So the stone workers down there keep digging. The rails lead on to Boulder Run. Wait for green before crossing a chute, and jump the gaps between the striped boards.”')
+    dialogue('The last miner in camp', '“Everyone else went home. Can’t say I blame them. The dial says it’s still the middle of the shift, and nobody has rung the bell to end it. So the stone workers down there keep digging. The rails lead on to Boulder Run. Wait for green before crossing a chute, and jump the gaps between the striped boards.' + slide)
     return true
   },
   foreman() {
@@ -318,7 +321,7 @@ export function interactWith(o) {
   if (!o || session.battle.hero.fall) return
   if (zones[session.p.zone].sideView) {
     if (o.type === 'bell' && !session.battle.hero.won) return session.battle.attack()
-    if (sidePractice) return location.reload()
+    if (sidePractice && o.type !== 'chest') return location.reload()
   }
   fx('click')
   if (interactions[o.type]?.(o)) return

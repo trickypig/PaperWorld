@@ -27,8 +27,10 @@ test('camp has an end for each of its routes, with room to arrive and turn aroun
   assert.deepEqual(Object.keys(entrances).sort(), routes.sort())
   for (const o of exits) {
     assert.ok(floor(o.x, o.s) && reach(o.x, o.s, 0.3), o.path)
-    // Arrivals stand 3.5 inside, facing in.
-    assert.ok(floor(o.x - o.dx * 3.5, o.s - o.ds * 3.5) && reach(o.x - o.dx * 3.5, o.s - o.ds * 3.5, 0.3), o.path + ' arrival')
+    // Arrivals stand 3.5 inside, facing in. There is less room below the slide.
+    const { distance = 3.5 } = o
+    assert.ok(distance === 3.5 || o.path === 'oreSlide' && distance >= 1.2)
+    assert.ok(floor(o.x - o.dx * distance, o.s - o.ds * distance) && reach(o.x - o.dx * distance, o.s - o.ds * distance, 0.3), o.path + ' arrival')
     assert.ok(!floor(o.x + o.dx * 2, o.s + o.ds * 2), o.path + ' stops the knight')
     assert.deepEqual(trails[o.path][0], [o.x, o.s, 0])
   }
@@ -77,4 +79,12 @@ test('a trail is barred until its next level opens', () => {
   let barriers = 0
   scene.traverse(o => { barriers += o.name === 'barrier' })
   assert.equal(barriers, exits.filter(o => o.barred).length)
+})
+
+test('the ore slide is barred until its tub is released, and then the tub stands at its foot', () => {
+  const scene = new Group(), draw = campScenery(scene), bar = scene.getObjectByName('slideBar'), tub = scene.getObjectByName('slideTub')
+  for (const [flags, open] of [[{}, false], [{ '47bell': true }, true], [{ foremanResting: true }, false]]) {
+    draw(5, 0.1, 0, true, undefined, { flags, paths: {} })
+    assert.deepEqual([bar.visible, tub.visible], [!open, open])
+  }
 })

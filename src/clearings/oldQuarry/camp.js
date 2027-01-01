@@ -1,9 +1,9 @@
-import { Cut, TAU, choose, cream, gold, group, red, shadow } from '../../paper.js'
+import { Cut, TAU, choose, cream, gold, group, random, red, shadow } from '../../paper.js'
 import { lantern } from '../../village.js'
 import { oak, wood } from '../west/farm.js'
 import { brass, clay, mauve, parchment, rose, rubble, slate, star, starlight, turquoise } from './stone.js'
 import { helmet } from './helmet.js'
-import { chute, crates, exits, fallen, lumber, mineCart, pegs, rails, sundial, table, tents, winch } from './layout.js'
+import { chute, crates, exits, fallen, lumber, mineCart, pegs, rails, rim, sundial, table, tents, trails, winch } from './layout.js'
 
 const iron = '#3b3040', pine = '#d79a5e'
 
@@ -172,22 +172,49 @@ export function stripes(m, x, y, z, width, height, n = 6) {
   }
 }
 
-function spill(parent, r) {
-  const m = new Cut(), g = group(parent, chute.x, 0, -chute.s)
-  for (const side of [-1, 1]) {
-    m.beam([side * 0.75, 0.55, 0.9], [side * 0.75, 4, -3], 0.09, wood, 4)
-    m.quad([side * 0.75, 0.5, 0.9], [side * 0.75, 3.95, -3], [side * 0.8, 4.5, -3], [side * 0.8, 1.05, 0.9], oak)
-    for (const [y, z] of [[0.8, 0.5], [2.4, -1.3]]) m.beam([side * 0.75, -0.1, z], [side * 0.75, y, z], 0.08, wood, 5)
+// The ore slide from the Broken Ridge. Returns (running) => {}, which swaps the bar across its foot for
+// the tub.
+function oreSlide(parent) {
+  const g = group(parent, chute.x, 0, -chute.s), m = new Cut(), r = random(4747)
+  g.name = 'oreSlide'
+  const line = [[chute.x, chute.s - 1.3, 0.3], ...trails.oreSlide.slice(1)].map(([x, s, y]) => [x - chute.x, y, chute.s - s])
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1], b = line[i], at = (t, side = 0, up = 0) => a.map((n, k) => n + (b[k] - n) * t + (k === 0 ? side : k === 1 ? up : 0))
+    const length = Math.hypot(...b.map((n, k) => n - a[k])), n = Math.ceil(length / 0.62), pitch = Math.atan2(b[1] - a[1], a[2] - b[2])
+    for (let j = 0; j < n; j++) m.box(...at((j + 0.5) / n), 1.7, 0.1, 0.34, choose(r, [oak, '#96552f', '#7a4a3a']), 0, pitch)
+    for (const side of [-0.48, 0.48]) m.beam(at(0, side, 0.1), at(1, side, 0.1), 0.055, '#6d6578', 4)
+    for (const side of [-0.92, 0.92]) m.quad(at(0, side, -0.1), at(1, side, -0.1), at(1, side * 1.04, 0.42), at(0, side * 1.04, 0.42), choose(r, [oak, wood]))
+    // Trestles down to the terrace, or to the rocks below its edge.
+    for (let j = 0; j < Math.max(1, Math.round(length / 2.2)); j++) {
+      const t = (j + 0.5) / Math.max(1, Math.round(length / 2.2)), [x, y, z] = at(t)
+      for (const side of [-1, 1]) m.beam([x + side * 1.1, rim(x + chute.x, chute.s - z) < 1 ? -0.1 : y - 9, z], [x + side * 0.8, y, z], 0.09, wood, 5)
+    }
   }
-  m.quad([-0.75, 0.5, 0.9], [0.75, 0.5, 0.9], [0.75, 3.95, -3], [-0.75, 3.95, -3], '#8c6557')
-  for (let i = 0; i < 6; i++) rubble(m, r, (r() - 0.5) * 1.1, 0.7 + i * 0.5, 0.6 - i * 0.57, 0.16 + r() * 0.12)
+  for (let i = 0; i < 7; i++) rubble(m, r, (r() < 0.5 ? -1 : 1) * (1.15 + r() * 0.4), 0, 0.9 - r() * 1.6, 0.12 + r() * 0.16)
   m.mesh(g)
-  shadow(g, 0, 0.4, 2.6, 3)
+  shadow(g, 0, 0.1, 2.6, 3.2)
+  lantern(parent, chute.x + 1.5, 1.7, -chute.s + 1.1, 0.7, true)
 
+  const bar = group(g, 0, 0, 1.45), cut = new Cut()
+  bar.name = 'slideBar'
+  for (const side of [-1, 1]) cut.box(side * 1.02, 0.55, 0, 0.18, 1.1, 0.18, wood)
+  stripes(cut, 0, 0.84, 0.1, 2.3, 0.28, 6)
+  cut.mesh(bar)
+  const tub = cart(g, r, { x: 0, s: -0.35, y: 0.38, turn: Math.PI / 2 })
+  tub.name = 'slideTub'
+  tub.scale.setScalar(0.82)
+  return running => {
+    bar.visible = !running
+    tub.visible = running
+  }
+}
+
+// A boulder that came down it once, and the sign that warned about boulders.
+function spill(parent) {
   const b = new Cut(), { x, s, size } = fallen
-  b.box(x + 0.35, 0.06, -s + 0.55, 1.9, 0.06, 1, starlight, 0.02, 0, 0.3)
-  for (let i = -2; i <= 2; i++) b.box(x + 0.35 + i * 0.36, 0.095, -s + 0.55 - i * 0.11, 0.15, 0.02, 0.95, iron, 0, 0, 0.75)
-  b.box(x + 1.55, 0.05, -s + 0.3, 1.1, 0.08, 0.13, wood, 0, 0, 0.5)
+  b.box(x + 0.3, 0.06, -s + 1.2, 1.9, 0.06, 1, starlight, 0.02, 0, 0.3)
+  for (let i = -2; i <= 2; i++) b.box(x + 0.3 + i * 0.36, 0.095, -s + 1.2 - i * 0.11, 0.15, 0.02, 0.95, iron, 0, 0, 0.75)
+  b.box(x + 0.9, 0.05, -s + 2, 1.1, 0.08, 0.13, wood, 0, 0, 0.5)
   b.rings(x, 0.05, -s, [[0, size * 0.7], [size * 0.5, size * 1.05], [size * 1.1, size * 0.95], [size * 1.7, size * 0.4]], 8, [rose, clay, '#d3a589'], 0.3)
   b.mesh(parent)
   shadow(parent, x, -s, 2.4)
@@ -225,6 +252,8 @@ const flags = { marketClimb: [red, cream, gold], quarrySpur: ['#397263', cream],
 function gates(parent, r) {
   const m = new Cut()
   for (const { path, x, s, dx, ds, barred } of exits) {
+    // The slide marks itself.
+    if (path === 'oreSlide') continue
     if (barred) barrier(parent, x + dx * 0.9, 0, -s - ds * 0.9, dx ? -Math.PI / 2 : 0)
     if (path === 'boulderRun') {
       for (const side of [-1, 1]) {
@@ -246,6 +275,7 @@ function gates(parent, r) {
   m.mesh(parent)
 }
 
+// Returns (running) => {} to show whether the ore slide is.
 export function furnish(parent, r) {
   track(parent, r)
   dial(parent, r)
@@ -253,8 +283,9 @@ export function furnish(parent, r) {
   game(parent, r)
   cart(parent, r, { ...mineCart, turn: 0.12 })
   machine(parent)
-  spill(parent, r)
+  spill(parent)
   stores(parent, r)
   gates(parent, r)
+  return oreSlide(parent)
 }
 
