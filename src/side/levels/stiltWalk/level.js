@@ -32,7 +32,7 @@ export const ledges = [
 ]
 
 // Lily pads. Those over deep water go far enough down to take the knight with them.
-const pad = (x, y, depth) => ({ part: 'pad', x, y, width: 1.9, sink: { after: 1, depth, down: 0.8, up: 1.4 } })
+const pad = (x, y, depth) => ({ part: 'pad', x, y, width: 1.9, sink: { after: 0.4, depth, down: 1.2, up: 1.4 } })
 // The rolled mat. Each length of it is out of reach under the water until the roll has passed.
 export const mat = { from: 98, to: 110, lengths: 8, pace: 0.2 }
 const length = (mat.to - mat.from) / mat.lengths

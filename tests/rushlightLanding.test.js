@@ -105,6 +105,23 @@ test('holding still once the beak comes up always works, from every side and on 
   }
 })
 
+test('it strikes in front of a knight who runs at it, and one who stops in time is safe', () => {
+  for (const name of names) for (const n of [0, 1]) for (const stops of [false, true]) {
+    const [, x, s] = area.foes[n], v = visit({ x, s: s + 6.4 }, name), f = v.enemies[n]
+    assert.ok(floor(v.p.x, v.p.s))
+    // Look around first, for as long as anybody does on arriving.
+    for (let i = 0; i < 1 / dt; i++) v.tick()
+    let seen = 0
+    v.until(() => f.rest > 0 || stops && seen && !f.wind, 5, () => {
+      if (f.wind > 0) seen += dt
+      v.tick(0, stops && seen > 0.3 ? 0 : -1)
+    })
+    if (stops) assert.ok(v.p.hp === 5 && !(f.rest > 0), name + n)
+    // The one in the quiet corner can't see as far as Teasel, so it always starts late.
+    else if (!n) assert.ok(v.p.s > f.s && v.p.s - f.s < tuning.enemies.bittern.range && v.p.hp < 5, [name, n, v.p.s - f.s, v.p.hp].join(' '))
+  }
+})
+
 test('a Bittern that has followed the knight to the edge of its bank can still get around it', () => {
   for (const [n, first, then] of [[1, { x: -9.1, s: 2.6 }, { x: -12.4, s: 1.7 }], [1, { x: -10.7, s: 2.1 }, { x: -14.6, s: 1.4 }], [0, { x: 9.9, s: 4.6 }, { x: 12.8, s: 6.6 }]]) {
     const v = visit(first), f = v.enemies[n], fidget = t => v.tick(Math.floor(t * 10) % 2 ? 0.5 : -0.5, 0)

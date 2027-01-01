@@ -63,7 +63,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     // An older save can hold a place that has since moved.
     (level.twoWay && check > end / 2 ? ending : starts[0])
   const p = {
-    x: start.x, y: start.ledge.y, vy: 0, facing, floor: start.ledge, time: 0, check: start.x,
+    x: start.x, y: start.ledge.y, vx: 0, vy: 0, facing, floor: start.ledge, time: 0, check: start.x,
     roll: 0, swing: 0, fall: 0, shove: 0, safe: 0, collected: coins.filter(c => c.taken).length, won, repaired,
     // How long the machinery has run. Striking the bell starts it.
     power: won ? level.settled ?? 0 : 0,
@@ -452,6 +452,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     blockPath(oldX)
     meetRock(oldX)
     if (p.floor?.buffer) p.x = Math.max(p.x, p.floor.x - p.floor.width / 2 + 0.1)
+    p.vx = (p.x - oldX) / dt
 
     grace = p.floor ? 0.105 : Math.max(0, grace - dt)
     if (buffer && grace && !rolling) {

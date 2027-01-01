@@ -2,7 +2,8 @@ import { Cut, TAU, choose, glow, group, lightPool, shadow } from '../../paper.js
 import { flame, gilt, grey, husk, plank, pulp, timber } from './plants.js'
 
 // Planks laid across whichever way you walk, on posts that go down to `bed`.
-export function boardwalk(m, r, { x, z, width, depth, y = 0, bed = -1.6, along = 'x', tones = plank, posts = true, wet = () => false }) {
+// `brace` is the height that crossed braces come down to between the posts.
+export function boardwalk(m, r, { x, z, width, depth, y = 0, bed = -1.6, along = 'x', tones = plank, posts = true, brace = null, wet = () => false }) {
   const long = along === 'x' ? width : depth, n = Math.max(2, Math.round(long / 0.42)), step = long / n
   for (let j = 0; j < n; j++) {
     const d = (j + 0.5) * step - long / 2, over = (r() - 0.5) * 0.16, tone = choose(r, wet(along === 'x' ? x + d : z + d) ? ['#8a7346', '#7d6a45', '#93794a'] : tones)
@@ -14,10 +15,19 @@ export function boardwalk(m, r, { x, z, width, depth, y = 0, bed = -1.6, along =
     else m.box(x + s * (width / 2 - 0.2), y - 0.18, z, 0.13, 0.15, depth, timber)
     if (!posts) continue
     const count = Math.max(2, Math.round(long / 2.6) + 1)
+    // Where post j stands. `out` is how far to the outside of it.
+    const spot = (j, out = 0) => {
+      const d = (j / (count - 1) - 0.5) * (long - 0.4)
+      return along === 'x' ? [x + d, z + s * (depth / 2 - 0.08 + out)] : [x + s * (width / 2 - 0.08 + out), z + d]
+    }
     for (let j = 0; j < count; j++) {
-      const d = (j / (count - 1) - 0.5) * (long - 0.4), tall = y - bed + 0.02 + (j % 2 ? 0 : 0.24)
-      const [u, w] = along === 'x' ? [x + d, z + s * (depth / 2 - 0.08)] : [x + s * (width / 2 - 0.08), z + d]
+      const [u, w] = spot(j), tall = y - bed + 0.02 + (j % 2 ? 0 : 0.24)
       m.tube(u, bed, w, 0.085, tall, choose(r, grey), 6, 0.075)
+    }
+    // One is pegged to the outside of each pair of posts and the other to the inside, so they pass.
+    if (brace !== null) for (let j = 1; j < count; j++) for (const way of [-1, 1]) {
+      const [a, b] = [spot(j - 1, way * 0.09), spot(j, way * 0.09)], top = y - 0.36
+      m.beam([a[0], way > 0 ? top : brace, a[1]], [b[0], way > 0 ? brace : top, b[1]], 0.045, choose(r, grey), 4)
     }
   }
 }

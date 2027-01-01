@@ -134,11 +134,14 @@ test('the first pads cannot drown anyone, and the deeper ones give fair warning'
     let falls = 0
     const deep = startRun(quiet, { fell: () => falls++ }), pad = deep.movers[n], q = deep.player
     stand(deep, pad)
-    step(deep, 0.95)
+    step(deep, 0.3)
     assert.equal(pad.y, pad.rest)
-    step(deep, 0.5)
-    assert.ok(pad.y < pad.rest && q.floor === pad)
-    step(deep, 3)
+    step(deep, 0.3)
+    assert.ok(pad.y < pad.rest - 0.1, 'it has started down')
+    // Long enough to land, look and jump.
+    step(deep, 0.9)
+    assert.ok(!falls && q.floor === pad)
+    step(deep, 1)
     assert.equal(falls, 1)
     // It comes back up without them.
     step(deep, 3)
@@ -160,6 +163,55 @@ test('holding still when a Bittern lowers its beak always works, and moving cost
     until(run, () => lost, 20, fidget)
     assert.equal(lost, tuning.enemies.bittern.damage)
     assert.ok(bird.rest > 0 && p.floor === bird.ledge)
+  }
+})
+
+// Run at a Bittern from the end of its deck. `act(run, bird, gap)` can jump, and returns which way to go.
+function charge(name, n, dir, act) {
+  let lost = 0
+  const run = startRun({ ...at(name), leapers: [] }, { hurt: h => { lost += h } }), p = run.player, bird = run.foes[n]
+  stand(run, bird.ledge, dir > 0 ? left(bird.ledge) + 0.3 : right(bird.ledge) - 0.3)
+  // Nothing is ready to strike in the first moment of a visit.
+  step(run, 1)
+  let struck = null
+  for (let i = 0; i < 4 / dt && struck === null; i++) {
+    run.step(dt, act(run, bird, (bird.x - p.x) * dir) * dir, true, false)
+    if (bird.rest > 0) struck = (bird.x - p.x) * dir
+  }
+  return { struck, lost }
+}
+
+test('a Bittern strikes before a running knight has got past it', () => {
+  for (const name of names) for (const dir of [1, -1]) for (let lead = 1; lead < 3.3; lead += 0.2) {
+    let jumped = false
+    const { struck } = charge(name, 0, dir, (run, bird, gap) => {
+      if (!jumped && gap < lead) { run.jump(); jumped = true }
+      return 1
+    })
+    assert.ok(struck > 0 && struck < tuning.enemies.bittern.range, [name, dir, lead.toFixed(1), struck].join(' '))
+  }
+})
+
+test('a running knight has time to see the beak come up and stop', () => {
+  for (const name of names) for (const n of [0, 1]) for (const dir of [1, -1]) {
+    let seen = 0
+    const { lost } = charge(name, n, dir, (run, bird) => {
+      if (bird.wind > 0) seen += dt
+      return seen < 0.3 ? 1 : 0
+    })
+    assert.ok(seen && !lost, [name, n, dir].join(' '))
+  }
+})
+
+test('the low road can be crossed both ways past the pike on every difficulty', () => {
+  for (const name of names) for (const dir of [1, -1]) {
+    let harm = 0
+    const note = () => harm++, level = { ...at(name), foes: [] }
+    const build = (run, hurt) => startRun(level, { hurt, fell: hurt })
+    const run = startRun(level, { hurt: note, fell: note }), ends = dir > 0 ? rafts : [...rafts].reverse()
+    stand(run, ends[0])
+    assert.ok(pickWay(run, dir, ends[1].x - dir, build, { limit: 40 }), name + dir + ' stuck at ' + run.player.x.toFixed(1))
+    assert.ok(!harm && run.player.floor === ends[1], name + dir)
   }
 })
 

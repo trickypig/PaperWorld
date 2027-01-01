@@ -20,10 +20,7 @@ const stain = x => clamp((x - 62) / 70, 0, 0.09)
 function decks(parent, r) {
   const m = new Cut()
   for (const l of [landing, dock, porch, rest, before, between, after, far]) {
-    boardwalk(m, r, { x: l.x, z: 0, width: l.width, depth: 2.1, y: l.y, bed, wet: splashed })
-    // Crossed braces, so the water shows between the legs.
-    for (let x = left(l) + 0.3; x + 2.2 < right(l); x += 2.5) for (const way of [-1, 1])
-      m.beam([x, l.y - 1.2 + way * 0.75, 0.84], [x + 2.1, l.y - 1.2 - way * 0.75, 0.84], 0.045, choose(r, grey), 4)
+    boardwalk(m, r, { x: l.x, z: 0, width: l.width, depth: 2.1, y: l.y, bed, brace: water + 0.14, wet: splashed })
     for (let x = left(l) + 0.4; x < right(l); x += 0.7 + r() * 1.1) if (!splashed(x)) reeds(m, r, x, l.y - 0.1, -1.12, 0.5 + r() * 0.5, 3, greens, null)
   }
   // What a splash leaves behind.

@@ -1,3 +1,4 @@
+import { due } from '../../behaviors/bittern.js'
 import { tuning } from '../../tuning.js'
 
 // Boots higher than this above its ledge pass over its beak.
@@ -42,7 +43,7 @@ export const bittern = {
     f.awake = true
     f.facing = Math.sign(dx) || f.facing
     if (f.cd) return
-    if (gap <= stats.keepDistance) {
+    if (due(gap, -p.vx * f.facing, stats)) {
       f.wind = stats.windup
       // The warning on the boards reaches as far as its beak does.
       f.charge = { way: f.facing, end: f.x + f.facing * (stats.range - half(f)), open: false }

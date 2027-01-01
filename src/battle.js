@@ -17,7 +17,7 @@ const { hazards, knight, relics } = tuning
 
 export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   const projectiles = []
-  const hero = { angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0, fall: 0, still: 1 }
+  const hero = { angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0, fall: 0, still: 1, vx: 0, vs: 0 }
   const z = zones[p.zone]
   const motion = z.clearing?.motion?.(hero)
   // Some clearings direct their own beasts, or answer to the sword.
@@ -247,7 +247,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     swing = Math.max(0, swing - dt)
     if (held) attack()
     motion?.tick(dt, moving || pose || swing)
-    const dr = Math.min(dt, roll)
+    const dr = Math.min(dt, roll), was = { x: p.x, s: p.s }
     roll -= dr
     // Hurry through the landing as soon as the knight walks or strikes.
     pose = Math.max(0, pose - dt * (!dr && (moving || swing > 0) ? 3 : 1))
@@ -269,7 +269,8 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       hero.pace += dt * speed * 13
       if (!hero.height && footfalls(hero.pace) > landed) fx('step')
     }
-    // How long the knight has held still, for anything that only sees what moves.
+    // How fast the knight is going, and how long they have held still, for anything that only sees what moves.
+    if (dt) Object.assign(hero, { vx: (p.x - was.x) / dt, vs: (p.s - was.s) / dt })
     hero.still = moving || dr || pose || push || swing > 0 || hero.height ? 0 : hero.still + dt
     hero.run += ((moving ? speed : 0) - hero.run) * approach
     hero.dodge = pose ? 1 - pose / dodgeTime : 0

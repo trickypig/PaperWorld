@@ -6,6 +6,11 @@ export const lane = 0.6
 // This far beyond where it notices anybody, it gives up and sneaks home.
 const bored = 3
 
+// When to raise its beak: once the knight is near enough, or in time for it to come down in front of one
+// who is running this way. `closing` is how fast they are coming.
+export const due = (gap, closing, { keepDistance, windup, range }) =>
+  gap <= keepDistance || gap - closing * windup <= range / 2
+
 const inBeat = (f, p) => !f.beat || (p.s >= f.beat[0] && p.s <= f.beat[1])
 
 // It believes nobody can see it, and it can only see what moves. It creeps up while the knight is
@@ -52,7 +57,7 @@ export const bittern = {
     const { x, s } = heading(f, p, d)
     f.angle = Math.atan2(x, -s)
     if (f.cd > 0) return true
-    if (d <= stats.keepDistance) {
+    if (due(d, -(hero.vx * x + hero.vs * s), stats)) {
       f.aim = { x, s }
       f.wind = stats.windup
       fx('boom')

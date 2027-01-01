@@ -172,7 +172,7 @@ The way south is open from the start. The bundle is a keepsake that gets used at
 ```
 
 1. **Watch one leap.** A pike crosses the first gap in plain sight of the landing. Go when it lands.
-2. **The pads.** Three lily pads that sink a second after the knight steps on. There's a sandbar under them, so a slow crossing costs wet boots. A Lantern Snail is on its way to some coins down there.
+2. **The pads.** Three lily pads that start to sink almost as soon as the knight steps on. There's a sandbar under them, so a slow crossing costs wet boots. A Lantern Snail is on its way to some coins down there.
 3. **The Bittern.** Alone, on a wide deck with nothing else going on. Then a lantern.
 4. **High road, low road.** Sheets of paper stretched over hoops are as tight as drums. Land on one and it throws the knight up to the old nests, where most of the coins are. Anyone who misses lands on the low road, which is two deeper pads with a pike between them. Both come out at the same place.
 5. **Slots.** Two gaps in a long deck with a pike going over from one to the other, and a Bittern in the middle. Standing still is right, but not just anywhere. Wet marks on the boards show where the pike comes through.
@@ -255,8 +255,8 @@ Easy values go in `tuning.js`. Normal and Hard come from the scaling in `difficu
 | | Bittern | Paperknife Pike |
 | --- | --- | --- |
 | Health on Easy / Normal / Hard | 4 / 5 / 6 | One swat sends it home |
-| Warning (seconds) | 1.1 / 0.94 / 0.77 | Bubbles, always 1 |
-| Loses a still knight after (seconds) | 0.4 | |
+| Warning (seconds) | 0.9 / 0.77 / 0.63 | Bubbles, always 1 |
+| Loses a still knight after (seconds) | 0.3 | |
 | Notices at (metres) | 6.5 | |
 | Reach (metres) | 3.2 | |
 | Opening (seconds) | 1.5 / 1.2 / 0.98 | |

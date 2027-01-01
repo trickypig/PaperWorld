@@ -28,8 +28,8 @@ To add a level, replace its draft in `reedlands.js` with the real one, give it a
 
 One set of numbers in `tuning.js` and one model in [looks/bittern.js](../src/looks/bittern.js), with a behavior for each view: [from above](../src/behaviors/bittern.js) and [side-on](../src/side/foes/bittern.js).
 
-- `hero.still` in a clearing and `p.still` side-on count how long the knight has held still. Any creature can read them.
-- It notices movement within `notice` metres and creeps up to `keepDistance`. Its aim is fixed from the moment the beak comes up, so stepping out of the lane works too.
+- `hero.still` in a clearing and `p.still` side-on count how long the knight has held still. `hero.vx`, `hero.vs` and `p.vx` are how fast they are going. Any creature can read them.
+- It notices movement within `notice` metres and creeps up to `keepDistance`. If the knight is running at it, `due` raises the beak early enough to come down in front of them. Otherwise they would be past before it landed. Its aim is fixed from the moment the beak comes up, so stepping out of the lane works too.
 - Holding still for `forget` seconds calls off the jab. `forget` must stay well under the shortest `windup`, which is the one on Hard.
 - After a jab its beak is stuck for `rest` seconds. Hit it then.
 - In a clearing, `beat` is the stretch of ground it can see. Keep ways out, people and the yard outside it.
@@ -57,6 +57,8 @@ It adds three things that any side-on level can use. They are described in [side
 
 About the level itself:
 
+- `brace` on a boardwalk crosses braces between its posts, down to that height. Keep it above the water, or the feet seem to miss.
+- The second Bittern stands close to both slots, so somebody who clears one at a full run can still get past before it strikes. Don't let it notice a knight in the air, because they can't stop there.
 - Each part is met alone first. The first pads are over a sandbar, and the first Bittern has a deck to itself. Keep both so.
 - Only `every` and `damage` change with the difficulty. The wet boards stay where they are.
 - The thing to strike is the cord, which saves `58bell`. The mat is eight `powered` platforms that wait out of reach until the roll has passed them.
