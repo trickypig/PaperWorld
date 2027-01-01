@@ -25,11 +25,11 @@ function rush(f, dt, arena) {
   const { load, head, hog } = pile(f, way), all = [f, ...load], end = limit(head, way)
   const past = (head.x - end.x) * way, sure = !end.open || past <= -foothold
   if (sure && p.y - f.y < clearance && p.y > f.y - 0.3 && !p.fall &&
-    all.some(o => (p.x - o.x) * way > 0 && (p.x - o.x) * way < arena.girth(o) + nose) && shove(way, stats.shove, stats.damage)) {
+    all.some(o => (p.x - o.x) * way > 0 && (p.x - o.x) * way < arena.half(o) + nose) && shove(way, stats.shove, stats.damage)) {
     f.charge = { ...f.charge, rest: stats.rest }
     return
   }
-  const over = hog ? arena.girth(head) + width - (hog.x - head.x) * way : end.open ? 0 : past
+  const over = hog ? arena.half(head) + width - (hog.x - head.x) * way : end.open ? 0 : past
   if (hog || !end.open && past >= 0) {
     for (const o of all) {
       o.x -= way * over

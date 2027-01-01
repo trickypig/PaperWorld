@@ -117,14 +117,14 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   // A blow that carries the knight so many metres.
   const blow = (way, metres) => push(way, metres * (boots ? booted : 1) / shoveTime)
 
-  const girth = f => sideFoes[f.type].width
+  const half = f => sideFoes[f.type].width
   const beside = (f, o) => o !== f && o.hp && o.ledge === f.ledge
   // Whether the knight's last footing was its ledge, or a block that stands on it.
   const shares = ({ ledge }) => ground === ledge ||
     ground.solid && ground.y > ledge.y && Math.abs(ground.x - ledge.x) < ledge.width / 2
 
   const arena = {
-    p, sound, girth,
+    p, sound, half,
     within: f => !p.fall && shares(f) && p.y > f.y - 0.1 && Math.abs(p.x - f.ledge.x) <= f.ledge.width / 2,
     // Returns whether the knight felt it.
     shove(way, metres, hearts) {
@@ -147,8 +147,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     // Up to the lip, a rock or whoever is in the way, and no further. Returns whether it got anywhere.
     walk(f, goal, pace) {
       const way = Math.sign(goal - f.x), { x, open } = arena.limit(f, way)
-      const ends = [goal, open ? x - way * girth(f) : x, f.x + way * pace]
-      for (const o of foes) if (beside(f, o) && (o.x - f.x) * way > 0) ends.push(o.x - way * (girth(o) + girth(f)))
+      const ends = [goal, open ? x - way * half(f) : x, f.x + way * pace]
+      for (const o of foes) if (beside(f, o) && (o.x - f.x) * way > 0) ends.push(o.x - way * (half(o) + half(f)))
       const to = way * Math.min(...ends.map(end => end * way)), gone = (to - f.x) * way
       if (!(gone > 0)) return false
       f.x = to
@@ -161,10 +161,10 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
       const load = []
       let head = f
       for (;;) {
-        const next = foes.filter(o => beside(f, o) && (o.x - head.x) * way > 0 && (o.x - head.x) * way < girth(o) + girth(head))
+        const next = foes.filter(o => beside(f, o) && (o.x - head.x) * way > 0 && (o.x - head.x) * way < half(o) + half(head))
           .sort((a, b) => (a.x - b.x) * way)[0]
         if (!next || sideFoes[next.type].rushes) return { load, head, hog: next }
-        Object.assign(next, { x: head.x + way * (girth(next) + girth(head)), wind: 0, cd: 0.6, carried: 0.1 })
+        Object.assign(next, { x: head.x + way * (half(next) + half(head)), wind: 0, cd: 0.6, carried: 0.1 })
         load.push(next)
         head = next
       }
@@ -321,6 +321,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
 
   const near = o => Math.abs(p.x - o.x) <= knight.reach && Math.abs(p.y - o.y) < 1.5
   const nearBell = () => near(bell)
+  // Standing beside it. The sword has a longer reach than a hand.
+  const nearChest = () => !!level.chest && !!p.floor && Math.abs(p.x - level.chest.x) < 1.6 && Math.abs(p.y - level.chest.y) < 1
 
   // One-way tops. Compare both ends of the step so a rising platform can catch a boot.
   function surface(landing, oldY) {
@@ -458,5 +460,5 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   const sign = () => level.signs?.find(o => p.x >= o.from && p.x <= o.to && (o.won ?? p.won) === p.won &&
     (o.foe === undefined || foes.some(f => f.n === o.foe && f.hp)))?.text
 
-  return { level, player: p, sign, movers, hooks, boulders, foes, coins, plank, jump, dodge, attack, step, nearBell, below: () => surface(false) }
+  return { level, player: p, sign, movers, hooks, boulders, foes, coins, plank, jump, dodge, attack, step, nearBell, nearChest, below: () => surface(false) }
 }
