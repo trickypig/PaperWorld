@@ -62,6 +62,7 @@ export function findNear() {
     sundial: 'Read the sundial',
     miner: 'Talk to the miner',
     rush: 'Light the rush',
+    drafts: 'Read the lining of the nest',
     sedge: 'Talk to Sedge',
     teasel: 'Talk to Teasel',
     guardian: p.flags.sunLeaf && !p.flags.foxMemory ? 'Show the fox the leaf' : 'Talk to the fox',
@@ -121,9 +122,11 @@ export function findNear() {
   return verbs[session.near?.type]
 }
 
-// Screen-relative directions also work when a shop or the edge of a phone hides the marker.
-export function villageBearing(p, target) {
-  const octant = Math.round(Math.atan2(target.x - p.x, target.s - p.s) * 4 / Math.PI)
+// Screen-relative directions also work when a shop or the edge of a phone hides the marker. `yaw` is how far
+// the camera has turned.
+export function villageBearing(p, target, yaw = 0) {
+  const angle = Math.atan2(target.x - p.x, target.s - p.s) - yaw
+  const octant = Math.round(Math.atan2(Math.sin(angle), Math.cos(angle)) * 4 / Math.PI)
   return ['↓', '↙', '←', '↖', '↑', '↗', '→', '↘', '↓'][octant + 4]
 }
 
@@ -137,7 +140,7 @@ export function directions() {
   const delta = target.s - p.s
   if (zones[p.zone].diorama) {
     const steps = Math.round(dist(p, target))
-    return steps <= 2 ? 'You’re here.' : villageBearing(p, target) + ' About ' + steps + ' paces across the village.'
+    return steps <= 2 ? 'You’re here.' : villageBearing(p, target, session.world.yaw) + ' About ' + steps + ' paces ' + (p.zone ? 'away.' : 'across the village.')
   }
   return Math.abs(delta) < 2.5
     ? Math.abs(target.x - p.x) < 2

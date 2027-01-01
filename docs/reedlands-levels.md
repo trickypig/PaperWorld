@@ -8,7 +8,7 @@
 | 58 | `stiltWalk` | The Stilt Walk | side | [side/levels/stiltWalk](../src/side/levels/stiltWalk/area.js) |
 | 59 | `soddenMile` | The Sodden Mile | road | planned |
 | 60 | `postmansFord` | Postman's Ford | diorama | planned |
-| 61 | `heronry` | The Heronry | diorama | planned |
+| 61 | `heronry` | The Heronry | diorama | [clearings/heronry](../src/clearings/heronry/area.js) |
 | 62 | `longPunt` | The Long Punt | road | planned |
 | 63 | `blottingBeds` | The Blotting Beds | side | planned |
 | 64 | `stillwater` | The Stillwater | diorama | planned |
@@ -64,6 +64,24 @@ About the level itself:
 - The thing to strike is the cord, which saves `58bell`. The mat is eight `powered` platforms that wait out of reach until the roll has passed them.
 - The sheet at the end lights itself as the knight comes off the mat.
 
-When the Heronry is ready, drop `barred` from `nestStair` in `area.js`, add its path to `clearings/layout.js`, take the hurdles off the stair in `heronry()` in `scenery.js` and remove `onward`. The cord can only be reached from the landing side, so a knight who comes down from the Heronry first needs another way to let the mat out, such as a second knot at the far end.
+The cord can only be reached from the landing side. That's fine while the only way into the Heronry is over the mat. Once `nestPath` opens from Postman's Ford, a knight can come down the stair with the mat still rolled, and needs another way to let it out, such as a second knot at the far end.
 
-Run `node --test tests/stiltWalk.test.js` for fairness, crossings both ways on every difficulty, and saves. After a build, `node tests/stiltWalk.mjs` crosses to the stair and back in a browser.
+Run `node --test tests/stiltWalk.test.js` for fairness, crossings both ways on every difficulty, and saves. After a build, `node tests/stiltWalk.mjs` crosses to the Heronry and back in a browser. Add `desktop`, `phone` or `extra` to run one visit.
+
+## The Heronry
+
+Playable from the stair at the far end of the Stilt Walk, and on the map south of it. To visit without touching a save, open `/?practice=heronry` on the dev server or **dist/Heronry.html** after building. `&difficulty` works here too.
+
+- **Where things are.** [layout.js](../src/clearings/heronry/layout.js) gives a place on the stair by `u`, how far around the tree it is in radians, and `off`, how far outside the middle. Each turn lies inside the one below, so a spot on the map only ever has one height.
+- **The camera** turns with `u`, so holding right climbs and holding left goes down. A test holds one key all the way in each direction. Keep it passing if you change a nest or the width.
+- **`slide`** turns the knight along the rails and the rims of the nests. Without it they stick, because walls elsewhere only slide along north, south, east and west. Any clearing with curved walls can have one.
+- **The herons** are in [watch.js](../src/clearings/heronry/watch.js). `rhythms` says how long each head stays down, and a `feint` comes up and goes straight back. `settings` has what changes with the difficulty. Her warning must stay longer than a roll, or somebody who has just rolled can't stop in time.
+- **Being seen** costs no hearts. `hero.carried` holds the knight while she blows them back to `from`. Once passed, a heron sits down for good and saves `61calm0` or `61calm1`.
+- **Dark boards** are `rotten`. One holds for `hold` seconds, which is always longer than it takes to walk across. Between two of them there has to be room to stand, because a heron is looking at some of them.
+- **The Bitterns** each have a nest, and `beat` is a function of the knight here. Keep it clear of the herons' stretches.
+- **Waiting** at the top for `patience` seconds brings somebody out onto the ink. Nothing else depends on it.
+- **The mist** thins out as the knight climbs, so the ink is first seen from the top. `heronryScenery` changes the fog of the scene it is in.
+
+`nestPath` leads to Postman's Ford and `inkChannel` to the Long Punt. Both are `barred` until those are built, with a hurdle across each in `ground()` in `scenery.js`.
+
+Run `node --test tests/heronry.test.js` for the rules on every difficulty, the floor and the climb. After a build, `node tests/heronry.mjs` climbs to the top and back in a browser, going by what the screen says. It takes `desktop`, `phone` or `extra` too.

@@ -10,7 +10,6 @@ import { open } from '../clearings/wheatfields/letters.js'
 import { millLevels } from '../mosswater.js'
 import { jammed } from '../clearings/post/layout.js'
 import { sedgeSays, teaselSays } from '../clearings/rushlightLanding/people.js'
-import { sheets } from '../clearings/rushlightLanding/layout.js'
 import { sealedLetter } from './quest.js'
 import { chooseDifficulty, showBag, showJournal } from './menus.js'
 import { button, close, dialogue } from './panel.js'
@@ -225,13 +224,20 @@ function gate() {
   return true
 }
 
-// Its picture comes up on the sheet beside it. See clearings/rushlightLanding.
+// Its picture comes up on the sheet beside it. See clearings/rushlightLanding and clearings/heronry.
 function rush(o) {
-  const { flags } = session.p
-  flags[o.id] = true
+  const { p } = session
+  p.flags[o.id] = true
   fx('flare')
-  const left = sheets.filter((_, n) => !flags['57rush' + n]).length
-  toast(left ? 'Somebody stood here while the paper dried' : 'Every rush along the boards catches')
+  toast(zones[p.zone].clearing.caught(p))
+}
+
+// They can be read again, so the flag isn't the item's own.
+function drafts() {
+  session.p.flags.heronDrafts = true
+  dialogue('What the nest is lined with', 'It’s too small for anybody grown. Somebody has lined it with paper, a great deal of it, all in the same careful hand. “Please stay.” “Would you consider staying.” “If it’s something I did.” None of them gets as far as a second line.', 'Put them back')
+  save()
+  return true
 }
 
 function sedge() {
@@ -247,7 +253,7 @@ function sedge() {
 function teasel(o) {
   const { flags } = session.p
   dialogue('Teasel', teaselSays(flags))
-  flags['57teasel'] = true
+  flags.metTeasel = true
   save()
   return true
 }
@@ -347,6 +353,7 @@ const interactions = {
     return true
   },
   rush,
+  drafts,
   sedge,
   teasel,
   well,

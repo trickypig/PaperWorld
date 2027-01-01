@@ -90,6 +90,7 @@ Shapes are upright and thin, in bundles, with one thing bent. Repeat the circle 
 | **Lantern Snail** (built) | Harmless. A light in a shell, going somewhere at its own pace. | Follow it. It does for the marsh what the Star Mite does for the quarry. | The Stilt Walk |
 | **Paper Wasps** | They chew reeds into pulp and hang their nests over paths. | They come for whoever runs or swings nearby. A lit rush makes them drowsy. So does walking past slowly. | The Sodden Mile |
 | **Blot** | A drop of ink with legs. Hit it and it splits. | It can't cross clean water. Lead it to some, or knock it in. | The Long Punt |
+| **Grey Heron** | One of the family at the Heronry. She's on guard, and only notices what moves. She can't be fought and doesn't bite. | Her head comes up before she looks. **Hold still** until it goes down. Otherwise it's both wings, and back to the bottom of the stretch. Reach her and she sits down. | The Heronry |
 | **The Young Heron** | The king's reflection, still doing what reflections do. | See [The Stillwater](#8-the-stillwater). | The Stillwater |
 
 The Drip Newts and spiders from the mill district belong here too.
@@ -125,7 +126,7 @@ The first five make a loop with the village and the wood, open from the start. S
 | 2 | 58 | `stiltWalk` | The Stilt Walk | Side-on | Built |
 | 3 | 59 | `soddenMile` | The Sodden Mile | Road | Planned |
 | 4 | 60 | `postmansFord` | Postman's Ford | Diorama | Planned |
-| 5 | 61 | `heronry` | The Heronry | Diorama | Planned |
+| 5 | 61 | `heronry` | The Heronry | Diorama | Built |
 | 6 | 62 | `longPunt` | The Long Punt | Road | Planned |
 | 7 | 63 | `blottingBeds` | The Blotting Beds | Side-on | Planned |
 | 8 | 64 | `stillwater` | The Stillwater | Diorama | Planned |
@@ -177,7 +178,7 @@ The way south is open from the start. The bundle is a keepsake that gets used at
 4. **High road, low road.** Sheets of paper stretched over hoops are as tight as drums. Land on one and it throws the knight up to the old nests, where most of the coins are. Anyone who misses lands on the low road, which is two deeper pads with a pike between them. Both come out at the same place.
 5. **Slots.** Two gaps in a long deck with a pike going over from one to the other, and a Bittern in the middle. Standing still is right, but not just anywhere. Wet marks on the boards show where the pike comes through.
 6. **The mat.** The last stretch of walkway is rolled up and tied. Cut the cord and it unrolls across 12 metres of water, and stays there.
-7. **The end of the walk.** A chest, a sheet that somebody still keeps lit, and a first look at the Heronry. The stair up to it is under repair until the next level is built.
+7. **The end of the walk.** A chest, a sheet that somebody still keeps lit, and a first look at the Heronry. The stair goes up to it.
 
 ### 3. The Sodden Mile
 
@@ -195,7 +196,27 @@ Mr. Dace's hut stands on the east side with the ledger open on the counter. Read
 
 *From above, and tall. Seven dead trees, forty nests, one family still at home.*
 
-Climb a stair that winds around the biggest trunk. The camera turns to look out over the marsh, as it does on Lookout Oak. His nest is at the top and much too small. It's lined with drafts. *Please stay. Would you consider staying. If it's something I did.* From up here the player sees the ink for the first time, lying across the south like a shadow with nothing to cast it. This is the hub for the second half of the region.
+A stair winds one and a half times around the biggest trunk, tightening as it goes, up to a nest 14 metres over the water. The camera goes around with the knight, always looking in at the tree. One direction on the stick is up, and the other is down, all the way.
+
+```text
+ foot ── stair ── nest 1 ── the first heron ── nest 2 ── rotten treads ── nest 3 ── the second heron ── nest 4 ── stair ── his nest
+                  bittern    hold still         she sits   keep moving     bittern    both at once        chicks    quiet     drafts, rush
+                                                                           chest
+```
+
+1. **The foot.** Boardwalks around the roots, with a stage for a punt to the south and the path to Postman's Ford to the east. Both are shut for now. The tree goes up out of the top of the screen. Scraps of writing paper come down past it.
+2. **Nest 1.** A Bittern among the sticks. Nothing new, except for the height.
+3. **The first heron.** She stands at the end of a long bare stretch with her head tucked in. It comes up, she looks, and it goes down again. Anything that moves while she is looking gets both wings, and is blown back to where the stretch began. It never costs a heart. Once the knight reaches her she folds her legs and sits, and she never bothers about them again. She has decided they're a reed.
+4. **Rotten treads.** Darker, with gaps. They drop away under anybody who stays on one for about a second, and it costs a heart. Here they are met with nobody watching.
+5. **Nest 3.** Another Bittern, and a chest.
+6. **The second heron.** Rotten treads all along her stretch, with sound ones between. Standing still is right, but not just anywhere. She also changes her mind now and then, and puts her head back down without looking.
+7. **Nest 4.** Two chicks. One of them copies whatever the knight does, and stops when they stop. That is the Stillwater, seven levels early and very small.
+8. **The last turn.** Nothing happens on it. The mist has been thinning all the way up, and the camera comes round to the south.
+9. **His nest.** At the top and much too small. It's lined with drafts. *Please stay. Would you consider staying. If it's something I did.* Light the rush beside the sheet. From up here the player sees the ink for the first time, lying across the south like a shadow with nothing to cast it.
+
+**For anybody who holds still up there.** After a couple of seconds, somebody is standing out on the ink, a long way off. Move and he's gone.
+
+This is the hub for the second half of the region.
 
 ### 6. The Long Punt
 
@@ -248,6 +269,15 @@ These should have tests.
 8. Every warning can be read from a pose and a sound, so it still works with reduced motion.
 9. Falling costs one heart, as elsewhere.
 
+## Rules for the Heronry
+
+1. Stopping when a heron's head starts to come up is always soon enough, even in the middle of a roll.
+2. Neither heron can cost a heart, on any difficulty.
+3. Every stretch of sound boards has room to stand, and a knight who waits for her head to go down can reach the next one before it's up again.
+4. A rotten tread never gives way under a knight who walks straight across it.
+5. Whatever a heron is doing can be read from the boards under the knight's feet, because on a phone she may be off the screen.
+6. The ink can't be seen from anywhere below the last turn.
+
 ## Starting numbers
 
 Easy values go in `tuning.js`. Normal and Hard come from the scaling in `difficulty.js`.
@@ -263,6 +293,15 @@ Easy values go in `tuning.js`. Normal and Hard come from the scaling in `difficu
 | Hearts | 1 / 1 / 2 | 0 / 0 / 1, and a knock of about 1.8 m |
 | Seconds between leaps | | 3.6 / 3.1 / 2.6, and 0.8 longer for the one over the slots |
 | Gold | 5 | |
+
+For the Heronry, on Easy / Normal / Hard:
+
+| | |
+| --- | --- |
+| A heron's warning before she looks (seconds) | 0.8 / 0.68 / 0.58 |
+| How long she looks (seconds) | 1 / 1.2 / 1.4 |
+| Her head stays down for (seconds) | 0.6 to 1.3, never the same twice running |
+| A rotten tread holds for (seconds) | 1.1 / 0.95 / 0.8 |
 
 ## What has to be built
 

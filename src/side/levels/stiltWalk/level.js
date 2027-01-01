@@ -80,7 +80,6 @@ export const walk = {
   twoWay: true,
   verb: 'Cut the cord',
   rung: 'The walkway unrolls across the water',
-  onward: 'The stair to the Heronry is under repair',
   chest: { x: 112.6, y: deck },
   signs: [
     { from: -3, to: 7, text: 'Bubbles come up just before it does' },
@@ -102,6 +101,6 @@ export const walk = {
   // The Heronry comes into view past the mat.
   backdrop: { width: 0.62, height: 0.74, left: 0.08, top: 0.06, drift: 0.0022 },
   vista: { from: 99, to: 126, ease: 8, wide: 1.28, rise: 0.5 },
-  directions: 'Rushlight Landing is past the left end, and the stair to the Heronry is at the right. Bubbles come up a second before each pike. Go once it lands, or swat it out of the air. Lily pads sink a moment after you step on them. A Bittern only sees you when you move, so hold still and it will lose you. Jump on a paper drum to reach the nests, or take the pads below. Cut the cord near the far end to unroll the last of the walkway. The lanterns mark your checkpoints.',
+  directions: 'Rushlight Landing is past the left end, and the stair up to the Heronry is past the right end. Bubbles come up a second before each pike. Go once it lands, or swat it out of the air. Lily pads sink a moment after you step on them. A Bittern only sees you when you move, so hold still and it will lose you. Jump on a paper drum to reach the nests, or take the pads below. Cut the cord near the far end to unroll the last of the walkway. The lanterns mark your checkpoints.',
   hint: 'Bubbles come up a second before each pike. Hold still when a Bittern lowers its beak. Jump on a paper drum to reach the nests. Falling in costs a heart and returns you to the last lantern or end you reached.',
 }

@@ -38,29 +38,29 @@ test('Reedlands routes join real levels, and only the built ones are open', () =
   }
   assert.deepEqual(connected, stops)
   const open = Object.keys(reedRoutes).filter(key => paths.some(([id]) => id === key))
-  assert.deepEqual(open, ['southSteps', 'stiltWalk'])
+  assert.deepEqual(open, ['southSteps', 'stiltWalk', 'nestStair'])
   for (const key of open) {
     const ends = paths.find(([id]) => id === key).slice(1)
     assert.deepEqual(ends.map(o => o.zone), reedRoutes[key].map(stop => stop === 'village' ? 0 : reedLevels[stop].id))
     assert.ok(ends.every(o => o.arrival))
   }
-  assert.ok(reedLevels.stiltWalk.entrances.nestStair.barred)
+  for (const path of ['nestPath', 'inkChannel']) assert.ok(reedLevels.heronry.entrances[path].barred)
 })
 
-test('a new knight can walk from the village to the Stilt Walk and home again', () => {
+test('a new knight can walk from the village to the Heronry and home again', () => {
   const p = initial()
-  const walk = [['southSteps', 57], ['stiltWalk', 58], ['stiltWalk', 57], ['southSteps', 0]]
+  const walk = [['southSteps', 57], ['stiltWalk', 58], ['nestStair', 61], ['nestStair', 58], ['stiltWalk', 57], ['southSteps', 0]]
   for (const [path, zone] of walk) {
     crossPath(p, exits(p.zone).find(o => o.path === path))
     assert.equal(p.zone, zone)
     assert.equal(restore(structuredClone(p)).zone, zone)
   }
-  assert.ok(accessible(p, 57) && accessible(p, 58))
+  for (const id of [57, 58, 61]) assert.ok(accessible(p, id))
 })
 
 test('draft Reedlands levels stay out of play, the map and saves', () => {
-  assert.equal(drafts.length, 6)
-  assert.deepEqual(atlas.reedlands.places, [57, 58])
+  assert.equal(drafts.length, 5)
+  assert.deepEqual(atlas.reedlands.places, [57, 58, 61])
   for (const { id } of drafts) {
     const p = initial()
     assert.ok(zones[id].planned && !onMainRoad(id) && !positions.has(id) && !mapOrder.includes(id))

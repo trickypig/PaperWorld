@@ -24,6 +24,8 @@ export const rushlightLanding = {
     return p.flags.rushBundle ? [this.title, 'South along the pier to the Stilt Walk', null]
       : [this.title, 'See what Sedge makes of it', 'sedge']
   },
+  // What's said when a rush catches.
+  caught: p => lit(p) < sheets.length ? 'Somebody stood here while the paper dried' : 'Every rush along the boards catches',
   width: 18,
   length: 22.6,
   sky: 'reeds',

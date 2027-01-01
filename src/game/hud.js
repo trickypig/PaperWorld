@@ -24,7 +24,7 @@ export function refresh() {
   setText($('#quest b'), name)
   let hint = ''
   if (target && zones[p.zone].diorama) {
-    if (dist(p, target) > 2.55) hint = ' ' + villageBearing(p, target)
+    if (dist(p, target) > 2.55) hint = ' ' + villageBearing(p, target, world.yaw)
   } else if (target && target.s < p.s - 2.2) hint = '  ·  ' + (world.behind ?? '↓') + ' ' + Math.round(p.s - target.s) + ' m'
   if (!target && type === 'bram') hint = '  ·  Map'
   const crossed = sidePractice && type !== 'bell'

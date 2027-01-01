@@ -203,14 +203,18 @@ function heronry(parent, r) {
   // Somebody has left a light on up there.
   glow(g, 121, 7.05, -11.2, 1.7)
   const m = new Cut()
-  // The stair to it, and what is missing from it.
-  for (let j = 0; j < 11; j++) if (![2, 3, 6].includes(j)) m.box(right(far) - 0.9 + j * 0.62, far.y + 0.18 + j * 0.42, -0.4 - j * 0.3, 0.6, 0.1, 1.7, choose(r, plank), 0, 0, 0.3)
-  for (const z of [0.5, -1.2]) m.beam([right(far) - 1.3, far.y, z], [right(far) + 6.2, far.y + 5, z - 3.3], 0.07, timber, 5)
-  // Two hurdles and a rope. He means it.
-  const x = end + 2.55
-  for (const z of [-0.85, 0.85]) m.tube(x, far.y - 0.1, z, 0.085, 1.25, timber, 6)
-  for (const h of [0.45, 0.9]) m.beam([x, far.y + h, -0.95], [x, far.y + h + 0.08, 0.95], 0.06, '#b58845', 5)
-  m.beam([x - 0.05, far.y + 0.3, -0.85], [x - 0.05, far.y + 1, 0.85], 0.05, '#c2964f', 5)
+  // The stair to it. Three of the treads are newer than the rest.
+  for (let j = 0; j < 17; j++) m.box(right(far) - 0.9 + j * 0.62, far.y + 0.18 + j * 0.42, -0.4 - j * 0.3, 0.6, 0.1, 1.7, [2, 3, 6].includes(j) ? '#e0c285' : choose(r, plank), 0, 0, 0.3)
+  for (const z of [0.5, -1.2]) {
+    const at = (k, up) => [right(far) - 1.3 + k * 0.62, far.y + up + k * 0.42, z - k * 0.3]
+    m.beam(at(0, 0), at(17.6, 0), 0.07, timber, 5)
+    // Cord between posts, the same as all the way up the tree.
+    for (let j = 0; j < 17; j += 4) {
+      m.beam(at(j + 0.6, 0), at(j + 0.6, 1.05), 0.05, choose(r, grey), 5)
+      m.beam(at(j + 0.6, 1), at(j + 2.6, 0.88), 0.022, '#d8c27a', 4)
+      m.beam(at(j + 2.6, 0.88), at(j + 4.6, 1), 0.022, '#d8c27a', 4)
+    }
+  }
   m.mesh(g)
 }
 
@@ -239,9 +243,12 @@ export function stiltScenery(scene, run) {
   const easel = group(scene, 117.2, far.y, -1.7)
   easel.scale.setScalar(1.3)
   const show = shadowSheet(easel, 0, 0, 0, 'crown', { lean: -0.12 }), flame = rushlight(scene, 115.4, far.y, -0.78, { pool: false })
-  const way = { x: -2.4, s: 0, dx: -1, ds: 0, quiet: true }, out = group(scene, way.x, 0, 0)
-  out.scale.setScalar(0.6)
-  wayOut(out, null, way, skies.reeds.blown)
+  const ways = [{ x: -2.4, y: 0, dx: -1 }, { x: end + 2.2, y: far.y, dx: 1 }].map(({ x, y, dx }) => {
+    const way = { x, s: 0, dx, ds: 0, quiet: true }, out = group(scene, x, y, 0)
+    out.scale.setScalar(0.6)
+    wayOut(out, null, way, skies.reeds.blown)
+    return way
+  })
   const boats = [8.6, 56, 79.9, 104].map((x, j) => {
     const b = new Cut()
     paperBoat(b, 0, 0, 0, 0.4, 0.3, j % 2 ? pulp : '#e9dcb4')
@@ -270,7 +277,7 @@ export function stiltScenery(scene, run) {
     flame(light > 0, t, reduce)
     show(light)
     if (reduce) return
-    way.drift(t)
+    for (const way of ways) way.drift(t)
     shine.position.x = 0.35 * Math.sin(t * 0.4)
     boats.forEach(({ x, mesh }, j) => {
       mesh.position.set(x + Math.sin(t * 0.13 + j * 2) * 2.2, water + 0.02 * Math.sin(t * 1.4 + j), -1.9)

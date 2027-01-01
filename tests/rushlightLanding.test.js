@@ -155,7 +155,7 @@ test('three rushes, then Sedge, then the pier', () => {
   p.flags.rushBundle = true
   assert.ok(!sedgeSays(p.flags).gift)
   assert.match(progress(p)[1], /Stilt Walk/)
-  assert.notEqual(teaselSays({}), teaselSays({ '57teasel': true }))
+  assert.notEqual(teaselSays({}), teaselSays({ metTeasel: true }))
   const saved = restore(structuredClone(p))
   assert.ok(saved.flags.rushBundle && saved.flags['57rush1'])
 })

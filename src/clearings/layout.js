@@ -44,6 +44,7 @@ export const positions = new Map([
   [apples, [9, 9]], [pond, [11, 9]],
   [millLevels.gearworks.id, [1, 9]], [millLevels.underwheel.id, [3, 9]], [millLevels.millersPond.id, [5, 9]],
   [reedLevels.rushlightLanding.id, [7, 11]], [reedLevels.stiltWalk.id, [7, 13]],
+  [reedLevels.heronry.id, [7, 15]],
 ])
 
 // A crossing pairs two exits. Turn around on arrival to reverse the journey.
@@ -115,6 +116,7 @@ export const paths = [
   ['quarrySpur', side(shelf.id, spurX, shelf.spur, 1, 0, 3), camp('quarrySpur')],
   ['southSteps', side(village, 0.3, -2.65, 0, -1), marsh('rushlightLanding', 'southSteps')],
   ['stiltWalk', marsh('rushlightLanding', 'stiltWalk'), marsh('stiltWalk', 'stiltWalk')],
+  ['nestStair', marsh('stiltWalk', 'nestStair'), marsh('heronry', 'nestStair')],
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
 ]

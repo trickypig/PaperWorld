@@ -14,6 +14,6 @@ export function sedgeSays(flags) {
   return { text: '“Mind the vat. Everything in the valley that’s ever been written down came out of it. If it’s dark where you’re going, there’s a rush by every sheet.”' }
 }
 
-export const teaselSays = flags => flags['57teasel']
+export const teaselSays = flags => flags.metTeasel
   ? '“This one’s from the miller. He’s sorry. They’re all from the miller, and he’s always sorry.”'
   : '“Shh! Those aren’t reeds. Well, those are. That one’s a bittern. They only see you if you move. I’ve had one look straight at me while I ate a whole sandwich.”'

@@ -1,3 +1,4 @@
+import { heronry } from './clearings/heronry/area.js'
 import { rushlightLanding } from './clearings/rushlightLanding/area.js'
 import { stiltWalk } from './side/levels/stiltWalk/area.js'
 
@@ -9,7 +10,7 @@ export const reedLevels = {
   rushlightLanding, stiltWalk,
   soddenMile: draft(59, 'road', 'The Sodden Mile', 'Follow the post road through the marsh'),
   postmansFord: draft(60, 'diorama', "Postman's Ford", 'Find out what became of the letter'),
-  heronry: draft(61, 'diorama', 'The Heronry', 'Climb to the nest at the top'),
+  heronry,
   longPunt: draft(62, 'road', 'The Long Punt', 'Keep the ink off the punt'),
   blottingBeds: draft(63, 'side', 'The Blotting Beds', 'Cross before the sheets soak through'),
   stillwater: draft(64, 'diorama', 'The Stillwater', 'Carry a light around the pool'),

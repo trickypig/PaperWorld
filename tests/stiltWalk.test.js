@@ -323,15 +323,16 @@ test('a fall costs one heart and returns to the last end or lantern', () => {
   }
 })
 
-test('the walk joins the landing, and the stair to the Heronry stays shut', () => {
+test('the walk joins the landing to the stair up to the Heronry', () => {
   const p = initial()
   arrive(p, 57, 0, 'southSteps')
   crossPath(p, exits(57).find(o => o.path === 'stiltWalk'))
   assert.deepEqual([p.zone, p.entrance, p.s], [stiltWalk.id, 'stiltWalk', 0])
   assert.ok(accessible(p, stiltWalk.id) && mapLinks(p).some(([key]) => key === 'stiltWalk'))
-  assert.deepEqual(exits(stiltWalk.id).map(o => o.path), ['stiltWalk'])
+  assert.deepEqual(exits(stiltWalk.id).map(o => o.path), ['stiltWalk', 'nestStair'])
   assert.equal(sideExit(stiltWalk.id, -1.3, landing).path, 'stiltWalk')
-  assert.ok(!sideExit(stiltWalk.id, end + 1.9, far))
+  assert.ok(!sideExit(stiltWalk.id, end + 0.9, far))
+  assert.equal(sideExit(stiltWalk.id, end + 1.3, far).path, 'nestStair')
   assert.deepEqual(restore(structuredClone(p)), p)
   crossPath(p, exits(stiltWalk.id)[0])
   assert.deepEqual([p.zone, p.entrance], [57, 'stiltWalk'])

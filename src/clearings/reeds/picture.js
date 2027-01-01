@@ -9,6 +9,9 @@ const him = inkwell, shadow = '#6f8796'
 // Each outline is a list of x, y pairs, standing on the ground at 0 and about 1 tall.
 const grown = '-.06 .28 .1 .36 .17 .48 .13 .58 .13 .67 .2 .76 .29 .82 .33 .87 .66 .85 .34 .95 .24 1.01 .1 1 -.12 .9 .08 .91 .12 .86 .03 .78 -.03 .68 -.02 .58 -.12 .56 -.36 .46 -.62 .24 -.4 .3 -.24 .25'
 const chick = '-.02 .2 .2 .27 .29 .42 .25 .56 .34 .6 .62 .57 .37 .73 .29 .82 .25 .93 .2 .84 .12 .92 .12 .82 .02 .79 .03 .66 -.02 .56 -.2 .54 -.34 .42 -.46 .36 -.33 .3 -.24 .22'
+// On the wing, heading right. The one that looks back has its neck the other way.
+const flying = '-.5 .03 -.3 .1 -.16 .12 -.3 .42 -.12 .5 .1 .17 .24 .15 .38 .2 .7 .16 .4 .1 .28 .04 .06 .02 -.06 -.28 -.22 -.3 -.18 .02'
+const turning = '-.5 .03 -.3 .1 -.16 .12 -.3 .42 -.12 .5 .1 .17 .2 .24 .12 .33 -.06 .24 .14 .42 .28 .36 .32 .2 .26 .05 .06 .02 -.06 -.28 -.22 -.3 -.18 .02'
 const fish = '-.2 0 -.06 .07 .08 .05 .2 .1 .17 0 .2 -.1 .08 -.05 -.06 -.07'
 const outline = text => { const v = text.split(' ').map(Number); return Array.from({ length: v.length / 2 }, (_, j) => [v[j * 2], v[j * 2 + 1]]) }
 
@@ -65,6 +68,14 @@ const pictures = {
     bird(m, at(0.34, -0.66, 1.16, true), shadow, 0, { crown: true })
     bird(m, at(-0.52, -0.66, 0.78), him, 0.006, { crown: true })
     ripple(m, -0.67, -1, 1, 0.003)
+  },
+  flight(m) {
+    // Up and away, smaller as they go. The water they left is along the bottom.
+    for (const [x, y, size, back] of [[0.72, 0.56, 0.3], [0.38, 0.4, 0.38], [-0.02, 0.24, 0.46], [-0.52, -0.06, 0.66, true]])
+      cut(m, outline(back ? turning : flying), him, at(x, y, size))
+    for (const [y, a, b] of [[-0.5, -1, 0.1], [-0.58, 0.3, 0.95], [-0.68, -0.7, -0.1]]) ripple(m, y, a, b, 0.004)
+    // His shadow hasn't left yet.
+    cut(m, outline(turning), shadow, at(-0.5, -0.56, 0.6, false, -0.5), 0.002)
   },
 }
 
