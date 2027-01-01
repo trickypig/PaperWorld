@@ -48,6 +48,8 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 
 **Fox Shrine.** Follow the ore buckets and red gates along **Shrine Trail** from the High Crane. A folded fox watches over a pond of floating lanterns. Talk to it on the steps or go straight across the bridge to **Firefly Path**. The path leads down to Lantern Wood. Coming the other way, look for a pair of round lanterns on the right just before the second woodland lamp.
 
+Watch for the [**Bellcat**](docs/bellcat.jpg) on both roads. Its twin lantern tails flare as it crouches. Strike before the bell rings to interrupt the leap, or step outside the red circle and counter when it lands.
+
 Open **dist/FoxShrine.html** after building or visit `/?practice=foxShrine` on the dev server. Press **Esc** or tap the menu to start at any of the three levels. Practice leaves your saved adventure unchanged.
 
 ![The folded fox above the koi pond at Fox Shrine](docs/fox-shrine.jpg)

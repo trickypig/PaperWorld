@@ -37,6 +37,10 @@ const enemies = {
     health: 3, range: 2.4, damage: 0, windup: 0.8, cooldown: 0.5, notice: 6, turnTime: 0.9, knockback: 2,
     speed: 1.6, keepDistance: 2, steady: true, gold: 5,
   },
+  bellcat: {
+    health: 4, range: 1.85, attackRange: 7, damage: 1, windup: 0.64, pass: 0.62, cooldown: 1.65,
+    speed: 2.8, keepDistance: 1.2, gold: 6,
+  },
   fox: {
     health: 3, range: 1.63, damage: 1, windup: 0.631, cooldown: 1.05,
     speed: 3.15, keepDistance: 1.13, gold: 4,

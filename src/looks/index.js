@@ -1,4 +1,5 @@
 import { bat } from './bat.js'
+import { bellcat } from './bellcat.js'
 import { boar } from './boar.js'
 import { cap } from './cap.js'
 import { crab } from './crab.js'
@@ -43,6 +44,7 @@ export const looks = {
   moth,
   newt,
   bat,
+  bellcat,
   spider,
   boar,
   cap,

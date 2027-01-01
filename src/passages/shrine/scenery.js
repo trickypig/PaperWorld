@@ -153,6 +153,7 @@ export function woodEntrance(parent, { x, s }) {
 // A causeway between two long pools. The water follows the descent, in
 // the same one-pace folds as the grass under the knight's boots.
 export const fireflyPath = {
+  flowerDensity: 0.65,
   land: (area, off, s) => rise(area, s) + (Math.abs(off) <= 5.5 ? 0 : Math.abs(off) <= 11.5 ? -1.46 : 1.38),
   turf: off => Math.abs(off) <= 5.5 ? '#446753' : '#233e4e',
   bare: off => Math.abs(off) > 5.15,

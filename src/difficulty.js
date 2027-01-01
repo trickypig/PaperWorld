@@ -35,6 +35,7 @@ export const difficulties = {
     foreman: { warning: 0.95, chargeSpeed: 19, stuck: 2.5, damage: 2 },
     scale: { health: 1.6, speed: 1.3, windup: 0.7, cooldown: 0.65, gold: 0.8 },
     enemies: {
+      bellcat: { damage: 2 },
       fox: { damage: 2 },
       stone: { damage: 2 },
       spider: { damage: 2 },
