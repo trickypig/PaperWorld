@@ -117,7 +117,7 @@ export function passageRoad(parent, area, turned) {
     chunks.push({ chunk, near: turned ? length - start - step : start })
   }
   return (s, dt, x, reduce, hero, p) => {
-    ends?.(turned ? length - s : s, dt, reduce, p)
+    ends?.(turned ? length - s : s, dt, reduce, p, turned ? -x : x, hero)
     for (const { chunk, near } of chunks) chunk.visible = near < s + 42 && near + step > s - 12
   }
 }

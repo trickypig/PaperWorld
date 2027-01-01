@@ -2,7 +2,7 @@ import { orchardFloor, treasures, trees } from './grove.js'
 
 export const orchard = {
   name: 'Apple Orchard',
-  goal: 'North to Cider Gate · East to the pool',
+  goal: 'North to Cider Gate · East to the pool · South to the marsh',
   width: 19,
   floor: orchardFloor,
   trees: trees.map(({ x, s }) => [x, s]),

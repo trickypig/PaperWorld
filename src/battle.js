@@ -1,4 +1,4 @@
-import { zones, center, aboveHole, pathOpen } from './story.js'
+import { zones, center, aboveHole, ground, pathOpen } from './story.js'
 import { MathUtils } from 'three'
 import { fx } from './audio.js'
 import { constrainAtGate } from './gate.js'
@@ -21,7 +21,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   const z = zones[p.zone]
   const motion = z.clearing?.motion?.(hero)
   // Some clearings direct their own beasts, or answer to the sword.
-  const routine = z.clearing?.routine?.({ p, hero, world, found: onFind, pathOpen })
+  const routine = (z.clearing ?? z.passage)?.routine?.({ p, hero, world, found: onFind, pathOpen })
   const canStand = routine?.floor ?? ((x, s) => walkable(p.zone, x, s))
   // Directions follow the screen, even where the camera has turned.
   const steer = (x, s) => {
@@ -249,7 +249,8 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     if (hero.carried) roll = 0
     const moving = !hero.cinematic && !hero.carried && !push && !hero.webbed && speed > 0.07
     const approach = 1 - Math.exp(-dt * 14)
-    const rate = knight.speed * (swing > 0 ? knight.swingSpeed : 1)
+    // A routine can slow the knight down, going by the height of the road.
+    const rate = knight.speed * (swing > 0 ? knight.swingSpeed : 1) * (routine?.pace?.(ground(p.zone, p.s, p.origin)) ?? 1)
     hero.safe = Math.max(0, hero.safe - dt)
     cool = Math.max(0, cool - dt)
     swing = Math.max(0, swing - dt)

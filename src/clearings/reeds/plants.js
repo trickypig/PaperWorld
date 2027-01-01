@@ -51,9 +51,9 @@ export function lily(m, x, y, z, size, angle, flower) {
 }
 
 // Water folded from wide facets. `depth(x, z)` is 0 in the shallows and 1 where it is deep, and `ink` how
-// much of the south has reached it.
+// much of the south has reached it. Leaves out whatever `skip(x, z)` says to.
 const tones = [['#a6d3bd', '#98cab5', '#b5dcc5'], ['#79b8a4', '#6cae9d', '#86c1ab'], ['#4f9791', '#468c89', '#5aa198'], ['#2f7476', '#2a696e', '#367d7d']]
-export function water(parent, r, { x: [x0, x1], z: [z0, z1], y, cell = 1.5, depth, ink = () => 0 }) {
+export function water(parent, r, { x: [x0, x1], z: [z0, z1], y, cell = 1.5, depth, ink = () => 0, skip = () => false }) {
   const m = new Cut(), nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell)
   const jitter = Array.from({ length: (nx + 1) * (nz + 1) }, () => [(r() - 0.5) * cell * 0.75, (r() - 0.5) * cell * 0.75])
   const at = (i, k) => { const [a, b] = jitter[k * (nx + 1) + i]; return [x0 + i * cell + a, y, z0 + k * cell + b] }
@@ -64,6 +64,7 @@ export function water(parent, r, { x: [x0, x1], z: [z0, z1], y, cell = 1.5, dept
   }
   for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
     const [a, b, c, d] = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)]
+    if (skip(x0 + (i + 0.5) * cell, z0 + (k + 0.5) * cell)) continue
     m.triangle(a, d, c, tone(a, d, c))
     m.triangle(c, b, a, tone(c, b, a))
   }

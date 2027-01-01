@@ -43,6 +43,14 @@ const enemies = {
     health: 4, range: 3.2, damage: 1, windup: 0.9, cooldown: 0.6, rest: 1.5, notice: 6.5, forget: 0.3,
     speed: 2.1, keepDistance: 2.6, steady: true, gold: 5,
   },
+  // A nest of them. They only hear what goes faster than `quiet`. `notice` is how near the nest that must be,
+  // `wake` how many seconds of running bring them out and `settle` how long they take to forget about it. They go
+  // home once the knight has been quiet for `forget`, or is `leash` from the nest. `reach` is how far they dart.
+  wasps: {
+    health: 3, range: 0.72, attackRange: 3.3, damage: 1, windup: 0.66, cooldown: 1.5,
+    speed: 4.3, keepDistance: 2.1, gold: 4, chargeSpeed: 10.5, reach: 4,
+    quiet: 4, notice: 6.5, wake: 1.05, settle: 1.6, forget: 1, leash: 13,
+  },
   bellcat: {
     health: 4, range: 1.85, attackRange: 7, damage: 1, windup: 0.64, pass: 0.62, cooldown: 1.65,
     speed: 2.8, keepDistance: 1.2, gold: 6,

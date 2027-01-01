@@ -38,11 +38,15 @@ test('Reedlands routes join real levels, and only the built ones are open', () =
   }
   assert.deepEqual(connected, stops)
   const open = Object.keys(reedRoutes).filter(key => paths.some(([id]) => id === key))
-  assert.deepEqual(open, ['southSteps', 'stiltWalk', 'nestStair'])
+  assert.deepEqual(open, ['southSteps', 'stiltWalk', 'soddenMile', 'nestStair'])
   for (const key of open) {
     const ends = paths.find(([id]) => id === key).slice(1)
-    assert.deepEqual(ends.map(o => o.zone), reedRoutes[key].map(stop => stop === 'village' ? 0 : reedLevels[stop].id))
+    // A road's own stop is between its ends.
+    const stops = reedRoutes[key].filter(stop => reedLevels[stop]?.kind !== 'road')
+    assert.deepEqual(ends.map(o => o.zone), stops.map(stop => stop === 'village' ? 0 : reedLevels[stop].id))
     assert.ok(ends.every(o => o.arrival))
+    // A road can be open at one end only, if the level at its other end isn't built.
+    for (const o of ends) assert.equal(!!o.shut, !!zones[o.zone].planned, key)
   }
   for (const path of ['nestPath', 'inkChannel']) assert.ok(reedLevels.heronry.entrances[path].barred)
 })
@@ -59,7 +63,7 @@ test('a new knight can walk from the village to the Heronry and home again', () 
 })
 
 test('draft Reedlands levels stay out of play, the map and saves', () => {
-  assert.equal(drafts.length, 5)
+  assert.equal(drafts.length, 4)
   assert.deepEqual(atlas.reedlands.places, [57, 58, 61])
   for (const { id } of drafts) {
     const p = initial()

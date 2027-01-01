@@ -13,7 +13,7 @@ export const exits = [
 ]
 const [north, east] = exits
 
-// A field gate in the south wall, shut for now. The Reedlands can open it later.
+// A field gate in the south wall, which opens onto the post road through the Reedlands.
 export const fieldGate = { x: 4.2, s: -3.4, width: 2.5 }
 
 // The treasure is out of sight behind the cottage. The healing apple sits on a stump in the far corner.
@@ -82,7 +82,8 @@ export function orchardFloor(x, s) {
   const inside = x > -15.9 && x < 15.4 && s > -2.6 && s < 16
   const lane = Math.abs(x - north.x) < 1.2 && s > 15 && s < north.edge
   const shore = Math.abs(s - east.s) < 1.3 && x > 14 && x < east.edge
-  if (!inside && !lane && !shore) return false
+  const field = Math.abs(x - fieldGate.x) < fieldGate.width / 2 - 0.35 && s > -4.6 && s < -2
+  if (!inside && !lane && !shore && !field) return false
   const dx = x - cottage.x, ds = s - cottage.s
   const u = dx * Math.cos(cottage.angle) + ds * Math.sin(cottage.angle)
   const v = ds * Math.cos(cottage.angle) - dx * Math.sin(cottage.angle)

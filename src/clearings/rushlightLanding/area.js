@@ -26,7 +26,7 @@ export const rushlightLanding = {
   },
   // What's said when a rush catches.
   caught: p => lit(p) < sheets.length ? 'Somebody stood here while the paper dried' : 'Every rush along the boards catches',
-  width: 18,
+  width: 20,
   length: 22.6,
   sky: 'reeds',
   focus: { x: 0, s: 9.5 },

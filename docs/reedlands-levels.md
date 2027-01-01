@@ -6,7 +6,7 @@
 | --- | --- | --- | --- | --- |
 | 57 | `rushlightLanding` | Rushlight Landing | diorama | [clearings/rushlightLanding](../src/clearings/rushlightLanding/area.js) |
 | 58 | `stiltWalk` | The Stilt Walk | side | [side/levels/stiltWalk](../src/side/levels/stiltWalk/area.js) |
-| 59 | `soddenMile` | The Sodden Mile | road | planned |
+| 59 | `soddenMile` | The Sodden Mile | road | [passages/soddenMile](../src/passages/soddenMile/area.js) |
 | 60 | `postmansFord` | Postman's Ford | diorama | planned |
 | 61 | `heronry` | The Heronry | diorama | [clearings/heronry](../src/clearings/heronry/area.js) |
 | 62 | `longPunt` | The Long Punt | road | planned |
@@ -85,3 +85,19 @@ Playable from the stair at the far end of the Stilt Walk, and on the map south o
 `nestPath` leads to Postman's Ford and `inkChannel` to the Long Punt. Both are `barred` until those are built, with a hurdle across each in `ground()` in `scenery.js`.
 
 Run `node --test tests/heronry.test.js` for the rules on every difficulty, the floor and the climb. After a build, `node tests/heronry.mjs` climbs to the top and back in a browser, going by what the screen says. It takes `desktop`, `phone` or `extra` too.
+
+## The Sodden Mile
+
+Playable from the boardwalk east of Sedge's hut at Rushlight Landing, and from the gate at the bottom of the Apple Orchard. To visit without touching a save, open `/?practice=soddenMile` on the dev server or **dist/SoddenMile.html** after building. `&difficulty` works here too.
+
+- **Where things are.** [area.js](../src/passages/soddenMile/area.js) measures across from the middle of the road, and along it from the landing. Saves number the nests, rushes and milestones in order, so add new ones at the end.
+- **`dips`** take the road down and back up, on any passage. Each bank is 5 m long and both have to fit. `water` is how high the water stands, and warnings are drawn on top of it.
+- **A passage can have a `routine`** now, as well as `points`, a `title` and a `fog`. [round.js](../src/passages/soddenMile/round.js) is this one's. Its `pace` slows the knight down by the height of the road, and its hints go in the quest box.
+- **Paper Wasps** have their numbers in `tuning.js`, a [behavior](../src/behaviors/wasps.js) and a [model](../src/looks/wasps.js). One enemy is a whole nest. `loudness` decides what they can hear. Wading has to stay under `quiet` and running over it, so check all three if you change the knight's speed. A test does.
+- **On a touch screen** a knight can also walk slowly by not pushing the stick all the way. On a keyboard the answer on dry road is to stop and start, or to light the rush.
+- **A rush** belongs to a nest by its save ID, such as `59rush0`. Once it's lit, that nest stays drowsy for good.
+- **The orchard gate** joins the road at `spur`, like the one on the Quarry Shelf. The gate is drawn at both ends, in `gateway` in [scenery.js](../src/passages/soddenMile/scenery.js) and in the orchard's `diorama.js`.
+
+The far end is closed because Postman's Ford isn't built. Its side of the path in `clearings/layout.js` is `unbuilt`, which hides the way out. When the Ford exists, give it a real entrance there and delete `shut` from `area.js`, which takes away the hurdle and its hint. A test fails until both are done.
+
+Run `node --test tests/soddenMile.test.js` for the rules on every difficulty, and the ways in and out. After a build, `node tests/soddenMile.mjs` walks the road in a browser, going by what the screen says, then again as somebody who doesn't listen. It takes `desktop`, `phone` or `extra` too.

@@ -63,6 +63,7 @@ export function findNear() {
     miner: 'Talk to the miner',
     rush: 'Light the rush',
     drafts: 'Read the lining of the nest',
+    milestone: 'Read the milestone',
     sedge: 'Talk to Sedge',
     teasel: 'Talk to Teasel',
     guardian: p.flags.sunLeaf && !p.flags.foxMemory ? 'Show the fox the leaf' : 'Talk to the fox',

@@ -19,6 +19,7 @@ import { spider } from './spider.js'
 import { stag } from './stag.js'
 import { stone } from './stone.js'
 import { swift } from './swift.js'
+import { wasps } from './wasps.js'
 import { Cut, group, shadow } from '../paper.js'
 import { warnings } from './shared.js'
 
@@ -52,7 +53,7 @@ export const looks = {
   crab,
   swift,
   jelly,
-  pebblePelt, rumbleRoll, shovehog, slateCrab, bittern,
+  pebblePelt, rumbleRoll, shovehog, slateCrab, bittern, wasps,
   ram,
   stag,
   heron,

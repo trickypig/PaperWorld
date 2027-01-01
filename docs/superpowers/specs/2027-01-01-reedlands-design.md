@@ -88,7 +88,7 @@ Shapes are upright and thin, in bundles, with one thing bent. Repeat the circle 
 | **Bittern** (built) | A reed-striped bird that points its beak at the sky and believes nobody can see it. It creeps up while the knight is moving, and jabs. | It sways when there's no wind. The beak comes down and a lane shows where it will strike. **Hold still** and it loses you and goes back to being a reed. Or get out of the lane and hit it while its beak is stuck in the boards. | Rushlight Landing |
 | **Paperknife Pike** (built) | A long silver fish, sharp along one edge, with a handle for a tail. It leaps the same arc over and over, opening anything in the way. | Bubbles come up a second before it does. Go after it lands, stand under the top of the arc, or swat it out of the air. | The Stilt Walk |
 | **Lantern Snail** (built) | Harmless. A light in a shell, going somewhere at its own pace. | Follow it. It does for the marsh what the Star Mite does for the quarry. | The Stilt Walk |
-| **Paper Wasps** | They chew reeds into pulp and hang their nests over paths. | They come for whoever runs or swings nearby. A lit rush makes them drowsy. So does walking past slowly. | The Sodden Mile |
+| **Paper Wasps** (built) | They chew reeds into pulp and hang their nests over paths. | They come for whoever runs or swings nearby. A lit rush makes them drowsy. So does walking past slowly. | The Sodden Mile |
 | **Blot** | A drop of ink with legs. Hit it and it splits. | It can't cross clean water. Lead it to some, or knock it in. | The Long Punt |
 | **Grey Heron** | One of the family at the Heronry. She's on guard, and only notices what moves. She can't be fought and doesn't bite. | Her head comes up before she looks. **Hold still** until it goes down. Otherwise it's both wings, and back to the bottom of the stretch. Reach her and she sits down. | The Heronry |
 | **The Young Heron** | The king's reflection, still doing what reflections do. | See [The Stillwater](#8-the-stillwater). | The Stillwater |
@@ -116,7 +116,7 @@ The Drip Newts and spiders from the mill district belong here too.
                         8 The Stillwater [D]
 ```
 
-D is an open diorama, R a road and S a side-on adventure. Solid lines are walked both ways. Dotted ones are the connections that the valley has been saving: the jetty at Miller's Pond, the towboat that runs after the mill repair, and the field gate at the bottom of the orchard. Each of them gives the landing another way home.
+D is an open diorama, R a road and S a side-on adventure. Solid lines are walked both ways. Dotted ones are the connections that the valley has been saving: the jetty at Miller's Pond, the towboat that runs after the mill repair, and the field gate at the bottom of the orchard, which is open now. Each of them gives the landing another way home.
 
 The first five make a loop with the village and the wood, open from the start. Six to eight go one way down, with the towboat to bring the knight back.
 
@@ -124,7 +124,7 @@ The first five make a loop with the village and the wood, open from the start. S
 | --- | --- | --- | --- | --- | --- |
 | 1 | 57 | `rushlightLanding` | Rushlight Landing | Diorama | Built |
 | 2 | 58 | `stiltWalk` | The Stilt Walk | Side-on | Built |
-| 3 | 59 | `soddenMile` | The Sodden Mile | Road | Planned |
+| 3 | 59 | `soddenMile` | The Sodden Mile | Road | Built |
 | 4 | 60 | `postmansFord` | Postman's Ford | Diorama | Planned |
 | 5 | 61 | `heronry` | The Heronry | Diorama | Built |
 | 6 | 62 | `longPunt` | The Long Punt | Road | Planned |
@@ -185,6 +185,22 @@ The way south is open from the start. The bundle is a keepsake that gets used at
 *A road. The old post road to Lantern Wood, half under water.*
 
 The camera stays behind the knight while the causeway dips in and out of the marsh. Dry stretches have a milestone each, in Mr. Dace's handwriting, getting shorter-tempered towards the middle. Wasps hang their nests from the willows. Running past wakes them. Halfway along, a gate leads up into the bottom of the Apple Orchard.
+
+**What it's about.** The Bittern says *don't move*. Wasps say *slow down*. Anybody up to their knees is already slow enough, so the water that looks like the danger is the safe part, and the dry road is where the trouble is.
+
+| From the landing (metres) | What's there | What it teaches |
+| --- | --- | --- |
+| 11 | "Lantern Wood by the post road, one mile. Mind the puddle." | It isn't a puddle |
+| 19–38 | The road goes under, with a nest over the middle | Wading doesn't bother them |
+| 40 | The second milestone, then a rush | |
+| 48 | A nest over dry road | Running does. Stop and they go home, or light the rush and run |
+| 58 | The gate up to the Apple Orchard | |
+| 62 | "Half. It is NOT a puddle." | |
+| 67–88 | The road goes under again, with a Bittern and then a nest | Stop for one, keep walking for the other |
+| 90–99 | A milestone, a rush and a last nest over dry road | Both answers, without being told |
+| 105 | A chest, the last milestone, and a hurdle until the Ford is built | |
+
+**Mr. Dace is right about them.** His fourth stone says the wasps don't mind a person who walks, and that he has been walking for forty years. It's the whole level in a sentence, and a hint about what sort of person he is before anybody meets him.
 
 ### 4. Postman's Ford
 
@@ -252,7 +268,6 @@ He isn't talking to the knight.
 | --- | --- | --- |
 | `pondJetty` | Miller's Pond and the landing | A western boardwalk past Teasel. Reserved in `mosswater.js` |
 | `towboat` | Mill Yard and the landing | The mill repair. A boat is already tied up at the landing with nobody in it |
-| `fieldGate` | Apple Orchard and the Sodden Mile | The gate in `orchard/grove.js` |
 | `lowerBridge` | Postman's Ford and Lantern Wood | A second lower arrival in the wood |
 
 ## Rules for the first two levels
@@ -278,6 +293,16 @@ These should have tests.
 5. Whatever a heron is doing can be read from the boards under the knight's feet, because on a phone she may be off the screen.
 6. The ink can't be seen from anywhere below the last turn.
 
+## Rules for the Sodden Mile
+
+1. Holding one key all the way through the water never wakes a nest, on any difficulty.
+2. A nest over dry road always has a rush, and the knight comes to the rush first.
+3. Nobody is ever noticed while reading a milestone, lighting a rush or opening the chest.
+4. Once the wasps are out, a knight who stops within a fifth of a second is never stung.
+5. They only make a run at somebody who is making a noise at that moment. The lane shows all of it.
+6. Warnings are drawn on top of the water, never under it.
+7. Every nest can be passed on dry road without a rush, by running a little and waiting a little.
+
 ## Starting numbers
 
 Easy values go in `tuning.js`. Normal and Hard come from the scaling in `difficulty.js`.
@@ -293,6 +318,19 @@ Easy values go in `tuning.js`. Normal and Hard come from the scaling in `difficu
 | Hearts | 1 / 1 / 2 | 0 / 0 / 1, and a knock of about 1.8 m |
 | Seconds between leaps | | 3.6 / 3.1 / 2.6, and 0.8 longer for the one over the slots |
 | Gold | 5 | |
+
+For Paper Wasps, on Easy / Normal / Hard:
+
+| | |
+| --- | --- |
+| Health of a nest | 3 / 4 / 5. The number of wasps shows how much is left |
+| Running under a nest wakes it after (seconds) | 1.05 / 0.89 / 0.74. Swinging takes half as long, and rolling a third |
+| It settles again after (seconds of quiet) | 1.6 |
+| They hear anything faster than (metres a second) | 4. Running is 6.1 and wading is 3.4 |
+| Within (metres of the nest) | 6.5 |
+| Warning before a dart (seconds) | 0.66 / 0.56 / 0.46 |
+| They go home after (seconds of quiet) | 1, or 13 m from the nest |
+| Hearts | 1 |
 
 For the Heronry, on Easy / Normal / Hard:
 
@@ -314,6 +352,7 @@ For the Heronry, on Easy / Normal / Hard:
 | Side-on hazards | Hooks and boulders | `leapers`, on a fixed arc over time so that tests can time them |
 | Stillness, `battle.js` and `side/run.js` | Only Frog Pool knows if the knight is waiting | How long the knight has been still, for any creature to read |
 | Bittern | | One set of numbers and one model, with a behavior for each view |
+| Roads, `passages.js` | They climb or they're flat, and only have foes | `dips`, `water`, things to find, and a `routine` like a clearing's |
 
 Levels that use none of this must play exactly as they do now.
 
@@ -335,3 +374,5 @@ Easiest to change now, and harder once the next levels are built.
 - On the Stilt Walk, do people find the high road on purpose or by accident?
 - After three sheets, ask who the small heron is. If nobody guesses, the third picture needs work. If everybody guesses after the first, the rest can be quieter.
 - Does the knight still look like the brightest thing in the scene?
+- On the Sodden Mile, does anybody run through the water by rolling? It should feel like a mistake straight away.
+- At the second nest, do people light the rush, or run and stop? Either is fine. If nobody finds the rush, move it nearer the road.

@@ -70,6 +70,10 @@ Open **dist/FoxShrine.html** after building or visit `/?practice=foxShrine` on t
 
 ![A grey heron looks down the stair around the biggest tree, and the boards she can see are lit](docs/heronry.jpg)
 
+**The Sodden Mile.** The boardwalk east of Sedge's hut leads to the old post road, which spends half its time under water. Paper Wasps hang their nests over it and come out for anybody who runs, rolls or swings a sword nearby. Wading is slow enough not to bother them. On dry road, run a little and wait a little, or light the rush before the nest and run as much as you like. If they do come out, stop, and they'll go home. Halfway along, a gate opens into the bottom of the Apple Orchard, which is a second way back to the valley. The far end is closed for now. To try the road and leave your save untouched, open **dist/SoddenMile.html** after building.
+
+![The knight wades along the drowned post road towards a milestone, with a paper nest hanging from a willow](docs/sodden-mile.jpg)
+
 **The southern route.** Cross the little bridge south through Wheatfields and follow the stream past the paper boats along **Willow Lane** to **Miller’s Pond**. Try your sword on the beaver dam. On the west bank, enter **Mosswater River** and ride the paddles from right to left. Strike the spillway bell to drop a return plank. Press **E** on the far bank to enter **The Underwheel**. Drip Newts scurry about there and blow bubbles that follow you. Pop them with your sword. Look behind the waterfall, take the path north to Mill Yard or follow the low tunnel west into Gearworks. From Mill Yard, cross the narrow plank under the flume and enter the stone cellar at the upper left of the mill.
 
 | [Willow Lane](docs/willow-lane.jpg) | [Miller’s Pond](docs/millers-pond.jpg) | [The Underwheel](docs/underwheel.jpg) |

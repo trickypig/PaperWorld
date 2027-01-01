@@ -1,5 +1,6 @@
 import { heronry } from './clearings/heronry/area.js'
 import { rushlightLanding } from './clearings/rushlightLanding/area.js'
+import { soddenMile } from './passages/soddenMile/area.js'
 import { stiltWalk } from './side/levels/stiltWalk/area.js'
 
 // Levels that are designed but not built. Each keeps its save ID.
@@ -7,8 +8,7 @@ import { stiltWalk } from './side/levels/stiltWalk/area.js'
 const draft = (id, kind, name, goal) => ({ id, kind, name, goal, planned: true })
 
 export const reedLevels = {
-  rushlightLanding, stiltWalk,
-  soddenMile: draft(59, 'road', 'The Sodden Mile', 'Follow the post road through the marsh'),
+  rushlightLanding, stiltWalk, soddenMile,
   postmansFord: draft(60, 'diorama', "Postman's Ford", 'Find out what became of the letter'),
   heronry,
   longPunt: draft(62, 'road', 'The Long Punt', 'Keep the ink off the punt'),

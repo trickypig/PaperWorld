@@ -12,8 +12,15 @@ import { districtLevels } from './districts.js'
 //   waves              how many times the road winds from side to side and back. One by default.
 //   surfaces           what is underfoot at the first end and at the second: 'cobbles', 'cart' or 'trail'
 //   climb              { from, to, height } if the second end is uphill, or a negative height if it is downhill. Keep both ends level.
+//   dips               [from, to, depth] stretches where the road goes down and comes back up again
+//   water              how high water lies over the dips, if it does. Warnings are drawn on top of it.
 //   scenery            what else lines the road, from passageScenery.js
-//   foes               [type, x, s]. Leave at least 15 clear at both ends.
+//   foes               [type, x, s, extra]. Leave at least 15 clear at both ends. Give one an `extra`, even an empty
+//                      one, if it has to know its way home.
+//   points             [type, x, s] to find beside the road, as in a clearing
+//   routine            what directs the road while the knight is on it, as in a clearing. See battle.js.
+//   title, goal        as in a clearing, and optional
+//   sky, fog           the backdrop, and the color of the haze in front of it. Both are optional.
 //   houses, lamps, trees   [x, s] beside the road
 //   fence              [side, from, to] stretches along the verge
 // Every `x` is measured from the middle of the road.
@@ -86,13 +93,23 @@ export const passages = [
 // The height of the road above its first end. The slope eases in and out over a few steps.
 const easing = 6
 const eased = u => (u <= 0 ? 0 : u < easing ? u * u / (2 * easing) : u - easing / 2)
-export const rise = ({ climb }, s) =>
-  climb ? (climb.height * (eased(s - climb.from) - eased(s - climb.to))) / (climb.to - climb.from) : 0
+// Each side of a dip takes this far, and both together must fit in it.
+const bank = 5
+const over = u => Math.max(0, Math.min(1, u / bank))
+const sink = (dips, s) => (dips ?? []).reduce((y, [from, to, depth]) => {
+  const t = Math.min(over(s - from), over(to - s))
+  return y - depth * t * t * (3 - 2 * t)
+}, 0)
+const tilt = (dips, s) => (dips ?? []).reduce((y, [from, to, depth]) => {
+  const t = Math.min(over(s - from), over(to - s))
+  return y - Math.sign(from + to - 2 * s) * depth * 6 * t * (1 - t) / bank
+}, 0)
+export const rise = ({ climb, dips }, s) => sink(dips, s) +
+  (climb ? (climb.height * (eased(s - climb.from) - eased(s - climb.to))) / (climb.to - climb.from) : 0)
 // How steeply it climbs at `s`, in metres per metre.
-export function slope({ climb }, s) {
-  if (!climb) return 0
+export function slope({ climb, dips }, s) {
   const t = u => Math.max(0, Math.min(1, u / easing))
-  return (climb.height * (t(s - climb.from) - t(s - climb.to))) / (climb.to - climb.from)
+  return tilt(dips, s) + (climb ? (climb.height * (t(s - climb.from) - t(s - climb.to))) / (climb.to - climb.from) : 0)
 }
 
 // Whole waves look the same from both ends, so a passage can turn around in place.

@@ -17,7 +17,7 @@ export const shrineStarts = { foxShrine, shrineTrail, fireflyPath }
 export const shrinePractice = Object.hasOwn(shrineStarts, mode)
 // Standalone visits never write to the campaign save.
 export const floorPractice = mode === 'cuttingFloor'
-export const quarryPractice = floorPractice || ['oldQuarry', 'starPit', 'hogbackLedge', 'rushlightLanding', 'heronry'].includes(mode)
+export const quarryPractice = floorPractice || ['oldQuarry', 'starPit', 'hogbackLedge', 'rushlightLanding', 'heronry', 'soddenMile'].includes(mode)
 // The way each one is entered. The Star Pit picks its own by depth.
 const doors = { oldQuarry: 'marketClimb', cuttingFloor: 'boulderRun', hogbackLedge: 'ridgeClimb', rushlightLanding: 'southSteps', heronry: 'nestStair' }
 
@@ -114,6 +114,10 @@ export function load() {
       const level = params.get('depth') === '3' ? quarryLevels.starPit :
         params.get('depth') === '2' ? quarryLevels.shadedCut : quarryLevels.quarryRim
       arrive(p, level.id, 0, Object.keys(level.entrances)[0])
+    } else if (mode === 'soddenMile') {
+      // A road is walked from the place it sets out from.
+      arrive(p, reedLevels.rushlightLanding.id, 0, mode)
+      crossPath(p, exits(p.zone).find(o => o.path === mode))
     } else arrive(p, (quarryLevels[mode] ?? reedLevels[mode]).id, 0, doors[mode])
     // Whoever came this way has let the rolled walkway out already.
     if (mode === 'heronry') p.flags['58bell'] = true

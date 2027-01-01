@@ -125,9 +125,12 @@ export function makeView(p) {
   const items = points(i, p.origin),
     enemies = [],
     pin = marker()
-  const climbs = !!z.passage?.climb
+  const climbs = !!(z.passage?.climb || z.passage?.dips)
   const elevation = i === 0 ? villageElevation :
     z.clearing?.elevation ?? (climbs ? (x, s) => ground(i, s, p.origin) : () => 0)
+  // Where a warning lies, which is on top of any water.
+  const flood = z.passage?.water
+  const surface = flood === undefined ? elevation : (x, s) => Math.max(flood + 0.04, elevation(x, s))
   if (z.diorama) {
     hero.root.scale.setScalar(1.2)
     if (i === 0) items.push(...villageCoins())
@@ -313,9 +316,9 @@ export function makeView(p) {
       if (climbs) layFlat(f.shadePatch, Math.atan(incline(i, f.s, p.origin)), f.root.rotation.y)
       f.walk(f, dt, t, reduce)
       if (ring) {
-        ring.position.set(f.x, 0.087 + floor, -f.s)
+        ring.position.set(f.x, 0.087 + surface(f.x, f.s), -f.s)
         ring.visible = look.placeWarning ? look.placeWarning(f, ring, i) : f.wind > 0
-        if ((climbs || z.clearing?.foes) && ring.visible) drape(ring, elevation)
+        if ((climbs || z.clearing?.foes) && ring.visible) drape(ring, surface)
       }
       if (!f.boss && f.s - p.s < 12 && f.hp < f.max) {
         project(f.bar, f.x, (look.barHeight?.(f) ?? 2.2) + floor, f.s)

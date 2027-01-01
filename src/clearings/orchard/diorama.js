@@ -180,8 +180,10 @@ function boundaries(parent, r) {
   }
   const w = fieldGate.width / 2
   for (const side of [-1, 1]) m.box(fieldGate.x + side * w, 0.6, -fieldGate.s, 0.22, 1.24, 0.24, timber)
-  for (const y of [0.3, 0.6, 0.9]) m.box(fieldGate.x, y, -fieldGate.s, w * 2, 0.11, 0.08, '#a86a40')
-  m.beam([fieldGate.x - w, 0.26, -fieldGate.s + 0.06], [fieldGate.x + w, 0.94, -fieldGate.s + 0.06], 0.05, '#a86a40', 4)
+  // It has swung open, out over the field.
+  const hinge = [fieldGate.x + w, -fieldGate.s], tip = [hinge[0] + 0.9, hinge[1] + w * 1.75]
+  for (const y of [0.3, 0.6, 0.9]) m.beam([hinge[0], y, hinge[1]], [tip[0], y, tip[1]], 0.055, '#a86a40', 4)
+  m.beam([hinge[0], 0.26, hinge[1]], [tip[0], 0.94, tip[1]], 0.05, '#a86a40', 4)
   m.mesh(parent)
 
   for (const [x, s, size] of [

@@ -9,6 +9,7 @@ import { repaired, thank } from '../millRepair.js'
 import { open } from '../clearings/wheatfields/letters.js'
 import { millLevels } from '../mosswater.js'
 import { jammed } from '../clearings/post/layout.js'
+import { milestones } from '../passages/soddenMile/area.js'
 import { sedgeSays, teaselSays } from '../clearings/rushlightLanding/people.js'
 import { sealedLetter } from './quest.js'
 import { chooseDifficulty, showBag, showJournal } from './menus.js'
@@ -224,12 +225,13 @@ function gate() {
   return true
 }
 
-// Its picture comes up on the sheet beside it. See clearings/rushlightLanding and clearings/heronry.
+// Its picture comes up on the sheet beside it, or its smoke goes up into a nest. See clearings/rushlightLanding,
+// clearings/heronry and passages/soddenMile.
 function rush(o) {
   const { p } = session
   p.flags[o.id] = true
   fx('flare')
-  toast(zones[p.zone].clearing.caught(p))
+  toast((zones[p.zone].clearing ?? zones[p.zone].passage).caught(p))
 }
 
 // They can be read again, so the flag isn't the item's own.
@@ -237,6 +239,11 @@ function drafts() {
   session.p.flags.heronDrafts = true
   dialogue('What the nest is lined with', 'It’s too small for anybody grown. Somebody has lined it with paper, a great deal of it, all in the same careful hand. “Please stay.” “Would you consider staying.” “If it’s something I did.” None of them gets as far as a second line.', 'Put them back')
   save()
+  return true
+}
+
+function milestone(o) {
+  dialogue('A milestone', milestones[+o.id.replace(/^.*milestone/, '')], 'Walk on')
   return true
 }
 
@@ -354,6 +361,7 @@ const interactions = {
   },
   rush,
   drafts,
+  milestone,
   sedge,
   teasel,
   well,
