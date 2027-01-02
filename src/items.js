@@ -213,6 +213,8 @@ export const itemLooks = {
   teasel: { stays: true, marker: 2.1, build: (g, b, o) => villager(g, 'teasel', o.x), move: breathe },
   guardian: { build() {} },
   sunLeaf: { build() {} },
+  snowbells: { build() {} },
+  cairn: { build() {} },
 }
 
 export function makeItem(parent, o, i) {

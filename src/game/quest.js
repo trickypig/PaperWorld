@@ -67,6 +67,8 @@ export function findNear() {
     sedge: 'Talk to Sedge',
     teasel: 'Talk to Teasel',
     guardian: p.flags.sunLeaf && !p.flags.foxMemory ? 'Show the fox the leaf' : 'Talk to the fox',
+    snowbells: 'Ring the snowbells',
+    cairn: 'Look across the ice',
     sunLeaf: p.flags.sunLeaf ? undefined : 'Hold the leaf to the light',
   }
   if (zones[i].from !== undefined)

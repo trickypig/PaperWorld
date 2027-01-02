@@ -1,3 +1,4 @@
+import { snowLevels } from '../snowbell.js'
 import { villageFloor } from '../villageLayout.js'
 import { quarryLevels } from '../quarry.js'
 import { reedLevels } from '../reedlands.js'
@@ -43,6 +44,8 @@ export const positions = new Map([
   [yard, [3, 7]], [fields, [5, 7]], [village, [7, 7]], [gate, [9, 7]], [bridge, [11, 7]], [wood, [13, 7]],
   [apples, [9, 9]], [pond, [11, 9]],
   [millLevels.gearworks.id, [1, 9]], [millLevels.underwheel.id, [3, 9]], [millLevels.millersPond.id, [5, 9]],
+  [snowLevels.snowbellHollow.id, [15, 1]], [snowLevels.frostpeak.id, [17, -1]],
+  [snowLevels.longBough.id, [19, 3]], [snowLevels.rimefall.id, [19, 1]],
   [reedLevels.rushlightLanding.id, [7, 11]], [reedLevels.stiltWalk.id, [7, 13]],
   [reedLevels.highBoards.id, [9, 13]], [reedLevels.heronry.id, [9, 15]],
 ])
@@ -82,6 +85,9 @@ const rim = path => at(quarryLevels.quarryRim.id, quarryLevels.quarryRim.entranc
 const cut = path => at(quarryLevels.shadedCut.id, quarryLevels.shadedCut.entrances[path])
 const pit = path => at(quarryLevels.starPit.id, quarryLevels.starPit.entrances[path])
 const marsh = (key, path) => at(reedLevels[key].id, reedLevels[key].entrances[path])
+function snowPath(path, from, to) {
+  return [path, at(from.id, from.entrances[path]), at(to.id, to.entrances[path])]
+}
 const shelf = millLevels.quarryShelf
 const spurX = passageCenter(shelf.length, shelf.spur) + 3.5
 const mile = reedLevels.soddenMile
@@ -108,6 +114,11 @@ export const paths = [
   ['craneSteps', camp('craneSteps'), at(quarryLevels.highCrane.id, quarryLevels.highCrane.entrances.craneSteps)],
   ['shrineTrail', at(quarryLevels.highCrane.id, quarryLevels.highCrane.entrances.shrineTrail), at(foxShrine.id, foxShrine.entrances.shrineTrail)],
   ['fireflyPath', at(foxShrine.id, foxShrine.entrances.fireflyPath), quiet(at(wood, woodTrail))],
+  snowPath('mapleAscent', foxShrine, snowLevels.snowbellHollow),
+  snowPath('snowbellPass', snowLevels.snowbellHollow, snowLevels.frostpeak),
+  snowPath('boughSteps', foxShrine, snowLevels.longBough),
+  snowPath('hushwood', snowLevels.longBough, snowLevels.rimefall),
+  snowPath('iceSteps', snowLevels.rimefall, snowLevels.frostpeak),
   ['ridgeClimb', camp('ridgeClimb'), ledge('ridgeClimb')],
   ['slateStair', ledge('slateStair'), steps('slateStair')],
   ['ridgeTop', steps('ridgeTop'), crossing('ridgeTop')],

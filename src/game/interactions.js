@@ -311,6 +311,16 @@ const interactions = {
     )
     return true
   },
+  snowbells() {
+    session.p.flags.snowbells = true
+    fx('bell')
+    dialogue('The first snow', 'Three small bells answer from the other side of the stream. In the new light you can make out a line of pawprints. Someone doubled back to wait for a friend.')
+  },
+  cairn() {
+    session.p.flags.lakeSeen = true
+    fx('bell')
+    dialogue('The sleeping lake', 'A brass bell lies just under the ice. There’s a wheel stamped on its side, with a little nick in the rim. You can feel the low note of it through your boots.')
+  },
   sunLeaf() {
     session.p.flags.sunLeaf = true
     fx('pickup')
