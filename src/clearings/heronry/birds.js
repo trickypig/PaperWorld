@@ -134,19 +134,21 @@ export function chick(parent, r) {
 }
 
 // The young heron, the way he's seen from a long way off. He's only there for somebody who waits.
-// Returns k => {}, where k is how much of him has come up out of the ink.
-export function onTheInk(parent, x, y, z, size = 1.75) {
-  const g = group(parent, x, y, z), m = new Cut(), grey = '#a9bcc2'
+// `tones` are his feathers, their shade, and his head. Returns k => {}, where k is how much of him has come up
+// out of the ink.
+export function onTheInk(parent, x, y, z, size = 1.75, [grey, dim, pale] = ['#a9bcc2', '#8ea3ad', '#c3cfcf']) {
+  const g = group(parent, x, y, z), m = new Cut()
   g.name = 'young'
-  m.rings(0, 2, 0, [[-0.5, 0.15, 0.3], [-0.1, 0.44, 0.7], [0.4, 0.3, 0.5], [0.6, 0.12, 0.2]], 9, [grey, '#8ea3ad', grey])
+  m.rings(0, 2, 0, [[-0.5, 0.15, 0.3], [-0.1, 0.44, 0.7], [0.4, 0.3, 0.5], [0.6, 0.12, 0.2]], 9, [grey, dim, grey])
   m.beam([0, 2.4, -0.3], [0.1, 3.1, -0.15], 0.14, grey, 7, 0.1)
   m.beam([0.1, 3.1, -0.15], [0, 3.8, -0.4], 0.1, grey, 7, 0.09)
-  m.rings(0, 3.85, -0.45, [[-0.12, 0.1, 0.16], [0.02, 0.16, 0.24], [0.14, 0.05]], 8, '#c3cfcf')
-  m.blade([0, 3.86, -0.65], [0, 3.8, -1.5], 0.08, '#c3cfcf', [0, 0, 0], [0, 1, 0])
-  for (const k of [-1, 1]) m.beam([k * 0.16, 1.6, 0], [k * 0.18, -0.2, 0], 0.05, '#8ea3ad', 5)
+  m.rings(0, 3.85, -0.45, [[-0.12, 0.1, 0.16], [0.02, 0.16, 0.24], [0.14, 0.05]], 8, pale)
+  m.blade([0, 3.86, -0.65], [0, 3.8, -1.5], 0.08, pale, [0, 0, 0], [0, 1, 0])
+  m.beam([0, 3.84, -0.6], [0, 3.79, -1.4], 0.05, pale, 4, 0.015)
+  for (const k of [-1, 1]) m.beam([k * 0.16, 1.6, 0], [k * 0.18, -0.2, 0], 0.05, dim, 5)
   for (const wide of [1.3, 2.2, 3.2]) for (let j = 0; j < 20; j++) {
     const p = k => [wide * Math.sin(k * TAU / 20), 0.04, wide * 0.8 * Math.cos(k * TAU / 20)]
-    m.beam(p(j), p(j + 0.8), 0.03, '#8ea3ad', 3)
+    m.beam(p(j), p(j + 0.8), 0.03, dim, 3)
   }
   const mesh = m.mesh(g, 0, 0, 0, 'light', false)
   g.scale.setScalar(size)

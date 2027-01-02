@@ -29,6 +29,7 @@ const line = (m, place, a, b, width, color, z) => {
   const u = -(q[1] - p[1]) / d * width, v = (q[0] - p[0]) / d * width
   m.quad([p[0] - u, p[1] - v, z], [q[0] - u, q[1] - v, z], [q[0] + u, q[1] + v, z], [p[0] + u, p[1] + v, z], color)
 }
+// A `crown` is made of rushes, in ink. Otherwise it's the color that it's given.
 function bird(m, place, color, z, { young = false, crown = false } = {}) {
   cut(m, outline(young ? chick : grown), color, place, z)
   const hips = young ? [[-0.08, 0.24], [0.08, 0.25]] : [[-0.14, 0.3], [-0.02, 0.31]]
@@ -37,8 +38,9 @@ function bird(m, place, color, z, { young = false, crown = false } = {}) {
     line(m, place, [x - 0.03, 0.004], [x + 0.12, 0.004], 0.01, color, z)
   }
   if (!crown) return
-  for (let j = 0; j < 5; j++) line(m, place, [0.1 + j * 0.055, 0.98], [0.05 + j * 0.08, 1.16 + (j % 2) * 0.05], 0.012, color, z)
-  line(m, place, [0.08, 1], [0.34, 0.98], 0.022, color, z)
+  const tone = crown === true ? color : crown, thick = crown === true ? 1 : 1.9
+  for (let j = 0; j < 5; j++) line(m, place, [0.1 + j * 0.055, 0.98], [0.05 + j * 0.08, 1.16 + (j % 2) * 0.05], 0.012 * thick, tone, z)
+  line(m, place, [0.08, 1], [0.34, 0.98], 0.022 * thick, tone, z)
 }
 const ripple = (m, y, from, to, z) => line(m, (x, v) => [x, v], [from, y], [to, y], 0.009, shadow, z)
 
@@ -70,6 +72,13 @@ const pictures = {
     bird(m, at(0.34, -0.66, 1.16, true), shadow, 0, { crown: true })
     bird(m, at(-0.52, -0.66, 0.78), him, 0.006, { crown: true })
     ripple(m, -0.67, -1, 1, 0.003)
+  },
+  // The crown again. The light falls on him and there's nothing behind him.
+  gilded(m) {
+    for (let j = 0; j < 7; j++) line(m, (x, y) => [x, y], [-0.62 + j * 0.03, 0.72 - j * 0.02], [-0.98 + j * 0.3, -0.64], 0.006, '#e9b949', 0.002)
+    bird(m, at(0.06, -0.62, 1.12), him, 0.006, { crown: '#d99a1f' })
+    ripple(m, -0.63, -1, 1, 0.003)
+    for (const [y, a, b] of [[-0.7, -0.84, -0.3], [-0.75, 0.24, 0.8]]) ripple(m, y, a, b, 0.004)
   },
   flight(m) {
     // Up and away, smaller as they go. The water they left is along the bottom.

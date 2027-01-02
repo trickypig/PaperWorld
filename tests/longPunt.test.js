@@ -12,6 +12,7 @@ import {
 import { notice, withySays } from '../src/clearings/longPunt/people.js'
 import { clears, pose, settings, warning } from '../src/clearings/longPunt/ride.js'
 import { clearingScenery } from '../src/clearings/scenery.js'
+import { blot } from '../src/looks/blot.js'
 import { difficulties, setDifficulty } from '../src/difficulty.js'
 import { restore } from '../src/game/save.js'
 import { arrive, crossPath, defeat, foes, gone, initial, progress, zones } from '../src/story.js'
@@ -68,7 +69,7 @@ function hop(w, act) {
   w.tick()
 }
 
-test('the Long Punt lies south of the Heronry, and the way on to the Blotting Beds is shut', () => {
+test('the Long Punt lies south of the Heronry, and its boards go on to the Blotting Beds', () => {
   const p = initial()
   arrive(p, 61, 0, 'nestPath')
   p.hp = 2
@@ -81,8 +82,11 @@ test('the Long Punt lies south of the Heronry, and the way on to the Blotting Be
   assert.deepEqual([p.zone, p.entrance], [61, 'inkChannel'])
   assert.ok(walkable(61, p.x, p.s))
   assert.ok(mapLinks(p).some(([key]) => key === 'inkChannel'))
-  assert.ok(!exits(here).some(o => o.path === 'blottingBank') && area.entrances.blottingBank.barred)
-  assert.ok(zones[63].planned)
+  const on = exits(here).find(o => o.path === 'blottingBank')
+  assert.ok(on && !zones[63].planned)
+  // Somewhere to stand on the way back in, and clear of Withy.
+  arrive(p, here, 0, 'blottingBank')
+  assert.ok(floor(p.x, p.s) && walkable(here, p.x, p.s))
 })
 
 test('there is somewhere to stand beside everything that can be used', () => {
@@ -476,4 +480,16 @@ test('the channel is built from paper, and draws every part of the ride', () => 
   assert.ok(named('reach').filter(o => o.visible).length < 7)
   w.ride.decks[2].stains.push({ u: 0, v: 1, size: 0.8 })
   draw(w.p.s, dt, w.p.x, false, w.hero, w.p)
+})
+
+test('both halves of a split Blot are drawn while they walk about', () => {
+  for (const which of [{ pair: 0 }, { half: 0, small: true }]) for (const where of [{ raft: {} }, { ledge: {} }]) {
+    const root = new Group(), shape = new Group()
+    root.add(shape)
+    const f = { ...which, ...where, mood: 'prowl', walked: 0.3, shadePatch: new Group() }, move = blot.build(root, shape)
+    move(f, 1 / 60, 1.3, false)
+    root.updateMatrixWorld(true)
+    shape.traverse(o => assert.ok(o.matrixWorld.elements.every(Number.isFinite), JSON.stringify(which)))
+    assert.ok(shape.visible)
+  }
 })

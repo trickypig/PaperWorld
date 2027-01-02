@@ -10,7 +10,7 @@
 | 60 | `postmansFord` | Postman's Ford | diorama | [clearings/postmansFord](../src/clearings/postmansFord/area.js) |
 | 61 | `heronry` | The Heronry | diorama | [clearings/heronry](../src/clearings/heronry/area.js) |
 | 62 | `longPunt` | The Long Punt | diorama | [clearings/longPunt](../src/clearings/longPunt/area.js) |
-| 63 | `blottingBeds` | The Blotting Beds | side | planned |
+| 63 | `blottingBeds` | The Blotting Beds | side | [side/levels/blottingBeds](../src/side/levels/blottingBeds/area.js) |
 | 64 | `stillwater` | The Stillwater | diorama | planned |
 | 65 | `highBoards` | The High Boards | side | [side/levels/highBoards](../src/side/levels/highBoards/area.js) |
 
@@ -155,6 +155,30 @@ Playable from the south side of the Heronry. To visit without touching a save, o
 - **The ink** is `edge`, which is how far to the right of the middle it begins. `wide` is how far it is to the reeds.
 - **The young heron** is the Heronry's, and both draw him with `onTheInk` in [birds.js](../src/clearings/heronry/birds.js). `watching` is where he stands.
 - **Withy's** lines are in [people.js](../src/clearings/longPunt/people.js). `62clean` is set by landing with no stains on the last punt and nothing aboard.
-- **To open the Blotting Beds,** drop `barred` from `blottingBank`, take out the hurdle in `landings()` and change the quest line in `area.js`.
 
 Run `node --test tests/longPunt.test.js` for the rules on every difficulty. [puntRider.js](../tests/puntRider.js) is somebody who only does what the line at the top says, and both kinds of test ride with them. After a build, `node tests/longPunt.mjs` goes all the way down in a browser and is towed back up. It takes `desktop`, `phone` or `extra` too.
+
+## The Blotting Beds
+
+Playable from the south end of the Long Punt. To visit without touching a save, open `/?practice=blottingBeds` on the dev server or **dist/BlottingBeds.html** after building. `&difficulty` works here too.
+
+It adds these to the side-on engine. They are described in [side/levels/index.js](../src/side/levels/index.js).
+
+- **`tide()`** in [tide.js](../src/side/tide.js) is ink that comes up and goes back down. `share(t)` is how far in it is, from 0 to 1, and `level(t)` is its height. It only depends on the time, like the pikes and the platforms. Anybody who goes under it falls.
+- **`soak`** on a moving platform makes it a sheet of blotting paper. The rules are in [sheets.js](../src/side/sheets.js). `hem` is how far in the ink has to be to reach it, and -1 hangs in it always. `kiln` is the one that dries it, `late` is how long the warmth takes to get there, and `holds(deck)` says whether it will bear anybody.
+- **`kilns`** are lit with the sword. Each saves `63kiln` and its number. `'bell'` as a sheet's `kiln` means the great one.
+- **`leaper({ sea })`** makes a pike black. Its heights are then measured from wherever the ink is when it sets out.
+- **`holes`** on a ledge lets a Blot through it, and **`paper`** on a moving platform drinks one without getting wet.
+- **The Blot** has a side-on [behavior](../src/side/foes/blot.js) and shares its numbers and its model with the Long Punt's. `pair` and `half` join the two that a sword makes of one. It won't go onto a ledge with a `checkpoint`.
+
+About the level itself:
+
+- Everything is laid out in [level.js](../src/side/levels/blottingBeds/level.js), and the scenery reads it from there. Each wave is in `settings`, one for each difficulty.
+- **Two surfaces at the same height need to be less than 0.1 m apart,** or a walking knight drops through the crack.
+- The landing, the step and the pier are `solid`. Without that, the low boards would be a way past them.
+- In the long row, each `hem` is a little higher than the last, so the sheets get wet in the order that the knight meets them. If you change those or the waves, a test says how long is left to cross.
+- The great kiln is the only way to the far end, so there's no second lever. If the Stillwater ever gets another way in, it will need a `secondLever`, and the kilns something like it.
+- [bedsWalker.js](../tests/bedsWalker.js) is somebody who looks before they step. They go by what can be seen, and both kinds of test cross with them.
+- **To open the Stillwater,** drop `barred` from `stillwater`, take the hurdle out of `decks()`, and take `onward` out of `area.js`.
+
+Run `node --test tests/blottingBeds.test.js` for the paper, the ink, the kilns, the Blots and crossings both ways on every difficulty. After a build, `node tests/blottingBeds.mjs` crosses and comes back in a browser with a reload partway. It takes `desktop`, `phone` or `extra` too.

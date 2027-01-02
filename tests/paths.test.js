@@ -45,7 +45,7 @@ function walk(p, to) {
 
 test('both loops, both wood arrivals and the first seven paths preserve resources and progress', () => {
   const p = { ...initial(), hp: 2, potions: 0 }
-  assert.equal(paths.length, 55)
+  assert.equal(paths.length, 56)
   for (const i of [20, 21, 23, 22, 20, 0, 20, 22, 23, 21, 20, 0]) walk(p, i)
   assert.equal(p.unlocked, 0)
   assert.equal(Object.keys(p.paths).length, 5)

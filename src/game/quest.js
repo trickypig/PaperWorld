@@ -97,6 +97,11 @@ export function findNear() {
       session.near = chest
       return verbs.chest
     }
+    const kiln = session.battle.nearKiln()
+    if (kiln) {
+      session.near = world.items.filter(o => o.type === 'kiln')[kiln.id]
+      return 'Light the kiln'
+    }
     if (sidePractice && zones[i].offRoad && session.battle.hero.won && session.battle.nearBell()) {
       session.near = world.items.find(o => o.type === 'bell')
       return 'Cross again'

@@ -3,6 +3,7 @@ import { longPunt } from './clearings/longPunt/area.js'
 import { postmansFord } from './clearings/postmansFord/area.js'
 import { rushlightLanding } from './clearings/rushlightLanding/area.js'
 import { soddenMile } from './passages/soddenMile/area.js'
+import { blottingBeds } from './side/levels/blottingBeds/area.js'
 import { highBoards } from './side/levels/highBoards/area.js'
 import { stiltWalk } from './side/levels/stiltWalk/area.js'
 
@@ -11,8 +12,7 @@ import { stiltWalk } from './side/levels/stiltWalk/area.js'
 const draft = (id, kind, name, goal) => ({ id, kind, name, goal, planned: true })
 
 export const reedLevels = {
-  rushlightLanding, stiltWalk, highBoards, soddenMile, postmansFord, heronry, longPunt,
-  blottingBeds: draft(63, 'side', 'The Blotting Beds', 'Cross before the sheets soak through'),
+  rushlightLanding, stiltWalk, highBoards, soddenMile, postmansFord, heronry, longPunt, blottingBeds,
   stillwater: draft(64, 'diorama', 'The Stillwater', 'Carry a light around the pool'),
 }
 

@@ -10,6 +10,7 @@ import { walk } from './stiltWalk/level.js'
 import { longBough, rimefall } from './snowbell/level.js'
 import { hangingGlacier } from './glacier/level.js'
 import { boards } from './highBoards/level.js'
+import { sheets } from './blottingBeds/level.js'
 
 // Every side-scrolling area, by the name its `sideView` gives in zones.js. To add one, make a
 // folder here with level.js and scenery.js, then list it here and in scenery.js beside this file.
@@ -32,6 +33,12 @@ import { boards } from './highBoards/level.js'
 //                      once the knight has stood on it for `after`, and comes back `up` without them.
 //                      One with a `rot` has an x and y too. It holds for `hold` seconds, then it is gone for
 //                      `mend` seconds.
+//                      One with a `soak` has an x and y too, and is a sheet of blotting paper. It's dry or wet as the
+//                      tide goes, and while it's wet it's like a `rot`. See sheets.js.
+//   tide               optional. Made with tide() in tide.js. Ink that comes up and goes down. Anybody whose boots
+//                      are under it has fallen in.
+//   kilns              optional. { x, y, lit } of each kiln that a swing lights, and whether it starts lit. The area
+//                      lists them all too, since saves number them. A lit one keeps its own sheets dry for good.
 //   winds              { from, to, push, lift, strength(time) } for wind that carries a jump.
 //                      push is in m/s, lift in m/s² and strength from 0 to 1. A `powered` one waits for the
 //                      bell, and its time starts then. Herons over a gap are made with wake() in wakes.js.
@@ -58,7 +65,8 @@ import { boards } from './highBoards/level.js'
 //   signs              optional. { from, to, text, won } to show in place of the goal while the knight is
 //                      there. With `won`, only once the bell is struck, or only until then. With `foe`,
 //                      only while the creature at that place in `foes` stands. The text can then
-//                      be a function of that creature, to match the attack in progress.
+//                      be a function of that creature, to match the attack in progress. With `kiln`,
+//                      only until that one is lit.
 //   vista              optional. { from, to, ease, wide, rise } to pull the camera back by `wide` and lift
 //                      it by `rise` between two places, easing in and out over `ease` metres
 //   chest              optional. { x, y } of a chest, which the area lists too
@@ -69,7 +77,7 @@ import { boards } from './highBoards/level.js'
 //                      share of the knight's height that it climbs by. The default is 0.61.
 //   secondLever        optional. { x, y } of another bell that does the same thing
 //   directions, hint   help for the journal and the pause menu
-export const levels = { river, sentinel, sackLoft: loft, gearworks: works, highCrane: crane, slateSteps: steps, brokenRidge: ridge, stiltWalk: walk, highBoards: boards, longBough, rimefall, hangingGlacier }
+export const levels = { river, sentinel, sackLoft: loft, gearworks: works, highCrane: crane, slateSteps: steps, brokenRidge: ridge, stiltWalk: walk, highBoards: boards, blottingBeds: sheets, longBough, rimefall, hangingGlacier }
 
 // The level as played at a difficulty.
 export const tuned = (level, difficulty) =>

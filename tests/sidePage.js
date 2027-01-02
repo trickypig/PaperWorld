@@ -88,6 +88,7 @@ export function twin(v, save, side, { back, sight } = {}) {
   const level = tuned(side, save.difficulty), zone = save.zone
   const options = {
     check: save.check, won: !!save.flags[zone + 'bell'],
+    burning: id => !!save.flags[zone + 'kiln' + id],
     foes: enlist(save), strength: save.damage, facing: save.entrance === back ? -1 : 1,
     taken: id => !!save.flags[zone + 'coin' + id],
   }

@@ -500,7 +500,7 @@ const interactions = {
 export function interactWith(o) {
   if (!o || session.battle.hero.fall) return
   if (zones[session.p.zone].sideView) {
-    if (o.type === 'bell' && !session.battle.hero.won) return session.battle.attack()
+    if (o.type === 'bell' && !session.battle.hero.won || o.type === 'kiln') return session.battle.attack()
     if (sidePractice && o.type !== 'chest') return location.reload()
   }
   fx('click')

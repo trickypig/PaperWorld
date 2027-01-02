@@ -15,7 +15,7 @@ export function withySays({ '62met': met, '62seen': seen, '62toldSeen': told, '6
     sets: '62toldSeen', ...tow,
   }
   return {
-    text: '“That’s the blotting beds, past the hurdle. They’ve sheets hung out as big as sails, and they’re holding. Mostly. Look over the side on your way back. On the left there’s you. On the right there isn’t anybody. I don’t care for that.”',
+    text: '“That’s the blotting beds, along the boards there. They’ve sheets hung out as big as sails, and they’re holding. Mostly. Look over the side on your way back. On the left there’s you. On the right there isn’t anybody. I don’t care for that.”',
     ...tow,
   }
 }

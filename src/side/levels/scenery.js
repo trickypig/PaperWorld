@@ -9,10 +9,11 @@ import { stiltScenery } from './stiltWalk/scenery.js'
 import { boughScenery, iceScenery } from './snowbell/scenery.js'
 import { glacierScenery } from './glacier/scenery.js'
 import { highScenery } from './highBoards/scenery.js'
+import { bedsScenery } from './blottingBeds/scenery.js'
 
 // Each builds an area from its scene and the run, and returns animate(dt, reduce, camera).
 export const sceneries = {
   river: riverScenery, sentinel: sentinelScenery, sackLoft: loftScenery, gearworks: gearworksScenery, highCrane: craneScenery,
-  slateSteps: slateScenery, brokenRidge: ridgeScenery, stiltWalk: stiltScenery, highBoards: highScenery,
+  slateSteps: slateScenery, brokenRidge: ridgeScenery, stiltWalk: stiltScenery, highBoards: highScenery, blottingBeds: bedsScenery,
   longBough: boughScenery, rimefall: iceScenery, hangingGlacier: glacierScenery,
 }

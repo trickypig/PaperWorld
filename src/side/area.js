@@ -22,7 +22,7 @@ export function sideArea(p, onDown, onWin) {
   const bell = items.find(o => o.type === 'bell')
   if (district) bell.id = 'spillwayPlank'
   const bellId = bell.id
-  const coinId = id => p.zone + 'coin' + id
+  const coinId = id => p.zone + 'coin' + id, kilnId = id => p.zone + 'kiln' + id
   const strike = hearts => {
     p.hp = Math.max(0, p.hp - hearts)
     fx('hurt')
@@ -45,6 +45,12 @@ export function sideArea(p, onDown, onWin) {
     collect(id) {
       p.flags[coinId(id)] = true
       p.coins += tuning.rewards.coin
+    },
+    burning: id => !!p.flags[kilnId(id)],
+    kindle(id) {
+      p.flags[kilnId(id)] = true
+      toast('Kiln lit · Its sheets stay dry')
+      save()
     },
     cut() {
       cutSash(p)
@@ -83,7 +89,7 @@ export function sideArea(p, onDown, onWin) {
   }
 
   return {
-    battle: { hero, tick, attack: run.attack, dodge: x => run.dodge(direction * x), jump: run.jump, nearBell: run.nearBell, nearChest: run.nearChest },
+    battle: { hero, tick, attack: run.attack, dodge: x => run.dodge(direction * x), jump: run.jump, nearBell: run.nearBell, nearChest: run.nearChest, nearKiln: run.nearKiln },
     // `behind` points back toward the start on the screen.
     world: { behind: direction < 0 ? '→' : '←', items, enemies: run.foes, hint: run.sign, draw: dt => view.draw(dt, dir), dispose: view.dispose, spark: view.spark, coins: run.coins },
   }
