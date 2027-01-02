@@ -104,6 +104,7 @@ export function showBag() {
       (p.flags.pondPearl ? row('Sunken Shrine', 'River pearl') : '') +
       (p.flags.rushBundle ? row('Rushlight Landing', 'Bundle of rushes') : '') +
       (p.flags['60paid'] ? row('Postman’s Ford', 'Relief postman’s badge') : '') +
+      (p.flags['62paid'] ? row('The Long Punt', 'Withy’s second-best scrubbing brush') : '') +
       row('Lost pages', pages(p) + ' / ' + pageTotal) +
       row('Sun tonics', p.potions),
     'bag',

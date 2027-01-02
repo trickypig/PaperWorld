@@ -57,7 +57,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       // Slide along walls and bridge rails, including during a roll.
       const fits = o === p ? canStand : canTread
       // Where the walls curve, the clearing says how somebody slides along them.
-      const spot = o === p && !fits(x, s) && z.clearing?.slide?.(x, s, o)
+      const spot = o === p && !fits(x, s) && (routine?.slide ?? z.clearing?.slide)?.(x, s, o)
       if (spot) Object.assign(o, spot)
       else {
         if (fits(x, o.s)) o.x = x
@@ -233,7 +233,8 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     if (hero.fall) {
       hero.fall = Math.max(0, hero.fall - dt)
       if (!hero.fall) {
-        Object.assign(p, footing)
+        // What they fell from may have moved on since.
+        Object.assign(p, routine?.rescue?.() ?? footing)
         damage(hazards.fallDamage)
         hero.safe = knight.fallSafe
         for (const f of world.enemies)

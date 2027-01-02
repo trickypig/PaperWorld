@@ -44,7 +44,9 @@ export const positions = new Map([
   [apples, [9, 9]], [pond, [11, 9]],
   [millLevels.gearworks.id, [1, 9]], [millLevels.underwheel.id, [3, 9]], [millLevels.millersPond.id, [5, 9]],
   [reedLevels.rushlightLanding.id, [7, 11]], [reedLevels.stiltWalk.id, [7, 13]],
-  [reedLevels.highBoards.id, [9, 13]], [reedLevels.heronry.id, [9, 15]], [reedLevels.postmansFord.id, [11, 11]],
+  [reedLevels.highBoards.id, [9, 13]], [reedLevels.heronry.id, [11, 13]], [reedLevels.postmansFord.id, [11, 11]],
+  // Three rows, so that they fit on a small screen. The Beds belong at [9, 15] and the Stillwater at [7, 15].
+  [reedLevels.longPunt.id, [11, 15]],
 ])
 
 // A crossing pairs two exits. Turn around on arrival to reverse the journey.
@@ -123,6 +125,7 @@ export const paths = [
   ['nestStair', marsh('highBoards', 'nestStair'), marsh('heronry', 'nestStair')],
   ['nestPath', marsh('postmansFord', 'nestPath'), marsh('heronry', 'nestPath')],
   ['lowerBridge', marsh('postmansFord', 'lowerBridge'), at(wood, lowerBridge)],
+  ['inkChannel', marsh('heronry', 'inkChannel'), marsh('longPunt', 'inkChannel')],
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
 ]

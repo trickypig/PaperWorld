@@ -82,6 +82,10 @@ Open **dist/FoxShrine.html** after building or visit `/?practice=foxShrine` on t
 
 ![The knight and Mr. Dace wait on the stepping stones while a pike goes over](docs/postmans-ford.jpg)
 
+**The Long Punt.** South of the Heronry, step onto a punt and cast off. It doesn’t stop until halfway. Roll under boughs, jump trunks, and hop to the other punt when this one leaks or there are briars ahead. Blots climb aboard from the ink on the right. A sword only makes two of them, so knock them off the left side into the clear water, or stand there and step aside when they jump. There’s a kettle and a checkpoint halfway. Keep still for whoever is standing on the ink, and keep the last punt clean for Withy, who winds you back up to the Heronry. The way on to the Blotting Beds isn’t open yet. To try the ride and leave your save untouched, open **dist/LongPunt.html** after building.
+
+![The knight jumps from a leaking punt to a sound one, with clear water on the left and ink on the right](docs/long-punt.jpg)
+
 **The southern route.** Cross the little bridge south through Wheatfields and follow the stream past the paper boats along **Willow Lane** to **Miller’s Pond**. Try your sword on the beaver dam. On the west bank, enter **Mosswater River** and ride the paddles from right to left. Strike the spillway bell to drop a return plank. Press **E** on the far bank to enter **The Underwheel**. Drip Newts scurry about there and blow bubbles that follow you. Pop them with your sword. Look behind the waterfall, take the path north to Mill Yard or follow the low tunnel west into Gearworks. From Mill Yard, cross the narrow plank under the flume and enter the stone cellar at the upper left of the mill.
 
 | [Willow Lane](docs/willow-lane.jpg) | [Miller’s Pond](docs/millers-pond.jpg) | [The Underwheel](docs/underwheel.jpg) |

@@ -51,6 +51,13 @@ const enemies = {
     speed: 4.3, keepDistance: 2.1, gold: 4, chargeSpeed: 10.5, reach: 4,
     quiet: 4, notice: 6.5, wake: 1.05, settle: 1.6, forget: 1, leash: 13,
   },
+  // Ink on legs. A whole one never falls to the sword, whatever the blade. It splits, and each half falls to one hit.
+  // `range` is how near it has to land, `leap` how long it's in the air, `skid` how far it slides on if it misses,
+  // `knock` how far a sword sends it and `rest` how long it lies flat afterwards.
+  blot: {
+    health: 9, range: 0.95, attackRange: 2.9, damage: 1, windup: 0.85, cooldown: 0.9, rest: 1.1,
+    speed: 1.9, keepDistance: 1.9, steady: true, gold: 3, leap: 0.34, skid: 1.1, knock: 2.4,
+  },
   bellcat: {
     health: 4, range: 1.85, attackRange: 7, damage: 1, windup: 0.64, pass: 0.62, cooldown: 1.65,
     speed: 2.8, keepDistance: 1.2, gold: 6,
@@ -203,6 +210,8 @@ export const tuning = {
     millRepair: { gold: 25 },
     // Mr. Dace counts this out in clearings/postmansFord/people.js.
     relief: { gold: 15 },
+    // Withy's, for a punt with no ink on it, in clearings/longPunt/people.js.
+    cleanPunt: { gold: 10 },
   },
 
   shop: {

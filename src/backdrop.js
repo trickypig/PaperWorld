@@ -36,8 +36,10 @@ export function sky(scene, index) {
   return {
     update(x, s, aspect, y = 0, pitch = 0) {
       if (light) {
-        sun.position.set(...light.sun)
-        sun.target.position.set(...light.target)
+        // Over a long level, the sun and its shadows keep up with the knight.
+        const [a, b] = light.follow ? [x, -s] : [0, 0], at = ([u, y, w]) => [a + u, y, b + w]
+        sun.position.set(...at(light.sun))
+        sun.target.position.set(...at(light.target))
         return
       }
       if (z.diorama) {

@@ -75,8 +75,7 @@ test('the stair from the High Boards leads here and back', () => {
   assert.deepEqual([p.zone, p.entrance, p.hp, p.x, p.s], [here, 'nestStair', 2, foot.x, foot.s])
   assert.ok(walkable(here, p.x, p.s) && mapLinks(p).some(([path]) => path === 'nestStair'))
   assert.deepEqual(restore(structuredClone(p)), p)
-  assert.deepEqual(exits(here).map(o => o.path), ['nestStair', 'nestPath'])
-  assert.ok(area.entrances.inkChannel.barred)
+  assert.deepEqual(exits(here).map(o => o.path), ['nestStair', 'nestPath', 'inkChannel'])
   crossPath(p, exits(here)[0])
   assert.deepEqual([p.zone, p.entrance, p.s], [65, 'nestStair', zones[65].length])
 })
@@ -283,7 +282,7 @@ test('the way up, the lining of the nest, the rush and the way home', () => {
   p.flags.heronDrafts = true
   assert.equal(journal(p)[2], 'rush')
   p.flags['61rush'] = true
-  assert.match(journal(p)[1], /High Boards/)
+  assert.match(journal(p)[1], /South by punt, or east to the Ford/)
   assert.ok(points(here).some(o => o.id === '61rush') && !points(here).some(o => o.id === 'heronDrafts'))
   assert.ok(restore(structuredClone(p)).flags.heronDrafts)
 })

@@ -17,9 +17,9 @@ export const shrineStarts = { foxShrine, shrineTrail, fireflyPath }
 export const shrinePractice = Object.hasOwn(shrineStarts, mode)
 // Standalone visits never write to the campaign save.
 export const floorPractice = mode === 'cuttingFloor'
-export const quarryPractice = floorPractice || ['oldQuarry', 'starPit', 'hogbackLedge', 'rushlightLanding', 'heronry', 'soddenMile', 'postmansFord'].includes(mode)
+export const quarryPractice = floorPractice || ['oldQuarry', 'starPit', 'hogbackLedge', 'rushlightLanding', 'heronry', 'soddenMile', 'postmansFord', 'longPunt'].includes(mode)
 // The way each one is entered. The Star Pit picks its own by depth.
-const doors = { oldQuarry: 'marketClimb', cuttingFloor: 'boulderRun', hogbackLedge: 'ridgeClimb', rushlightLanding: 'southSteps', heronry: 'nestStair', postmansFord: 'soddenMile' }
+const doors = { oldQuarry: 'marketClimb', cuttingFloor: 'boulderRun', hogbackLedge: 'ridgeClimb', rushlightLanding: 'southSteps', heronry: 'nestStair', postmansFord: 'soddenMile', longPunt: 'inkChannel' }
 
 function practiceKnight() {
   const zone = zones.findIndex(z => z.boss === 'king')
