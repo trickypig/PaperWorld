@@ -119,8 +119,8 @@ export function load() {
       arrive(p, reedLevels.rushlightLanding.id, 0, mode)
       crossPath(p, exits(p.zone).find(o => o.path === mode))
     } else arrive(p, (quarryLevels[mode] ?? reedLevels[mode]).id, 0, doors[mode])
-    // Whoever came this way has let the rolled walkway out already.
-    if (mode === 'heronry') p.flags['58bell'] = true
+    // Whoever came this way has let the rolled walkway out and rung the fish bell already.
+    if (mode === 'heronry') p.flags['58bell'] = p.flags['65bell'] = true
     return p
   }
   if (practice) return practiceKnight()

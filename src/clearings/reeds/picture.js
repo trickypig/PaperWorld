@@ -77,6 +77,15 @@ const pictures = {
     // His shadow hasn't left yet.
     cut(m, outline(turning), shadow, at(-0.5, -0.56, 0.6, false, -0.5), 0.002)
   },
+  // The same bird three times, a little further up each time.
+  height(m) {
+    ripple(m, -0.38, -1, 1, 0.003)
+    for (const [x, y, size, left] of [[-0.62, -0.1, 0.4, 0.38], [-0.04, 0.2, 0.46, 0.22], [0.58, 0.48, 0.52, 0.09]]) {
+      cut(m, outline(flying), him, at(x, y, size, false, 1, 0.1))
+      cut(m, outline(flying), shadow, at(x, -0.53, left, false, -0.6), 0.002)
+    }
+    for (const [y, a, b] of [[-0.66, -0.9, -0.3], [-0.72, 0.1, 0.8]]) ripple(m, y, a, b, 0.004)
+  },
 }
 
 const wash = color => new MeshBasicMaterial({ vertexColors: !color, color: color ?? '#ffffff', transparent: true, opacity: 0, depthWrite: false, side: DoubleSide })

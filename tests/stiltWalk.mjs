@@ -6,7 +6,7 @@ import { blank, built, game, launch, twin as copy, visit } from './sidePage.js'
 // Run against the built files with node tests/stiltWalk.mjs. SHOTS names a folder for screenshots. It is
 // quicker as three commands at once, each with the name of a visit: desktop, phone or extra.
 const browser = await launch()
-const twin = (v, save) => copy(v, save, walk, { back: 'nestStair' })
+const twin = (v, save) => copy(v, save, walk, { back: 'highStair' })
 const only = part => ledges.find(l => l.part === part)
 const [dock, porch, rest, before, between, after, far] = ['dock', 'porch', 'rest', 'before', 'between', 'after', 'end'].map(only)
 const nests = ledges.filter(l => l.part === 'nest'), left = l => l.x - l.width / 2, right = l => l.x + l.width / 2
@@ -99,13 +99,14 @@ async function cross(name, size) {
   o.until(1, () => o.p.x > end + 0.9, 'the foot of the stair')
   save = await o.catchUp('stair')
   assert.deepEqual([save.check, save.hp, o.harm], [end, p.hp, 0])
-  // Up to the Heronry, and straight back down again.
+  // Up to the High Boards, and straight back down again.
   await v.play([[1, 24]])
-  await v.enter('The Heronry')
-  await v.shot('heronry')
+  await v.enter('The High Boards')
+  await v.play([[0, 10]])
+  await v.shot('highboards')
   save = await v.saved()
-  assert.deepEqual([save.zone, save.entrance, save.hp], [61, 'nestStair', p.hp])
-  arrive(save, 58, 0, 'nestStair')
+  assert.deepEqual([save.zone, save.entrance, save.hp], [65, 'highStair', p.hp])
+  arrive(save, 58, 0, 'highStair')
   await v.plant(save)
   await v.where('The Stilt Walk')
 
@@ -177,7 +178,7 @@ const visits = {
   phone: name => cross(name, { width: 390, height: 844 }),
   extra: name => mishaps(name, { width: 1040, height: 630 }),
 }
-const crossed = 'The landing to the Heronry and back, with pikes, a Bittern, both drums, the slots, the mat, the chest and a reload'
+const crossed = 'The landing to the High Boards and back, with pikes, a Bittern, both drums, the slots, the mat, the chest and a reload'
 const told = { desktop: crossed, phone: crossed, extra: 'The low road, a sinking pad and practice' }
 const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(visits)
 try {

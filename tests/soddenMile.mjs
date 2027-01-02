@@ -120,7 +120,7 @@ async function walk(name, size) {
   if (process.env.SHOTS) await page.waitForTimeout(500)
   await shot('map')
   await page.keyboard.press('m')
-  await press(v, 0, -1, 4)
+  await press(v, 0, -1, 8)
   await v.enter('The Sodden Mile')
   await play([[0, 10]])
   assert.ok(Math.abs((await saved()).s - area.spur) < 2)

@@ -67,18 +67,18 @@ for (const queue = [[Math.round(foot.x * 4), Math.round(foot.s * 4)]]; queue.len
 }
 const near = (x, s, gap) => [...seen.values()].some(([a, b]) => Math.hypot(a - x, b - s) < gap)
 
-test('the stair from the Stilt Walk leads here and back', () => {
+test('the stair from the High Boards leads here and back', () => {
   const p = initial()
-  arrive(p, 58, 0, 'stiltWalk')
+  arrive(p, 65, 0, 'highStair')
   p.hp = 2
-  crossPath(p, exits(58).find(o => o.path === 'nestStair'))
+  crossPath(p, exits(65).find(o => o.path === 'nestStair'))
   assert.deepEqual([p.zone, p.entrance, p.hp, p.x, p.s], [here, 'nestStair', 2, foot.x, foot.s])
   assert.ok(walkable(here, p.x, p.s) && mapLinks(p).some(([path]) => path === 'nestStair'))
   assert.deepEqual(restore(structuredClone(p)), p)
   assert.deepEqual(exits(here).map(o => o.path), ['nestStair'])
   for (const path of ['nestPath', 'inkChannel']) assert.ok(area.entrances[path].barred)
   crossPath(p, exits(here)[0])
-  assert.deepEqual([p.zone, p.entrance, p.s], [58, 'nestStair', zones[58].length])
+  assert.deepEqual([p.zone, p.entrance, p.s], [65, 'nestStair', zones[65].length])
 })
 
 test('everything can be walked to, all in one piece and with no sudden steps', () => {
@@ -283,7 +283,7 @@ test('the way up, the lining of the nest, the rush and the way home', () => {
   p.flags.heronDrafts = true
   assert.equal(journal(p)[2], 'rush')
   p.flags['61rush'] = true
-  assert.match(journal(p)[1], /Stilt Walk/)
+  assert.match(journal(p)[1], /High Boards/)
   assert.ok(points(here).some(o => o.id === '61rush') && !points(here).some(o => o.id === 'heronDrafts'))
   assert.ok(restore(structuredClone(p)).flags.heronDrafts)
 })

@@ -1,9 +1,9 @@
 import { Cut, TAU, choose, clamp, cream, glow, group, random } from '../../../paper.js'
 import { wayOut } from '../../../wayOut.js'
 import { skies } from '../../../skies.js'
-import { boardwalk, paperBoat, reedHut, rushlight } from '../../../clearings/reeds/craft.js'
+import { boardwalk, paperBoat, reedHut, rushlight, stair } from '../../../clearings/reeds/craft.js'
 import { shadowSheet } from '../../../clearings/reeds/picture.js'
-import { bulrush, deadTree, gilt, glints, greens, grey, husk, lily, nest, plank, pulp, reeds, shade, timber, water as marsh } from '../../../clearings/reeds/plants.js'
+import { bulrush, deadTree, gilt, glints, greens, grey, husk, lily, nest, plank, pulp, reeds, roost, shade, timber, water as marsh } from '../../../clearings/reeds/plants.js'
 import { lanternSnail } from '../../snail.js'
 import { pikeView } from '../../pikes.js'
 import { end, ledges, mat, water, walk } from './level.js'
@@ -63,31 +63,6 @@ function drum(parent, r, l, player) {
     sheet.position.y = -0.16 * wave
     sheet.scale.set(1 - 0.03 * wave, 1, 1 - 0.03 * wave)
   }
-}
-
-// An old nest, wide enough to stand in, in the fork of a tree that gave up long ago.
-function roost(parent, r, l) {
-  const m = new Cut(), { x, y, width } = l, wood = ['#7c93a0', '#6b6558', '#8f8468', '#a3987a']
-  m.rings(x, y, 0, [[-0.75, width * 0.26, 0.5], [-0.3, width * 0.45, 0.95], [-0.05, width * 0.5, 1.05], [-0.03, width * 0.4, 0.8]], 16, ['#5f5a4d', '#7a705a', '#8f8468'])
-  for (let j = 0; j < 95; j++) {
-    const u = (r() - 0.5) * 2, h = r() * 0.6, wide = width / 2 * (1 - h * 0.5), len = 0.5 + r() * 0.7, z = (r() < 0.6 ? 1 : -1) * (0.6 + r() * 0.5) * (1 - h * 0.4)
-    m.beam([x + u * wide - len / 2, y - 0.06 - h, z], [x + u * wide + len / 2, y - 0.06 - h + (r() - 0.5) * 0.24, z + (r() - 0.5) * 0.3], 0.03, choose(r, wood), 4, 0.014)
-  }
-  // Lined with soft things. Some of them had writing on.
-  for (let j = 0; j < 34; j++) m.box(x + (r() - 0.5) * width * 0.86, y - 0.012 + r() * 0.012, (r() - 0.5) * 1.5, 0.3 + r() * 0.4, 0.012, 0.09 + r() * 0.12, choose(r, ['#dcc98a', '#c9b366', pulp, '#b7ad4f']), 0, 0, r() * 3)
-  const trunk = [x + (r() - 0.5) * width * 0.3, -1.25]
-  for (let j = 0; j < 6; j++) {
-    const at = k => [trunk[0] + Math.sin(k * 1.1 + x) * 0.16, bed + (y + 3.2 - bed) * k / 6, trunk[1]]
-    m.beam(at(j), at(j + 1), 0.36 - j * 0.045, choose(r, ['#8c989a', '#77868b', '#9fa8a2']), 7, 0.36 - (j + 1) * 0.045)
-  }
-  for (const side of [-1, 1]) {
-    m.beam([trunk[0], y - 1.9, trunk[1]], [x + side * width * 0.36, y - 0.5, -0.25], 0.17, '#8c989a', 6, 0.1)
-    m.beam([trunk[0], y - 1.3, trunk[1]], [x + side * width * 0.2, y - 0.5, 0.4], 0.12, '#77868b', 5, 0.08)
-    const tip = [trunk[0] + side * (0.9 + r() * 0.6), y + 2.2 + r(), trunk[1] - 0.2]
-    m.beam([trunk[0], y + 1.1 + r() * 0.6, trunk[1]], tip, 0.11, '#9fa8a2', 5, 0.05)
-    m.beam(tip, [tip[0] + side * 0.5, tip[1] + 0.7, tip[2]], 0.05, '#8c989a', 4, 0.01)
-  }
-  m.mesh(parent)
 }
 
 function raft(m, r, { x, y, width }) {
@@ -202,18 +177,15 @@ function heronry(parent, r) {
   ]) deadTree(g, r, x, water - 0.4, z, h, nests)
   // Somebody has left a light on up there.
   glow(g, 121, 7.05, -11.2, 1.7)
-  const m = new Cut()
-  // The stair to it. Three of the treads are newer than the rest.
-  for (let j = 0; j < 17; j++) m.box(right(far) - 0.9 + j * 0.62, far.y + 0.18 + j * 0.42, -0.4 - j * 0.3, 0.6, 0.1, 1.7, [2, 3, 6].includes(j) ? '#e0c285' : choose(r, plank), 0, 0, 0.3)
-  for (const z of [0.5, -1.2]) {
-    const at = (k, up) => [right(far) - 1.3 + k * 0.62, far.y + up + k * 0.42, z - k * 0.3]
-    m.beam(at(0, 0), at(17.6, 0), 0.07, timber, 5)
-    // Cord between posts, the same as all the way up the tree.
-    for (let j = 0; j < 17; j += 4) {
-      m.beam(at(j + 0.6, 0), at(j + 0.6, 1.05), 0.05, choose(r, grey), 5)
-      m.beam(at(j + 0.6, 1), at(j + 2.6, 0.88), 0.022, '#d8c27a', 4)
-      m.beam(at(j + 2.6, 0.88), at(j + 4.6, 1), 0.022, '#d8c27a', 4)
-    }
+  // The stair up into them, and the High Boards going on from the top of it, from tree to tree.
+  const m = new Cut(), from = end + 2.2, n = 18, high = { x: 148, z: -6.2, y: far.y + 0.3 + n * 0.42, width: 44 }
+  stair(m, r, { x: from, y: far.y + 0.2, z: -0.6, step: [0.42, 0.42, -0.3], n, newer: [2, 3, 6], bed })
+  boardwalk(m, r, { ...high, depth: 2, posts: false })
+  for (let j = 0; j < 15; j++) for (const k of [-1, 1]) {
+    const x = high.x - high.width / 2 + 0.3 + j * 3.1, z = high.z + k * 0.95
+    m.beam([x, bed, z + k * 0.3], [x, high.y + (k < 0 ? 0.9 : -0.1), z], 0.1, choose(r, grey), 6, 0.07)
+    if (k < 0) m.beam([x, high.y + 0.82, z], [x + 3.1, high.y + 0.82, z], 0.022, '#d8c27a', 4)
+    for (const way of [-1, 1]) m.beam([x, high.y - (way > 0 ? 0.3 : 2.9), z + way * 0.06], [x + 3.1, high.y - (way > 0 ? 2.9 : 0.3), z + way * 0.06], 0.045, choose(r, grey), 4)
   }
   m.mesh(g)
 }
@@ -230,7 +202,7 @@ export function stiltScenery(scene, run) {
   for (const l of all('raft')) raft(m, r, l)
   nest(m, r, 41.3, 0.72, -1.7, 0.72)
   m.mesh(scene)
-  for (const l of all('nest')) roost(scene, r, l)
+  for (const l of all('nest')) roost(scene, r, l, bed)
   reedHut(scene, r, 11, water + 0.9, -6.4, { turn: 0.2, size: 0.95 })
   reedHut(scene, r, 47, water + 1.1, -7.2, { turn: -0.24, size: 0.9, lit: false })
   for (const [x, z, h, nests] of [[-7, -9, 8, [[1, 0.7, 0.9]]], [24, -13, 9, [[-1, 0.66, 1], [1, 0.84, 0.8]]], [39, -10, 7.5, []], [70, -11, 9.5, [[1, 0.7, 1.1]]], [84, -13, 10, [[-1, 0.62, 1], [1, 0.8, 0.9]]]]) deadTree(scene, r, x, water - 0.4, z, h, nests)
@@ -240,9 +212,9 @@ export function stiltScenery(scene, run) {
   const snail = lanternSnail(scene, [[left(sand) + 1, sand.y], [right(sand) - 1, sand.y]])
   const lamps = [[-3.4, 0], [14.2, dock.y], [30, porch.y], [73.6, before.y], [111, far.y]].map(([x, y]) => rushlight(scene, x, y, -0.78, { tall: 1.3, pool: false }))
   // Large enough to see over the knight's head.
-  const easel = group(scene, 117.2, far.y, -1.7)
+  const easel = group(scene, 116.1, far.y, -1.7)
   easel.scale.setScalar(1.3)
-  const show = shadowSheet(easel, 0, 0, 0, 'crown', { lean: -0.12 }), flame = rushlight(scene, 115.4, far.y, -0.78, { pool: false })
+  const show = shadowSheet(easel, 0, 0, 0, 'crown', { lean: -0.12 }), flame = rushlight(scene, 114.3, far.y, -0.78, { pool: false })
   const ways = [{ x: -2.4, y: 0, dx: -1 }, { x: end + 2.2, y: far.y, dx: 1 }].map(({ x, y, dx }) => {
     const way = { x, s: 0, dx, ds: 0, quiet: true }, out = group(scene, x, y, 0)
     out.scale.setScalar(0.6)

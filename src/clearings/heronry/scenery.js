@@ -194,15 +194,30 @@ function ground(parent, r) {
     if (key === 'walk') continue
     boardwalk(m, r, { x, z: -s, width: w * 2, depth: d * 2, y: 0.01, bed, along: key === 'stage' ? 'z' : 'x', brace: level + 0.12 })
   }
-  // The walk in, which comes down off the stair from the north.
+  // The walk in, which comes down off the High Boards from the north.
   const [x, , w] = boards.walk
   boardwalk(m, r, { x, z: -8, width: w * 2, depth: 17.2, y: 0.014, bed, along: 'z', brace: level + 0.12 })
-  for (let s = steps.foot; s < 31; s += 0.46) {
-    const y = elevation(x, Math.min(s, 24.4)) + Math.max(0, s - 24.4) * steps.pitch
+  const climb = s => (s - steps.foot) * steps.pitch, head = 38.2, high = climb(head)
+  for (let s = steps.foot; s < head; s += 0.46) {
+    const y = climb(s)
     m.box(x, y - 0.08, -s, w * 2, 0.15, 0.48, choose(r, plank))
     if (Math.round(s * 10) % 3 === 0) for (const k of [-1, 1]) m.tube(x + k * (w + 0.05), bed, -s, 0.085, y - bed + 0.9, choose(r, grey), 6)
   }
-  for (const k of [-1, 1]) m.beam([x + k * (w + 0.05), 0.84, -steps.foot], [x + k * (w + 0.05), 0.84 + (31 - steps.foot) * steps.pitch, -31], 0.05, timber, 5)
+  for (const k of [-1, 1]) m.beam([x + k * (w + 0.05), 0.84, -steps.foot], [x + k * (w + 0.05), 0.84 + high, -head], 0.05, timber, 5)
+  // The last of the High Boards, which come in from the west on stilts that go all the way down.
+  const row = -head - 1, from = x + w * 1.2
+  for (let u = from; u > -74; u -= 0.44) m.box(u - 0.2, high - 0.06, row, 0.4, 0.12, 2.3, choose(r, plank))
+  for (const k of [-1, 1]) {
+    const post = (u, y) => [u, y, row + k * (1.06 + 0.05 * (high - y))]
+    for (let u = from - 0.2, j = 0; u > -74; u -= 3.1, j++) {
+      // Nothing across the front where the stair comes up.
+      const rail = k < 0 || j
+      m.beam(post(u, bed), post(u, high + (rail ? 0.9 : 0)), 0.13, choose(r, grey), 6, 0.075)
+      if (rail) m.beam(post(u, high + 0.84), post(u - 3.1, high + 0.84), 0.024, '#d8c27a', 4)
+      // Crossed braces between each pair of posts, pegged to both.
+      for (const y of [high - 0.4, high - 3.2]) for (const way of [-1, 1]) m.beam(post(u, way > 0 ? y : y - 2.5), post(u - 3.1, way > 0 ? y - 2.5 : y), 0.05, choose(r, grey), 4)
+    }
+  }
   // Both of the ways on are shut, and somebody has tied them shut properly.
   for (const { x, s, dx } of [entrances.nestPath, entrances.inkChannel]) {
     const across = (k, y, out = 0) => dx ? [x - 0.5 + out, y, -s + k] : [x + k, y, -s - 0.5 + out]

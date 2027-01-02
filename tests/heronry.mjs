@@ -55,8 +55,8 @@ async function climb(v, goal, { to = 1, see } = {}) {
 async function cross(name, size) {
   const v = await visit(browser, name, size), { page, play, shot, saved } = v
   const p = initial()
-  p.flags['58bell'] = true
-  Object.assign(p, { paths: { southSteps: true, stiltWalk: true, nestStair: true } })
+  p.flags['58bell'] = p.flags['65bell'] = true
+  Object.assign(p, { paths: { southSteps: true, stiltWalk: true, highStair: true, nestStair: true } })
   arrive(p, 61, 0, 'nestStair')
   await v.plant(p)
   await v.where('The Heronry')
@@ -153,11 +153,11 @@ async function cross(name, size) {
   await shot('map')
   await page.keyboard.press('m')
   await play([[0, 2]])
-  await v.enter('The Stilt Walk')
+  await v.enter('The High Boards')
   save = await saved()
-  assert.deepEqual([save.zone, save.entrance], [58, 'nestStair'])
+  assert.deepEqual([save.zone, save.entrance], [65, 'nestStair'])
   await play([[0, 10]])
-  await shot('stiltwalk')
+  await shot('highboards')
   assert.deepEqual(v.errors, [])
 }
 

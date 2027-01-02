@@ -12,6 +12,7 @@
 | 62 | `longPunt` | The Long Punt | road | planned |
 | 63 | `blottingBeds` | The Blotting Beds | side | planned |
 | 64 | `stillwater` | The Stillwater | diorama | planned |
+| 65 | `highBoards` | The High Boards | side | [side/levels/highBoards](../src/side/levels/highBoards/area.js) |
 
 [Fox Shrine and its two roads](quarry-levels.md) use IDs 54 to 56. The Reedlands start at 57. The [district registry](../src/districts.js) rejects duplicate IDs.
 
@@ -19,8 +20,8 @@ To add a level, replace its draft in `reedlands.js` with the real one, give it a
 
 ## Shared by the region
 
-- **Colors and plants** are in [plants.js](../src/clearings/reeds/plants.js), with water, nests and dead trees. Nothing in there is red. `ink` in `water` says how much of the south has reached a spot.
-- **Things people made** are in [craft.js](../src/clearings/reeds/craft.js): boardwalks, rushlights, huts, the vat, drying racks and paper boats.
+- **Colors and plants** are in [plants.js](../src/clearings/reeds/plants.js), with water, nests and dead trees. `roost` is a nest wide enough to stand in. Nothing in there is red. `ink` in `water` says how much of the south has reached a spot.
+- **Things people made** are in [craft.js](../src/clearings/reeds/craft.js): boardwalks, stairs, rushlights, huts, the vat, drying racks and paper boats.
 - **Shadow sheets** are in [picture.js](../src/clearings/reeds/picture.js). Each picture is drawn from two outlines, a grown heron and a chick. Ink is the bird and grey is his shadow. Add one to `pictures` and pass its name to `shadowSheet`.
 - **The sky** is cut by `node scripts/reedsBackdrop.mjs`, which writes `public/reeds.png`. The `reeds` theme in `skies.js` holds its light. `blown` there keeps the village's red leaves out of the ways out.
 
@@ -64,13 +65,35 @@ About the level itself:
 - The thing to strike is the cord, which saves `58bell`. The mat is eight `powered` platforms that wait out of reach until the roll has passed them.
 - The sheet at the end lights itself as the knight comes off the mat.
 
-The cord can only be reached from the landing side. That's fine while the only way into the Heronry is over the mat. Once `nestPath` opens from Postman's Ford, a knight can come down the stair with the mat still rolled, and needs another way to let it out, such as a second knot at the far end.
+The cord can only be reached from the landing side. That's fine while the only way into the Heronry is over the mat. Once `nestPath` opens from Postman's Ford, a knight can come back over the High Boards and down the stair with the mat still rolled, and needs another way to let it out. Give the level a `secondLever` at the far end, as the High Boards have.
 
-Run `node --test tests/stiltWalk.test.js` for fairness, crossings both ways on every difficulty, and saves. After a build, `node tests/stiltWalk.mjs` crosses to the Heronry and back in a browser. Add `desktop`, `phone` or `extra` to run one visit.
+Run `node --test tests/stiltWalk.test.js` for fairness, crossings both ways on every difficulty, and saves. After a build, `node tests/stiltWalk.mjs` crosses to the High Boards and back in a browser. Add `desktop`, `phone` or `extra` to run one visit.
+
+## The High Boards
+
+Playable from the stair at the far end of the Stilt Walk, and on the map beside it. To visit without touching a save, open `/?practice=highBoards` on the dev server or **dist/HighBoards.html** after building. `&difficulty` works here too.
+
+It adds four things that any side-on level can use. They are described in [side/levels/index.js](../src/side/levels/index.js).
+
+- **`wake()`** in [wakes.js](../src/side/wakes.js) makes one of a level's `winds` out of herons on a fixed loop. The air, her call and the drawing all come from the same place on the loop, so they can't disagree. [herons.js](../src/side/herons.js) draws them.
+- **`powered`** on a wind keeps it still until the bell. Its time starts then.
+- **`rot`** on a moving platform makes it a dark board, which holds for `hold` seconds and is gone for `mend`.
+- **`wide`** and **`follow`** set how far back the camera stands and how much of the climb it follows.
+
+About the level itself:
+
+- Wide gaps are 7 m. A jump is 3.9 m and a roll off the edge adds about a metre, so keep any new one at 6 m or more. Tests try every gap with nobody flying over it.
+- A lift starts a little before the gap, so that a jump from the last board is caught. Herons over two nests in a row follow each other closely, because the knight has to wait twice.
+- `hold` and `mend` have to match `settings` and `mend` in the Heronry's [watch.js](../src/clearings/heronry/watch.js). A test compares them.
+- The bell and the `secondLever` both save `65bell`. Anybody who comes up from the Heronry first rings the second one.
+- The colony sits wherever `deadTree` put a nest, and takes off from there.
+- The marsh is a long way below, and ends before the painting of the sky begins. Two banks of mist follow the camera to cover the join. The level also pushes the fog back each frame.
+
+Run `node --test tests/highBoards.test.js` for the herons' timing, the gaps, the boards and crossings both ways on every difficulty. After a build, `node tests/highBoards.mjs` goes from the Stilt Walk to the Heronry and back in a browser. It takes `desktop`, `phone` or `extra` too.
 
 ## The Heronry
 
-Playable from the stair at the far end of the Stilt Walk, and on the map south of it. To visit without touching a save, open `/?practice=heronry` on the dev server or **dist/Heronry.html** after building. `&difficulty` works here too.
+Playable from the stair at the far end of the High Boards, and on the map south of them. To visit without touching a save, open `/?practice=heronry` on the dev server or **dist/Heronry.html** after building. `&difficulty` works here too.
 
 - **Where things are.** [layout.js](../src/clearings/heronry/layout.js) gives a place on the stair by `u`, how far around the tree it is in radians, and `off`, how far outside the middle. Each turn lies inside the one below, so a spot on the map only ever has one height.
 - **The camera** turns with `u`, so holding right climbs and holding left goes down. A test holds one key all the way in each direction. Keep it passing if you change a nest or the width.

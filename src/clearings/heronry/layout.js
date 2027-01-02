@@ -1,4 +1,4 @@
-// The Heronry, in the coordinates of a save. Positive s is north, toward the Stilt Walk.
+// The Heronry, in the coordinates of a save. Positive s is north, toward the High Boards.
 //
 // A stair winds one and a half times around the biggest tree, and tightens as it climbs. Places on it are
 // given by `u`, how far around the knight has come in radians, and `off`, how far they are outside its
@@ -47,7 +47,7 @@ export const boards = {
   east: [6.2, 1, 4.1, 1.2],
 }
 
-// The stair from the Stilt Walk comes over the last of the reeds and down to the dock.
+// The stair from the High Boards comes over the last of the reeds and down to the dock.
 export const steps = { foot: 16.6, pitch: 0.4 }
 
 // Where on the stair a spot is, or the closest turn of it.

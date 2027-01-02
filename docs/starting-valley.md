@@ -6,7 +6,7 @@ Working proposal · 28 December 2026 · [Walk the map](valley.html) · [Roadmap]
 
 [Old Quarry and the Last Foreman](superpowers/specs/2026-12-29-old-quarry-design.md) covers the northern terraces, the work bell encounter and reasons to return.
 
-[The Reedlands](superpowers/specs/2027-01-01-reedlands-design.md) covers the marsh south of the village and what became of the Heron’s letter. The landing, the Stilt Walk, the Heronry and the Sodden Mile are built.
+[The Reedlands](superpowers/specs/2027-01-01-reedlands-design.md) covers the marsh south of the village and what became of the Heron’s letter. The landing, the Stilt Walk, the High Boards, the Heronry and the Sodden Mile are built.
 
 Open `valley.html` in a browser and pick a road. The map lets us try different orders, skip errands and see which paths change. Each step stands in for a scene we would play. Nothing here changes the game or a save.
 

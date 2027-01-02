@@ -40,6 +40,7 @@ export function fx(kind, freq) {
     bell: [freq || 583, freq || 583, 1.76, 0.22, 'sine'],
     cup: [freq, freq, 0.85, 0.1, 'triangle'],
     bubble: [240, 620, 0.2, 0.07 * freq, 'sine'],
+    kraak: [212, 124, 0.3, 0.075, 'sawtooth'],
     splash: [520, 90, 0.3, 0.09 * freq, 'triangle'],
     drum: [210, 104, 0.34, 0.16, 'sine'],
     boom: [124, 98, 0.7, 0.17, 'sine'],

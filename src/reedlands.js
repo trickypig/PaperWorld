@@ -1,6 +1,7 @@
 import { heronry } from './clearings/heronry/area.js'
 import { rushlightLanding } from './clearings/rushlightLanding/area.js'
 import { soddenMile } from './passages/soddenMile/area.js'
+import { highBoards } from './side/levels/highBoards/area.js'
 import { stiltWalk } from './side/levels/stiltWalk/area.js'
 
 // Levels that are designed but not built. Each keeps its save ID.
@@ -8,7 +9,7 @@ import { stiltWalk } from './side/levels/stiltWalk/area.js'
 const draft = (id, kind, name, goal) => ({ id, kind, name, goal, planned: true })
 
 export const reedLevels = {
-  rushlightLanding, stiltWalk, soddenMile,
+  rushlightLanding, stiltWalk, highBoards, soddenMile,
   postmansFord: draft(60, 'diorama', "Postman's Ford", 'Find out what became of the letter'),
   heronry,
   longPunt: draft(62, 'road', 'The Long Punt', 'Keep the ink off the punt'),
@@ -22,7 +23,8 @@ export const reedRoutes = {
   southSteps: ['village', 'rushlightLanding'],
   stiltWalk: ['rushlightLanding', 'stiltWalk'],
   soddenMile: ['rushlightLanding', 'soddenMile', 'postmansFord'],
-  nestStair: ['stiltWalk', 'heronry'],
+  highStair: ['stiltWalk', 'highBoards'],
+  nestStair: ['highBoards', 'heronry'],
   nestPath: ['postmansFord', 'heronry'],
   lowerBridge: ['postmansFord', 'lanternWood'],
   inkChannel: ['heronry', 'longPunt', 'blottingBeds'],

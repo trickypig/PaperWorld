@@ -8,10 +8,10 @@ export const stiltWalk = {
   offRoad: true,
   noGate: true,
   length: end,
-  // Arrive from Rushlight Landing, or down the stair from the Heronry.
+  // Arrive from Rushlight Landing, or down the stair from the High Boards.
   entrances: {
     stiltWalk: { x: 0, s: 0, dx: 0, ds: -1, distance: 0 },
-    nestStair: { x: 0, s: end, dx: 0, ds: 1, distance: 0 },
+    highStair: { x: 0, s: end, dx: 0, ds: 1, distance: 0 },
   },
   width: 2.45,
   straight: true,

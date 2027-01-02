@@ -1,8 +1,8 @@
 import { leaper } from '../../leapers.js'
 
-// From Rushlight Landing to the foot of the Heronry. Each part of the marsh is met alone first: a pike over
-// open water, pads above a sandbar, and a Bittern on a deck with nothing else on it. The drums then offer a
-// high road and a low one, and the slots put the pike and the Bittern together.
+// From Rushlight Landing to the foot of the stair up to the High Boards. Each part of the marsh is met alone
+// first: a pike over open water, pads above a sandbar, and a Bittern on a deck with nothing else on it. The
+// drums then offer a high road and a low one, and the slots put the pike and the Bittern together.
 //
 // `part` picks what scenery.js builds under each ledge.
 export const end = 116
@@ -88,7 +88,7 @@ export const walk = {
     { from: 43.5, to: 47.6, text: 'Paper stretched that tight wants jumping on' },
     { from: 73, to: 79, text: 'The boards are wet where it comes over' },
     { from: 93, to: 98, won: false, text: 'The rest of the walkway is rolled up and tied' },
-    { from: 114.2, to: 119, text: 'He has made a crown of rushes, to see how it suits his shadow' },
+    { from: 113.8, to: 119, text: 'He has made a crown of rushes, to see how it suits his shadow' },
   ],
   coins: [
     [3, 1.3], [5, 1.3], [8.6, 3.2], [12.6, 1.6], [20, 2.1], [24, 2.1],
@@ -98,9 +98,9 @@ export const walk = {
     [53.6, 1], [60.3, 1.6], [67, 1],
     [76, 1.6], [86, 1.6], [104, 1.6], [110.8, 1.6],
   ],
-  // The Heronry comes into view past the mat.
+  // The High Boards come into view past the mat, and the trees that hold them up.
   backdrop: { width: 0.62, height: 0.74, left: 0.08, top: 0.06, drift: 0.0022 },
   vista: { from: 99, to: 126, ease: 8, wide: 1.28, rise: 0.5 },
-  directions: 'Rushlight Landing is past the left end, and the stair up to the Heronry is past the right end. Bubbles come up a second before each pike. Go once it lands, or swat it out of the air. Lily pads sink a moment after you step on them. A Bittern only sees you when you move, so hold still and it will lose you. Jump on a paper drum to reach the nests, or take the pads below. Cut the cord near the far end to unroll the last of the walkway. The lanterns mark your checkpoints.',
+  directions: 'Rushlight Landing is past the left end, and the stair up to the High Boards is past the right end. Bubbles come up a second before each pike. Go once it lands, or swat it out of the air. Lily pads sink a moment after you step on them. A Bittern only sees you when you move, so hold still and it will lose you. Jump on a paper drum to reach the nests, or take the pads below. Cut the cord near the far end to unroll the last of the walkway. The lanterns mark your checkpoints.',
   hint: 'Bubbles come up a second before each pike. Hold still when a Bittern lowers its beak. Jump on a paper drum to reach the nests. Falling in costs a heart and returns you to the last lantern or end you reached.',
 }
