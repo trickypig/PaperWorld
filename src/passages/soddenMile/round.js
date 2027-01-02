@@ -15,7 +15,7 @@ const nearest = (list, p) => list.reduce((best, f) => {
   return !best || d < best.d ? { f, d } : best
 }, null)
 
-export function hint({ p, hero, world }, { length, shut }) {
+export function hint({ p, hero, world }) {
   const live = world.enemies.filter(f => f.hp), wet = hero.mile.wet > 0.5
   const out = live.find(f => f.type === 'wasps' && f.awake)
   if (out) return 'Stop running, and they’ll lose interest'
@@ -33,14 +33,14 @@ export function hint({ p, hero, world }, { length, shut }) {
     return f.rush ? 'Wasps come for whoever runs. There’s a rush to light' : 'Wasps come for whoever runs'
   }
   if (bird) return 'One of those reeds has an eye'
-  return shut && p.s > length - 4.5 ? shut : ''
+  return ''
 }
 
-export function round({ p, hero, world }, area, play = fx) {
+export function round({ p, hero, world }, play = fx) {
   const state = hero.mile = { wet: 0, splash: 0, nests: [] }
   const tell = () => {
     state.nests = world.enemies.filter(f => f.type === 'wasps').map(({ id, alarm = 0, awake, dozy, hp }) => ({ id, alarm, awake, dozy, hp }))
-    hero.hint = hint({ p, hero, world }, area)
+    hero.hint = hint({ p, hero, world })
   }
   tell()
   return {

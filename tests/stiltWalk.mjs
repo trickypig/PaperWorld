@@ -169,7 +169,21 @@ async function mishaps(name, size) {
   o = twin(v, await v.saved())
   await v.play([[0, 2]])
   await v.hint(/rolled up and tied/)
-  assert.ok(far.x > between.x)
+  // From the far side there's the other end of the cord.
+  const back = initial()
+  arrive(back, 58, end, 'highStair')
+  await v.plant(back)
+  o = twin(v, await v.saved())
+  o.until(-1, () => o.p.x < walk.secondLever.x + 0.2, 'the second post')
+  await o.catchUp('farcord')
+  await v.hint(/runs all the way back to the roll/)
+  assert.equal(await page.locator('#interact:visible').getAttribute('data-action', { timeout: 2000 }), 'Cut the cord')
+  o.run.attack()
+  o.until(0, () => o.p.won, 'the cord')
+  o.until(0, () => o.p.power > walk.settled, 'the mat')
+  o.until(-1, () => o.p.x < right(after) - 1, 'the other side')
+  const home = await o.catchUp()
+  assert.ok(home.flags['58bell'] && home.hp === back.hp && far.x > between.x)
   assert.deepEqual(v.errors, [])
 }
 
@@ -179,7 +193,7 @@ const visits = {
   extra: name => mishaps(name, { width: 1040, height: 630 }),
 }
 const crossed = 'The landing to the High Boards and back, with pikes, a Bittern, both drums, the slots, the mat, the chest and a reload'
-const told = { desktop: crossed, phone: crossed, extra: 'The low road, a sinking pad and practice' }
+const told = { desktop: crossed, phone: crossed, extra: 'The low road, a sinking pad, the far end of the cord and practice' }
 const chosen = process.argv.length > 2 ? process.argv.slice(2) : Object.keys(visits)
 try {
   await Promise.all(chosen.map(async name => {

@@ -53,19 +53,6 @@ function hive(parent, r, x, y, z) {
   return g
 }
 
-// Three poles lashed across the road, and a board that has been turned over.
-function shut(parent, r, x, y, z) {
-  const g = group(parent, x, y, z), m = new Cut()
-  g.name = 'shut'
-  for (const k of [-3.4, -1.1, 1.1, 3.4]) m.beam([k, -0.2, 0], [k + 0.06, 1.16, 0], 0.085, timber, 6)
-  for (const h of [0.42, 0.88]) m.beam([-3.8, h, 0.05], [3.8, h + 0.06, 0.05], 0.06, '#b58845', 5)
-  m.beam([-3.3, 0.2, -0.04], [3.3, 1, -0.04], 0.05, '#c2964f', 5)
-  m.box(0, 0.78, 0.13, 1.5, 0.62, 0.06, '#c2964f')
-  m.box(0, 0.78, 0.165, 1.36, 0.5, 0.01, pulp)
-  for (let j = 0; j < 3; j++) m.box(0, 0.92 - j * 0.14, 0.175, 1 - j * 0.24, 0.035, 0.006, '#3d4468')
-  m.mesh(g)
-}
-
 // Where the lane goes up to the orchard. Its gate stands open.
 function gateway(parent, area, r) {
   const mid = passageCenter(area.length, area.spur, area.waves), g = group(parent, mid, 0, -area.spur), m = new Cut()
@@ -173,7 +160,6 @@ export const sodden = {
     })
     gateway(parent, area, r)
     // Just out of the knight's reach. The road is solid for a step beyond its end.
-    if (area.shut) shut(parent, r, mid(length), 0, -length - 1.7)
     reedHut(parent, r, mid(0) - 11, 0.1, 5, { turn: 0.5, size: 0.95 })
     reedHut(parent, r, mid(length) + 12, 0.1, -length - 16, { turn: -0.4 })
     for (const [x, s, h, nests] of [[-26, 12, 9, [[1, 0.66, 1]]], [27, 34, 10, [[-1, 0.7, 1.1]]], [24, 74, 8.5, []], [-25, 92, 10, [[1, 0.62, 1], [-1, 0.82, 0.8]]], [-14, 128, 9, [[1, 0.7, 1]]]])

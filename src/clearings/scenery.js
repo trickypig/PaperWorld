@@ -31,6 +31,8 @@ import { rushlightLanding } from './rushlightLanding/area.js'
 import { landingScenery } from './rushlightLanding/scenery.js'
 import { heronry } from './heronry/area.js'
 import { heronryScenery } from './heronry/scenery.js'
+import { postmansFord } from './postmansFord/area.js'
+import { fordScenery } from './postmansFord/scenery.js'
 import { birch } from './birch/layout.js'
 import { cider } from './cider/layout.js'
 import { boarRun } from './boar/area.js'
@@ -52,6 +54,7 @@ const builders = new Map([
   [quarryRim, parent => approachScenery(parent, quarryRim)], [shadedCut, parent => approachScenery(parent, shadedCut)],
   [cuttingFloor, floorScenery], [starPit, pitScenery],
   [hogbackLedge, hogbackScenery], [rushlightLanding, landingScenery], [heronry, heronryScenery],
+  [postmansFord, fordScenery],
 ])
 
 export const clearingScenery = (parent, i, area) => builders.get(area)(parent)

@@ -129,7 +129,7 @@ The first six make a loop with the village and the wood, open from the start. Se
 | 2 | 58 | `stiltWalk` | The Stilt Walk | Side-on | Built |
 | 3 | 65 | `highBoards` | The High Boards | Side-on | Built |
 | 4 | 59 | `soddenMile` | The Sodden Mile | Road | Built |
-| 5 | 60 | `postmansFord` | Postman's Ford | Diorama | Planned |
+| 5 | 60 | `postmansFord` | Postman's Ford | Diorama | Built |
 | 6 | 61 | `heronry` | The Heronry | Diorama | Built |
 | 7 | 62 | `longPunt` | The Long Punt | Road | Planned |
 | 8 | 63 | `blottingBeds` | The Blotting Beds | Side-on | Planned |
@@ -228,15 +228,38 @@ The camera stays behind the knight while the causeway dips in and out of the mar
 | 62 | "Half. It is NOT a puddle." | |
 | 67–88 | The road goes under again, with a Bittern and then a nest | Stop for one, keep walking for the other |
 | 90–99 | A milestone, a rush and a last nest over dry road | Both answers, without being told |
-| 105 | A chest, the last milestone, and a hurdle until the Ford is built | |
+| 105 | A chest, the last milestone, and the way on to the Ford | |
 
 **Mr. Dace is right about them.** His fourth stone says the wasps don't mind a person who walks, and that he has been walking for forty years. It's the whole level in a sentence, and a hint about what sort of person he is before anybody meets him.
 
 ### 5. Postman's Ford
 
-*From above. Stepping stones that look like lines of writing from the far bank.*
+*From above. Stepping stones that look like lines of writing from the far bank. Walk the postman's evening round with him.*
 
-Mr. Dace's hut stands on the east side with the ledger open on the counter. Read it and the whole story turns over. Nobody comments. The [smith's second letter](../../starting-valley.md#the-sword-can-take-several-outings), on tempering, is in a nest under a red anvil seal. A heart piece is under the boardwalk. Beyond the ford, the wood's lower bridge comes in behind the fox.
+```text
+                                  snail, chest
+                                       ◦
+ from the Mile ══ west bank ─ ◦◦◦•◦◦◦•◦◦ ─ post office, ledger ══ to Lantern Wood
+                     │          ◦◦◦◦•◦◦◦ ─      │
+                  Bittern ─ ◦◦◦◦••◦◦◦◦◦ ─ ─ ─ ─ │
+                       nest, letter             │
+                                 old walk ══════╡   heart piece underneath
+                                                │
+       to the Heronry ══ gate ─ the water's edge╯  the rush and the sheet          ◦ sound   • dark
+```
+
+Mr. Dace can't start his evening round, because there hasn't been an evening for seven days. Somebody has to tell him that it is one. Then he sets off, and the knight goes with him.
+
+1. **Over the ford.** Three lines of stones with pikes going over between them. He stops for each one, because he knows their times, and he never treads on a dark stone. Following him is the lesson. Going ahead is allowed.
+2. **The Bittern.** It needs a signature and only signs for what moves. Everywhere else in the marsh the answer is to stand still. Here the knight walks up and down in front of it until it puts its beak through the receipt.
+3. **The snail.** It has moved again. Its trail goes off over the dark stones, which tip up under anybody who stops. He stays behind for this one. There is a chest beside the snail.
+4. **The water's edge.** A garden gate with a number on it and nothing behind it. He knocks three times and waits as long as the regulations say. Then he writes it down. *Called at dusk. Nobody in.* He also has a rush from Sedge. She sends one every week, and he can't leave it with nobody. The knight signs for it.
+5. **The sheet.** Light the rush and the picture comes up. It's the postman, knocking, with a heron's shadow standing right in front of him. Hold still and there is one shadow too many on the bank.
+6. **The ledger.** He takes his cap off and walks home without waiting. The same line is there seven evenings running, then *Returned*. Today's is at the bottom. *Called at dusk. Lit a rush. Somebody in.* He pays fifteen gold and a brass badge, and cuts a rush down to fit his bag.
+
+The [smith's second letter](../../starting-valley.md#the-sword-can-take-several-outings), on tempering, is in a nest on a stump under a red anvil seal. A heart piece is on the stones under what's left of the old post walk. Beyond the ford, the wood's lower bridge comes in behind the fox.
+
+**What it's about.** Nobody did anything wrong. He did his job properly seven times, without a light, and it never crossed his mind to mention it. Nobody in the level says so. He just starts carrying one.
 
 ### 6. The Heronry
 
@@ -250,7 +273,7 @@ A stair winds one and a half times around the biggest trunk, tightening as it go
                                                                            chest
 ```
 
-1. **The foot.** Boardwalks around the roots, with a stage for a punt to the south and the path to Postman's Ford to the east. Both are shut for now. The tree goes up out of the top of the screen. Scraps of writing paper come down past it.
+1. **The foot.** Boardwalks around the roots, with a stage for a punt to the south, which is shut for now, and the path to Postman's Ford to the east. The tree goes up out of the top of the screen. Scraps of writing paper come down past it.
 2. **Nest 1.** A Bittern among the sticks. Nothing new, except for the height.
 3. **The first heron.** She stands at the end of a long bare stretch with her head tucked in. It comes up, she looks, and it goes down again. Anything that moves while she is looking gets both wings, and is blown back to where the stretch began. It never costs a heart. Once the knight reaches her she folds her legs and sits, and she never bothers about them again. She has decided they're a reed.
 4. **Rotten treads.** Darker, with gaps. They drop away under anybody who stays on one for about a second, and it costs a heart. Here they are met with nobody watching.
@@ -298,7 +321,6 @@ He isn't talking to the knight.
 | --- | --- | --- |
 | `pondJetty` | Miller's Pond and the landing | A western boardwalk past Teasel. Reserved in `mosswater.js` |
 | `towboat` | Mill Yard and the landing | The mill repair. A boat is already tied up at the landing with nobody in it |
-| `lowerBridge` | Postman's Ford and Lantern Wood | A second lower arrival in the wood |
 
 ## Rules for the first two levels
 
@@ -337,12 +359,21 @@ These should have tests.
 ## Rules for the Sodden Mile
 
 1. Holding one key all the way through the water never wakes a nest, on any difficulty.
-2. A nest over dry road always has a rush, and the knight comes to the rush first.
+2. A nest over dry road always has a rush. Coming from the landing, the knight reaches the rush first.
 3. Nobody is ever noticed while reading a milestone, lighting a rush or opening the chest.
 4. Once the wasps are out, a knight who stops within a fifth of a second is never stung.
 5. They only make a run at somebody who is making a noise at that moment. The lane shows all of it.
 6. Warnings are drawn on top of the water, never under it.
 7. Every nest can be passed on dry road without a rush, by running a little and waiting a little.
+
+## Rules for Postman's Ford
+
+1. Nobody who keeps behind Mr. Dace and waits when he waits is hurt, on any difficulty.
+2. He never gets left behind, lost or stuck. He waits for the knight, and leaving and coming back picks the round up where it was.
+3. Every stone that isn't dark is safe from every pike to stand on.
+4. The dark stones can be crossed at a run on every difficulty, and every other place can be reached without them.
+5. The round can be finished whatever has happened to the Bittern.
+6. All three ways out are open from the start. The round never shuts anybody in.
 
 ## Starting numbers
 
@@ -391,6 +422,16 @@ For the Heronry, on Easy / Normal / Hard:
 | Her head stays down for (seconds) | 0.6 to 1.3, never the same twice running |
 | A rotten tread holds for (seconds) | 1.1 / 0.95 / 0.8 |
 
+For Postman's Ford, on Easy / Normal / Hard:
+
+| | |
+| --- | --- |
+| Seconds between leaps | 3.9 / 3.4 / 2.9, and all three pikes are never up at once |
+| A dark stone holds for (seconds) | 1.1 / 0.9 / 0.75, and is back 2.4 later |
+| Mr. Dace walks at (metres a second) | 3.3. The knight runs at 6.1 |
+| He waits once the knight is behind by (metres) | 5 |
+| Wages | 15 gold |
+
 ## What has to be built
 
 | Part | Today | Change |
@@ -403,6 +444,8 @@ For the Heronry, on Easy / Normal / Hard:
 | Side-on hazards | Hooks and boulders | `leapers`, on a fixed arc over time so that tests can time them |
 | Stillness, `battle.js` and `side/run.js` | Only Frog Pool knows if the knight is waiting | How long the knight has been still, for any creature to read |
 | Bittern | | One set of numbers and one model, with a behavior for each view |
+| Dioramas, `view.js`, `quest.js` | The camera leans towards one fixed point, and everything can be used from the start | A `focus` that moves with the knight, and things `withheld` until their time |
+| Lantern Wood, `turning.js` | One way out on the right | A lower bridge, and a gap in the trees for it |
 | Roads, `passages.js` | They climb or they're flat, and only have foes | `dips`, `water`, things to find, and a `routine` like a clearing's |
 
 Levels that use none of this must play exactly as they do now.
@@ -411,7 +454,8 @@ Levels that use none of this must play exactly as they do now.
 
 Easiest to change now, and harder once the next levels are built.
 
-- **The letter was returned because of the hour.** This decides part of an open question in the lore. It says the shadow never refused, and that the theft rests on a misunderstanding. If you'd like to keep that open, only the ledger at Postman's Ford has to change.
+- **The letter was returned because of the hour.** This decides part of an open question in the lore. It says the shadow never refused, and that the theft rests on a misunderstanding. If you'd like to keep that open, change the ledger, the picture on the sheet and the last few things Mr. Dace says at Postman's Ford.
+- **The round is a walk with somebody.** It's the only level that goes at another person's pace. He's slower than the knight and has to be worth the wait.
 - **The region has no boss fight.** The Stillwater is solved by stopping, which follows the Foreman's precedent.
 - **Holding still is the region's answer to danger.** It's new, and it has to feel tense and not slow. The Stilt Walk is the place to find out.
 - **Otters** are the first people in the valley who aren't badgers.
@@ -428,3 +472,7 @@ Easiest to change now, and harder once the next levels are built.
 - Does the knight still look like the brightest thing in the scene?
 - On the Sodden Mile, does anybody run through the water by rolling? It should feel like a mistake straight away.
 - At the second nest, do people light the rush, or run and stop? Either is fine. If nobody finds the rush, move it nearer the road.
+- At Postman's Ford, do people follow Mr. Dace, or run ahead and come back? If they get bored, raise `pace` before shortening the round.
+- Does anybody hesitate before walking about in front of the Bittern? They should. It's the opposite of what they've been taught.
+- After the ledger, ask why the letter came back. If nobody can say, his line about never carrying a light needs to be plainer.
+- Does anybody hold still at the water's edge long enough to see the other shadow?

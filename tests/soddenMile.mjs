@@ -125,7 +125,7 @@ async function walk(name, size) {
   await play([[0, 10]])
   assert.ok(Math.abs((await saved()).s - area.spur) < 2)
 
-  // The half that only leads to the Ford, for the post and whatever he left there.
+  // Then on to the Ford, for the post and whatever he left on the way.
   await read(v, 2)
   seen.clear()
   await go(v, 0, 89.5, { act: heed(v, seen) })
@@ -145,13 +145,23 @@ async function walk(name, size) {
   assert.ok(save.flags['59chest'] && save.coins > coins)
   await read(v, 4)
   await go(v, 0, area.length - 1)
-  await press(v, 0, 1, 30)
-  await v.hint(/isn’t open yet/)
+  await press(v, 0, 1, 2)
   await shot('end')
+  await v.enter("Postman's Ford")
   save = await saved()
-  assert.equal(save.zone, here)
-  assert.equal(await page.locator('#interact:visible').count(), 0)
+  // Coming back in by the orchard walked only part of the road, so the map doesn't show the whole of it yet.
+  assert.deepEqual([save.zone, save.entrance, !!save.paths.soddenMile], [60, 'soddenMile', false])
   assert.equal(save.hp, p.hp, 'nobody who listens is hurt')
+  // And back the way the postman comes, which starts at the other end.
+  await play([[0, 10]])
+  await press(v, -1, 0, 14)
+  await v.enter('The Sodden Mile')
+  await play([[0, 10]])
+  await shot('back')
+  save = await saved()
+  assert.deepEqual([save.zone, save.origin], [here, 60])
+  await press(v, 0, -1, 14)
+  await v.enter("Postman's Ford")
   assert.deepEqual(v.errors, [])
 }
 

@@ -1,7 +1,8 @@
 import { Cut, choose, dispose, gold, group, random, shade } from './paper.js'
 import { center } from './story.js'
+import { bridge } from './clearings/postmansFord/bridge.js'
 import { woodEntrance } from './passages/shrine/scenery.js'
-import { lane, nearest, woodTrail } from './turning.js'
+import { lane, lowerBridge, nearest, rightGap, woodTrail } from './turning.js'
 import { zones } from './zones.js'
 import { birch } from './clearings/birch/scenery.js'
 import { tree } from './village.js'
@@ -40,10 +41,12 @@ export function turning(parent, i, chunks) {
       if (!o.isGroup) continue
       const { x, z } = o.position
       if (x < -4 && -z > -1 && -z < 14) dispose(o)
-      // Make room for the stepping stones and the pair of pleated lamps.
-      if (x > woodTrail.x && Math.abs(-z - woodTrail.s) < 2.5) dispose(o)
+      // Make room for the bridge, and for the stepping stones and their pair of pleated lamps.
+      if (x > (rightGap(-z)?.x ?? Infinity)) dispose(o)
     }
-    if (start <= woodTrail.s && start + 10 > woodTrail.s) woodEntrance(chunk, woodTrail)
+    const here = ({ s }) => start <= s && start + 10 > s
+    if (here(woodTrail)) woodEntrance(chunk, woodTrail)
+    if (here(lowerBridge)) bridge(chunk, random(1802), lowerBridge.x + 0.9, -lowerBridge.s, { length: 13 })
   }
   const land = group(parent), r = random(2107), m = new Cut(), details = new Cut()
   const edge = s => center(i, s) - zones[i].width

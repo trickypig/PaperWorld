@@ -16,7 +16,7 @@ const staging = 'trickypig/.paper-upload'
 // The host entry in ~/.ssh/config sets a RemoteCommand and a TTY, which block scripted commands.
 const sshArgs = ['-T', '-o', 'RemoteCommand=none', '-o', 'BatchMode=yes', '-o', 'ConnectTimeout=20', 'trickypig']
 // The offline copy is for opening from disk; the site doesn't use it.
-const localOnly = ['Paperworld.html', 'GeodeKing.html', 'MosswaterRiver.html', 'SleepingSentinel.html', 'QuarryCamp.html', 'CuttingFloor.html', 'HighCrane.html', 'FoxShrine.html', 'HogbackLedge.html', 'SlateSteps.html', 'BrokenRidge.html', 'StarPit.html', 'StarPit2.html', 'StarPit3.html', 'RushlightLanding.html', 'StiltWalk.html', 'HighBoards.html', 'Heronry.html', 'SoddenMile.html']
+const localOnly = ['Paperworld.html', 'GeodeKing.html', 'MosswaterRiver.html', 'SleepingSentinel.html', 'QuarryCamp.html', 'CuttingFloor.html', 'HighCrane.html', 'FoxShrine.html', 'HogbackLedge.html', 'SlateSteps.html', 'BrokenRidge.html', 'StarPit.html', 'StarPit2.html', 'StarPit3.html', 'RushlightLanding.html', 'StiltWalk.html', 'HighBoards.html', 'Heronry.html', 'SoddenMile.html', 'PostmansFord.html']
 
 // Only stale build files in assets/ are ever deleted; anything else on the server is left alone.
 export function plan(local, remote) {

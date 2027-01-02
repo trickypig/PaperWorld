@@ -7,7 +7,7 @@
 | 57 | `rushlightLanding` | Rushlight Landing | diorama | [clearings/rushlightLanding](../src/clearings/rushlightLanding/area.js) |
 | 58 | `stiltWalk` | The Stilt Walk | side | [side/levels/stiltWalk](../src/side/levels/stiltWalk/area.js) |
 | 59 | `soddenMile` | The Sodden Mile | road | [passages/soddenMile](../src/passages/soddenMile/area.js) |
-| 60 | `postmansFord` | Postman's Ford | diorama | planned |
+| 60 | `postmansFord` | Postman's Ford | diorama | [clearings/postmansFord](../src/clearings/postmansFord/area.js) |
 | 61 | `heronry` | The Heronry | diorama | [clearings/heronry](../src/clearings/heronry/area.js) |
 | 62 | `longPunt` | The Long Punt | road | planned |
 | 63 | `blottingBeds` | The Blotting Beds | side | planned |
@@ -21,7 +21,7 @@ To add a level, replace its draft in `reedlands.js` with the real one, give it a
 ## Shared by the region
 
 - **Colors and plants** are in [plants.js](../src/clearings/reeds/plants.js), with water, nests and dead trees. `roost` is a nest wide enough to stand in. Nothing in there is red. `ink` in `water` says how much of the south has reached a spot.
-- **Things people made** are in [craft.js](../src/clearings/reeds/craft.js): boardwalks, stairs, rushlights, huts, the vat, drying racks and paper boats.
+- **Things people made** are in [craft.js](../src/clearings/reeds/craft.js): boardwalks, stairs, rushlights, huts, the vat, drying racks and paper boats. `mudbank` and `flatStone` are the ground between them.
 - **Shadow sheets** are in [picture.js](../src/clearings/reeds/picture.js). Each picture is drawn from two outlines, a grown heron and a chick. Ink is the bird and grey is his shadow. Add one to `pictures` and pass its name to `shadowSheet`.
 - **The sky** is cut by `node scripts/reedsBackdrop.mjs`, which writes `public/reeds.png`. The `reeds` theme in `skies.js` holds its light. `blown` there keeps the village's red leaves out of the ways out.
 
@@ -65,7 +65,7 @@ About the level itself:
 - The thing to strike is the cord, which saves `58bell`. The mat is eight `powered` platforms that wait out of reach until the roll has passed them.
 - The sheet at the end lights itself as the knight comes off the mat.
 
-The cord can only be reached from the landing side. That's fine while the only way into the Heronry is over the mat. Once `nestPath` opens from Postman's Ford, a knight can come back over the High Boards and down the stair with the mat still rolled, and needs another way to let it out. Give the level a `secondLever` at the far end, as the High Boards have.
+The cord is made fast on both sides of the water. Somebody who reaches the Heronry from Postman's Ford comes back over the High Boards and down the stair with the mat still rolled, and cuts it at the `secondLever`. Both ends save `58bell`.
 
 Run `node --test tests/stiltWalk.test.js` for fairness, crossings both ways on every difficulty, and saves. After a build, `node tests/stiltWalk.mjs` crosses to the High Boards and back in a browser. Add `desktop`, `phone` or `extra` to run one visit.
 
@@ -105,13 +105,13 @@ Playable from the stair at the far end of the High Boards, and on the map south 
 - **Waiting** at the top for `patience` seconds brings somebody out onto the ink. Nothing else depends on it.
 - **The mist** thins out as the knight climbs, so the ink is first seen from the top. `heronryScenery` changes the fog of the scene it is in.
 
-`nestPath` leads to Postman's Ford and `inkChannel` to the Long Punt. Both are `barred` until those are built, with a hurdle across each in `ground()` in `scenery.js`.
+`nestPath` leads to Postman's Ford. `inkChannel` leads to the Long Punt, and is `barred` until that is built, with a hurdle across it in `ground()` in `scenery.js`.
 
 Run `node --test tests/heronry.test.js` for the rules on every difficulty, the floor and the climb. After a build, `node tests/heronry.mjs` climbs to the top and back in a browser, going by what the screen says. It takes `desktop`, `phone` or `extra` too.
 
 ## The Sodden Mile
 
-Playable from the boardwalk east of Sedge's hut at Rushlight Landing, and from the gate at the bottom of the Apple Orchard. To visit without touching a save, open `/?practice=soddenMile` on the dev server or **dist/SoddenMile.html** after building. `&difficulty` works here too.
+Playable from the boardwalk east of Sedge's hut at Rushlight Landing, from the gate at the bottom of the Apple Orchard, and from Postman's Ford. To visit without touching a save, open `/?practice=soddenMile` on the dev server or **dist/SoddenMile.html** after building. `&difficulty` works here too.
 
 - **Where things are.** [area.js](../src/passages/soddenMile/area.js) measures across from the middle of the road, and along it from the landing. Saves number the nests, rushes and milestones in order, so add new ones at the end.
 - **`dips`** take the road down and back up, on any passage. Each bank is 5 m long and both have to fit. `water` is how high the water stands, and warnings are drawn on top of it.
@@ -120,7 +120,23 @@ Playable from the boardwalk east of Sedge's hut at Rushlight Landing, and from t
 - **On a touch screen** a knight can also walk slowly by not pushing the stick all the way. On a keyboard the answer on dry road is to stop and start, or to light the rush.
 - **A rush** belongs to a nest by its save ID, such as `59rush0`. Once it's lit, that nest stays drowsy for good.
 - **The orchard gate** joins the road at `spur`, like the one on the Quarry Shelf. The gate is drawn at both ends, in `gateway` in [scenery.js](../src/passages/soddenMile/scenery.js) and in the orchard's `diorama.js`.
-
-The far end is closed because Postman's Ford isn't built. Its side of the path in `clearings/layout.js` is `unbuilt`, which hides the way out. When the Ford exists, give it a real entrance there and delete `shut` from `area.js`, which takes away the hurdle and its hint. A test fails until both are done.
+- **From the Ford** the road is turned round, so each nest over dry road comes before its rush. It has to be fair without one. A test walks the whole road that way on every difficulty, going only by the hints.
 
 Run `node --test tests/soddenMile.test.js` for the rules on every difficulty, and the ways in and out. After a build, `node tests/soddenMile.mjs` walks the road in a browser, going by what the screen says, then again as somebody who doesn't listen. It takes `desktop`, `phone` or `extra` too.
+
+## Postman's Ford
+
+Playable from the far end of the Sodden Mile, from the boards east of the Heronry, and from the lower bridge in Lantern Wood. To visit without touching a save, open `/?practice=postmansFord` on the dev server or **dist/PostmansFord.html** after building. `&difficulty` works here too.
+
+- **The round** is in [round.js](../src/clearings/postmansFord/round.js). `steps` are its saved steps in order, each a flag such as `60round`, and `stage` is how many are done. What Mr. Dace says, where he is, the quest line and what can be used all follow from the stage. To add a step, add it to `steps`, `plan`, the `lines` in `people.js` and the `goals` in `area.js`, all at the same place.
+- **Mr. Dace** walks the `legs` in [layout.js](../src/clearings/postmansFord/layout.js) at `pace`. He stops for any pike that's due where he's about to step, and waits once the knight is `patience` metres behind him. Legs must never touch a dark stone or a solid thing. Tests check both, and that he can't be hit.
+- **Leaving** partway keeps every finished step. He's at the start of his next leg when the knight comes back.
+- **The pikes** are the Stilt Walk's `leaper`, seen from above. `lanes` says where each one crosses, and it has to be between two stones and never over one.
+- **Dark stones** tip after `hold` seconds and come back after `mend`. These aren't the Heronry's boards, but they hold for about as long.
+- **The Bittern** signs by jabbing, so here the knight has to move about in front of it. Once it has signed it leaves the knight alone for good. If somebody beat it first, the post goes to a neighbor and the round carries on.
+- **The camera** leans towards the middle of the ford, and towards the water's edge once the knight is down there. `focus` can be a function of where the knight is, in any clearing.
+- **`withheld`** hides the prompts for things the round hasn't got to. Any clearing can have one.
+- **The smith's second letter** saves `60sealed`, and is read in the journal beside the first. They can be found in either order.
+- **The lower bridge** is drawn by `bridge.js` at both ends. Its place in the wood is `lowerBridge` in [turning.js](../src/turning.js).
+
+Run `node --test tests/postmansFord.test.js` for the rules on every difficulty, the route and the saves. After a build, `node tests/postmansFord.mjs` walks the round in a browser with a reload partway, and leaves by both of the other ways. It takes `desktop`, `phone` or `extra` too.

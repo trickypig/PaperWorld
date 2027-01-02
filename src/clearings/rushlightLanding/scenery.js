@@ -1,6 +1,6 @@
 import { Cut, TAU, choose, cream, group, lightPool, random, shadow } from '../../paper.js'
 import { tree } from '../../village.js'
-import { boardwalk, dryingRack, paperBoat, pulpVat, reedBales, reedHut, rushlight, tripHammer } from '../reeds/craft.js'
+import { boardwalk, dryingRack, flatStone, mudbank, paperBoat, pulpVat, reedBales, reedHut, rushlight, tripHammer } from '../reeds/craft.js'
 import { shadowSheet } from '../reeds/picture.js'
 import { bulrush, deadTree, gilt, glints, greens, grey, heron, husk, lily, plank, pulp, reeds, shade, timber, water } from '../reeds/plants.js'
 import { bales, banks, boards, elevation, floor, hammer, sheets, stones, teasel, towboat, vat, yard } from './layout.js'
@@ -12,20 +12,8 @@ const shore = (x, s) => Math.min(...Object.values(banks).map(([u, v, a, b]) => M
 
 function mudbanks(parent, r) {
   const m = new Cut()
-  for (const [x, s, a, b] of Object.values(banks)) {
-    m.rings(x, 0, -s, [[-1.3, a * 1.3, b * 1.3], [level, a * 1.13, b * 1.13], [-0.12, a * 1.03, b * 1.03], [0, a * 0.97, b * 0.97]], 22, ['#77683f', '#8f7c48', '#a39a52'])
-    // Trodden mats of old reeds.
-    for (let j = 0; j < a * b * 9; j++) {
-      const t = r() * TAU, d = Math.sqrt(r()) * 0.93, u = x + Math.sin(t) * a * d, v = s + Math.cos(t) * b * d
-      if (r() < 0.62) m.box(u, 0.012 + r() * 0.012, -v, 0.34 + r() * 0.6, 0.012, 0.07 + r() * 0.07, choose(r, ['#c9b366', '#b7a653', '#d8c27a', '#a9a04f']), 0, 0, r() * TAU)
-      else for (const k of [-1, 1]) m.blade([u, 0, -v], [u + k * 0.1, 0.12 + r() * 0.2, -v], 0.04, choose(r, greens))
-    }
-  }
-  for (const [x, s] of stones) {
-    const turn = r() * 3
-    m.rings(x, 0, -s, [[-1, 0.7], [level, 0.86, 0.78], [-0.05, 0.84, 0.76], [0, 0.76, 0.68]], 9, ['#6b7a7a', '#8c9a95', '#b9c2b2'], turn)
-    for (let j = 0; j < 3; j++) m.tube(x + (r() - 0.5) * 0.7, 0.002, -s + (r() - 0.5) * 0.6, 0.06 + r() * 0.08, 0.006, '#9aa96a', 6)
-  }
+  for (const at of Object.values(banks)) mudbank(m, r, at, level)
+  for (const at of stones) flatStone(m, r, at, level)
   m.mesh(parent)
 }
 

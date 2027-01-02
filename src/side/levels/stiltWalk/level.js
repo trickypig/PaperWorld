@@ -65,8 +65,10 @@ const shoal = difficulty => {
 }
 
 export const walk = {
-  // The cord around the rolled mat.
+  // The cord around the rolled mat. Its other end is made fast on the far side, for anybody who comes back over the
+  // High Boards first.
   bell: { x: 96.9, y: deck, built: true, sound: 'strike' },
+  secondLever: { x: 110.7, y: deck },
   end,
   ledges,
   movers,
@@ -88,6 +90,7 @@ export const walk = {
     { from: 43.5, to: 47.6, text: 'Paper stretched that tight wants jumping on' },
     { from: 73, to: 79, text: 'The boards are wet where it comes over' },
     { from: 93, to: 98, won: false, text: 'The rest of the walkway is rolled up and tied' },
+    { from: 109, to: 113.8, won: false, text: 'The cord runs all the way back to the roll' },
     { from: 113.8, to: 119, text: 'He has made a crown of rushes, to see how it suits his shadow' },
   ],
   coins: [
@@ -101,6 +104,6 @@ export const walk = {
   // The High Boards come into view past the mat, and the trees that hold them up.
   backdrop: { width: 0.62, height: 0.74, left: 0.08, top: 0.06, drift: 0.0022 },
   vista: { from: 99, to: 126, ease: 8, wide: 1.28, rise: 0.5 },
-  directions: 'Rushlight Landing is past the left end, and the stair up to the High Boards is past the right end. Bubbles come up a second before each pike. Go once it lands, or swat it out of the air. Lily pads sink a moment after you step on them. A Bittern only sees you when you move, so hold still and it will lose you. Jump on a paper drum to reach the nests, or take the pads below. Cut the cord near the far end to unroll the last of the walkway. The lanterns mark your checkpoints.',
+  directions: 'Rushlight Landing is past the left end, and the stair up to the High Boards is past the right end. Bubbles come up a second before each pike. Go once it lands, or swat it out of the air. Lily pads sink a moment after you step on them. A Bittern only sees you when you move, so hold still and it will lose you. Jump on a paper drum to reach the nests, or take the pads below. Cut the cord at either side of the last stretch of water to unroll the walkway over it. The lanterns mark your checkpoints.',
   hint: 'Bubbles come up a second before each pike. Hold still when a Bittern lowers its beak. Jump on a paper drum to reach the nests. Falling in costs a heart and returns you to the last lantern or end you reached.',
 }

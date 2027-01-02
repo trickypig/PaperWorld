@@ -11,6 +11,7 @@ import { millLevels } from '../mosswater.js'
 import { jammed } from '../clearings/post/layout.js'
 import { milestones } from '../passages/soddenMile/area.js'
 import { sedgeSays, teaselSays } from '../clearings/rushlightLanding/people.js'
+import { daceSays, ledger, snailSays } from '../clearings/postmansFord/people.js'
 import { sealedLetter } from './quest.js'
 import { chooseDifficulty, showBag, showJournal } from './menus.js'
 import { button, close, dialogue } from './panel.js'
@@ -69,9 +70,10 @@ function pip() {
     )
   } else if (smithFound(p).length && !f.pipSmith) {
     f.pipSmith = true
+    const found = smithFound(p), left = smithTotal - found.length
     dialogue(
       'Pip the bookbinder',
-      '“A red anvil! I haven’t seen that seal since I was small. The old smith wrote three letters, and the post never got through. One tells how a blade is folded. Find the other two, and I can bind them into a pattern that Bram could forge.”',
+      '“A red anvil! I haven’t seen that seal since I was small. The old smith wrote three letters, and the post never got through. ' + (left > 1 ? found[0].about + ' Find the other two' : 'You’ve two of them already. Find the last') + ', and I can bind them into a pattern that Bram could forge.”',
     )
   } else
     dialogue(
@@ -122,14 +124,18 @@ function page(o) {
   dialogue('Lost page ' + (i + 1) + ' of ' + pageTotal, zones[i].lore)
 }
 
+function smithLetter(flag) {
+  const { p } = session, found = smithFound(p), { name, text } = found.find(o => o.flag === flag)
+  dialogue(name, text + ' You keep it in your journal. Smith’s letters: ' + found.length + ' of ' + smithTotal + '.')
+}
+
 // One mailbox hides a letter. Its door won't open by hand.
 function mailbox(o) {
   const { p } = session
   if (sealedLetter(p, o)) {
     p.flags.smithFold = true
     fx('pickup')
-    const { name, text } = smithFound(p).at(-1)
-    dialogue(name, text + ' You keep it in your journal. Smith’s letters: ' + smithFound(p).length + ' of ' + smithTotal + '.')
+    smithLetter('smithFold')
     return
   }
   toast(o.n === jammed && !p.flags.postbox
@@ -265,6 +271,51 @@ function teasel(o) {
   return true
 }
 
+// Mr. Dace, at whatever point of his round he has got to. See clearings/postmansFord.
+function dace() {
+  const { p } = session, { text, ask, sets, no, then, toast: told, gold } = daceSays(p.flags)
+  const agree = () => {
+    p.flags[sets] = true
+    if (gold) p.coins += rewards.relief.gold
+    fx(gold ? 'triumph' : 'pickup')
+    if (told) toast(told)
+    save()
+    refresh()
+  }
+  if (ask) {
+    dialogue('Mr. Dace', text, ask, () => {
+      close()
+      agree()
+      if (then) dialogue('Mr. Dace', then)
+    })
+    button(no, close)
+  } else {
+    dialogue('Mr. Dace', text)
+    if (sets) agree()
+  }
+  return true
+}
+
+function snail(o) {
+  session.p.flags[o.id] = true
+  fx('pickup')
+  dialogue('The snail’s letter', snailSays)
+}
+
+// It lies open, so it can be read again.
+function readLedger() {
+  session.p.flags['60read'] = true
+  dialogue('The ledger', ledger, 'Leave it open')
+  save()
+  return true
+}
+
+function sealed(o) {
+  session.p.flags[o.id] = true
+  fx('pickup')
+  smithLetter(o.id)
+}
+
 // What E does to each type of item. The prompts are in quest.js. An interaction that leaves
 // the area or changes nothing returns true to skip the sparkle and save that follow.
 const interactions = {
@@ -364,6 +415,10 @@ const interactions = {
   milestone,
   sedge,
   teasel,
+  dace,
+  snail,
+  ledger: readLedger,
+  sealed,
   well,
   threadHook(o) {
     o.pull()

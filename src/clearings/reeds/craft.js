@@ -1,5 +1,5 @@
 import { Cut, TAU, choose, glow, group, lightPool, shadow } from '../../paper.js'
-import { flame, gilt, grey, husk, plank, pulp, timber } from './plants.js'
+import { flame, gilt, greens, grey, husk, plank, pulp, timber } from './plants.js'
 
 // Planks laid across whichever way you walk, on posts that go down to `bed`.
 // `brace` is the height that crossed braces come down to between the posts.
@@ -30,6 +30,23 @@ export function boardwalk(m, r, { x, z, width, depth, y = 0, bed = -1.6, along =
       m.beam([a[0], way > 0 ? top : brace, a[1]], [b[0], way > 0 ? brace : top, b[1]], 0.045, choose(r, grey), 4)
     }
   }
+}
+
+// A low bank at [x, s, radius across, radius along], trodden flat and strewn with old reeds. `level` is the water.
+export function mudbank(m, r, [x, s, a, b], level) {
+  m.rings(x, 0, -s, [[-1.3, a * 1.3, b * 1.3], [level, a * 1.13, b * 1.13], [-0.12, a * 1.03, b * 1.03], [0, a * 0.97, b * 0.97]], 22, ['#77683f', '#8f7c48', '#a39a52'])
+  for (let j = 0; j < a * b * 9; j++) {
+    const t = r() * TAU, d = Math.sqrt(r()) * 0.93, u = x + Math.sin(t) * a * d, v = s + Math.cos(t) * b * d
+    if (r() < 0.62) m.box(u, 0.012 + r() * 0.012, -v, 0.34 + r() * 0.6, 0.012, 0.07 + r() * 0.07, choose(r, ['#c9b366', '#b7a653', '#d8c27a', '#a9a04f']), 0, 0, r() * TAU)
+    else for (const k of [-1, 1]) m.blade([u, 0, -v], [u + k * 0.1, 0.12 + r() * 0.2, -v], 0.04, choose(r, greens))
+  }
+}
+
+// A flat stone at [x, s], with a little lichen.
+export function flatStone(m, r, [x, s], level) {
+  const turn = r() * 3
+  m.rings(x, 0, -s, [[-1, 0.7], [level, 0.86, 0.78], [-0.05, 0.84, 0.76], [0, 0.76, 0.68]], 9, ['#6b7a7a', '#8c9a95', '#b9c2b2'], turn)
+  for (let j = 0; j < 3; j++) m.tube(x + (r() - 0.5) * 0.7, 0.002, -s + (r() - 0.5) * 0.6, 0.06 + r() * 0.08, 0.006, '#9aa96a', 6)
 }
 
 // A flight of steps, `n` of them, each on by `step` = [dx, dy, dz] from the first at x, y, z. Cord hangs between

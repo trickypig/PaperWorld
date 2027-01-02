@@ -218,16 +218,13 @@ function ground(parent, r) {
       for (const y of [high - 0.4, high - 3.2]) for (const way of [-1, 1]) m.beam(post(u, way > 0 ? y : y - 2.5), post(u - 3.1, way > 0 ? y - 2.5 : y), 0.05, choose(r, grey), 4)
     }
   }
-  // Both of the ways on are shut, and somebody has tied them shut properly.
-  for (const { x, s, dx } of [entrances.nestPath, entrances.inkChannel]) {
-    const across = (k, y, out = 0) => dx ? [x - 0.5 + out, y, -s + k] : [x + k, y, -s - 0.5 + out]
-    for (const k of [-0.95, 0.95]) { const [u, , v] = across(k, 0); m.tube(u, -0.1, v, 0.085, 1.25, timber, 6) }
-    for (const h of [0.45, 0.9]) m.beam(across(-1.05, h), across(1.05, h + 0.07), 0.06, '#b58845', 5)
-    m.beam(across(-0.95, 0.25, 0.06), across(0.95, 1, 0.06), 0.05, '#c2964f', 5)
-  }
-  // Past the hurdle to the east, the boards have gone to somebody else's fire.
-  for (let j = 0; j < 9; j++) if (![1, 2, 5, 7].includes(j)) m.box(11 + j * 0.62, -0.06 - j * 0.03, -1, 0.5, 0.09, 2 + r() * 0.2, choose(r, grey), (r() - 0.5) * 0.12)
-  for (const k of [-1, 1]) for (let j = 0; j < 4; j++) m.tube(11.6 + j * 2.1, bed, -1 + k, 0.085, 2.4 - r() * 0.9, choose(r, grey), 6)
+  // The path to Postman's Ford goes on east through the reeds.
+  boardwalk(m, r, { x: 34, z: -1, width: 47.4, depth: 2.3, y: 0, bed })
+  // The way on to the south is shut, and somebody has tied it shut properly.
+  const { x: u, s: v } = entrances.inkChannel, across = (k, y, out = 0) => [u + k, y, -v - 0.5 + out]
+  for (const k of [-0.95, 0.95]) m.tube(u + k, -0.1, -v - 0.5, 0.085, 1.25, timber, 6)
+  for (const h of [0.45, 0.9]) m.beam(across(-1.05, h), across(1.05, h + 0.07), 0.06, '#b58845', 5)
+  m.beam(across(-0.95, 0.25, 0.06), across(0.95, 1, 0.06), 0.05, '#c2964f', 5)
   m.mesh(parent)
 }
 
@@ -237,7 +234,7 @@ function marsh(parent, r) {
     depth: (x, z) => clamp(0.34 + 0.2 * Math.sin(x * 0.13 + z * 0.06) + Math.hypot(x, z + tree.s) * 0.003, 0, 1), ink: stain,
   })
   const m = new Cut(), flowers = new Cut()
-  const clear = (x, s, gap) => Object.values(boards).some(([u, v, w, d]) => Math.abs(x - u) < w + gap && Math.abs(s - v) < d + gap) || Math.abs(x + 17) < 1.9 && s > 0 && s < 34
+  const clear = (x, s, gap) => Object.values(boards).some(([u, v, w, d]) => Math.abs(x - u) < w + gap && Math.abs(s - v) < d + gap) || Math.abs(x + 17) < 1.9 && s > 0 && s < 34 || x > 9 && x < 58.5 && Math.abs(s - 1) < 1.3 + gap
   for (let j = 0; j < 2300; j++) {
     const a = r() * TAU, d = 4 + 62 * r() ** 0.8, x = Math.sin(a) * d, s = tree.s - Math.cos(a) * d
     if (d < 7 || clear(x, s, 0.5) || stain(x, -s) > r() * 0.5) continue
