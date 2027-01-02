@@ -74,6 +74,8 @@ export function findNear() {
     ledger: 'Read the ledger',
     sealed: 'Take the sealed letter',
     guardian: p.flags.sunLeaf && !p.flags.foxMemory ? 'Show the fox the leaf' : 'Talk to the fox',
+    snowbells: 'Ring the snowbells',
+    cairn: 'Look across the ice',
     sunLeaf: p.flags.sunLeaf ? undefined : 'Hold the leaf to the light',
   }
   if (zones[i].from !== undefined)

@@ -22,7 +22,7 @@ function scatter({ start, step, r, details, mid, y }, count) {
 
 // High red gates straddle the trail. When the combat camera rises above
 // a lintel behind the player, lift that part of the scenery out of the way.
-function gate(parent, area, s) {
+export function gate(parent, area, s) {
   const g = group(parent, center(area, s), rise(area, s), -s), foot = new Cut()
   const top = group(g), m = new Cut()
   for (const d of [-1, 1]) {

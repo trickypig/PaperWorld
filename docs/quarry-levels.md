@@ -154,6 +154,6 @@ Run `node --test tests/brokenRidge.test.js tests/sideShovehog.test.js` for fairn
 
 Run `node --test tests/quarry.test.js tests/<key>.test.js` with your level key. Use a unique preview name if needed. Follow [Mosswater's examples](mosswater-levels.md) for each view.
 
-One integration pass owns the shared files, map positions, live paths, side and scenery registration, shared items and flags. Keep the Windmill Hill and Sack Loft exits available when returning from the spur. Frostpeak is a future endpoint. Coordinate the cave entrance with campaign progression before opening it.
+One integration pass owns the shared files, map positions, live paths, side and scenery registration, shared items and flags. Keep the Windmill Hill and Sack Loft exits available when returning from the spur. The [Frostpeak overlook](snowbell-levels.md) is open from Fox Shrine. The Broken Ridge shortcut is still reserved. Coordinate the cave entrance with campaign progression before opening it.
 
 Remove the planned flag only for ready levels. Update route tests to check both ends of newly live paths. Verify both travel directions, checkpoint reloads and the settled Foreman. Run `npm test` and `npm run build`.

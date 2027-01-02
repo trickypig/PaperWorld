@@ -30,6 +30,7 @@ function stretch(parent, area, start, r) {
       for (let i = 1; i < folds.length; i++)
         m.quad(point(folds[i - 1], s), point(folds[i], s), point(folds[i], s + 1), point(folds[i - 1], s + 1), sides.turf(folds[i], s, area))
   } else m.quad([-48, 0, -start], [48, 0, -start], [48, 0, -start - step], [-48, 0, -start - step], '#95983f')
+  const palette = s => sides?.track?.(area, s)
   const surface = s => surfaces[r() < wear(length, s) ? 1 : 0]
   const edge = s => {
     const t = wear(length, s)
@@ -42,7 +43,7 @@ function stretch(parent, area, start, r) {
   const turn = s => -Math.atan(mid(s + 0.5) - mid(s - 0.5))
   for (let s = start; s < start + step - 0.01; s += 0.4) {
     if (earth(s) > 0) m.box(mid(s), y(s) + 0.004, -s, halfWidth.cart * 1.9, 0.012, 0.5, '#dcb174', ...flat(s, turn(s)))
-    if (trodden(s) > 0) m.box(mid(s), y(s) + 0.008, -s, edge(s) * (1.85 + r() * 0.3), 0.012, 0.52, '#c08f50', ...flat(s, turn(s) + (r() - 0.5) * 0.1))
+    if (trodden(s) > 0) m.box(mid(s), y(s) + 0.008, -s, edge(s) * (1.85 + r() * 0.3), 0.012, 0.52, palette(s)?.[0] ?? '#c08f50', ...flat(s, turn(s) + (r() - 0.5) * 0.1))
     for (const side of [-1, 1]) {
       if (r() < earth(s)) m.box(mid(s) + side * 0.6, y(s) + 0.036, -s, 0.14, 0.01, 0.46, '#bd8a55', ...flat(s, turn(s)))
       if (r() < 0.22) details.rings(mid(s) + side * (edge(s) + 0.2 + r() * 0.2), y(s), -s,
@@ -59,7 +60,7 @@ function stretch(parent, area, start, r) {
         const h = 0.045 + r() * 0.018
         m.box(mid(s) + across, y(s) + h / 2, -s, 0.63, h, 0.47, choose(r, cobbles), ...flat(s, turn(s) + (r() - 0.5) * 0.05))
       } else if (Math.abs(across) < halfWidth.cart && r() < 0.6)
-        m.box(mid(s) + across, y(s) + 0.02 + r() * 0.006, -s, 0.34 + r() * 0.36, 0.012, 0.24 + r() * 0.24, choose(r, surface(s) === 'trail' ? trail : cart), ...flat(s, turn(s) + r() * 0.24))
+        m.box(mid(s) + across, y(s) + 0.02 + r() * 0.006, -s, 0.34 + r() * 0.36, 0.012, 0.24 + r() * 0.24, choose(r, surface(s) === 'trail' ? palette(s) ?? trail : cart), ...flat(s, turn(s) + r() * 0.24))
     }
   }
   for (let i = 0; i < 520; i++) {

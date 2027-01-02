@@ -15,6 +15,17 @@
 //   keepDistance  where pursuit stops
 //   steady        not staggered or pushed back by the sword
 //   gold          reward for defeating it
+
+// A separate set of timings per species so difficulty scaling cannot
+// apply twice to shared values. The duration of a hit stays fixed.
+const spider = (kind, hold) => ({
+  health: 3, range: 1.63, damage: 1, windup: 0.5, cooldown: 0.75,
+  speed: 3.15, keepDistance: 1.13, gold: 4,
+  web: {
+    kind, hold, minRange: 2.5, maxRange: 8, windup: 0.55, cooldown: 0.35, reload: 2.75, shotSize: 1.4,
+  },
+})
+
 const enemies = {
   pebblePelt: {
     health: 4, range: 1.45, attackRange: 11, damage: 1, windup: 0.65, cooldown: 1.9,
@@ -84,14 +95,12 @@ const enemies = {
     health: 1, range: 1.63, attackRange: 6.1, damage: 1, windup: 0.35, cooldown: 1,
     pass: 1.3, gold: 4,
   },
-  spider: {
-    health: 3, range: 1.63, damage: 1, windup: 0.5, cooldown: 0.75,
-    speed: 3.15, keepDistance: 1.13, gold: 4,
-    // `hold` is how long the web pins the knight. `reload` is the wait before the next web.
-    web: {
-      minRange: 2.5, maxRange: 8, windup: 0.55, cooldown: 0.35, reload: 2.75,
-      hold: 1.65, shotSize: 1.4,
-    },
+  spider: spider('web', 1.65),
+  iceSpider: spider('ice', 1),
+  // The two quills leave the wings this far to either side of the owl.
+  snowquill: {
+    health: 3, range: 0.87, attackRange: 8.5, windup: 0.84, cooldown: 1.73,
+    speed: 2.6, keepDistance: 4.2, gold: 5, wing: 1.42, shotSize: 1.09,
   },
   // `rest` is the opening for a counterattack after a charge. `knockback` is the length of the push.
   boar: {

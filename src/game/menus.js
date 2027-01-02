@@ -192,7 +192,7 @@ export function menu() {
       (!session.battle.attack ? '' : row('Swing sword', 'J or click') + row('Dodge', 'K')) +
       (sidePractice ? '' : row('Drink tonic', 'H') + row('Map, satchel, journal', 'M, I, Q')) +
       (floorPractice ? '<p class="hint">Practice leaves your saved adventure unchanged. Change difficulty to restart the fight.</p>' :
-        shrinePractice ? '<p class="hint">Choose a starting point for a fresh visit. Your saved adventure stays unchanged.</p>' :
+        shrinePractice ? '<p class="hint">At Fox Shrine, cross to the maple. Take the red gate for Maple Ascent or the wooden walk for The Long Bough. Practice leaves your save unchanged.</p>' :
         quarryPractice ? '<p class="hint">Practice leaves your saved adventure unchanged. Face a path and press E to travel.</p>' : sideView
         ? '<p class="hint">' + levels[sideView].hint + ' ' +
           (sidePractice ? 'Practice leaves your saved adventure unchanged.' :

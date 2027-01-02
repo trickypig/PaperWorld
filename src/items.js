@@ -231,6 +231,8 @@ export const itemLooks = {
   sealed: { build() {} },
   guardian: { build() {} },
   sunLeaf: { build() {} },
+  snowbells: { build() {} },
+  cairn: { build() {} },
 }
 
 export function makeItem(parent, o, i) {

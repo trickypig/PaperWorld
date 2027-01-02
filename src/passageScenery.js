@@ -1,3 +1,4 @@
+import { snowbell } from './passages/snowbell/scenery.js'
 import { shrineTrail, fireflyPath } from './passages/shrine/scenery.js'
 import { quarry } from './passages/quarryScenery.js'
 import { TAU, Cut, choose, cream, gold, group, random, red } from './paper.js'
@@ -283,4 +284,4 @@ const post = {
   },
 }
 
-export const roadsides = { hill, river, post, flour, shelf, willow, quarry, shrineTrail, fireflyPath, sodden }
+export const roadsides = { hill, river, post, flour, shelf, willow, quarry, shrineTrail, fireflyPath, sodden, snowbell }
