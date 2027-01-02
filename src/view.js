@@ -10,6 +10,7 @@ import { makeEnemy } from './looks/index.js'
 import { faceKnight, swoosh } from './looks/shared.js'
 import { sunk } from './behaviors/shared.js'
 import { shots as shotModels } from './looks/shots.js'
+import { iceShell } from './looks/ice.js'
 import { silk } from './looks/spider.js'
 import { tuning, enemyHealth } from './tuning.js'
 import { swordDesign } from './sword.js'
@@ -181,12 +182,13 @@ export function makeView(p) {
   }
   const shots = { bolt: shotModels.bolt(world) }
   shots.bolt.visible = false
-  let bindings
+  let bindings, ice
   function shot(kind) {
     if (!shots[kind]) {
       shots[kind] = shotModels[kind](world)
       shots[kind].visible = false
       if (kind === 'web') bindings = silk(hero.root, true)
+      if (kind === 'ice') ice = iceShell(hero.root)
     }
     const obj = shots[kind].clone()
     obj.visible = true
@@ -271,12 +273,13 @@ export function makeView(p) {
       bindings.visible = player.webbed > 0
       bindings.scale.y = reduce ? 1 : Math.min(1, player.webbed * 5)
     }
+    ice?.(player.frozen, reduce)
     if (swordTier !== p.damage) {
       swordTier = p.damage
       hero.equip(swordTier)
       slash.material.color.set(swordDesign(swordTier).trail)
     }
-    hero.animate(
+    if (!player.frozen) hero.animate(
       t,
       player.pace,
       player.run,

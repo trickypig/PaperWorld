@@ -22,4 +22,6 @@ The red gate and wooden walk share the east bank of Fox Shrine. The paths are op
 
 Start at `/?practice=foxShrine` or substitute any key above. Press Esc to jump to another level. Practice leaves the saved campaign untouched.
 
+To fight both winter creatures right away, open `/?practice=snowbellPass`. The Ice Spider and Snowquill are the first two encounters. In Hushwood the Snowquill comes first on the way uphill, past the chest. The early spider still spins silk. [Combat tests](../tests/winterFoes.test.js) cover both roads, the freeze timer on all difficulties, dodging, and the owl's aim and interruption.
+
 Run `npm test` for the loop, checkpoints and full platform crossings in both directions on all three difficulties. Run `npm run build` and then `node tests/snowbell.mjs` to play through the fork, both crossings, the bridge and the lookout in a browser. The browser replay uses cleared combat roads so it can check navigation separately from combat. Run `node tests/foxShrine.mjs` for the original quest and `node tests/atlas.mjs` for map travel and phone layouts.

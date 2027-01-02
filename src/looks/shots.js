@@ -1,5 +1,7 @@
 import * as T from 'three'
 import { Cut, TAU, cream, gold } from '../paper.js'
+import { iceShot } from './ice.js'
+import { quill } from './snowquill.js'
 import { silk } from './spider.js'
 
 const model = (parent, m) => m.mesh(parent, 0, 0, 0, 'light', false)
@@ -8,6 +10,8 @@ const film = new T.MeshBasicMaterial({ vertexColors: true, transparent: true, op
 
 // Models for the kinds of projectile that behaviors pass to fire().
 export const shots = {
+  ice: iceShot,
+  quill,
   bolt(parent) {
     const m = new Cut()
     m.rings(0, 0, 0, [[-0.26, 0.01], [0, 0.186], [0.26, 0.01]], 5, ['#fc3729', gold])

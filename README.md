@@ -67,6 +67,8 @@ Open **dist/FoxShrine.html** after building or visit `/?practice=foxShrine` on t
 | --- | --- |
 | ![The bells above the red bridge](docs/snowbell-hollow.jpg) | ![A chest above the frozen falls](docs/rimefall.jpg) |
 
+Watch for two hunters on **Snowbell Pass** and in the snowy reaches of **Hushwood**. The [**Ice Spider**](docs/ice-spider.jpg) spits a snowflake that freezes you for one second. Dodge it before the spider closes in for a bite. When a [**Snowquill**](docs/snowquill.jpg) hoots, step sideways out of the red circle. A quill from each wing will cross where you stood. If you're close enough, a sword hit interrupts the shot.
+
 Both trails meet below **Frostpeak**. Climb the steps to the cairn and look out over the lake. The brass bell is still caught in the ice.
 
 ![A frozen lake beneath the mountains at Frostpeak](docs/frostpeak.jpg)

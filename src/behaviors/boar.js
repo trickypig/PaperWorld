@@ -49,7 +49,7 @@ export const boar = {
       c.hit = true
       if (!hero.safe && p.hp > 0) {
         damage(stats.damage)
-        hero.webbed = 0
+        hero.webbed = hero.frozen = 0
         // Skid short of the knocked-back knight instead of coming to rest on top of them.
         c.remaining = Math.min(c.remaining, 0.84)
         if (stats.knockback) shove({ x: c.x, s: c.s, time: stats.knockback })

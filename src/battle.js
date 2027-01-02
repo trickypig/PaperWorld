@@ -17,7 +17,11 @@ const { hazards, knight, relics } = tuning
 
 export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   const projectiles = []
-  const hero = { angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, run: 0, pace: 0, combat: 0, fall: 0, still: 1, vx: 0, vs: 0 }
+  const hero = {
+    angle: 1.015, attack: 0, dodge: 0, move: 'roll', side: 0, safe: 0, webbed: 0, frozen: 0,
+    run: 0, pace: 0, combat: 0, fall: 0, still: 1, vx: 0, vs: 0,
+    get trapped() { return this.webbed > 0 || this.frozen > 0 },
+  }
   const z = zones[p.zone]
   const motion = z.clearing?.motion?.(hero)
   // Some clearings direct their own beasts, or answer to the sword.
@@ -29,7 +33,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     return [x * cos + s * sin, s * cos - x * sin]
   }
   function jump() {
-    if (!hero.cinematic && !hero.fall && !pose && !swing && motion.jump()) fx('jump')
+    if (!hero.cinematic && !hero.fall && !hero.trapped && !pose && !swing && motion.jump()) fx('jump')
   }
   const arrival = exits(p.zone, p.origin).find(o => o.path === p.entrance)?.arrival
   if (arrival) hero.angle = arrival.angle
@@ -86,7 +90,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     }
   }
   function dodge(x, s) {
-    if (hero.cinematic || hero.carried || cool > 0 || hero.webbed > 0 || hero.fall || hero.height || push?.gust) return
+    if (hero.cinematic || hero.carried || cool > 0 || hero.trapped || hero.fall || hero.height || push?.gust) return
     const len = Math.hypot(x, s), [dx, ds] = steer(x, s)
     rollX = len ? dx / len : Math.sin(hero.angle)
     rollS = len ? ds / len : -Math.cos(hero.angle)
@@ -137,7 +141,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     f.wind = 0
   }
   function attack() {
-    if (hero.cinematic || hero.carried || swing > 0 || roll > 0 || hero.webbed > 0 || hero.fall || hero.height || p.hp <= 0) return
+    if (hero.cinematic || hero.carried || swing > 0 || roll > 0 || hero.trapped || hero.fall || hero.height || p.hp <= 0) return
     settling = false
     swing = knight.swingTime
     let nearest = 4,
@@ -186,8 +190,8 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   // `extra` can change the speed, life and damage. With a `turn`, the shot follows the knight and
   // the sword can pop it.
   function fire(f, a, kind = 'bolt', size = 1, extra = {}) {
-    const speed = extra.speed ?? (kind === 'web' ? hazards.webSpeed : hazards.shotSpeed)
-    const offset = kind === 'web' ? 0.8 : extra.turn ? 0.7 : 0
+    const speed = extra.speed ?? (extra.hold ? hazards.webSpeed : hazards.shotSpeed)
+    const offset = extra.hold ? 0.8 : extra.turn ? 0.7 : 0
     const model = world.shot(kind)
     model.scale.setScalar(size)
     const shot = {
@@ -242,12 +246,19 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       return
     }
     hero.webbed = Math.max(0, hero.webbed - dt)
+    if (hero.frozen) {
+      hero.frozen = hero.frozen <= dt + 1e-9 ? 0 : hero.frozen - dt
+      if (!hero.frozen) {
+        world.spark(p.x, p.s, 0.87, 14)
+        fx('clink')
+      }
+    }
     routine?.advance?.(dt)
     ;[x, s] = steer(x, s)
     const speed = Math.min(1, Math.hypot(x, s))
     // Something has picked the knight up. A roll doesn't carry on afterwards.
     if (hero.carried) roll = 0
-    const moving = !hero.cinematic && !hero.carried && !push && !hero.webbed && speed > 0.07
+    const moving = !hero.cinematic && !hero.carried && !push && !hero.trapped && speed > 0.07
     const approach = 1 - Math.exp(-dt * 14)
     // A routine can slow the knight down, going by the height of the road.
     const rate = knight.speed * (swing > 0 ? knight.swingSpeed : 1) * (routine?.pace?.(ground(p.zone, p.s, p.origin)) ?? 1)
@@ -368,11 +379,13 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
       a.model.position.set(a.x, 1 + (world.elevation?.(a.x, a.s) ?? 0), -a.s)
       a.model.rotation.z += dt * 6
       if (dist(a, p) < 0.57 * a.size) {
-        if (a.kind === 'web') {
-          if (!hero.safe && !hero.webbed) {
-            hero.webbed = tuning.enemies.spider.web.hold
-            swing = 0
-            hero.run = 0
+        if (a.hold) {
+          if (!hero.safe && !hero.trapped) {
+            if (a.kind === 'ice') {
+              hero.frozen = a.hold
+              fx('freeze')
+            } else hero.webbed = a.hold
+            swing = hero.attack = hero.run = 0
             world.spark(p.x, p.s, 0.6, 9)
           }
         } else damage(hazards.shotDamage)
