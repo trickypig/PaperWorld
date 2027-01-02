@@ -83,6 +83,7 @@ test('the shrine and both Frostpeak routes can be practiced without accessing ca
     ['foxShrine', 54, null], ['shrineTrail', 55, 45], ['fireflyPath', 56, 54],
     ['mapleAscent', 66, 54], ['snowbellHollow', 67, null], ['snowbellPass', 68, 67],
     ['longBough', 69, null], ['hushwood', 70, 69], ['rimefall', 71, null], ['frostpeak', 72, null],
+    ['whiteRoad', 73, 72], ['highlandVillage', 74, null],
   ]) {
     globalThis.location = { search: '?practice=' + mode }
     const { load, store, shrinePractice } = await import('../src/game/save.js?' + mode)

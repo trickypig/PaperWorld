@@ -5,6 +5,7 @@ import { boar } from './boar.js'
 import { cap } from './cap.js'
 import { crab } from './crab.js'
 import { fox } from './fox.js'
+import { frostRam } from './frostRam.js'
 import { heron } from './heron.js'
 import { jelly } from './jelly.js'
 import { king } from './king.js'
@@ -52,6 +53,7 @@ export const looks = {
   iceSpider,
   snowquill,
   boar,
+  frostRam,
   cap,
   crab,
   swift,

@@ -104,7 +104,7 @@ export function load() {
     p.difficulty = difficultyOf(params.get('difficulty'))
     const departure = {
       shrineTrail: quarryLevels.highCrane, fireflyPath: foxShrine, mapleAscent: foxShrine,
-      snowbellPass: snowLevels.snowbellHollow, hushwood: snowLevels.longBough,
+      snowbellPass: snowLevels.snowbellHollow, hushwood: snowLevels.longBough, whiteRoad: snowLevels.frostpeak,
     }
     const from = departure[mode] ?? start
     arrive(p, from.id, 0, start.path ?? (start === foxShrine ? 'fireflyPath' : Object.keys(start.entrances)[0]))

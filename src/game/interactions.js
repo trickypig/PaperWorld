@@ -1,3 +1,4 @@
+import { askOona, litStars } from '../clearings/highland/area.js'
 import { fx } from '../audio.js'
 import { dist } from '../battle.js'
 import { canOpenGate } from '../gate.js'
@@ -361,6 +362,21 @@ const interactions = {
       '“First prize for the baker’s pie! I hung the sash out of the loft to celebrate. One gust and the wheel ate the whole thing. Have any of my apologies reached the village? I’ve folded twelve so far. It’s pulled tight at the hub, up by the loft bell and down at the grate. One cut anywhere would do it.”',
     )
     return true
+  },
+  oona() {
+    fx('hoot')
+    dialogue('Oona, the night watch', askOona(session.p.flags))
+  },
+  waystar(o) {
+    const { flags } = session.p
+    flags[o.id] = true
+    if (litStars(flags) === 2) {
+      fx('bell')
+      toast('Little bells answer from the White Road')
+    } else {
+      fx('clink')
+      toast('One more star across the square')
+    }
   },
   snowbells() {
     session.p.flags.snowbells = true

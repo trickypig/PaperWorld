@@ -40,6 +40,7 @@ import { oak } from './oak/layout.js'
 import { orchard } from './orchard/layout.js'
 import { pool } from './pool/layout.js'
 import { post } from './post/area.js'
+import { highlandScenery } from './highland/scenery.js'
 import { snowLevels } from '../snowbell.js'
 import { hollowScenery, peakScenery } from './snowbell/scenery.js'
 import { foxShrine } from './foxShrine/area.js'
@@ -47,6 +48,7 @@ import { shrineScenery } from './foxShrine/scenery.js'
 
 const builders = new Map([
   [foxShrine, shrineScenery],
+  [snowLevels.highlandVillage, highlandScenery],
   [snowLevels.snowbellHollow, hollowScenery], [snowLevels.frostpeak, peakScenery],
   [cider, ciderScenery], [birch, birchScenery], [orchard, orchardScenery], [pool, poolScenery],
   [oak, oakScenery], [boarRun, boarScenery], [post, postScenery],

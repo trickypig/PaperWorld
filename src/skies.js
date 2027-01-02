@@ -68,6 +68,15 @@ export const skies = {
     ...dark, backdrop: () => winterSky(true), fog: '#596c92', sun: '#e5deff', power: 1.39, fill: '#9db9ee',
     below: '#756896', span: 0.42, tall: 0.97, drop: 0.02, dust: '#d9faff', paving: ['#9694ac'],
   },
+  alpenglow: {
+    ...dark, backdrop: () => winterSky(false, true), fog: '#a39cc3', near: 13, far: 47,
+    sun: '#ffd6ac', power: 1.88, fill: '#cfcdff', above: '#bedbff', below: '#84669e',
+    span: 0.46, tall: 0.9, drop: 0.05, dust: '#ffffff', paving: ['#a5b8d3'], blown: ['#fffafa', '#ceeafa'],
+  },
+  lamplight: {
+    ...dark, sun: '#e2e6ff', power: 1.16, fill: '#b7bdff', above: '#a3c7ff', below: '#91679b',
+    dust: '#fff2eb', paving: ['#7790b1'], blown: ['#fffafa', '#ceeafa'],
+  },
   snowlight: {
     ...dark, backdrop: () => winterSky(false), fog: '#aaaecd', sun: '#ffdfbf', power: 1.8, fill: '#bcc9ff',
     above: '#bddaff', below: '#7888b0', span: 0.42, tall: 0.97, drop: 0.02, dust: '#ffffff', paving: ['#b0becc'],

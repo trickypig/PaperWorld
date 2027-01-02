@@ -2,7 +2,7 @@ import { CanvasTexture } from 'three'
 import { random, TAU } from '../../paper.js'
 
 // Keep the horizon low and wooded until the mountains come into view at the lake.
-export function winterSky(night) {
+export function winterSky(night, alpine = false) {
   const sheet = document.createElement('canvas'), r = random(203)
   sheet.width = 1920
   sheet.height = 800
@@ -32,6 +32,36 @@ export function winterSky(night) {
     c.beginPath()
     c.ellipse(r() * 1920, 150 + r() * 210, 40 + r() * 160, 1 + r() * 3, -0.015, 0, TAU)
     c.fill()
+  }
+  if (alpine) {
+    // Interlocking shadow faces and sunlit ridges continue past the near crags.
+    const peak = (x, y, w, front) => {
+      const face = (color, ...pts) => {
+        c.fillStyle = color
+        c.beginPath()
+        c.moveTo(x, y)
+        for (const [u, v] of pts) c.lineTo(x + u * w, y + v * w)
+        c.fill()
+      }
+      const side = x < 1040 ? 1 : -1
+      const fold = (r() - 0.5) * 0.4
+      face(front ? '#65638a' : '#867ca3', [-side * 0.37, 0.31], [-side, 1.1], [-side * 1.2, 1.25], [-side * 1.2, 4], [side * fold, 4])
+      face(front ? '#9286a8' : '#c38eaa', [side * fold, 4], [1.3 * side, 4], [1.3 * side, 1.26], [0.36 * side, 0.43])
+      face(front ? '#a3b2d6' : '#d6b8c9', [-0.5 * side, 0.54], [-0.18 * side, 0.32], [-0.24 * side, 0.55], [side * fold * 0.15, 0.27])
+      face(front ? '#ffe4ce' : '#ffcfbc', [side * fold * 0.15, 0.27], [0.2 * side, 0.59], [0.17 * side, 0.34], [0.36 * side, 0.43])
+    }
+    for (let j = 0; j < 2; j++) {
+      for (let i = -1; i < 14; i++) {
+        const u = i * 159 + r() * 48
+        peak(u, 120 + 110 * j + 92 * r() + 132 * Math.max(0, 1 - Math.abs(u - x) / 410), 143 + r() * 123, j)
+      }
+    }
+    const sea = c.createLinearGradient(0, 307, 0, 592)
+    sea.addColorStop(0, '#aea0c600')
+    sea.addColorStop(1, '#a39cc3')
+    c.fillStyle = sea
+    c.fillRect(0, 307, 1920, 493)
+    return new CanvasTexture(sheet)
   }
   const colors = night ? ['#50649a', '#374570', '#283961', '#596c92'] : ['#c598ae', '#948ab2', '#707fa3', '#aaaecd']
   for (const [j, color] of colors.entries()) {

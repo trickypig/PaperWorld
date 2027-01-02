@@ -30,14 +30,15 @@ export const frostpeak = {
   entrances: {
     snowbellPass: { x: -6, s: 0, dx: 0, ds: -1 },
     iceSteps: { x: 14, s: 6, dx: 1, ds: 0 },
+    whiteRoad: { x: 14, s: 17.5, dx: 1, ds: 0 },
   },
   floor: (x, s) => (x > -8.2 && x < -3.8 && s >= -0.3 && s < 5) ||
     (x > -11 && x < 14.4 && s >= 4 && s <= 9) ||
     (x > 3.1 && x < 7.9 && s >= 9 && s <= 15) ||
-    (x > -10.2 && x < 8.9 && s >= 15 && s < 19.7),
+    (x > -10.2 && x < 14.4 && s >= 15 && s < 19.7),
   elevation: (x, s) => shelf(s),
   points: [['well', -9.1, 7], ['cairn', -1, 18.7], ['chest', -9, 17.6]],
-  objective: p => ['The sleeping lake', p.flags.lakeSeen ? 'South to Snowbell Pass · East to Rimefall' : 'Look across the ice from the cairn', null],
+  objective: p => ['The sleeping lake', p.flags.lakeSeen ? 'East along the upper shelf to the White Road' : 'Look across the ice from the cairn', null],
   outlook(x, s) {
     const high = shelf(s) / 3.6
     return { yaw: 0, tilt: 0.46 - 0.165 * high, lift: high * 1.46, distance: 23 - high * 5, ahead: 4.6 + 1.9 * high, aside: -x * 0.38 + high * 1.72 }
