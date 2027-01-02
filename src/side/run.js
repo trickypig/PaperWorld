@@ -142,6 +142,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
       // Those already rolling when the loader empties still finish.
       const last = b.loader && p.won
       const spot = last && !b.out ? null : b.path(p.time)
+      b.wasOut = b.out
       b.out = !!spot
       if (spot) [b.x, b.y] = spot
       b.pebbles = last && !spot ? null : b.path(p.time + ahead)
@@ -169,7 +170,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
         b.heard = true
         sound('rumble')
       }
-      const scuff = b.out && b.struck(p.time, dt)
+      const scuff = (b.out || b.wasOut) && b.struck(p.time, dt)
       const loud = scuff ? 1 - Math.hypot(scuff[0] - p.x, scuff[1] - p.y) / earshot : 0
       if (loud > 0.05) sound('thud', loud)
     }
@@ -486,6 +487,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
         for (const f of foes) if (f.hp) {
           Object.assign(f, f.home, { wind: 0, turn: 0, rest: 0, cd: 0.6, charge: null, carried: 0 })
           sideFoes[f.type].begin?.(f)
+          sideFoes[f.type].reset?.(f)
         }
         fell?.()
       }
@@ -600,8 +602,15 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   }
 
   // What the level has to say where the knight is, before or after the bell.
-  const sign = () => level.signs?.find(o => p.x >= o.from && p.x <= o.to && (o.won ?? p.won) === p.won &&
-    (o.foe === undefined || foes.some(f => f.n === o.foe && f.hp)) && (o.kiln === undefined || !kilns[o.kiln].lit))?.text
+  function sign() {
+    for (const o of level.signs ?? []) {
+      if (p.x < o.from || p.x > o.to || (o.won ?? p.won) !== p.won) continue
+      if (o.kiln !== undefined && kilns[o.kiln].lit) continue
+      if (o.foe === undefined) return o.text
+      const f = foes.find(f => f.n === o.foe && f.hp)
+      if (f) return typeof o.text === 'function' ? o.text(f) : o.text
+    }
+  }
 
   return { level, player: p, sign, movers, hooks, boulders, leapers, foes, coins, kilns, plank, jump, dodge, attack, step, nearBell, nearKiln, nearChest, below: () => surface(false) }
 }

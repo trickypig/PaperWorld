@@ -62,7 +62,7 @@ export function hazardView(stage, run, pin) {
   if (!boulders.length && !foes.length) return Object.assign(() => {}, { burst() {} })
   const under = (x, y) => level.ledges.reduce((best, l) => Math.abs(x - l.x) <= l.width / 2 && l.y <= y + 0.1 && l.y > best ? l.y : best, -Infinity)
 
-  const rolling = boulders.map((b, i) => {
+  const rolling = boulders.filter(b => !b.icicle).map((b, i) => {
     const mesh = lump(radius, 811 + i * 37).mesh(stage)
     mesh.name = 'boulder'
     return { b, mesh, patch: shadow(stage, 0, 0, 1.5), ...pebbles(stage, 97 + i * 13) }
@@ -137,8 +137,8 @@ export function hazardView(stage, run, pin) {
       // The lane of a charge runs to whatever will stop it, or on out over the edge.
       if (ring) ring.visible = f.wind > 0 || f.mood === 'leap'
       // A jump shows where it's going to land.
-      if (ring?.visible && f.aim) {
-        ring.position.set(f.aim.x, f.aim.y + 0.07, f.aim.deck?.depth ?? 0)
+      if (ring?.visible && f.aim?.deck) {
+        ring.position.set(f.aim.x, f.aim.y + 0.07, f.aim.deck.depth ?? 0)
         ring.scale.setScalar(statsOf(f).range * (f.small ? small + 0.15 : 1))
       } else if (ring?.visible) {
         const { way, end, open } = f.charge
@@ -146,6 +146,7 @@ export function hazardView(stage, run, pin) {
         ring.rotation.y = way * Math.PI / 2
         ring.scale.z = Math.max(0.1, (end - f.x) * way + (open ? 1 : sideFoes[f.type].width))
       }
+      one.drawEffects?.(f, { active: root.visible, reduce })
       if (!root.visible) continue
       root.position.set(f.x, f.y, f.z)
       one.spin = f.fall && !f.hang && !reduce ? one.spin + dt * 5 : 0

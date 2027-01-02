@@ -8,6 +8,7 @@ import { steps } from './slateSteps/level.js'
 import { ridge } from './brokenRidge/level.js'
 import { walk } from './stiltWalk/level.js'
 import { longBough, rimefall } from './snowbell/level.js'
+import { hangingGlacier } from './glacier/level.js'
 import { boards } from './highBoards/level.js'
 import { sheets } from './blottingBeds/level.js'
 
@@ -63,7 +64,9 @@ import { sheets } from './blottingBeds/level.js'
 //   verb, rung         optional. The prompt to strike the bell, and what to say once it is struck.
 //   signs              optional. { from, to, text, won } to show in place of the goal while the knight is
 //                      there. With `won`, only once the bell is struck, or only until then. With `foe`,
-//                      only while the creature at that place in `foes` stands. With `kiln`, only until that one is lit.
+//                      only while the creature at that place in `foes` stands. The text can then
+//                      be a function of that creature, to match the attack in progress. With `kiln`,
+//                      only until that one is lit.
 //   vista              optional. { from, to, ease, wide, rise } to pull the camera back by `wide` and lift
 //                      it by `rise` between two places, easing in and out over `ease` metres
 //   chest              optional. { x, y } of a chest, which the area lists too
@@ -74,7 +77,7 @@ import { sheets } from './blottingBeds/level.js'
 //                      share of the knight's height that it climbs by. The default is 0.61.
 //   secondLever        optional. { x, y } of another bell that does the same thing
 //   directions, hint   help for the journal and the pause menu
-export const levels = { river, sentinel, sackLoft: loft, gearworks: works, highCrane: crane, slateSteps: steps, brokenRidge: ridge, stiltWalk: walk, highBoards: boards, blottingBeds: sheets, longBough, rimefall }
+export const levels = { river, sentinel, sackLoft: loft, gearworks: works, highCrane: crane, slateSteps: steps, brokenRidge: ridge, stiltWalk: walk, highBoards: boards, blottingBeds: sheets, longBough, rimefall, hangingGlacier }
 
 // The level as played at a difficulty.
 export const tuned = (level, difficulty) =>
