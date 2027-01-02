@@ -46,6 +46,18 @@ export function deckle(m) {
   m.beam([0.36, 1.66, -0.16], [0.4, 1.74, -0.27], 0.034, '#7a5230', 6)
 }
 
+// A boathook, and a coil of rope over the other arm.
+export function hook(m) {
+  m.beam([-0.5, 0, 0.3], [-0.42, 2.15, 0.12], 0.032, '#8a5b34', 5)
+  m.beam([-0.42, 2.1, 0.12], [-0.4, 2.42, 0.11], 0.03, '#7c93a0', 5, 0.008)
+  m.beam([-0.42, 2.16, 0.12], [-0.27, 2.2, 0.18], 0.026, '#7c93a0', 5)
+  m.beam([-0.27, 2.2, 0.18], [-0.25, 2.08, 0.19], 0.026, '#7c93a0', 5, 0.008)
+  for (const k of [0, 1, 2]) for (let j = 0; j < 12; j++) {
+    const at = i => { const a = i * Math.PI / 6; return [0.4 + k * 0.035 + 0.05 * Math.cos(a), 0.62 - k * 0.03 + 0.22 * Math.cos(a), 0.16 + 0.17 * Math.sin(a)] }
+    m.beam(at(j), at(j + 1), 0.026, k % 2 ? '#d8c27a' : '#c9b366', 4)
+  }
+}
+
 // A landing net with a boat in it.
 export function net(m) {
   m.beam([0.46, 0.5, 0.3], [0.86, 1.5, 0.5], 0.03, '#8a5b34', 5)

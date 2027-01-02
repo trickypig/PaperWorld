@@ -97,7 +97,7 @@ try {
   assert.equal(await read('#caption'), 'Badger Valley')
   await press('Escape')
   assert.equal(await read('#caption'), 'The Folded Kingdom')
-  assert.equal(await page.locator('.region').count(), 7)
+  assert.equal(await page.locator('.region').count(), 8)
   assert.match(await read('.region[aria-current]'), /Badger Valley/)
   await region(/Crystal Caves/)
   assert.match(await read('.map-foot'), /Defeat the Heron/)

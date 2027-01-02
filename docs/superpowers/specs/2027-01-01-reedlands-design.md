@@ -96,7 +96,7 @@ Shapes are upright and thin, in bundles, with one thing bent. Repeat the circle 
 
 The Drip Newts and spiders from the mill district belong here too.
 
-**People.** The marsh folk are otters. **Sedge** is the papermaker at the landing. She was a pup when the Heron was a chick. **Teasel** is her grandchild, who fishes paper boats out of the rushes and has strong views about them. The **postman** is a badger called **Mr. Dace**, still on his round. He is proud of never having lost a letter, which is true.
+**People.** The marsh folk are otters. **Sedge** is the papermaker at the landing. She was a pup when the Heron was a chick. **Withy** winds the punts back up from the far end of the channel, and has never asked where the people in them went. **Teasel** is her grandchild, who fishes paper boats out of the rushes and has strong views about them. The **postman** is a badger called **Mr. Dace**, still on his round. He is proud of never having lost a letter, which is true.
 
 ## The map
 
@@ -112,7 +112,7 @@ The Drip Newts and spiders from the mill district belong here too.
                               │ nestStair                                        │
                         6 The Heronry [D] ───────────────────────────────────────┘
                               │ inkChannel
-                        7 The Long Punt [R]
+                        7 The Long Punt [D]
                               │ blottingBank
                         8 The Blotting Beds [S]
                               │ stillwater
@@ -121,7 +121,7 @@ The Drip Newts and spiders from the mill district belong here too.
 
 D is an open diorama, R a road and S a side-on adventure. Solid lines are walked both ways. Dotted ones are the connections that the valley has been saving: the jetty at Miller's Pond, the towboat that runs after the mill repair, and the field gate at the bottom of the orchard, which is open now. Each of them gives the landing another way home.
 
-The first six make a loop with the village and the wood, open from the start. Seven to nine go one way down, with the towboat to bring the knight back.
+The first six make a loop with the village and the wood, open from the start. Seven to nine go one way down. Withy tows the knight back from the bottom of the channel, and the towboat will bring them home from further on.
 
 | # | ID | Key | Level | View | State |
 | --- | --- | --- | --- | --- | --- |
@@ -131,7 +131,7 @@ The first six make a loop with the village and the wood, open from the start. Se
 | 4 | 59 | `soddenMile` | The Sodden Mile | Road | Built |
 | 5 | 60 | `postmansFord` | Postman's Ford | Diorama | Built |
 | 6 | 61 | `heronry` | The Heronry | Diorama | Built |
-| 7 | 62 | `longPunt` | The Long Punt | Road | Planned |
+| 7 | 62 | `longPunt` | The Long Punt | Diorama, ridden | Built |
 | 8 | 63 | `blottingBeds` | The Blotting Beds | Side-on | Planned |
 | 9 | 64 | `stillwater` | The Stillwater | Diorama | Planned |
 
@@ -273,7 +273,7 @@ A stair winds one and a half times around the biggest trunk, tightening as it go
                                                                            chest
 ```
 
-1. **The foot.** Boardwalks around the roots, with a stage for a punt to the south, which is shut for now, and the path to Postman's Ford to the east. The tree goes up out of the top of the screen. Scraps of writing paper come down past it.
+1. **The foot.** Boardwalks around the roots, with a way down to the punts on the south side, and the path to Postman's Ford to the east. The tree goes up out of the top of the screen. Scraps of writing paper come down past it.
 2. **Nest 1.** A Bittern among the sticks. Nothing new, except for the height.
 3. **The first heron.** She stands at the end of a long bare stretch with her head tucked in. It comes up, she looks, and it goes down again. Anything that moves while she is looking gets both wings, and is blown back to where the stretch began. It never costs a heart. Once the knight reaches her she folds her legs and sits, and she never bothers about them again. She has decided they're a reed.
 4. **Rotten treads.** Darker, with gaps. They drop away under anybody who stays on one for about a second, and it costs a heart. Here they are met with nobody watching.
@@ -289,9 +289,32 @@ This is the hub for the second half of the region.
 
 ### 7. The Long Punt
 
-*A road, ridden. The punt moves and the knight does the rest.*
+*From behind, and always moving. The punt does the traveling and the knight does the rest.*
 
-Stand on a punt drifting down a narrowing channel. Duck branches, hop from one punt to another and keep the Blots off. The left side of the water is clear and the right is ink. The knight's reflection keeps up on the left. On the right it is standing still, a little way back, watching.
+Stand on a punt as it drifts down a narrowing channel. Duck branches, jump trunks, hop from one punt to another and keep the Blots off. The left side of the water is clear and the right is ink. It takes about two minutes, in two halves, with a kettle between them.
+
+```text
+ cast off ─ bough ─ trunk ─ half a bough ─ first Blot ─ trunk, bough ─ second Blot ─ trunk ─ THE KETTLE
+            soft    soft                   alone                                              checkpoint, next punt
+
+ cast off ─ two Blots ─ bough, trunk ─ she leaks ─ Blot ─ briar ─ Blot, briar ─ briar ─ bough ─ quiet ─ THE END OF THE ROPE
+            first sight                 hop left          hop right  hop left   hop right  the   he's      Withy, chest, tow
+                                                                                           other  there
+                                                                                           leaks
+```
+
+1. **Casting off.** Punts lie in a row. Withy's notice says everything there is to know: take any, keep the ink off, Blots can't abide clean water, don't bring her back. The punt goes when the knight says so, and doesn't stop.
+2. **Two things across the water.** A bough to roll under and a trunk to jump. Withy has tied rags on all of them. The first of each only knocks the knight down the boards. After that it's a heart. Then half a bough, over the right side only, for anybody who would sooner just step out of its way.
+3. **The first Blot.** It climbs over the right-hand side, out of the ink, and it's alone. It squats, a circle shows where it will land, and it jumps and skids on. Over the left side it goes into clean water, and that's the end of it. Anywhere else a sword makes two of it, and a stain.
+4. **The kettle.** Halfway there's a staithe with a stove, a hut with nobody in and the next punt. Landing saves a checkpoint.
+5. **She leaks.** Ink wells up through the boards. Another punt has already drifted up on the left, and there's only one thing to do.
+6. **Briars.** Three of them, each filling one half of the channel, left, right and left. Rolling and jumping are no use. There are two punts, and the answer is to be on the other one.
+7. **Quiet.** The other punt leaks and goes. Nothing else happens. The young heron is standing on the ink, close by, for the third time. If the knight keeps still he watches them all the way past.
+8. **The end of the rope.** Withy, an otter with a boathook, a windlass and no small talk. She has a line for whatever happened on the way: about him, if he stayed, and about the punt, if it's clean. She'll wind the knight back up to the Heronry. The way on to the Blotting Beds has a hurdle across it. Their sheets can be seen from here.
+
+**The reflection.** The knight lies on the water on either side, upside down, feet against the punt. As the ink comes up, the one on the right fades. By halfway there is only the one on the left. *On the left there's you. On the right there isn't anybody.* Nothing explains this. The first draft had the one on the right standing still and watching, but that's the young heron's part, and two of them doing it said less than one.
+
+**Why it isn't a road.** A road is walked both ways, has no checkpoint and can't be jumped on. This needs all three the other way around.
 
 ### 8. The Blotting Beds
 
@@ -375,6 +398,17 @@ These should have tests.
 5. The round can be finished whatever has happened to the Bittern.
 6. All three ways out are open from the start. The round never shuts anybody in.
 
+## Rules for the Long Punt
+
+1. Nobody goes overboard except by jumping for another punt and missing. Walking, rolling and being knocked about never do it. A miss costs one heart.
+2. The first bough and the first trunk never cost a heart.
+3. Every bough can be rolled under and every trunk jumped from anywhere on the deck, on every difficulty, with at least 1.9 seconds of warning.
+4. A punt that leaks always has a sound one beside it for at least 5 seconds before it goes under.
+5. Every Blot can be got rid of without a sword, and no sword in the game can finish a whole one.
+6. Nothing crosses or climbs aboard in the last stretch.
+7. The ride always ends at a landing. Nobody can be left without a punt.
+8. Somebody who only does what the line at the top says gets down on every difficulty.
+
 ## Starting numbers
 
 Easy values go in `tuning.js`. Normal and Hard come from the scaling in `difficulty.js`.
@@ -432,6 +466,17 @@ For Postman's Ford, on Easy / Normal / Hard:
 | He waits once the knight is behind by (metres) | 5 |
 | Wages | 15 gold |
 
+For the Long Punt, on Easy / Normal / Hard:
+
+| | |
+| --- | --- |
+| The punt drifts at (metres a second) | 3 / 3.4 / 3.8 |
+| Warning before a branch (seconds) | 1.9 |
+| A Blot squats for (seconds) | 0.85 / 0.72 / 0.6 |
+| A sword knocks it (metres) | 2.4. A punt is 3 across and 7 long |
+| It climbs back out of the ink | twice, 2.4 seconds later each time |
+| A spotless last punt | 10 gold, once |
+
 ## What has to be built
 
 | Part | Today | Change |
@@ -445,6 +490,8 @@ For Postman's Ford, on Easy / Normal / Hard:
 | Stillness, `battle.js` and `side/run.js` | Only Frog Pool knows if the knight is waiting | How long the knight has been still, for any creature to read |
 | Bittern | | One set of numbers and one model, with a behavior for each view |
 | Dioramas, `view.js`, `quest.js` | The camera leans towards one fixed point, and everything can be used from the start | A `focus` that moves with the knight, and things `withheld` until their time |
+| Rides, `battle.js` | Anything that carries the knight is one place with a floor | A `routine` can say how somebody slides along an edge, and where they're put after a fall |
+| Long levels, `backdrop.js` | The sun in a clearing stays where it is | A light that can `follow` |
 | Lantern Wood, `turning.js` | One way out on the right | A lower bridge, and a gap in the trees for it |
 | Roads, `passages.js` | They climb or they're flat, and only have foes | `dips`, `water`, things to find, and a `routine` like a clearing's |
 
@@ -456,6 +503,10 @@ Easiest to change now, and harder once the next levels are built.
 
 - **The letter was returned because of the hour.** This decides part of an open question in the lore. It says the shadow never refused, and that the theft rests on a misunderstanding. If you'd like to keep that open, change the ledger, the picture on the sheet and the last few things Mr. Dace says at Postman's Ford.
 - **The round is a walk with somebody.** It's the only level that goes at another person's pace. He's slower than the knight and has to be worth the wait.
+- **The Long Punt can't be stopped.** It's the only level in the game that moves without the knight. Halfway is the only rest.
+- **It's a diorama seen from behind**, and not the road that the first draft had.
+- **Blots come back on every ride**, so that keeping a punt clean always means something. Each pays its gold once. That holds until something sets `inkGone`, which should be the end of the Stillwater.
+- **Nobody is on the right-hand side of the water.** See the reflection, above.
 - **The region has no boss fight.** The Stillwater is solved by stopping, which follows the Foreman's precedent.
 - **Holding still is the region's answer to danger.** It's new, and it has to feel tense and not slow. The Stilt Walk is the place to find out.
 - **Otters** are the first people in the valley who aren't badgers.
@@ -475,4 +526,8 @@ Easiest to change now, and harder once the next levels are built.
 - At Postman's Ford, do people follow Mr. Dace, or run ahead and come back? If they get bored, raise `pace` before shortening the round.
 - Does anybody hesitate before walking about in front of the Bittern? They should. It's the opposite of what they've been taught.
 - After the ledger, ask why the letter came back. If nobody can say, his line about never carrying a light needs to be plainer.
+- On the Long Punt, does anybody work out that the left side is the good one before the notice or the hint says so? The water ought to tell them.
+- Is two Blots at once too many on a deck that size? Thin them out before slowing them down.
+- Does anybody stand still for the young heron the last time? If they've just fought for two minutes they may not think to stop.
+- Does anybody notice when the second reflection goes?
 - Does anybody hold still at the water's edge long enough to see the other shadow?

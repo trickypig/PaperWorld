@@ -5,7 +5,7 @@ import { skies } from '../../skies.js'
 import { boardwalk, rushlight } from '../reeds/craft.js'
 import { shadowSheet } from '../reeds/picture.js'
 import { bulrush, deadTree, gilt, glints, greens, grey, lily, nest, plank, pulp, reeds, shade, timber, water } from '../reeds/plants.js'
-import { chick, greyHeron } from './birds.js'
+import { chick, greyHeron, onTheInk } from './birds.js'
 import {
   boards, chicks, cradle, elevation, entrances, guards, height, nests, progress, radius, rotten, rush, sheet, spot, stair, steps, top, tree, treadAt,
 } from './layout.js'
@@ -220,11 +220,10 @@ function ground(parent, r) {
   }
   // The path to Postman's Ford goes on east through the reeds.
   boardwalk(m, r, { x: 34, z: -1, width: 47.4, depth: 2.3, y: 0, bed })
-  // The way on to the south is shut, and somebody has tied it shut properly.
-  const { x: u, s: v } = entrances.inkChannel, across = (k, y, out = 0) => [u + k, y, -v - 0.5 + out]
-  for (const k of [-0.95, 0.95]) m.tube(u + k, -0.1, -v - 0.5, 0.085, 1.25, timber, 6)
-  for (const h of [0.45, 0.9]) m.beam(across(-1.05, h), across(1.05, h + 0.07), 0.06, '#b58845', 5)
-  m.beam(across(-0.95, 0.25, 0.06), across(0.95, 1, 0.06), 0.05, '#c2964f', 5)
+  // The way down to the punts, through a gap in the reeds.
+  const { x: u, s: v } = entrances.inkChannel
+  boardwalk(m, r, { x: u, z: -v + 8.8, width: 2.4, depth: 16, y: 0.005, bed, along: 'z' })
+  for (const k of [-1.15, 1.15]) m.tube(u + k, -0.1, -v + 0.6, 0.085, 1.2, timber, 6)
   m.mesh(parent)
 }
 
@@ -234,7 +233,7 @@ function marsh(parent, r) {
     depth: (x, z) => clamp(0.34 + 0.2 * Math.sin(x * 0.13 + z * 0.06) + Math.hypot(x, z + tree.s) * 0.003, 0, 1), ink: stain,
   })
   const m = new Cut(), flowers = new Cut()
-  const clear = (x, s, gap) => Object.values(boards).some(([u, v, w, d]) => Math.abs(x - u) < w + gap && Math.abs(s - v) < d + gap) || Math.abs(x + 17) < 1.9 && s > 0 && s < 34 || x > 9 && x < 58.5 && Math.abs(s - 1) < 1.3 + gap
+  const clear = (x, s, gap) => Object.values(boards).some(([u, v, w, d]) => Math.abs(x - u) < w + gap && Math.abs(s - v) < d + gap) || Math.abs(x + 17) < 1.9 && s > 0 && s < 34 || Math.abs(x + 9) < 1.7 && s < -3 || x > 9 && x < 58.5 && Math.abs(s - 1) < 1.3 + gap
   for (let j = 0; j < 2300; j++) {
     const a = r() * TAU, d = 4 + 62 * r() ** 0.8, x = Math.sin(a) * d, s = tree.s - Math.cos(a) * d
     if (d < 7 || clear(x, s, 0.5) || stain(x, -s) > r() * 0.5) continue
@@ -300,29 +299,6 @@ function gaze(parent, { from, to }) {
   }
 }
 
-// He's only there for somebody who waits.
-function onTheInk(parent) {
-  const g = group(parent, -17, level, 45), m = new Cut(), grey = '#a9bcc2'
-  g.name = 'young'
-  m.rings(0, 2, 0, [[-0.5, 0.15, 0.3], [-0.1, 0.44, 0.7], [0.4, 0.3, 0.5], [0.6, 0.12, 0.2]], 9, [grey, '#8ea3ad', grey])
-  m.beam([0, 2.4, -0.3], [0.1, 3.1, -0.15], 0.14, grey, 7, 0.1)
-  m.beam([0.1, 3.1, -0.15], [0, 3.8, -0.4], 0.1, grey, 7, 0.09)
-  m.rings(0, 3.85, -0.45, [[-0.12, 0.1, 0.16], [0.02, 0.16, 0.24], [0.14, 0.05]], 8, '#c3cfcf')
-  m.blade([0, 3.86, -0.65], [0, 3.8, -1.5], 0.08, '#c3cfcf', [0, 0, 0], [0, 1, 0])
-  for (const k of [-1, 1]) m.beam([k * 0.16, 1.6, 0], [k * 0.18, -0.2, 0], 0.05, '#8ea3ad', 5)
-  for (const size of [1.3, 2.2, 3.2]) for (let j = 0; j < 20; j++) {
-    const p = k => [size * Math.sin(k * TAU / 20), 0.04, size * 0.8 * Math.cos(k * TAU / 20)]
-    m.beam(p(j), p(j + 0.8), 0.03, '#8ea3ad', 3)
-  }
-  const mesh = m.mesh(g, 0, 0, 0, 'light', false)
-  g.scale.setScalar(1.75)
-  g.visible = false
-  return k => {
-    g.visible = k > 0
-    mesh.position.y = -4.4 * (1 - smooth(k))
-  }
-}
-
 // Everything he wrote and didn't keep. It comes down past the knight on the way up.
 function scraps(parent) {
   const papers = Array.from({ length: 9 }, (_, j) => {
@@ -346,7 +322,7 @@ export function heronryScenery(parent) {
   winding(parent, r)
   crest(parent, r)
   ground(parent, r)
-  const treads = rotten.map(o => tread(parent, r, o)), fall = scraps(parent), wait = onTheInk(parent)
+  const treads = rotten.map(o => tread(parent, r, o)), fall = scraps(parent), wait = onTheInk(parent, -17, level, 45)
   const family = guards.map((o, n) => ({
     o, bird: greyHeron(parent, o.x, elevation(o.x, o.s), -o.s, r, n ? 1.24 : 1.34), light: gaze(parent, o), ahead: spot(o.to - 0.55),
   }))

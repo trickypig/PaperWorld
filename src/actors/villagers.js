@@ -1,6 +1,6 @@
 import { Cut, group, cream, gold, ink, shadow } from '../paper.js'
 import { helmet } from '../clearings/oldQuarry/helmet.js'
-import { deckle, net, otter } from './otter.js'
+import { deckle, hook, net, otter } from './otter.js'
 
 export function badger(parent, color) {
   const root = group(parent),
@@ -85,6 +85,7 @@ export const villagers = {
   miller: { color: '#b76032' },
   miner: { color: '#67958f', holds: pick },
   sedge: { color: '#5f7f6b', body: otter, holds: deckle },
+  withy: { color: '#5b7f96', body: otter, holds: hook },
   teasel: { color: '#c79a45', body: (g, color) => otter(g, color, 0.72), holds: net },
 }
 

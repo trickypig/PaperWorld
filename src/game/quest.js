@@ -32,7 +32,7 @@ export function findTarget() {
 export const sealedLetter = (p, o) => o.n === jammed && p.flags.postbox && !p.flags.smithFold
 
 // What the area is keeping back for now.
-const withheld = (p, type) => zones[p.zone].clearing?.withheld?.(p).includes(type)
+const withheld = (p, type) => zones[p.zone].clearing?.withheld?.(p, session.battle?.hero).includes(type)
 
 // The very next place along a path: the road it runs along, if it has one.
 const beyond = o => zones[(zones[session.p.zone].passage?.path === o.path ? null : passageOn(o.path)) ?? o.to].name
@@ -73,6 +73,10 @@ export function findNear() {
     snail: 'Hand over the letter',
     ledger: 'Read the ledger',
     sealed: 'Take the sealed letter',
+    mooring: 'Cast off',
+    notice: 'Read the notice',
+    kettle: 'Put the kettle on',
+    withy: 'Talk to Withy',
     guardian: p.flags.sunLeaf && !p.flags.foxMemory ? 'Show the fox the leaf' : 'Talk to the fox',
     snowbells: 'Ring the snowbells',
     cairn: 'Look across the ice',
@@ -126,7 +130,7 @@ export function findNear() {
         (!elevation || Math.abs(elevation(o.x, o.s) - elevation(p.x, p.s)) < 1) &&
         (!p.flags[o.id] || o.type === 'bram' || o.type === 'pip') &&
         (o.type === 'path' ? pathOpen(p, o.path) && leaving(p, o, session.battle.hero.angle) :
-          dist(o, p) < (o.type === 'well' ? 3.2 : o.type === 'gate' ? (zones[i].gateWidth ?? zones[i].width) : 2.55)),
+          dist(o, p) < (o.type === 'well' ? 3.2 : o.type === 'mooring' ? 4 : o.type === 'gate' ? (zones[i].gateWidth ?? zones[i].width) : 2.55)),
     )
     .sort((a, b) => dist(a, p) - dist(b, p))[0]
   if (session.near?.type === 'path') return 'Enter ' + beyond(session.near)

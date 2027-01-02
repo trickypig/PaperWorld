@@ -9,7 +9,7 @@
 | 59 | `soddenMile` | The Sodden Mile | road | [passages/soddenMile](../src/passages/soddenMile/area.js) |
 | 60 | `postmansFord` | Postman's Ford | diorama | [clearings/postmansFord](../src/clearings/postmansFord/area.js) |
 | 61 | `heronry` | The Heronry | diorama | [clearings/heronry](../src/clearings/heronry/area.js) |
-| 62 | `longPunt` | The Long Punt | road | planned |
+| 62 | `longPunt` | The Long Punt | diorama | [clearings/longPunt](../src/clearings/longPunt/area.js) |
 | 63 | `blottingBeds` | The Blotting Beds | side | planned |
 | 64 | `stillwater` | The Stillwater | diorama | planned |
 | 65 | `highBoards` | The High Boards | side | [side/levels/highBoards](../src/side/levels/highBoards/area.js) |
@@ -21,7 +21,7 @@ To add a level, replace its draft in `reedlands.js` with the real one, give it a
 ## Shared by the region
 
 - **Colors and plants** are in [plants.js](../src/clearings/reeds/plants.js), with water, nests and dead trees. `roost` is a nest wide enough to stand in. Nothing in there is red. `ink` in `water` says how much of the south has reached a spot.
-- **Things people made** are in [craft.js](../src/clearings/reeds/craft.js): boardwalks, stairs, rushlights, huts, the vat, drying racks and paper boats. `mudbank` and `flatStone` are the ground between them.
+- **Things people made** are in [craft.js](../src/clearings/reeds/craft.js): boardwalks, stairs, rushlights, huts, the vat, drying racks and paper boats. [punt.js](../src/clearings/reeds/punt.js) is the `raft`, for anything that floats and carries people. `mudbank` and `flatStone` are the ground between them.
 - **Shadow sheets** are in [picture.js](../src/clearings/reeds/picture.js). Each picture is drawn from two outlines, a grown heron and a chick. Ink is the bird and grey is his shadow. Add one to `pictures` and pass its name to `shadowSheet`.
 - **The sky** is cut by `node scripts/reedsBackdrop.mjs`, which writes `public/reeds.png`. The `reeds` theme in `skies.js` holds its light. `blown` there keeps the village's red leaves out of the ways out.
 
@@ -105,7 +105,7 @@ Playable from the stair at the far end of the High Boards, and on the map south 
 - **Waiting** at the top for `patience` seconds brings somebody out onto the ink. Nothing else depends on it.
 - **The mist** thins out as the knight climbs, so the ink is first seen from the top. `heronryScenery` changes the fog of the scene it is in.
 
-`nestPath` leads to Postman's Ford. `inkChannel` leads to the Long Punt, and is `barred` until that is built, with a hurdle across it in `ground()` in `scenery.js`.
+`nestPath` leads to Postman's Ford, and `inkChannel` to the Long Punt.
 
 Run `node --test tests/heronry.test.js` for the rules on every difficulty, the floor and the climb. After a build, `node tests/heronry.mjs` climbs to the top and back in a browser, going by what the screen says. It takes `desktop`, `phone` or `extra` too.
 
@@ -140,3 +140,21 @@ Playable from the far end of the Sodden Mile, from the boards east of the Heronr
 - **The lower bridge** is drawn by `bridge.js` at both ends. Its place in the wood is `lowerBridge` in [turning.js](../src/turning.js).
 
 Run `node --test tests/postmansFord.test.js` for the rules on every difficulty, the route and the saves. After a build, `node tests/postmansFord.mjs` walks the round in a browser with a reload partway, and leaves by both of the other ways. It takes `desktop`, `phone` or `extra` too.
+
+## The Long Punt
+
+Playable from the south side of the Heronry. To visit without touching a save, open `/?practice=longPunt` on the dev server or **dist/LongPunt.html** after building. `&difficulty` works here too.
+
+- **Everything goes by `at`**, which is how far down the ride has got. Nothing that floats or crosses the water has a clock of its own, so nobody can be left without a punt. [layout.js](../src/clearings/longPunt/layout.js) says what happens and where, and `pose` in [ride.js](../src/clearings/longPunt/ride.js) says where punt `n` is. To move something, change its `s`, and the scenery and the tests follow.
+- **The ride has five parts:** north, first half, halfway, second half, down. `hero.punt` holds its state, for the camera, the scenery and the prompts.
+- **A deck** is a `raft`. `place(x, s)` turns a spot in the world into `u` across and `v` along, and `spot(u, v)` turns it back. The knight and the Blots are carried by their `u` and `v`, so a punt can turn under them.
+- **Nobody falls off.** `floor` and `slide` hold the knight to the deck. In the air they're held to both decks, if two are side by side. `unsupported` is only ever true between those two, and `rescue` puts the knight on the soundest punt there is.
+- **`bars`** are boughs, trunks and briars. Each is judged once, as it reaches the knight. `from` and `to` are how much of the channel it reaches across, `gentle` ones cost nothing, and all of them sweep Blots off the stern.
+- **Blots** have their numbers in `tuning.js`, a [behavior](../src/behaviors/blot.js) and a [model](../src/looks/blot.js). They can live on any `raft`. Each one in `boarders` makes two enemies, and the second only turns up if the first is split. Saves number them in order, so add new ones at the end.
+- **`lane`, `joins`, `leak` and `under`** belong to each punt. If you change them, a punt that leaks still needs a sound one beside it in good time. A test checks.
+- **The ink** is `edge`, which is how far to the right of the middle it begins. `wide` is how far it is to the reeds.
+- **The young heron** is the Heronry's, and both draw him with `onTheInk` in [birds.js](../src/clearings/heronry/birds.js). `watching` is where he stands.
+- **Withy's** lines are in [people.js](../src/clearings/longPunt/people.js). `62clean` is set by landing with no stains on the last punt and nothing aboard.
+- **To open the Blotting Beds,** drop `barred` from `blottingBank`, take out the hurdle in `landings()` and change the quest line in `area.js`.
+
+Run `node --test tests/longPunt.test.js` for the rules on every difficulty. [puntRider.js](../tests/puntRider.js) is somebody who only does what the line at the top says, and both kinds of test ride with them. After a build, `node tests/longPunt.mjs` goes all the way down in a browser and is towed back up. It takes `desktop`, `phone` or `extra` too.

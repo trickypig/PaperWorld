@@ -229,6 +229,11 @@ export const itemLooks = {
   snail: { stays: true, marker: 1.3, build() {} },
   ledger: { stays: true, marker: 1.9, build() {} },
   sealed: { build() {} },
+  // These are drawn with the Long Punt.
+  mooring: { stays: true, marker: 1.5, build() {} },
+  notice: { stays: true, marker: 2.1, build() {} },
+  kettle: { stays: true, marker: 1.7, build() {} },
+  withy: { stays: true, marker: 2.58, build: (g, b, o) => villager(g, 'withy', o.x), move: breathe },
   guardian: { build() {} },
   sunLeaf: { build() {} },
   snowbells: { build() {} },

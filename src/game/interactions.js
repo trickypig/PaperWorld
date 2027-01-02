@@ -1,6 +1,7 @@
 import { askOona, litStars } from '../clearings/highland/area.js'
 import { fx } from '../audio.js'
 import { dist } from '../battle.js'
+import { exits } from '../clearings/layout.js'
 import { canOpenGate } from '../gate.js'
 import { beaten, bellOrder, count, destination, maxHP, pages, pageTotal, progress, rest, smithFound, smithTotal, zones } from '../story.js'
 import { tuning } from '../tuning.js'
@@ -12,6 +13,7 @@ import { millLevels } from '../mosswater.js'
 import { jammed } from '../clearings/post/layout.js'
 import { milestones } from '../passages/soddenMile/area.js'
 import { sedgeSays, teaselSays } from '../clearings/rushlightLanding/people.js'
+import { notice, withySays } from '../clearings/longPunt/people.js'
 import { daceSays, ledger, snailSays } from '../clearings/postmansFord/people.js'
 import { sealedLetter } from './quest.js'
 import { chooseDifficulty, showBag, showJournal } from './menus.js'
@@ -317,6 +319,28 @@ function sealed(o) {
   smithLetter(o.id)
 }
 
+// The same as a fountain, with a lid on.
+function kettle(o) {
+  rest(session.p, o)
+  fx('save')
+  toast('A proper cup of tea  ·  Checkpoint saved, hearts and tonics restored')
+}
+
+// She winds the punts back up to the herons, with anybody who's in them. See clearings/longPunt.
+function withy() {
+  const { p } = session, { text, ask, sets, no, gold } = withySays(p.flags)
+  if (sets) p.flags[sets] = true
+  if (gold) p.coins += rewards.cleanPunt.gold
+  fx(gold ? 'triumph' : 'click')
+  if (ask) {
+    dialogue('Withy', text, no)
+    button(ask, () => followPath(exits(p.zone).find(way => way.path === 'inkChannel')))
+  } else dialogue('Withy', text)
+  save()
+  refresh()
+  return true
+}
+
 // What E does to each type of item. The prompts are in quest.js. An interaction that leaves
 // the area or changes nothing returns true to skip the sparkle and save that follow.
 const interactions = {
@@ -445,6 +469,16 @@ const interactions = {
   snail,
   ledger: readLedger,
   sealed,
+  kettle,
+  withy,
+  notice() {
+    dialogue('Painted on a board', notice)
+    return true
+  },
+  mooring() {
+    session.battle.hero.punt.castOff()
+    return true
+  },
   well,
   threadHook(o) {
     o.pull()

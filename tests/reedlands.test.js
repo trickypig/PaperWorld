@@ -12,7 +12,7 @@ const drafts = Object.values(reedLevels).filter(level => level.planned)
 test('Reedlands save slots and view keys stay fixed', () => {
   assert.deepEqual(Object.fromEntries(Object.entries(reedLevels).map(([key, area]) => [key, [area.id, area.kind]])), {
     rushlightLanding: [57, 'diorama'], stiltWalk: [58, 'side'], soddenMile: [59, 'road'], postmansFord: [60, 'diorama'],
-    heronry: [61, 'diorama'], longPunt: [62, 'road'], blottingBeds: [63, 'side'], stillwater: [64, 'diorama'],
+    heronry: [61, 'diorama'], longPunt: [62, 'diorama'], blottingBeds: [63, 'side'], stillwater: [64, 'diorama'],
     highBoards: [65, 'side'],
   })
   for (const area of Object.values(reedLevels)) {
@@ -39,7 +39,7 @@ test('Reedlands routes join real levels, and only the built ones are open', () =
   }
   assert.deepEqual(connected, stops)
   const open = Object.keys(reedRoutes).filter(key => paths.some(([id]) => id === key))
-  assert.deepEqual(open, ['southSteps', 'stiltWalk', 'soddenMile', 'highStair', 'nestStair', 'nestPath', 'lowerBridge'])
+  assert.deepEqual(open, ['southSteps', 'stiltWalk', 'soddenMile', 'highStair', 'nestStair', 'nestPath', 'lowerBridge', 'inkChannel'])
   for (const key of open) {
     const ends = paths.find(([id]) => id === key).slice(1)
     // A road's own stop is between its ends.
@@ -48,7 +48,7 @@ test('Reedlands routes join real levels, and only the built ones are open', () =
     assert.ok(ends.every(o => o.arrival))
     assert.ok(ends.every(o => !zones[o.zone].planned))
   }
-  assert.ok(reedLevels.heronry.entrances.inkChannel.barred)
+  assert.ok(reedLevels.longPunt.entrances.blottingBank.barred)
 })
 
 test('a new knight can walk from the village to the Heronry and home again', () => {
@@ -75,8 +75,8 @@ test('the marsh is a loop: out by the herons, through the Ford, and home by the 
 })
 
 test('draft Reedlands levels stay out of play, the map and saves', () => {
-  assert.equal(drafts.length, 3)
-  assert.deepEqual(atlas.reedlands.places, [57, 58, 60, 61, 65])
+  assert.equal(drafts.length, 2)
+  assert.deepEqual(atlas.reedlands.places, [57, 58, 60, 61, 62, 65])
   for (const { id } of drafts) {
     const p = initial()
     assert.ok(zones[id].planned && !onMainRoad(id) && !positions.has(id) && !mapOrder.includes(id))

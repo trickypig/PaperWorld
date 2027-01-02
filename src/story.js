@@ -61,7 +61,7 @@ export function arrive(p, i, s = 0, entrance = null) {
   }
   const doors = exits(i, p.origin)
   // Resting at a clearing's fountain clears the entrance, so wake there instead of at a door.
-  const basin = zones[i].clearing && s && !entrance ? zones[i].points.find(([type]) => type === 'well') : null
+  const basin = zones[i].clearing && s && !entrance ? zones[i].points.find(([type]) => type === 'well' || type === 'kettle') : null
   const door = basin ? null : doors.find(o => o.path === entrance) ??
     (zones[i].clearing || zones[i].offRoad ? doors.find(o => p.paths[o.path]) ?? doors[0] : null)
   const moved = p.zone !== i
