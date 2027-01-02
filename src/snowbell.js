@@ -1,3 +1,4 @@
+import { hangingGlacier } from './side/levels/glacier/level.js'
 import { highlandVillage } from './clearings/highland/area.js'
 import { longBough, rimefall } from './side/levels/snowbell/level.js'
 import { snowbellHollow, frostpeak } from './clearings/snowbell/area.js'
@@ -7,7 +8,7 @@ function crossing(id, name, sideView, level, sky, left, right, title, goal) {
     id, kind: 'side', name, sideView, offRoad: true, noGate: true, length: level.end,
     entrances: {
       [left]: { x: 0, s: 0, dx: 0, ds: -1, distance: 0 },
-      [right]: { x: 0, s: level.end, dx: 0, ds: 1, distance: 0 },
+      ...right && { [right]: { x: 0, s: level.end, dx: 0, ds: 1, distance: 0 } },
     },
     width: 2.45, straight: true, sky, title, goal, target: 'bell', healthArea: 1,
     enemies: level.foes.map(f => f.type),
@@ -55,4 +56,9 @@ export const snowLevels = {
     points: [['chest', -3.2, 54]],
   },
   highlandVillage,
+  hangingGlacier: {
+    ...crossing(75, 'The Hanging Glacier', 'hangingGlacier', hangingGlacier, 'aurora', 'glacierSteps', null,
+      'The hanging ice', 'Ring the bell above the falls'),
+    onward: 'The lake lies below',
+  },
 }

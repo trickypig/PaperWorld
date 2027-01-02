@@ -1,3 +1,4 @@
+import { glacierSky } from './side/levels/glacier/sky.js'
 import { winterSky } from './clearings/snowbell/sky.js'
 import { evening } from './passages/shrine/sky.js'
 import { gold, red } from './paper.js'
@@ -72,6 +73,10 @@ export const skies = {
     ...dark, backdrop: () => winterSky(false, true), fog: '#a39cc3', near: 13, far: 47,
     sun: '#ffd6ac', power: 1.88, fill: '#cfcdff', above: '#bedbff', below: '#84669e',
     span: 0.46, tall: 0.9, drop: 0.05, dust: '#ffffff', paving: ['#a5b8d3'], blown: ['#fffafa', '#ceeafa'],
+  },
+  aurora: {
+    ...dark, backdrop: glacierSky, fog: '#637eaf', sun: '#d2edff', power: 1.68, fill: '#a2c7ff',
+    above: '#c7eaff', below: '#8272b4', span: 0.43, tall: 0.96, drop: 0.02, dust: '#e7fcff', paving: ['#a8dafa'],
   },
   lamplight: {
     ...dark, sun: '#e2e6ff', power: 1.16, fill: '#b7bdff', above: '#a3c7ff', below: '#91679b',

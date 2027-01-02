@@ -33,6 +33,7 @@ for (const [file, title, name] of [
   ['QuarryCamp', 'Quarry Camp', 'oldQuarry'], ['CuttingFloor', 'The Cutting Floor', 'cuttingFloor'],
   ['SnowbellPass', 'Snowbell Pass', 'foxShrine'],
   ['WhiteRoad', 'The White Road', 'whiteRoad'], ['HighlandVillage', 'Highland Village', 'highlandVillage'],
+  ['HangingGlacier', 'The Hanging Glacier', 'hangingGlacier'],
   ['FoxShrine', 'Fox Shrine', 'foxShrine'],
   ['HighCrane', 'The High Crane', 'highCrane'], ['HogbackLedge', 'Hogback Ledge', 'hogbackLedge'],
   ['SlateSteps', 'Slate Steps', 'slateSteps'], ['BrokenRidge', 'The Broken Ridge', 'brokenRidge'],

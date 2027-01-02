@@ -109,7 +109,7 @@ export function boughScenery(parent, run) {
   }
 }
 
-function crackedIce(parent, o) {
+export function crackedIce(parent, o) {
   const m = new Cut()
   m.box(0, -0.18, 0, o.width, 0.36, 2.17, '#439fc9')
   for (const d of [-1, 1]) {
