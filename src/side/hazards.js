@@ -3,6 +3,7 @@ import { Cut, TAU, choose, clamp, cream, group, random, shadow } from '../paper.
 import { parchment, star, starlight } from '../clearings/oldQuarry/stone.js'
 import { makeEnemy } from '../looks/index.js'
 import { statsOf } from '../behaviors/shared.js'
+import { small } from '../behaviors/blot.js'
 import { ahead, radius } from './boulders.js'
 import { sideFoes } from './foes/index.js'
 
@@ -70,6 +71,8 @@ export function hazardView(stage, run, pin) {
     const model = makeEnemy(stage, f.type, 1)
     model.root.name = f.type
     if (model.ring) model.ring.name = model.look.warning
+    // Some creatures have a say in their own shadow.
+    f.shadePatch = model.shadePatch
     return { f, ...model, bar: pin?.make(), hp: f.hp, parry: f.parry, spin: 0 }
   })
   const ward = new Mesh(new RingGeometry(0.62, 0.72, 32), guard)
@@ -132,8 +135,12 @@ export function hazardView(stage, run, pin) {
       const share = f.hp && f.hp < f.max ? f.hp / f.max : 0
       if (bar) pin.place(bar, f.x, f.y + look.barHeight(f), share)
       // The lane of a charge runs to whatever will stop it, or on out over the edge.
-      if (ring) ring.visible = f.wind > 0
-      if (ring?.visible) {
+      if (ring) ring.visible = f.wind > 0 || f.mood === 'leap'
+      // A jump shows where it's going to land.
+      if (ring?.visible && f.aim) {
+        ring.position.set(f.aim.x, f.aim.y + 0.07, f.aim.deck?.depth ?? 0)
+        ring.scale.setScalar(statsOf(f).range * (f.small ? small + 0.15 : 1))
+      } else if (ring?.visible) {
         const { way, end, open } = f.charge
         ring.position.set(f.x, f.y + 0.09, 0)
         ring.rotation.y = way * Math.PI / 2

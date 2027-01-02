@@ -33,27 +33,29 @@ function build(root, shape) {
   let tall = 1, wide = 1
   return (f, dt, t, reduce) => {
     const { mood, age = 0, wind = 0 } = f, size = f.small ? small : 1
-    const out = !f.raft || mood === 'under'
+    // From the side it has boards in place of a raft. See side/foes/blot.js.
+    const out = !(f.raft ?? f.ledge) || mood === 'under' || mood === 'lost', air = mood === 'leap' || mood === 'drop'
     melt.visible = mood === 'wash'
     shape.visible = !out && !(mood === 'wash' && age > 0.3)
-    f.shadePatch.visible = !out && mood !== 'wash' && mood !== 'climb'
+    f.shadePatch.visible = !out && !['wash', 'climb', 'drunk'].includes(mood) && !(air && f.ledge)
     f.shadePatch.scale.set(1.25 * size, 1.25 * size, 1)
     if (melt.visible) melt.scale.setScalar(size * (0.3 + 1.5 * Math.min(1, age / 0.7)))
     if (out) return
     // Down flat before a jump, long in the air, and a puddle when it lands.
-    const goal = mood === 'wind' ? 0.52 + 0.06 * Math.sin(t * 30) * !reduce : mood === 'leap' ? 1.28 : mood === 'rest' ? 0.42 : mood === 'slide' ? 0.62 : 1
+    const goal = mood === 'wind' ? 0.52 + 0.06 * Math.sin(t * 30) * !reduce : air ? 1.28 : mood === 'drunk' ? 0.06 : mood === 'rest' ? 0.42 : mood === 'slide' ? 0.62 : 1
     tall += (goal - tall) * (reduce ? 1 : 1 - Math.exp(-dt * 16))
-    wide = 1 / Math.sqrt(tall)
-    const bob = mood === 'prowl' && !reduce ? 0.05 * Math.sin(t * 6 + f.pair) : 0
+    wide = Math.min(1.9, 1 / Math.sqrt(tall))
+    const bob = mood === 'prowl' && !reduce ? 0.05 * Math.sin(t * 6 + (f.pair ?? f.half ?? 0)) : 0
     drop.scale.set(wide, tall + bob, wide)
-    shape.scale.setScalar(size)
+    // Paper drinks it from the middle out, until there's only a spot.
+    shape.scale.setScalar(size * (mood === 'drunk' ? Math.max(0.05, 1 - age / 0.75) : 1))
     shape.position.y = mood === 'climb' ? -1.15 * (1 - Math.min(1, age / 0.6)) : mood === 'wash' ? -age * 4 : f.high ?? 0
-    shape.rotation.x = mood === 'leap' ? 0.3 : 0
+    shape.rotation.x = air ? 0.3 : 0
     shape.rotation.z = f.flash > 0 ? 0.25 : 0
     const step = reduce ? 0 : 0.5 * Math.sin((f.walked ?? 0) * 11)
     legs.forEach((leg, n) => {
       leg.rotation.x = (n % 2 ? 1 : -1) * step * (n < 2 ? 1 : -1)
-      leg.rotation.z = (n < 2 ? 1 : -1) * (mood === 'leap' ? -0.7 : 1 - Math.min(1, tall)) * 0.9
+      leg.rotation.z = (n < 2 ? 1 : -1) * (air ? -0.7 : 1 - Math.min(1, tall)) * 0.9
     })
   }
 }

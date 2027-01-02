@@ -48,8 +48,8 @@ export const positions = new Map([
   [snowLevels.longBough.id, [19, 3]], [snowLevels.rimefall.id, [19, 1]],
   [reedLevels.rushlightLanding.id, [7, 11]], [reedLevels.stiltWalk.id, [7, 13]],
   [reedLevels.highBoards.id, [9, 13]], [reedLevels.heronry.id, [11, 13]], [reedLevels.postmansFord.id, [11, 11]],
-  // Three rows, so that they fit on a small screen. The Beds belong at [9, 15] and the Stillwater at [7, 15].
-  [reedLevels.longPunt.id, [11, 15]],
+  // Three rows, so that they fit on a small screen. The Stillwater belongs at [7, 15].
+  [reedLevels.longPunt.id, [11, 15]], [reedLevels.blottingBeds.id, [9, 15]],
 ])
 
 // A crossing pairs two exits. Turn around on arrival to reverse the journey.
@@ -138,6 +138,7 @@ export const paths = [
   ['nestPath', marsh('postmansFord', 'nestPath'), marsh('heronry', 'nestPath')],
   ['lowerBridge', marsh('postmansFord', 'lowerBridge'), at(wood, lowerBridge)],
   ['inkChannel', marsh('heronry', 'inkChannel'), marsh('longPunt', 'inkChannel')],
+  ['blottingBank', marsh('longPunt', 'blottingBank'), marsh('blottingBeds', 'blottingBank')],
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
 ]

@@ -24,7 +24,7 @@ export const longPunt = {
   goal: 'Take a punt down the channel',
   objective({ s, flags }) {
     const [, far, , deep] = stages.south
-    if (s > far - deep - 7) return [title, flags['62met'] ? 'Ask Withy for a tow · The way on is shut' : 'See who’s at the end of the rope', 'withy']
+    if (s > far - deep - 7) return [title, flags['62met'] ? 'South to the Blotting Beds · Withy can tow you back' : 'See who’s at the end of the rope', 'withy']
     if (s < 14) return [title, this.goal, 'mooring']
     return s > 131 && s < 149 ? [title, 'Halfway · Take the next punt', 'mooring'] : [title, 'Keep the ink off the punt', null]
   },

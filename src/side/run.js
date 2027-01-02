@@ -4,6 +4,7 @@ import { hang } from '../behaviors/shared.js'
 import { ahead, touches } from './boulders.js'
 import { bites } from './leapers.js'
 import { sideFoes } from './foes/index.js'
+import { soak } from './sheets.js'
 
 const { knight } = tuning
 const gravity = 26
@@ -31,6 +32,8 @@ const herald = 9
 const nudge = 1.8, splashing = 16
 // Walking off an edge, the knight steps up onto a surface no more than this much higher.
 const curb = 0.12
+// How far down into a tide of ink the knight's boots can go.
+const wade = 0.3
 
 const fresh = level => (level.foes ?? []).map((f, n) => {
   const hp = enemyHealth(f.type, 1)
@@ -41,9 +44,10 @@ const fresh = level => (level.foes ?? []).map((f, n) => {
 // are described in levels/index.js. `check` is the x of the lantern or bell to resume at.
 // `hurt(hearts)` is called for a blow, and `boots` shorten how far one shoves the knight. `strength` is
 // the sword's. `foes` are the level's, with their health and whether they are `gone`, and `victory(f)`
-// is called as one is beaten.
-export function startRun(level, { sound = () => {}, check = 0, won = false, repaired = false, facing = 1, plank = null, taken = () => false, collect, fell, cut, hurt, boots = false, strength = 1, foes: roster = fresh(level), victory } = {}) {
-  const { bell, ledges, bottom } = level
+// is called as one is beaten. `burning(id)` says whether a kiln was lit on an earlier visit, and `kindle(id)` is
+// called as one is lit.
+export function startRun(level, { sound = () => {}, check = 0, won = false, repaired = false, facing = 1, plank = null, taken = () => false, collect, fell, cut, hurt, boots = false, strength = 1, foes: roster = fresh(level), victory, burning = () => false, kindle } = {}) {
+  const { bell, ledges, bottom, tide } = level
   const winds = (level.winds ?? []).map(w => ({ ...w }))
   const movers = (level.movers ?? []).map(m => ({ ...m, ...m.sink && { rest: m.y, held: 0 }, ...m.rot && { worn: 0, gone: 0 } }))
   const surfaces = [...ledges, ...movers]
@@ -53,9 +57,12 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   const rocks = ledges.filter(l => l.solid)
   const foes = roster.map((f, n) => ({ n, ...f })).filter(f => !f.gone).map(f => {
     const ledge = ledges.filter(l => Math.abs(f.x - l.x) <= l.width / 2).reduce((a, b) => b.y > a.y ? b : a)
-    const home = { x: f.x, facing: f.facing ?? -1 }
-    return { ...f, ...home, home, ledge, y: ledge.y, z: 0, wind: 0, turn: 0, cd: 0.4, walked: 0, flash: 0, flat: 0, charge: null, carried: 0, fall: 0 }
+    const home = { x: f.x, facing: f.facing ?? -1, ledge, y: ledge.y }
+    const foe = { ...f, ...home, home, z: 0, wind: 0, turn: 0, cd: 0.4, walked: 0, flash: 0, flat: 0, charge: null, carried: 0, fall: 0 }
+    sideFoes[f.type].begin?.(foe)
+    return foe
   })
+  const kilns = (level.kilns ?? []).map((k, id) => ({ ...k, id, lit: k.lit || burning(id), age: 99 }))
   const coins = level.coins.map(([x, y], id) => ({ x, y, id, taken: taken(id) }))
   // A saved crossing resumes on a safe ledge, even when saved in midair.
   const end = level.end ?? bell.x, ending = { x: end, ledge: ledges.at(-1) }
@@ -103,8 +110,17 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     sound('crash')
   }
 
+  // Whether the kiln under a row of sheets is lit. The great one is the bell.
+  function warm({ kiln }) {
+    return kiln === 'bell' ? p.won : !!kilns[kiln]?.lit
+  }
+
   function placeMovers(dt = 0) {
     for (const deck of movers) {
+      if (deck.soak) {
+        if (soak(deck, dt, { share: tide.share(p.time), warm: warm(deck.soak), on: deck === p.floor }, sound)) p.floor = null
+        continue
+      }
       if (deck.rot) {
         wear(deck, dt)
         continue
@@ -138,7 +154,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
       const loud = (x, y) => 1 - Math.hypot(x - p.x, y - p.y) / splashing
       o.out = !!spot
       o.rising = o.sent === o.turn(t) ? null : o.bubbles(t)
-      if (o.rising && !before && loud(...o.rising) > 0.05) sound('bubble', loud(...o.rising))
+      if (o.rising && !before && loud(...o.rising) > 0.05) sound(o.black ? 'ring' : 'bubble', loud(...o.rising))
       if (spot) Object.assign(o, { x: spot[0], y: spot[1], way: o.heads(t) })
       if (was !== o.out && o.sent !== o.turn(t) && loud(o.x, o.y) > 0.05) sound('splash', loud(o.x, o.y))
     }
@@ -184,13 +200,19 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   const blow = (way, metres) => push(way, metres * (boots ? booted : 1) / shoveTime)
 
   const half = f => sideFoes[f.type].width
-  const beside = (f, o) => o !== f && o.hp && o.ledge === f.ledge
+  // Not under the ink, or on its way into a sheet of paper.
+  const about = f => f.hp && !sideFoes[f.type].hidden?.(f)
+  const beside = (f, o) => o !== f && about(o) && o.ledge === f.ledge
   // Whether the knight's last footing was its ledge, or a block that stands on it.
   const shares = ({ ledge }) => ground === ledge ||
     ground.solid && ground.y > ledge.y && Math.abs(ground.x - ledge.x) < ledge.width / 2
 
   const arena = {
-    p, sound, half,
+    p, sound, half, foes,
+    ink: () => tide.level(p.time),
+    // The highest thing to stand on at x that's no higher than y.
+    under: (x, y) => surfaces.filter(l => !l.gone && !l.holes && l.y <= y && Math.abs(x - l.x) <= l.width / 2).reduce((best, l) => best && best.y >= l.y ? best : l, null),
+    finish: f => wound(f, f.hp),
     within: f => !p.fall && shares(f) && p.y > f.y - 0.1 && Math.abs(p.x - f.ledge.x) <= f.ledge.width / 2,
     // Returns whether the knight felt it.
     shove(way, metres, hearts) {
@@ -310,7 +332,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   function blockPath(oldX) {
     for (const f of foes) {
       const { width, height } = sideFoes[f.type], reach = width + 0.1
-      if (!f.hp || f.carried || sideFoes[f.type].rushes?.(f)) continue
+      if (!about(f) || f.carried || sideFoes[f.type].rushes?.(f)) continue
       if (p.y >= f.y + height || p.y < f.y - standing || Math.abs(p.x - f.x) >= reach) continue
       const was = Math.abs(oldX - f.x)
       // Caught in the middle of one that has just stopped, they can walk out but not through.
@@ -322,7 +344,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   function bounceOff(oldY) {
     for (const f of foes) {
       const { width, height } = sideFoes[f.type], top = f.y + height
-      if (!f.hp || p.vy > 0 || oldY < top || p.y >= top || Math.abs(p.x - f.x) >= width + 0.1) continue
+      if (!about(f) || p.vy > 0 || oldY < top || p.y >= top || Math.abs(p.x - f.x) >= width + 0.1) continue
       const side = Math.sign(p.x - f.x) || p.facing
       const firm = Math.abs(f.x + side * (width + 1.5) - f.ledge.x) < f.ledge.width / 2
       p.y = top
@@ -336,7 +358,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   // Once in each swing, everything within reach.
   function strikeFoes() {
     if (spent) return
-    const met = foes.filter(f => f.hp && near(f)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))
+    const met = foes.filter(f => about(f) && near(f)).sort((a, b) => Math.abs(a.x - p.x) - Math.abs(b.x - p.x))
     if (!met.length) return
     spent = true
     p.facing = Math.sign(met[0].x - p.x) || p.facing
@@ -347,7 +369,8 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
         continue
       }
       sound('hit')
-      wound(f, strength)
+      const { struck } = sideFoes[f.type]
+      struck ? struck(f, arena) : wound(f, strength)
     }
   }
 
@@ -412,6 +435,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
   }
 
   const near = o => Math.abs(p.x - o.x) <= knight.reach && Math.abs(p.y - o.y) < 1.5
+  const nearKiln = () => kilns.find(k => !k.lit && near(k))
   const nearBell = () => near(bell) || (!!level.secondLever && near(level.secondLever))
   // Standing beside it. The sword has a longer reach than a hand.
   const nearChest = () => !!level.chest && !!p.floor && Math.abs(p.x - level.chest.x) < 1.6 && Math.abs(p.y - level.chest.y) < 1
@@ -438,6 +462,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
 
   function step(dt, dir, holdingJump, swinging) {
     p.time += dt
+    for (const k of kilns) k.age += dt
     if (p.won) {
       p.power += dt
       if (p.power >= level.settled && p.power - dt < level.settled) sound(level.settles ?? 'crash')
@@ -458,7 +483,10 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
         p.facing = level.twoWay && start.ledge === ending.ledge ? -1 : 1
         p.safe = knight.fallSafe
         ground = p.floor
-        for (const f of foes) if (f.hp) Object.assign(f, f.home, { wind: 0, turn: 0, rest: 0, cd: 0.6, charge: null, carried: 0 })
+        for (const f of foes) if (f.hp) {
+          Object.assign(f, f.home, { wind: 0, turn: 0, rest: 0, cd: 0.6, charge: null, carried: 0 })
+          sideFoes[f.type].begin?.(f)
+        }
         fell?.()
       }
       return
@@ -527,7 +555,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
       sound('drum')
     }
     if (!p.floor) bounceOff(oldY)
-    if (p.y <= Math.max(bottom, footing - longestDrop)) {
+    if (p.y <= Math.max(bottom, footing - longestDrop, tide ? tide.level(p.time) - wade : -Infinity)) {
       p.fall = 0.58
       p.floor = null
       p.vy = p.roll = p.swing = p.shove = grace = buffer = cooldown = 0
@@ -555,6 +583,13 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
       sound('crash')
       cut?.()
     }
+    const kiln = landed && nearKiln()
+    if (kiln) {
+      p.facing = Math.sign(kiln.x - p.x) || p.facing
+      Object.assign(kiln, { lit: true, age: 0 })
+      sound('kindle')
+      kindle?.(kiln.id)
+    }
     if (landed && !p.won && nearBell()) {
       const lever = near(bell) ? bell : level.secondLever
       p.facing = Math.sign(lever.x - p.x) || p.facing
@@ -566,7 +601,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
 
   // What the level has to say where the knight is, before or after the bell.
   const sign = () => level.signs?.find(o => p.x >= o.from && p.x <= o.to && (o.won ?? p.won) === p.won &&
-    (o.foe === undefined || foes.some(f => f.n === o.foe && f.hp)))?.text
+    (o.foe === undefined || foes.some(f => f.n === o.foe && f.hp)) && (o.kiln === undefined || !kilns[o.kiln].lit))?.text
 
-  return { level, player: p, sign, movers, hooks, boulders, leapers, foes, coins, plank, jump, dodge, attack, step, nearBell, nearChest, below: () => surface(false) }
+  return { level, player: p, sign, movers, hooks, boulders, leapers, foes, coins, kilns, plank, jump, dodge, attack, step, nearBell, nearKiln, nearChest, below: () => surface(false) }
 }

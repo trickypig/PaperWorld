@@ -88,8 +88,8 @@ export const notice = { x: -1.25, s: 4.6 }
 export const kettle = { x: -2.2, s: 140.2 }
 export const withy = { x: 2.3, s: 346.6 }
 export const windlass = { x: 3.7, s: 345.2 }
-// Where the boards go on to the Blotting Beds, with a hurdle across them.
-export const shut = { x: -2.6, s: 353.2 }
+// Where the boards go on to the Blotting Beds.
+export const onward = { x: -2.6, s: 353.2 }
 
 // What nobody can walk through, as [x, s, radius].
 export const solid = [
@@ -107,8 +107,7 @@ export const floor = (x, s) => clear(x, s) && Object.values(stages).some(o => wi
 
 export const entrances = {
   inkChannel: { x: 0, s: -0.9, dx: 0, ds: -1, distance: 2.8 },
-  // This doesn't go anywhere yet.
-  blottingBank: { x: shut.x, s: shut.s, dx: 0, ds: 1, barred: true },
+  blottingBank: { x: onward.x, s: onward.s, dx: 0, ds: 1, distance: 2.6 },
 }
 
 // A trail of coins across the channel, from one side of the punt to the other.

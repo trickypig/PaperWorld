@@ -42,6 +42,7 @@ for (const [file, title, name] of [
   ['HighBoards', 'The High Boards', 'highBoards'],
   ['Heronry', 'The Heronry', 'heronry'], ['SoddenMile', 'The Sodden Mile', 'soddenMile'],
   ['PostmansFord', "Postman's Ford", 'postmansFord'], ['LongPunt', 'The Long Punt', 'longPunt'],
+  ['BlottingBeds', 'The Blotting Beds', 'blottingBeds'],
 ])
   writeFileSync('dist/' + file + '.html', '<!doctype html><meta charset="utf-8"><title>' + title + '</title><meta http-equiv="refresh" content="0;url=Paperworld.html?practice=' + name + '">')
 console.log('Standalone game written to dist/Paperworld.html')

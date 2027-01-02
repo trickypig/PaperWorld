@@ -6,7 +6,7 @@ import { wayOut } from '../../wayOut.js'
 import { onTheInk } from '../heronry/birds.js'
 import { boardwalk, dryingRack, reedHut, rushlight } from '../reeds/craft.js'
 import { bulrush, deadTree, gilt, glints, greens, grey, lily, plank, pulp, reeds, shade, timber, water } from '../reeds/plants.js'
-import { bars, edge, entrances, half, kettle, long, mid, notice, planks, punts, shut, stages, watching, wide, windlass } from './layout.js'
+import { bars, edge, entrances, half, kettle, long, mid, notice, onward, planks, punts, stages, watching, wide, windlass } from './layout.js'
 import { pose } from './ride.js'
 
 const level = -0.35, bed = -1.6, length = 24
@@ -18,7 +18,7 @@ const flat = (opacity = 1, fog = false) => new MeshBasicMaterial({ vertexColors:
 // How much of the water at x, s is ink, from 0 to 1. It comes in threads, along the way the water goes.
 const stain = (x, s) => clamp((x - mid(s) - edge(s) + 0.55 * Math.sin(s * 0.33) + 0.35 * Math.sin(s * 0.83 + x * 0.6)) / 1.1, 0, 1)
 const boards = (x, s, room) => Object.values(stages).some(([u, v, w, d]) => Math.abs(x - u) < w + room && Math.abs(s - v) < d + room)
-  || s < 0 && Math.abs(x) < 1.3 + room || s > 352 && Math.abs(x - shut.x) < 1.3 + room
+  || s < 0 && Math.abs(x) < 1.3 + room || s > 352 && Math.abs(x - onward.x) < 1.3 + room
 
 // One length of the channel, with everything that grows in it.
 function reach(parent, r, from) {
@@ -195,11 +195,7 @@ function landings(parent, r) {
   for (const [x, s, w, d] of Object.values(planks)) for (let j = 0; j < 4; j++) m.box(x + (j - 1.5) * w / 2, 0.03, -s, w / 2 - 0.04, 0.08, d * 2 + 0.2, choose(r, ['#e0c285', ...plank]))
   // North to the herons, and south to the Blotting Beds.
   boardwalk(m, r, { x: 0, z: 8.4, width: 2.5, depth: 15, y: -0.005, bed, along: 'z' })
-  boardwalk(m, r, { x: shut.x, z: -366, width: 2.3, depth: 24.8, y: -0.005, bed, along: 'z' })
-  const across = (k, y, out = 0) => [shut.x + k, y, -353.5 + out]
-  for (const k of [-0.95, 0.95]) m.tube(shut.x + k, -0.1, -353.5, 0.085, 1.25, timber, 6)
-  for (const h of [0.45, 0.9]) m.beam(across(-1.05, h), across(1.05, h + 0.07), 0.06, '#b58845', 5)
-  m.beam(across(-0.95, 0.25, 0.06), across(0.95, 1, 0.06), 0.05, '#c2964f', 5)
+  boardwalk(m, r, { x: onward.x, z: -366, width: 2.3, depth: 24.8, y: -0.005, bed, along: 'z' })
   // The notice. It has been painted over more than once.
   for (const k of [-1, 1]) m.beam([notice.x + k * 0.42, -0.1, -notice.s], [notice.x + k * 0.42, 1.72, -notice.s], 0.055, timber, 6)
   m.box(notice.x, 1.3, -notice.s + 0.05, 1.16, 0.82, 0.07, '#8a6a45')

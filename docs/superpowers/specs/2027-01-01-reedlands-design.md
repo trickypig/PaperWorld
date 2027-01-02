@@ -87,10 +87,10 @@ Shapes are upright and thin, in bundles, with one thing bent. Repeat the circle 
 | Creature | What it does | Tell and answer | First met |
 | --- | --- | --- | --- |
 | **Bittern** (built) | A reed-striped bird that points its beak at the sky and believes nobody can see it. It creeps up while the knight is moving, and jabs. | It sways when there's no wind. The beak comes down and a lane shows where it will strike. **Hold still** and it loses you and goes back to being a reed. Or get out of the lane and hit it while its beak is stuck in the boards. | Rushlight Landing |
-| **Paperknife Pike** (built) | A long silver fish, sharp along one edge, with a handle for a tail. It leaps the same arc over and over, opening anything in the way. | Bubbles come up a second before it does. Go after it lands, stand under the top of the arc, or swat it out of the air. | The Stilt Walk |
+| **Paperknife Pike** (built) | A long silver fish, sharp along one edge, with a handle for a tail. It leaps the same arc over and over, opening anything in the way. | Bubbles come up a second before it does. Go after it lands, stand under the top of the arc, or swat it out of the air. In the south they've gone black. Those send up no bubbles, only a pale ring that spreads on the ink, and they only leap while the ink is in. | The Stilt Walk |
 | **Lantern Snail** (built) | Harmless. A light in a shell, going somewhere at its own pace. | Follow it. It does for the marsh what the Star Mite does for the quarry. | The Stilt Walk |
 | **Paper Wasps** (built) | They chew reeds into pulp and hang their nests over paths. | They come for whoever runs or swings nearby. A lit rush makes them drowsy. So does walking past slowly. | The Sodden Mile |
-| **Blot** | A drop of ink with legs. Hit it and it splits. | It can't cross clean water. Lead it to some, or knock it in. | The Long Punt |
+| **Blot** (built) | A drop of ink with legs. Hit it and it splits. It follows whoever leaves it. | It can't cross clean water. Lead it to some, or knock it in. Dry blotting paper drinks it up, and it never looks where it's landing. It keeps out of lantern light. | The Long Punt |
 | **Grey Heron** | One of the family at the Heronry. She's on guard, and only notices what moves. She can't be fought and doesn't bite. | Her head comes up before she looks. **Hold still** until it goes down. Otherwise it's both wings, and back to the bottom of the stretch. Reach her and she sits down. On the wing she's a help: whoever jumps as she goes over is held up by the air under her. | The High Boards, then the Heronry |
 | **The Young Heron** | The king's reflection, still doing what reflections do. | See [The Stillwater](#9-the-stillwater). | The Stillwater |
 
@@ -132,7 +132,7 @@ The first six make a loop with the village and the wood, open from the start. Se
 | 5 | 60 | `postmansFord` | Postman's Ford | Diorama | Built |
 | 6 | 61 | `heronry` | The Heronry | Diorama | Built |
 | 7 | 62 | `longPunt` | The Long Punt | Diorama, ridden | Built |
-| 8 | 63 | `blottingBeds` | The Blotting Beds | Side-on | Planned |
+| 8 | 63 | `blottingBeds` | The Blotting Beds | Side-on | Built |
 | 9 | 64 | `stillwater` | The Stillwater | Diorama | Planned |
 
 The Fox Shrine branch is using 54 to 56, so this starts at 57. The High Boards came later than the rest and took the next free number.
@@ -310,7 +310,7 @@ Stand on a punt as it drifts down a narrowing channel. Duck branches, jump trunk
 5. **She leaks.** Ink wells up through the boards. Another punt has already drifted up on the left, and there's only one thing to do.
 6. **Briars.** Three of them, each filling one half of the channel, left, right and left. Rolling and jumping are no use. There are two punts, and the answer is to be on the other one.
 7. **Quiet.** The other punt leaks and goes. Nothing else happens. The young heron is standing on the ink, close by, for the third time. If the knight keeps still he watches them all the way past.
-8. **The end of the rope.** Withy, an otter with a boathook, a windlass and no small talk. She has a line for whatever happened on the way: about him, if he stayed, and about the punt, if it's clean. She'll wind the knight back up to the Heronry. The way on to the Blotting Beds has a hurdle across it. Their sheets can be seen from here.
+8. **The end of the rope.** Withy, an otter with a boathook, a windlass and no small talk. She has a line for whatever happened on the way: about him, if he stayed, and about the punt, if it's clean. She'll wind the knight back up to the Heronry. The boards go on to the Blotting Beds, and their sheets can be seen from here.
 
 **The reflection.** The knight lies on the water on either side, upside down, feet against the punt. As the ink comes up, the one on the right fades. By halfway there is only the one on the left. *On the left there's you. On the right there isn't anybody.* Nothing explains this. The first draft had the one on the right standing still and watching, but that's the young heron's part, and two of them doing it said less than one.
 
@@ -320,7 +320,32 @@ Stand on a punt as it drifts down a narrowing channel. Duck branches, jump trunk
 
 *Side-on. The otters' last line against the ink.*
 
-Huge sheets of blotting paper hang in rows and drink it. The ink level rises and falls. Wet sheets go dark and tear underfoot, and dry ones hold. Light the kilns to dry them. Pikes here have gone black and no longer send up bubbles, but they do throw a ripple.
+Huge sheets of blotting paper hang in rows and drink it. The ink comes up and goes back down, and the sheets go with it. Pale ones hold. Dark ones tear. It's the Stilt Walk's marsh with a clock in it, and everything in the level keeps the same time.
+
+```text
+ bank ─ ▒ ▒ ─ shelf ─ ▓ ▓ ─ LANTERN ─ ▓ ▓ ▓ ─ porch ─ raft ─ LANDING ─ low boards ─ pier ─ ▓ ▓ ▓ ─ LOFT
+        net   Blot    lit    kiln     black    black   up with  lantern   only when    kiln,  going up   lantern,
+                                      pike     pike    the ink            the ink's    Blot,             the crown
+                                                                          out          chest
+
+ LOFT ─ ▒ ▒ ▒ ─ stump ─ ▒ ▒ ▒ ─ YARD ─ GREAT KILN ─ the biggest sheet ─ THE END
+        nothing keeps these dry  lantern  Blot        flies, black pikes    he's there
+
+ ▒ goes by the ink     ▓ stays dry once its kiln is lit
+```
+
+1. **Dark means wet.** Two sheets over a net, and a tide post beside them. Nothing else, so the first one that gives way costs nothing.
+2. **Somebody who doesn't look down.** A Blot is waiting on the shelf, and it has usually jumped before the knight is off the paper. The sheet drinks it. That's the lesson, and it teaches itself. The sheet is no use to anybody for a moment afterward.
+3. **The kilns.** The otters have lit one, and its row is pale whatever the ink does. The next one is laid and cold, and its row is soaked. One swing lights it and the dark runs back down the sheets, nearest first.
+4. **The raft.** Cork and rushes on a post. It goes up with the ink, so this is the one place where the knight wants it to come in. Black pikes leap on either side of it.
+5. **Low boards.** The way on is down, onto boards that are only there while the ink is out. It's the same wait the other way around.
+6. **The pier.** A Blot, a cold kiln and three sheets that go up like stairs. Below them is a hollow with a chest in it, which is only there for as long as the low boards are. Anybody who wants to wait for it should deal with the Blot first, and the sheets beside it have just gone dry.
+7. **The crown.** A rushlight, and the last shadow sheet. It's gold now and there is nothing under it.
+8. **The long row.** Six sheets with no kiln, and a stump in the middle. They go pale together and dark from this end. Go as soon as they're all pale, and don't stop.
+9. **The great kiln.** It dries the long row for good, and fills the biggest sheet of all with warm air. That's the way over the last of the ink, and the best view in the level.
+10. **The end.** Past the last boards is a round black pool with three empty rush-holders around it. He's standing in the middle. When the knight walks, he walks.
+
+**Where the otters are.** Four of them are up on the scaffolds behind, hauling new sheets and holding boathooks. They don't talk. They're busy, and it's the only time in the marsh that somebody else is doing something about it.
 
 ### 9. The Stillwater
 
@@ -409,6 +434,18 @@ These should have tests.
 7. The ride always ends at a landing. Nobody can be left without a punt.
 8. Somebody who only does what the line at the top says gets down on every difficulty.
 
+## Rules for the Blotting Beds
+
+1. What holds and what doesn't can always be seen. A pale sheet never gives way, whoever is on it and for however long.
+2. A sheet that goes dark under somebody creaks and gives them a moment. One that was soaked before they came doesn't.
+3. Everything in the level follows the one wave. Nothing else has a clock that matters.
+4. A kiln stays lit, on every later visit too.
+5. Every black pike shows a ring for a second before it leaps, and only leaps while the ink is in.
+6. Every Blot can be led onto dry paper that's next to where it lives. Nothing else finishes one.
+7. Nothing touches the knight at either end or in the light of a lantern.
+8. The long row can be run in one go on every difficulty, and has somewhere to stop halfway.
+9. Somebody who waits for pale sheets and steps out of the rings loses a heart at the most, in either direction.
+
 ## Starting numbers
 
 Easy values go in `tuning.js`. Normal and Hard come from the scaling in `difficulty.js`.
@@ -477,6 +514,19 @@ For the Long Punt, on Easy / Normal / Hard:
 | It climbs back out of the ink | twice, 2.4 seconds later each time |
 | A spotless last punt | 10 gold, once |
 
+For the Blotting Beds, on Easy / Normal / Hard:
+
+| | |
+| --- | --- |
+| The ink comes in every (seconds) | 13.8 / 12.2 / 11, and stays out for 5.4 / 4.3 / 3.7 of them |
+| It goes up and down by (metres) | 2.55 |
+| A sheet goes dark after the ink reaches it in (seconds) | 0.7, and is pale again 0.6 to 1.5 after it has gone |
+| It holds once it's dark for (seconds) | 0.42 / 0.32 / 0.24, or 0.12 if it was soaked already |
+| A new sheet is pulled through in (seconds) | 2.2 |
+| Time to set out on the long row in each wave (seconds) | 7.4 / 5.8 / 4.4 for somebody who keeps running |
+| A black pike costs (hearts) | 0 / 0 / 1 |
+| The biggest sheet crosses in (seconds) | 5.4, and waits 2.4 at each end |
+
 ## What has to be built
 
 | Part | Today | Change |
@@ -486,6 +536,9 @@ For the Long Punt, on Easy / Normal / Hard:
 | Skies | Five paintings | A marsh painting and a `reeds` theme |
 | Side-on platforms, `side/run.js` | Ledges and platforms on a fixed path | Ledges that `bounce`, and platforms that `sink` under weight |
 | Side-on air | Steady wind | `wake()`, a heron on a fixed loop with lift under her, and wind that waits for a bell |
+| Ink, `side/tide.js` and `side/sheets.js` | Water stays where it is | One wave that moves the ink, floats the raft, hides the low boards and wets the paper |
+| Kilns, `side/run.js` | One bell to a level | Any number of things to light, each looking after some of the platforms and remembered in the save |
+| Side-on creatures | Each keeps to its own ledge | A Blot can jump to another, fall through paper and come back up |
 | Side-on hazards | Hooks and boulders | `leapers`, on a fixed arc over time so that tests can time them |
 | Stillness, `battle.js` and `side/run.js` | Only Frog Pool knows if the knight is waiting | How long the knight has been still, for any creature to read |
 | Bittern | | One set of numbers and one model, with a behavior for each view |
@@ -507,6 +560,11 @@ Easiest to change now, and harder once the next levels are built.
 - **It's a diorama seen from behind**, and not the road that the first draft had.
 - **Blots come back on every ride**, so that keeping a punt clean always means something. Each pays its gold once. That holds until something sets `inkGone`, which should be the end of the Stillwater.
 - **Nobody is on the right-hand side of the water.** See the reflection, above.
+- **Blotting paper is the only thing that finishes a Blot.** The Blotting Beds are where the knight gets even with them. A sword still only makes two.
+- **Blots keep out of lantern light.** It's there so that nobody wakes up next to one, but it's also the first hint that a small light is what the south is afraid of.
+- **The Stillwater can be seen before it's open,** and he's already copying. If that gives too much away, take `stillwater()` out of the scenery and the last hint out of the level.
+- **Nobody talks at the Blotting Beds.** If it feels empty, one of the otters on the scaffolds could have a line.
+- **The biggest sheet keeps crossing** and never keeps anybody waiting for longer than 14 seconds. The long row stays dry afterward, so the way home is easier than the way out.
 - **The region has no boss fight.** The Stillwater is solved by stopping, which follows the Foreman's precedent.
 - **Holding still is the region's answer to danger.** It's new, and it has to feel tense and not slow. The Stilt Walk is the place to find out.
 - **Otters** are the first people in the valley who aren't badgers.
@@ -530,4 +588,9 @@ Easiest to change now, and harder once the next levels are built.
 - Is two Blots at once too many on a deck that size? Thin them out before slowing them down.
 - Does anybody stand still for the young heron the last time? If they've just fought for two minutes they may not think to stop.
 - Does anybody notice when the second reflection goes?
+- At the Blotting Beds, do people wait for the sheets or for the post? Either is fine. If they wait for neither, the first two need to be further from the bank.
+- Does anybody lead the second Blot onto paper on purpose? If not, the first one went too quickly to be noticed.
+- Is waiting for the ink dull? Shorten `full` before anything else.
+- Does anybody go for the chest in the hollow twice?
+- At the far end, how long before they notice that he moves when they do?
 - Does anybody hold still at the water's edge long enough to see the other shadow?

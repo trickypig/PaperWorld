@@ -1,4 +1,5 @@
 import { bittern } from './bittern.js'
+import { blot } from './blot.js'
 import { shovehog } from './shovehog.js'
 import { slateCrab } from './slateCrab.js'
 
@@ -11,6 +12,9 @@ import { slateCrab } from './slateCrab.js'
 //   bare(f, way)             Whether a sword from that side, -1 for the left, hurts it.
 //   rushes(f)                Optional. While true it runs past the knight instead of blocking the way, and
 //                            whoever it meets is hurt as well.
+//   begin(f)                 Optional. Called as the level starts, and as the knight gets up after a fall.
+//   hidden(f)                Optional. While true nobody can touch it, or be stopped by it.
+//   struck(f, arena)         Optional. What a sword does to it, in place of taking a heart.
 //
 // Creatures are plain objects that keep their own state, so these must not store any.
-export const sideFoes = { shovehog, slateCrab, bittern }
+export const sideFoes = { shovehog, slateCrab, bittern, blot }
