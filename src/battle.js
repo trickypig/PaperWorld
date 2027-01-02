@@ -1,4 +1,4 @@
-import { zones, center, aboveHole, pathOpen } from './story.js'
+import { zones, center, aboveHole, ground, pathOpen } from './story.js'
 import { MathUtils } from 'three'
 import { fx } from './audio.js'
 import { constrainAtGate } from './gate.js'
@@ -21,7 +21,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   const z = zones[p.zone]
   const motion = z.clearing?.motion?.(hero)
   // Some clearings direct their own beasts, or answer to the sword.
-  const routine = z.clearing?.routine?.({ p, hero, world, found: onFind, pathOpen })
+  const routine = (z.clearing ?? z.passage)?.routine?.({ p, hero, world, found: onFind, pathOpen })
   const canStand = routine?.floor ?? ((x, s) => walkable(p.zone, x, s))
   // Directions follow the screen, even where the camera has turned.
   const steer = (x, s) => {
@@ -34,11 +34,12 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
   const arrival = exits(p.zone, p.origin).find(o => o.path === p.entrance)?.arrival
   if (arrival) hero.angle = arrival.angle
   let settling = arrival && p.x === arrival.x && p.s === arrival.s
-  const unsupported = (x, s, margin) => z.clearing?.exposed
-    ? !z.clearing.floor(x, s, margin) : aboveHole(z, x, s, margin)
+  // A routine whose floor can give way says where there's nothing underfoot.
+  const unsupported = routine?.unsupported ?? ((x, s, margin) => z.clearing?.exposed
+    ? !z.clearing.floor(x, s, margin) : aboveHole(z, x, s, margin))
   // Only the knight, or a charge, goes over an open edge. Everything else keeps back from it.
   const canTread = (x, s) => canStand(x, s) && !(z.clearing?.exposed && unsupported(x, s, 0.6))
-  const footing = unsupported(p.x, p.s) ? { x: 0, s: p.check } : { x: p.x, s: p.s }
+  const footing = routine?.footing?.() ?? (unsupported(p.x, p.s) ? { x: 0, s: p.check } : { x: p.x, s: p.s })
   const gate = world.gate
   if (gate) constrainAtGate(gate, p, p.s)
   let swing = 0,
@@ -55,8 +56,13 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     if (z.diorama) {
       // Slide along walls and bridge rails, including during a roll.
       const fits = o === p ? canStand : canTread
-      if (fits(x, o.s)) o.x = x
-      if (fits(o.x, s)) o.s = Math.min(s, z.length + 0.8)
+      // Where the walls curve, the clearing says how somebody slides along them.
+      const spot = o === p && !fits(x, s) && z.clearing?.slide?.(x, s, o)
+      if (spot) Object.assign(o, spot)
+      else {
+        if (fits(x, o.s)) o.x = x
+        if (fits(o.x, s)) o.s = Math.min(s, z.length + 0.8)
+      }
     } else {
       const along = clamp(s, 0, z.length + 0.8),
         c = center(p.zone, along),
@@ -80,7 +86,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     }
   }
   function dodge(x, s) {
-    if (hero.cinematic || cool > 0 || hero.webbed > 0 || hero.fall || hero.height || push?.gust) return
+    if (hero.cinematic || hero.carried || cool > 0 || hero.webbed > 0 || hero.fall || hero.height || push?.gust) return
     const len = Math.hypot(x, s), [dx, ds] = steer(x, s)
     rollX = len ? dx / len : Math.sin(hero.angle)
     rollS = len ? ds / len : -Math.cos(hero.angle)
@@ -131,7 +137,7 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     f.wind = 0
   }
   function attack() {
-    if (hero.cinematic || swing > 0 || roll > 0 || hero.webbed > 0 || hero.fall || hero.height || p.hp <= 0) return
+    if (hero.cinematic || hero.carried || swing > 0 || roll > 0 || hero.webbed > 0 || hero.fall || hero.height || p.hp <= 0) return
     settling = false
     swing = knight.swingTime
     let nearest = 4,
@@ -239,9 +245,12 @@ export function startBattle(p, world, onWin, onDown, onFind = () => {}) {
     routine?.advance?.(dt)
     ;[x, s] = steer(x, s)
     const speed = Math.min(1, Math.hypot(x, s))
-    const moving = !hero.cinematic && !push && !hero.webbed && speed > 0.07
+    // Something has picked the knight up. A roll doesn't carry on afterwards.
+    if (hero.carried) roll = 0
+    const moving = !hero.cinematic && !hero.carried && !push && !hero.webbed && speed > 0.07
     const approach = 1 - Math.exp(-dt * 14)
-    const rate = knight.speed * (swing > 0 ? knight.swingSpeed : 1)
+    // A routine can slow the knight down, going by the height of the road.
+    const rate = knight.speed * (swing > 0 ? knight.swingSpeed : 1) * (routine?.pace?.(ground(p.zone, p.s, p.origin)) ?? 1)
     hero.safe = Math.max(0, hero.safe - dt)
     cool = Math.max(0, cool - dt)
     swing = Math.max(0, swing - dt)

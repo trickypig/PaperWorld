@@ -15,7 +15,7 @@ import { post } from './post/area.js'
 import { exits as postEnds } from './post/layout.js'
 import { foxShrine } from './foxShrine/area.js'
 import { laneEnd, woodTrail } from '../turning.js'
-import { exits as gaps } from './orchard/grove.js'
+import { exits as gaps, fieldGate } from './orchard/grove.js'
 
 // Save IDs are independent of registration order.
 const gate = 20, bridge = 21, apples = 22, pond = 23, hilltop = 24, run = 25, office = 26
@@ -44,6 +44,7 @@ export const positions = new Map([
   [apples, [9, 9]], [pond, [11, 9]],
   [millLevels.gearworks.id, [1, 9]], [millLevels.underwheel.id, [3, 9]], [millLevels.millersPond.id, [5, 9]],
   [reedLevels.rushlightLanding.id, [7, 11]], [reedLevels.stiltWalk.id, [7, 13]],
+  [reedLevels.highBoards.id, [9, 13]], [reedLevels.heronry.id, [9, 15]],
 ])
 
 // A crossing pairs two exits. Turn around on arrival to reverse the journey.
@@ -83,6 +84,9 @@ const pit = path => at(quarryLevels.starPit.id, quarryLevels.starPit.entrances[p
 const marsh = (key, path) => at(reedLevels[key].id, reedLevels[key].entrances[path])
 const shelf = millLevels.quarryShelf
 const spurX = passageCenter(shelf.length, shelf.spur) + 3.5
+const mile = reedLevels.soddenMile
+// An end that isn't built yet. Nothing leads there, and nobody comes from it.
+const unbuilt = level => ({ ...side(level.id, 0, 0, 0, -1), shut: true })
 export const paths = [
   ['market', side(village, 13, 3.4, 1, 0), fromGate(villageRoad)],
   ['cartRoad', fromGate(bridgeRoad), west(bridge)],
@@ -115,6 +119,10 @@ export const paths = [
   ['quarrySpur', side(shelf.id, spurX, shelf.spur, 1, 0, 3), camp('quarrySpur')],
   ['southSteps', side(village, 0.3, -2.65, 0, -1), marsh('rushlightLanding', 'southSteps')],
   ['stiltWalk', marsh('rushlightLanding', 'stiltWalk'), marsh('stiltWalk', 'stiltWalk')],
+  ['soddenMile', marsh('rushlightLanding', 'soddenMile'), unbuilt(reedLevels.postmansFord)],
+  ['fieldGate', side(mile.id, passageCenter(mile.length, mile.spur, mile.waves) - 3.5, mile.spur, -1, 0, 3), side(apples, fieldGate.x, fieldGate.s + 0.6, 0, -1, 2.3)],
+  ['highStair', marsh('stiltWalk', 'highStair'), marsh('highBoards', 'highStair')],
+  ['nestStair', marsh('highBoards', 'nestStair'), marsh('heronry', 'nestStair')],
   ['fallenTrunk', at(run, trunk), at(office, trunkEnd)],
   ['postRoad', quiet(side(wood, -3.5, 30, -1, 0)), at(office, postTrail)],
 ]
@@ -132,12 +140,16 @@ export function mapLinks(p) {
   // The spur joins the shelf partway along, so draw it from the hill.
   if (p.paths.quarrySpur)
     links.push(['quarrySpur', { zone: millLevels.windmillHill.id }, { zone: quarryLevels.oldQuarry.id }])
+  // So does the lane from the orchard, which joins the post road.
+  if (p.paths.fieldGate)
+    links.push(['fieldGate', { zone: reedLevels.rushlightLanding.id }, { zone: apples }])
   return links
 }
 
 const byZone = new Map()
 for (const [path, a, b] of paths) {
   for (const [from, to] of [[a, b], [b, a]]) {
+    if (from.shut) continue
     if (!byZone.has(from.zone)) byZone.set(from.zone, [])
     byZone.get(from.zone).push({ ...from, path, to: to.zone, type: 'path', id: from.zone + 'path-' + path })
   }
@@ -159,7 +171,7 @@ export function exits(i, origin) {
   const [, first, last] = paths.find(([key]) => key === passage.path)
   const reverse = origin === last.zone
   const [back, onward] = reverse ? [last, first] : [first, last]
-  const ends = passageEnds(passage, back.zone, onward.zone)
+  const ends = passageEnds(passage, back.zone, onward.zone).filter((_, n) => !(n ? onward : back).shut)
   // Side exits follow the same half-turn as the road and its scenery.
   for (const exit of byZone.get(i) ?? []) {
     const flip = o => ({ x: -o.x, s: passage.length - o.s })

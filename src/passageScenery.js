@@ -5,6 +5,7 @@ import { distantOak } from './clearings/oak/tree.js'
 import { flour } from './passages/flourRoad/scenery.js'
 import { shelf } from './passages/quarryShelf/scenery.js'
 import { willow } from './passages/willowLane/scenery.js'
+import { sodden } from './passages/soddenMile/scenery.js'
 import { passageCenter, rise, slope } from './passages.js'
 import { lantern, tree } from './village.js'
 import { birch } from './clearings/birch/scenery.js'
@@ -19,7 +20,7 @@ import { apple, appleTree } from './clearings/orchard/diorama.js'
 //   turf(off, s, area)     its color
 //   bare(off, s, area)     where no grass grows
 //   stretch(tools)         scenery for one short length of road
-//   ends(land, area, r)    landmarks beyond both ends. Can return (s, dt, reduce) => {} to animate.
+//   ends(land, area, r)    landmarks beyond both ends. Can return (s, dt, reduce, p, x, hero) => {} to animate.
 // Everything is measured from the first end. The whole road turns around for the way back.
 
 const clamp = t => Math.max(0, Math.min(1, t))
@@ -282,4 +283,4 @@ const post = {
   },
 }
 
-export const roadsides = { hill, river, post, flour, shelf, willow, quarry, shrineTrail, fireflyPath }
+export const roadsides = { hill, river, post, flour, shelf, willow, quarry, shrineTrail, fireflyPath, sodden }

@@ -37,6 +37,8 @@ for (const [file, title, name] of [
   ['StarPit', 'Quarry Rim', 'starPit'], ['StarPit2', 'Shaded Cut', 'starPit&depth=2'],
   ['StarPit3', 'The Star Pit', 'starPit&depth=3'],
   ['RushlightLanding', 'Rushlight Landing', 'rushlightLanding'], ['StiltWalk', 'The Stilt Walk', 'stiltWalk'],
+  ['HighBoards', 'The High Boards', 'highBoards'],
+  ['Heronry', 'The Heronry', 'heronry'], ['SoddenMile', 'The Sodden Mile', 'soddenMile'],
 ])
   writeFileSync('dist/' + file + '.html', '<!doctype html><meta charset="utf-8"><title>' + title + '</title><meta http-equiv="refresh" content="0;url=Paperworld.html?practice=' + name + '">')
 console.log('Standalone game written to dist/Paperworld.html')

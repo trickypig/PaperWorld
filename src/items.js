@@ -206,6 +206,9 @@ export const itemLooks = {
   sundial: { build() {} },
   // Drawn with the sheet it lights.
   rush: { stays: true, marker: 2.5, build() {} },
+  // His nest is part of the scene.
+  drafts: { stays: true, marker: 1.5, build() {} },
+  milestone: { stays: true, marker: 1.6, build() {} },
   sedge: { stays: true, marker: 2.58, build: (g, b, o) => villager(g, 'sedge', o.x), move: breathe },
   teasel: { stays: true, marker: 2.1, build: (g, b, o) => villager(g, 'teasel', o.x), move: breathe },
   guardian: { build() {} },

@@ -72,6 +72,7 @@ const enemyFields = {
   pass: scaling.duration,
   windup: scaling.windup,
   fallTime: scaling.windup,
+  wake: scaling.windup,
   cooldown: scaling.cooldown,
   reload: scaling.cooldown,
   rest: scaling.cooldown,

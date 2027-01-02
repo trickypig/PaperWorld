@@ -1,5 +1,5 @@
 // A camera that leans out over the view as the knight climbs. `area.outlook(x, s)` says how it
-// should stand: `yaw` turns it from north toward the east, and the rest are its tilt and distances.
+// should stand: `yaw` turns it from north toward the east, `lift` raises it, and the rest are its tilt and distances.
 export function lookoutCamera({ outlook, elevation }, x, s) {
   const stand = (x, s) => ({ x, s, y: elevation(x, s), ...outlook(x, s) })
   const eye = stand(x, s)
@@ -14,7 +14,7 @@ export function lookoutCamera({ outlook, elevation }, x, s) {
       const aside = eye.aside * (camera.aspect < 1 ? 0.35 : 1)
       const lookX = eye.x + sin * eye.ahead + cos * aside, lookS = eye.s + cos * eye.ahead - sin * aside
       const back = eye.distance * Math.cos(eye.tilt)
-      camera.position.set(lookX - sin * back, eye.y * 0.85 + eye.distance * Math.sin(eye.tilt), -(lookS - cos * back))
+      camera.position.set(lookX - sin * back, eye.y * 0.85 + (eye.lift ?? 0) + eye.distance * Math.sin(eye.tilt), -(lookS - cos * back))
       camera.rotation.set(-eye.tilt, -eye.yaw, 0, 'YXZ')
     },
   }

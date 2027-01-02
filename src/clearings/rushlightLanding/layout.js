@@ -9,6 +9,8 @@ export const boards = {
   west: [-13.2, 12.6, 3.3, 2.9],
   east: [13, 12.8, 3.5, 3],
   pier: [0, 3.6, 1.35, 5.6],
+  // Out to the old post road.
+  road: [17.9, 12.4, 2.4, 1.05],
 }
 // The papermakers' yard is round.
 export const yard = { x: 0, s: 12.6, radius: 4.9 }
@@ -70,6 +72,7 @@ export const foes = [
 export const entrances = {
   southSteps: { x: 0, s: 22, dx: 0, ds: 1, distance: 2.4 },
   stiltWalk: { x: 0, s: -1.4, dx: 0, ds: -1, distance: 3 },
+  soddenMile: { x: 18.6, s: 12.4, dx: 1, ds: 0, distance: 3 },
 }
 // Saves number these in order.
 export const points = [

@@ -25,6 +25,8 @@ const flattened = 1.1
 // A creature that leaves its ledge runs this far out before it notices, then drops for this long. A shelf
 // below bounces it up this fast, and out toward the viewer.
 const overshoot = 1, plunge = 2, tumbling = 5, outward = 3.4
+// How far from a gap a heron can be heard over it.
+const herald = 9
 // How far a pike knocks the knight, in metres, and how far away its splash carries.
 const nudge = 1.8, splashing = 16
 // Walking off an edge, the knight steps up onto a surface no more than this much higher.
@@ -41,8 +43,9 @@ const fresh = level => (level.foes ?? []).map((f, n) => {
 // the sword's. `foes` are the level's, with their health and whether they are `gone`, and `victory(f)`
 // is called as one is beaten.
 export function startRun(level, { sound = () => {}, check = 0, won = false, repaired = false, facing = 1, plank = null, taken = () => false, collect, fell, cut, hurt, boots = false, strength = 1, foes: roster = fresh(level), victory } = {}) {
-  const { bell, ledges, winds = [], bottom } = level
-  const movers = (level.movers ?? []).map(m => ({ ...m, ...m.sink && { rest: m.y, held: 0 } }))
+  const { bell, ledges, bottom } = level
+  const winds = (level.winds ?? []).map(w => ({ ...w }))
+  const movers = (level.movers ?? []).map(m => ({ ...m, ...m.sink && { rest: m.y, held: 0 }, ...m.rot && { worn: 0, gone: 0 } }))
   const surfaces = [...ledges, ...movers]
   const hooks = (level.hooks ?? []).map(h => ({ ...h }))
   const boulders = (level.boulders ?? []).map(b => ({ ...b }))
@@ -85,8 +88,27 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     deck.y = deck.held > after ? Math.max(deck.rest - depth, deck.y - down * dt) : deck.held ? deck.y : Math.min(deck.rest, deck.y + up * dt)
   }
 
+  // A rotten board holds for a moment, drops out from under whoever stays on it, and is back a little later.
+  function wear(deck, dt) {
+    const { hold, mend } = deck.rot, on = deck === p.floor
+    if (deck.gone) {
+      deck.gone = Math.max(0, deck.gone - dt)
+      return
+    }
+    if (on && !deck.worn) sound('clack')
+    deck.worn = on ? deck.worn + dt : Math.max(0, deck.worn - dt * 1.5)
+    if (deck.worn < hold) return
+    Object.assign(deck, { worn: 0, gone: mend })
+    p.floor = null
+    sound('crash')
+  }
+
   function placeMovers(dt = 0) {
     for (const deck of movers) {
+      if (deck.rot) {
+        wear(deck, dt)
+        continue
+      }
       if (deck.sink) {
         settle(deck, dt)
         continue
@@ -134,6 +156,19 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
       const scuff = b.out && b.struck(p.time, dt)
       const loud = scuff ? 1 - Math.hypot(scuff[0] - p.x, scuff[1] - p.y) / earshot : 0
       if (loud > 0.05) sound('thud', loud)
+    }
+  }
+
+  const blowing = wind => wind.powered ? p.won ? wind.strength(p.power) : 0 : wind.strength(p.time)
+  // A heron calls before she comes over, and the air moves as she does.
+  function heed() {
+    for (const wind of winds) {
+      if (!wind.bird) continue
+      const close = p.x > wind.from - herald && p.x < wind.to + herald
+      const due = wind.due(p.time), up = wind.strength(p.time) > 0
+      if (close && due && !wind.called) sound('kraak')
+      if (close && up && !wind.up) sound('gust')
+      Object.assign(wind, { called: due, up })
     }
   }
 
@@ -389,7 +424,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     let best = overPlank && p.y >= plank.y && !landing ? plank : null
     if (overPlank && landing && oldY >= plank.y && p.y <= plank.y) return plank
     for (const deck of surfaces) {
-      if (Math.abs(p.x - deck.x) > deck.width / 2 + 0.085 || deck.y < bottom) continue
+      if (Math.abs(p.x - deck.x) > deck.width / 2 + 0.085 || deck.y < bottom || deck.gone) continue
       if (landing && (oldY < (deck.previousY ?? deck.y) || p.y > deck.y)) continue
       if (!landing && p.y < deck.y) continue
       if (!best || deck.y > best.y) best = deck
@@ -399,7 +434,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
 
   // A platform that has almost settled looks level, so meet it instead of dropping through the crack.
   const stepUp = () => surfaces.find(deck =>
-    deck.y > p.y && deck.y - p.y < curb && Math.abs(p.x - deck.x) <= deck.width / 2 + 0.085) ?? null
+    !deck.gone && deck.y > p.y && deck.y - p.y < curb && Math.abs(p.x - deck.x) <= deck.width / 2 + 0.085) ?? null
 
   function step(dt, dir, holdingJump, swinging) {
     p.time += dt
@@ -412,6 +447,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     placeBoulders()
     placeLeapers()
     listen(dt)
+    heed()
     if (p.fall) {
       p.fall = Math.max(0, p.fall - dt)
       for (const f of foes) if (f.fall) plummet(f, dt)
@@ -443,7 +479,7 @@ export function startRun(level, { sound = () => {}, check = 0, won = false, repa
     if (!p.floor)
       for (const wind of winds) {
         if (p.x < wind.from || p.x > wind.to) continue
-        const strength = wind.strength(p.time)
+        const strength = blowing(wind)
         speed += wind.push * strength
         pull -= wind.lift * strength
       }

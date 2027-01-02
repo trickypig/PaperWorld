@@ -32,6 +32,24 @@ export function boardwalk(m, r, { x, z, width, depth, y = 0, bed = -1.6, along =
   }
 }
 
+// A flight of steps, `n` of them, each on by `step` = [dx, dy, dz] from the first at x, y, z. Cord hangs between
+// posts, the same as all the way up the tree. Some treads are `newer` than the rest. With a `bed`, it stands on
+// stilts that go down to there.
+export function stair(m, r, { x, y, z, step: [dx, dy, dz], n, width = 1.7, newer = [], bed = null }) {
+  const yaw = Math.atan2(-dz, dx), at = (k, up, side) => [x + k * dx, y + up + k * dy, z + side * width / 2 + k * dz]
+  for (let j = 0; j < n; j++) m.box(...at(j, 0, 0), Math.hypot(dx, dz) * 1.08, 0.1, width, newer.includes(j) ? '#e0c285' : choose(r, plank), 0, 0, yaw)
+  for (const side of [-1, 1]) {
+    m.beam(at(-0.8, -0.16, side), at(n - 0.3, -0.16, side), 0.07, timber, 5)
+    for (let j = 0; j < n; j += 4) {
+      const end = Math.min(n - 1, j + 4), mid = (j + end) / 2
+      m.beam(at(j, bed === null || j % 8 ? -0.2 : bed - y - j * dy, side), at(j, 1.02, side), 0.055, choose(r, grey), 5)
+      if (end === j) continue
+      m.beam(at(j, 0.96, side), at(mid, 0.84, side), 0.022, '#d8c27a', 4)
+      m.beam(at(mid, 0.84, side), at(end, 0.96, side), 0.022, '#d8c27a', 4)
+    }
+  }
+}
+
 // A rush dipped in tallow, held in a split stake. Returns (lit, t, reduce) => {}.
 export function rushlight(parent, x, y, z, { tall = 1.25, pool = true } = {}) {
   const g = group(parent, x, y, z), m = new Cut(), fire = new Cut()

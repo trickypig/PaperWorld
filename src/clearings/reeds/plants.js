@@ -51,9 +51,9 @@ export function lily(m, x, y, z, size, angle, flower) {
 }
 
 // Water folded from wide facets. `depth(x, z)` is 0 in the shallows and 1 where it is deep, and `ink` how
-// much of the south has reached it.
+// much of the south has reached it. Leaves out whatever `skip(x, z)` says to.
 const tones = [['#a6d3bd', '#98cab5', '#b5dcc5'], ['#79b8a4', '#6cae9d', '#86c1ab'], ['#4f9791', '#468c89', '#5aa198'], ['#2f7476', '#2a696e', '#367d7d']]
-export function water(parent, r, { x: [x0, x1], z: [z0, z1], y, cell = 1.5, depth, ink = () => 0 }) {
+export function water(parent, r, { x: [x0, x1], z: [z0, z1], y, cell = 1.5, depth, ink = () => 0, skip = () => false }) {
   const m = new Cut(), nx = Math.ceil((x1 - x0) / cell), nz = Math.ceil((z1 - z0) / cell)
   const jitter = Array.from({ length: (nx + 1) * (nz + 1) }, () => [(r() - 0.5) * cell * 0.75, (r() - 0.5) * cell * 0.75])
   const at = (i, k) => { const [a, b] = jitter[k * (nx + 1) + i]; return [x0 + i * cell + a, y, z0 + k * cell + b] }
@@ -64,6 +64,7 @@ export function water(parent, r, { x: [x0, x1], z: [z0, z1], y, cell = 1.5, dept
   }
   for (let i = 0; i < nx; i++) for (let k = 0; k < nz; k++) {
     const [a, b, c, d] = [at(i, k), at(i + 1, k), at(i + 1, k + 1), at(i, k + 1)]
+    if (skip(x0 + (i + 0.5) * cell, z0 + (k + 0.5) * cell)) continue
     m.triangle(a, d, c, tone(a, d, c))
     m.triangle(c, b, a, tone(c, b, a))
   }
@@ -92,6 +93,32 @@ export function nest(m, r, x, y, z, size) {
   }
 }
 
+// An old nest, wide enough to stand in, in the fork of a tree that gave up long ago.
+// `bed` is the foot of the tree, and `girth` how thick it is there.
+export function roost(parent, r, { x, y, width }, bed, girth = 0.36) {
+  const m = new Cut(), wood = ['#7c93a0', '#6b6558', '#8f8468', '#a3987a']
+  m.rings(x, y, 0, [[-0.75, width * 0.26, 0.5], [-0.3, width * 0.45, 0.95], [-0.05, width * 0.5, 1.05], [-0.03, width * 0.4, 0.8]], 16, ['#5f5a4d', '#7a705a', '#8f8468'])
+  for (let j = 0; j < 95; j++) {
+    const u = (r() - 0.5) * 2, h = r() * 0.6, wide = width / 2 * (1 - h * 0.5), len = 0.5 + r() * 0.7, z = (r() < 0.6 ? 1 : -1) * (0.6 + r() * 0.5) * (1 - h * 0.4)
+    m.beam([x + u * wide - len / 2, y - 0.06 - h, z], [x + u * wide + len / 2, y - 0.06 - h + (r() - 0.5) * 0.24, z + (r() - 0.5) * 0.3], 0.03, choose(r, wood), 4, 0.014)
+  }
+  // Lined with soft things. Some of them had writing on.
+  for (let j = 0; j < 34; j++) m.box(x + (r() - 0.5) * width * 0.86, y - 0.012 + r() * 0.012, (r() - 0.5) * 1.5, 0.3 + r() * 0.4, 0.012, 0.09 + r() * 0.12, choose(r, ['#dcc98a', '#c9b366', pulp, '#b7ad4f']), 0, 0, r() * 3)
+  const trunk = [x + (r() - 0.5) * width * 0.3, -1.25]
+  for (let j = 0; j < 6; j++) {
+    const at = k => [trunk[0] + Math.sin(k * 1.1 + x) * 0.16, bed + (y + 3.2 - bed) * k / 6, trunk[1]]
+    m.beam(at(j), at(j + 1), girth * (1 - j * 0.125), choose(r, ['#8c989a', '#77868b', '#9fa8a2']), 7, girth * (1 - (j + 1) * 0.125))
+  }
+  for (const side of [-1, 1]) {
+    m.beam([trunk[0], y - 1.9, trunk[1]], [x + side * width * 0.36, y - 0.5, -0.25], 0.17, '#8c989a', 6, 0.1)
+    m.beam([trunk[0], y - 1.3, trunk[1]], [x + side * width * 0.2, y - 0.5, 0.4], 0.12, '#77868b', 5, 0.08)
+    const tip = [trunk[0] + side * (0.9 + r() * 0.6), y + 2.2 + r(), trunk[1] - 0.2]
+    m.beam([trunk[0], y + 1.1 + r() * 0.6, trunk[1]], tip, 0.11, '#9fa8a2', 5, 0.05)
+    m.beam(tip, [tip[0] + side * 0.5, tip[1] + 0.7, tip[2]], 0.05, '#8c989a', 4, 0.01)
+  }
+  m.mesh(parent)
+}
+
 export function deadTree(parent, r, x, y, z, height, nests = []) {
   const g = group(parent, x, y, z), m = new Cut(), bark = ['#8c989a', '#77868b', '#9fa8a2']
   const lean = (r() - 0.5) * 0.8, at = h => [lean * (h / height) ** 2, h, 0]
@@ -102,7 +129,13 @@ export function deadTree(parent, r, x, y, z, height, nests = []) {
     m.beam(root, elbow, height * 0.02, choose(r, bark), 5, height * 0.013)
     m.beam(elbow, [elbow[0] + side * out * 0.4, elbow[1] + height * (0.06 + r() * 0.1), elbow[2]], height * 0.013, choose(r, bark), 4, 0.01)
   }
-  for (const [side, h, size] of nests) nest(m, r, at(h * height)[0] + side * height * 0.17, h * height + height * 0.07, 0.1, size)
+  // Where its nests are, for anyone who wants to put a bird in one, and where it broke off.
+  g.userData.top = [x + at(height)[0], y + height, z]
+  g.userData.nests = nests.map(([side, h, size]) => {
+    const spot = [at(h * height)[0] + side * height * 0.17, h * height + height * 0.07, 0.1]
+    nest(m, r, ...spot, size)
+    return [x + spot[0], y + spot[1], z + spot[2], size]
+  })
   m.mesh(g)
   return g
 }

@@ -65,6 +65,7 @@ function match(twin, run) {
     run.boulders.forEach((b, i) => Object.assign(twin.boulders[i], { out: b.out }))
     run.leapers.forEach((o, i) => Object.assign(twin.leapers[i], { out: o.out, sent: o.sent }))
     run.movers.forEach((m, i) => m.sink && Object.assign(twin.movers[i], { y: m.y, held: m.held }))
+    run.movers.forEach((m, i) => m.rot && Object.assign(twin.movers[i], { worn: m.worn, gone: m.gone }))
   }
   // One still moment tells it which ledge the knight is on.
   copy(dt)
@@ -85,7 +86,7 @@ const moves = {
 }
 const pause = 0.45
 // Don't drop into anywhere that needs a climb back.
-const low = floor => ['nook', 'catch', 'sump'].includes(floor.part)
+const low = floor => ['nook', 'catch', 'sump', 'net'].includes(floor.part)
 // Moves are made of 25 ms beats of three steps, so that a browser can play them back frame by frame.
 export const beat = 3
 function perform(run, { jump, time = 0, input }, harm) {

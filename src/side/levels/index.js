@@ -7,6 +7,7 @@ import { crane } from './highCrane/level.js'
 import { steps } from './slateSteps/level.js'
 import { ridge } from './brokenRidge/level.js'
 import { walk } from './stiltWalk/level.js'
+import { boards } from './highBoards/level.js'
 
 // Every side-scrolling area, by the name its `sideView` gives in zones.js. To add one, make a
 // folder here with level.js and scenery.js, then list it here and in scenery.js beside this file.
@@ -27,8 +28,11 @@ import { walk } from './stiltWalk/level.js'
 //                      exitBelow is the height it must sink to before its way out opens.
 //                      One with a `sink` has an x and y in place of a path. It goes `down` by `depth`
 //                      once the knight has stood on it for `after`, and comes back `up` without them.
+//                      One with a `rot` has an x and y too. It holds for `hold` seconds, then it is gone for
+//                      `mend` seconds.
 //   winds              { from, to, push, lift, strength(time) } for wind that carries a jump.
-//                      push is in m/s, lift in m/s² and strength from 0 to 1.
+//                      push is in m/s, lift in m/s² and strength from 0 to 1. A `powered` one waits for the
+//                      bell, and its time starts then. Herons over a gap are made with wake() in wakes.js.
 //   hooks              { path(time) } for each swinging hook. It shoves a standing knight back, and
 //                      passes over a roll. Hang it about 1.3 above the ledge.
 //   boulders           optional. Made with stream() in boulders.js. Each follows a fixed path, with its
@@ -58,8 +62,11 @@ import { walk } from './stiltWalk/level.js'
 //   safeFalls          falling costs no hearts
 //   backdrop           the part of the sky image to show, as shares of its size. `drift` is how
 //                      far it slides for each metre walked.
+//   wide, follow       optional. How much further back than usual the camera stands, all the way along, and the
+//                      share of the knight's height that it climbs by. The default is 0.61.
+//   secondLever        optional. { x, y } of another bell that does the same thing
 //   directions, hint   help for the journal and the pause menu
-export const levels = { river, sentinel, sackLoft: loft, gearworks: works, highCrane: crane, slateSteps: steps, brokenRidge: ridge, stiltWalk: walk }
+export const levels = { river, sentinel, sackLoft: loft, gearworks: works, highCrane: crane, slateSteps: steps, brokenRidge: ridge, stiltWalk: walk, highBoards: boards }
 
 // The level as played at a difficulty.
 export const tuned = (level, difficulty) =>

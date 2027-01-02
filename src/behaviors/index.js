@@ -17,6 +17,7 @@ import { shovehog } from './shovehog.js'
 import { spider } from './spider.js'
 import { stag } from './stag.js'
 import { swift } from './swift.js'
+import { wasps } from './wasps.js'
 
 // How each enemy fights. battle.js runs the shared loop: timers, the pause between attacks,
 // the warning countdown and pursuit. It calls these hooks, where `f` is the enemy, `d` is
@@ -51,7 +52,7 @@ export const behaviors = {
   crab,
   swift,
   jelly,
-  pebblePelt, rumbleRoll, shovehog, bittern,
+  pebblePelt, rumbleRoll, shovehog, bittern, wasps,
   ram,
   stag,
   heron,

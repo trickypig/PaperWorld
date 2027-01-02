@@ -17,6 +17,7 @@ const here = 57, dt = 1 / 60, names = Object.keys(difficulties)
 afterEach(() => setDifficulty('easy'))
 const north = { x: 0, s: area.entrances.southSteps.s - area.entrances.southSteps.distance }
 const south = { x: 0, s: area.entrances.stiltWalk.s + area.entrances.stiltWalk.distance }
+const east = { x: area.entrances.soddenMile.x - area.entrances.soddenMile.distance, s: area.entrances.soddenMile.s }
 
 function visit({ x, s }, name = 'easy') {
   setDifficulty(name)
@@ -62,7 +63,7 @@ test('the village steps lead down to the landing and back, and the walk leads on
   assert.deepEqual([p.zone, p.entrance, p.hp], [here, 'southSteps', 2])
   assert.ok(Math.abs(p.s - north.s) < 1e-9 && walkable(here, p.x, p.s) && mapLinks(p).some(([key]) => key === 'southSteps'))
   assert.deepEqual(restore(structuredClone(p)), p)
-  assert.deepEqual(exits(here).map(o => o.path), ['southSteps', 'stiltWalk'])
+  assert.deepEqual(exits(here).map(o => o.path), ['southSteps', 'stiltWalk', 'soddenMile'])
   crossPath(p, exits(here)[0])
   assert.deepEqual([p.zone, p.entrance], [0, 'southSteps'])
   assert.ok(walkable(0, p.x, p.s))
@@ -71,7 +72,7 @@ test('the village steps lead down to the landing and back, and the walk leads on
 test('everything can be walked up to, and both banks lead somewhere', () => {
   const ground = flood(north), near = (x, s, gap) => ground.some(([a, b]) => Math.hypot(a - x, b - s) < gap)
   for (const o of points(here)) assert.ok(near(o.x, o.s, o.type === 'coin' ? 0.5 : 1.3), o.id)
-  for (const { x, s } of [north, south]) assert.ok(near(x, s, 0.3))
+  for (const { x, s } of [north, south, east]) assert.ok(near(x, s, 0.3))
   // The stones are a second way out of the quiet corner.
   const landed = stones.every(([x, s]) => near(x, s, 0.3))
   assert.ok(landed)
@@ -80,7 +81,7 @@ test('everything can be walked up to, and both banks lead somewhere', () => {
 })
 
 test('no Bittern notices a knight at either way out, at the yard, or beside the otters', () => {
-  for (const name of names) for (const spot of [north, south, { x: 0, s: 9 }, { x: 10.2, s: 12.6 }, { x: -12.4, s: 12 }]) {
+  for (const name of names) for (const spot of [north, south, east, { x: 0, s: 9 }, { x: 10.2, s: 12.6 }, { x: -12.4, s: 12 }]) {
     const v = visit(spot, name)
     assert.ok(floor(spot.x, spot.s), JSON.stringify(spot))
     for (let i = 0; i < 4 / dt; i++) {
@@ -155,7 +156,7 @@ test('three rushes, then Sedge, then the pier', () => {
   p.flags.rushBundle = true
   assert.ok(!sedgeSays(p.flags).gift)
   assert.match(progress(p)[1], /Stilt Walk/)
-  assert.notEqual(teaselSays({}), teaselSays({ '57teasel': true }))
+  assert.notEqual(teaselSays({}), teaselSays({ metTeasel: true }))
   const saved = restore(structuredClone(p))
   assert.ok(saved.flags.rushBundle && saved.flags['57rush1'])
 })

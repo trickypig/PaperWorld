@@ -8,12 +8,11 @@ export const stiltWalk = {
   offRoad: true,
   noGate: true,
   length: end,
-  // Arrive from Rushlight Landing. The stair to the Heronry opens with that level.
+  // Arrive from Rushlight Landing, or down the stair from the High Boards.
   entrances: {
     stiltWalk: { x: 0, s: 0, dx: 0, ds: -1, distance: 0 },
-    nestStair: { x: 0, s: end, dx: 0, ds: 1, distance: 0, barred: true },
+    highStair: { x: 0, s: end, dx: 0, ds: 1, distance: 0 },
   },
-  onward: walk.onward,
   width: 2.45,
   straight: true,
   sky: 'reeds',

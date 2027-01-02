@@ -125,7 +125,7 @@ export function crossPath(p, exit) {
   }
   // Joining a road from its spur walks only part of it, and a fall leads back to the spur's far end.
   if (to !== p.origin && !(p.joined && zones[p.zone].passage?.spur)) p.paths[path] = true
-  if (zones[to].passage && p.origin !== to) p.joined = { zone: p.origin, path }
+  if (zones[to].passage && p.origin !== to) p.joined = { zone: p.origin ?? p.zone, path }
   arrive(p, to, 0, path)
 }
 
@@ -252,7 +252,7 @@ export function progress(p) {
 }
 export function points(i, origin) {
   const z = zones[i],
-    list = z.points.map(([type, x, s, n]) => ({ type, x: x + center(i, s), s, n }))
+    list = z.points.map(([type, x, s, n]) => facing(i, origin, { type, x: x + center(i, s), s, n }))
   if (!z.end && !z.noGate) list.push({ type: 'gate', x: center(i, z.length), s: z.length })
   // Keep existing single-item save keys and number repeated pickups in trail order.
   for (const type of new Set(list.map((o) => o.type))) {
@@ -284,8 +284,10 @@ export const roostHeight = 4
 export function foes(i, origin) {
   const z = zones[i]
   if (z.passage)
-    return z.passage.foes.map(([type, x, s], n) =>
-      facing(i, origin, { type, x: x + center(i, s), s, id: z.passage.path + '-' + n }))
+    return z.passage.foes.map(([type, x, s, extra], n) => {
+      const f = facing(i, origin, { type, x: x + center(i, s), s, ...extra, id: z.passage.path + '-' + n })
+      return extra ? { ...f, home: { x: f.x, s: f.s } } : f
+    })
   // Its beasts come back until the treasure they lead to is found.
   if (z.clearing?.beasts)
     return z.clearing.beasts.map((o, n) => ({ ...o, id: i + '-' + n, until: i + z.clearing.treasure }))

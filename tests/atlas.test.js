@@ -20,7 +20,7 @@ test('regional crops preserve the geography and every discovered route, includin
   assert.deepEqual(routes(p), [])
   p.paths = Object.fromEntries(paths.map(([key]) => [key, true]))
   const drawn = routes(p)
-  assert.deepEqual(drawn.map(([key]) => key).sort(), ['grottoMouth', 'marketClimb', 'quarrySpur', 'shrineTrail', 'southSteps', 'westBridge'])
+  assert.deepEqual(drawn.map(([key]) => key).sort(), ['fieldGate', 'grottoMouth', 'marketClimb', 'quarrySpur', 'shrineTrail', 'southSteps', 'westBridge'])
   for (const key of ['valley', 'mill', 'quarry', 'reedlands']) {
     const { points } = atlas[key].grid
     for (const [i, [x, y]] of points) {

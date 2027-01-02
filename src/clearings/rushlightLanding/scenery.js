@@ -128,7 +128,7 @@ export function landingScenery(parent) {
 
   reedHut(parent, r, 14.1, 0, -17.3, { turn: -0.14 })
   reedHut(parent, r, -19.5, 0, -18, { turn: 0.4, size: 0.92 })
-  reedHut(parent, r, 22.5, 0, -12.4, { turn: -0.55, size: 0.86, lit: false })
+  reedHut(parent, r, 24.5, 0, -18.2, { turn: -0.55, size: 0.86, lit: false })
   const racks = [dryingRack(parent, r, 9.6, -15.25, 3, 0.08), dryingRack(parent, r, 20, -7.4, 4, -0.3)]
   const stir = pulpVat(parent, vat.x, -vat.s, vat.radius), pound = tripHammer(parent, hammer.x, -hammer.s, 0.5)
   const m = new Cut()

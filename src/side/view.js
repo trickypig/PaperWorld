@@ -64,7 +64,7 @@ export function sideView(name, run, knightState, direction = 1) {
     // Follow the deck, not the apex of each jump. Leave room ahead to plan takeoff.
     open += (opening(level.vista, p.x) - open) * (1 - Math.exp(-dt * 3))
     const { wide = 1, rise = 0 } = level.vista ?? {}
-    const span = Math.max(10.7, 9.4 / camera.aspect) * (1 + (wide - 1) * open)
+    const span = Math.max(10.7, 9.4 / camera.aspect) * (level.wide ?? 1) * (1 + (wide - 1) * open)
     const lead = Math.min(3.6, span * camera.aspect * 0.18)
     const returning = run.plank && p.won && p.facing < 0
     if (level.twoWay) look += (p.facing - look) * (1 - Math.exp(-dt * 2.5))
@@ -74,7 +74,7 @@ export function sideView(name, run, knightState, direction = 1) {
     if (p.floor) height += (p.y - height) * (1 - Math.exp(-dt * 4))
     const distance = span / (2 * Math.tan(camera.fov * Math.PI / 360))
     const tilt = 0.17
-    camera.position.set(camX, span * 0.2 + height * 0.61 + rise * open + distance * Math.sin(tilt), distance * Math.cos(tilt))
+    camera.position.set(camX, span * 0.2 + height * (level.follow ?? 0.61) + rise * open + distance * Math.sin(tilt), distance * Math.cos(tilt))
     camera.rotation.x = -tilt
     light.update(camX, -4, camera.aspect)
     scene.fog.near = distance + 1
@@ -85,7 +85,7 @@ export function sideView(name, run, knightState, direction = 1) {
     scene.background.repeat.set(across, tall)
     scene.background.offset.set((1 - across) * backdrop.left + camX * backdrop.drift, 1 - backdrop.top - tall)
 
-    animate(dt, reduce)
+    animate(dt, reduce, camera)
     camera.updateMatrixWorld()
     drawHazards(dt, t, reduce)
     for (const lamp of lamps) lamp.light(level.twoWay ? p.check === lamp.x : p.check >= lamp.x, t, reduce)

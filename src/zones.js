@@ -493,12 +493,13 @@ for (const passage of passages) {
     width: passage.width,
     noGate: true,
     sky: passage.sky ?? 'sunset',
+    fog: passage.fog,
     canopy: passage.canopy,
-    title: 'On the road',
+    title: passage.title ?? 'On the road',
     target: 'explore',
     enemies: passage.foes.map(([type]) => type),
     healthArea: 1,
-    points: [],
+    points: passage.points ?? [],
   })
 }
 

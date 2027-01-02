@@ -11,7 +11,8 @@ const bored = 3
 export const due = (gap, closing, { keepDistance, windup, range }) =>
   gap <= keepDistance || gap - closing * windup <= range / 2
 
-const inBeat = (f, p) => !f.beat || (p.s >= f.beat[0] && p.s <= f.beat[1])
+// `beat` is the stretch of ground it can see, from south to north, or a function that says whether it sees the knight.
+const inBeat = (f, p) => typeof f.beat === 'function' ? f.beat(p) : !f.beat || (p.s >= f.beat[0] && p.s <= f.beat[1])
 
 // It believes nobody can see it, and it can only see what moves. It creeps up while the knight is
 // walking about, and goes back to being a reed as soon as they hold still.
