@@ -34,13 +34,16 @@ const goal = 'Talk to Oona by the belfry'
 export const highlandVillage = {
   id: 74, kind: 'diorama', name: 'Highland Village', sky: 'lamplight',
   title, goal, width: 16, length: 22,
-  entrances: { whiteRoad: { x: 0, s: 0, dx: 0, ds: -1 } },
+  entrances: {
+    whiteRoad: { x: 0, s: 0, dx: 0, ds: -1 },
+    glacierSteps: { x: 8.5, s: 13.9, dx: 1, ds: 0 },
+  },
   light: { haze: '#596193', near: 26, far: 71, sun: [-12, 23, -15], target: [0, 0, -12], span: 24 },
   floor, elevation: (x, s) => arch(s),
   points: [['well', -5.8, 5.8], ['chest', 7.2, 6], ['oona', perch.x, perch.s],
     ...beacons.map(o => ['waystar', o.x, o.s])],
   objective({ flags }) {
-    if (flags.oonaBell) return ['The bell beneath the ice', flags.lakeSeen ? 'South to the White Road' : 'Visit the cairn at Frostpeak', null]
+    if (flags.oonaBell) return ['The bell beneath the ice', flags.lakeSeen ? 'East to the glacier · South to the White Road' : 'Visit the cairn at Frostpeak', null]
     if (litStars(flags) === 2) return [title, 'Tell Oona the stars are lit', 'oona']
     if (flags.metOona || litStars(flags)) return [title, 'Light the waystars  ·  ' + litStars(flags) + ' / 2', 'waystar']
     return [title, goal, 'oona']

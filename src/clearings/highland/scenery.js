@@ -97,7 +97,8 @@ function square(parent, m, r) {
     for (const s of [1, 4.25]) waylamp(parent, m, d * 3.12, 0, -s, -d, 0.9)
     for (let i = 0; i < 28; i++) {
       const s = -5 + r() * 35, w = 1.5 + r() * 1.55
-      const x = d * (s < 3 ? 6.7 + r() * 10 : 11.4 + r() * 7)
+      const pass = d > 0 && s > 12.9 && s < 17.2
+      const x = d * (s < 3 ? 6.7 + r() * 10 : (pass ? 15.7 : 11.4) + r() * 7)
       if (s > 7.6 && s < 13.1) continue
       const top = r() * 2.1
       m.rings(x, -6, -s, [[0, w * 1.46], [6 + top, w]], 7, choose(r, rock), r())
@@ -130,6 +131,7 @@ export function highlandScenery(parent) {
     animate.push(cottage(parent, 6.68 * d, 0, -24.75, -d * 0.17, 1.12, d < 0 ? 1 : 0))
     animate.push(cottage(parent, 11.46 * d, -0.02, -17.87, -d * 1.21, 0.89, d < 0 ? 0 : 2))
     for (const [x, s, h] of [[3.6, 22.58, 5.3], [9.85, 21.78, 7.9], [8.9, 14.1, 4.26], [8.9, 6.9, 6.3]]) {
+      if (d === 1 && s === 14.1) continue
       fir(m, x * d, 0, -s, h, 1)
       drift(m, r, x * d, 0, -s, 1.43, 0.54)
     }
@@ -139,6 +141,9 @@ export function highlandScenery(parent) {
       animate.push(cottage(parent, x, y, -s, -d * r() * 0.34, 0.64 + r() * 0.34, j % 4, true))
     }
   }
+  // Snow prints lead east along the stream, below the waystar.
+  for (let i = 0; i < 21; i++) prints(m, 2.7 + i * 0.4, 0.02, -14 + (i % 2 - 0.5) * 0.33, Math.PI / 2)
+  waylamp(parent, m, 9.37, 0, -15.08, 1, 0.84)
   const bell = belfry(parent), watch = nightWatch(parent, m), oona = owl(parent)
   const flakes = snowfall(parent, r, 39, 37, 110)
   m.mesh(parent)

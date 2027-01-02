@@ -48,6 +48,13 @@ const enemies = {
     health: 3, range: 2.4, damage: 0, windup: 0.8, cooldown: 0.5, notice: 6, turnTime: 0.9, knockback: 2,
     speed: 1.6, keepDistance: 2, steady: true, gold: 5,
   },
+  // The golem swings both fists inside range and throws beyond throwFrom.
+  // Between the two it drives ice across the ground at speed metres per second.
+  snowGolem: {
+    health: 5, range: 3.2, throwFrom: 6.4, notice: 7.8, damage: 1, knockback: 3.1,
+    wake: 1.12, windup: 1.08, cooldown: 1.43, rest: 2.65, flight: 0.91,
+    speed: 7.3, keepDistance: 0, steady: true, gold: 9,
+  },
   // It only sees what moves. `notice` is how near that must be, `forget` how long the knight must hold
   // still to be lost again, and `rest` how long its beak is stuck after a jab.
   bittern: {

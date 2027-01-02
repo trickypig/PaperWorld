@@ -16,6 +16,7 @@ import { ram } from './ram.js'
 import { roc } from './roc.js'
 import { shovehog } from './shovehog.js'
 import { slateCrab } from './slateCrab.js'
+import { snowGolem } from './snowGolem.js'
 import { snowquill } from './snowquill.js'
 import { iceSpider, spider } from './spider.js'
 import { stag } from './stag.js'
@@ -52,6 +53,7 @@ export const looks = {
   spider,
   iceSpider,
   snowquill,
+  snowGolem,
   boar,
   frostRam,
   cap,
