@@ -1,3 +1,4 @@
+import { askOona, litStars } from '../clearings/highland/area.js'
 import { fx } from '../audio.js'
 import { dist } from '../battle.js'
 import { exits } from '../clearings/layout.js'
@@ -385,6 +386,31 @@ const interactions = {
       '“First prize for the baker’s pie! I hung the sash out of the loft to celebrate. One gust and the wheel ate the whole thing. Have any of my apologies reached the village? I’ve folded twelve so far. It’s pulled tight at the hub, up by the loft bell and down at the grate. One cut anywhere would do it.”',
     )
     return true
+  },
+  oona() {
+    fx('hoot')
+    dialogue('Oona, the night watch', askOona(session.p.flags))
+  },
+  waystar(o) {
+    const { flags } = session.p
+    flags[o.id] = true
+    if (litStars(flags) === 2) {
+      fx('bell')
+      toast('Little bells answer from the White Road')
+    } else {
+      fx('clink')
+      toast('One more star across the square')
+    }
+  },
+  snowbells() {
+    session.p.flags.snowbells = true
+    fx('bell')
+    dialogue('The first snow', 'Three small bells answer from the other side of the stream. In the new light you can make out a line of pawprints. Someone doubled back to wait for a friend.')
+  },
+  cairn() {
+    session.p.flags.lakeSeen = true
+    fx('bell')
+    dialogue('The sleeping lake', 'A brass bell lies just under the ice. There’s a wheel stamped on its side, with a little nick in the rim. You can feel the low note of it through your boots.')
   },
   sunLeaf() {
     session.p.flags.sunLeaf = true

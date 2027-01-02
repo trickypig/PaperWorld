@@ -11,8 +11,9 @@ function floor(x, s) {
   const a = Math.abs(x)
   if (s < -0.25) return false
   if (s < bridge.end) return a < bridge.half - 0.32
-  if (s < stairs.start) return x > -13.5 && x < 10.2
-  if (s < stairs.end) return a < stairs.half - 0.3 || (x > 6 && x < 9.6 && s < 12.6)
+  if (s < stairs.start) return x > -13.5 && x < 13.4
+  if (x > 6 && x < 9.6) return s < 16.5
+  if (s < stairs.end) return a < stairs.half - 0.3
   return a < 4.85 && s < 16.6 && Math.hypot(x - fox.x, s - fox.s) > 1.22
 }
 
@@ -28,6 +29,8 @@ export const foxShrine = {
   light: { haze: '#af89a4', near: 30, far: 46, sun: [-14, 21, -18], target: [0, 0, -10], span: 20 },
   entrances: {
     shrineTrail: { x: -13, s: 9.7, dx: -1, ds: 0 },
+    mapleAscent: { x: 13, s: 9.7, dx: 1, ds: 0, distance: 2.3 },
+    boughSteps: { x: 7.8, s: 16, dx: 0, ds: 1, distance: 2.1 },
     fireflyPath: { x: 0, s: 0, dx: 0, ds: -1, distance: 2.4 },
   },
   points: [['guardian', fox.x, fox.s], ['sunLeaf', leaf.x, leaf.s], ['chest', 2.64, 15.44]],
@@ -37,7 +40,7 @@ export const foxShrine = {
     return { yaw: 0, tilt: 0.2 + near * 0.374, distance: 29 - near * 15.3, ahead: 12 - near * 10.15, aside: -x * 0.25 }
   },
   objective({ flags }) {
-    if (flags.foxMemory) return [title, 'West to the High Crane · South to Lantern Wood', null]
+    if (flags.foxMemory) return [title, 'West to the High Crane · Two trails by the maple', null]
     if (flags.sunLeaf) return [title, 'Show the leaf to the fox', null]
     return [title, flags.metFox ? 'Look beneath the maple on the east bank' : goal, null]
   },

@@ -1,3 +1,4 @@
+import { winterSky } from './clearings/snowbell/sky.js'
 import { evening } from './passages/shrine/sky.js'
 import { gold, red } from './paper.js'
 
@@ -58,6 +59,28 @@ export const skies = {
     ...dark, backdrop: evening, fog: '#586389', sun: '#ffd8aa', power: 1.58, fill: '#b9c0ee', below: '#77598c',
     span: 0.535, tall: 0.95, drop: 0.025, leaf: '#ffba41',
     paving: ['#996341', '#b08b6a', '#b07847'],
+  },
+  mapleDusk: {
+    ...dark, backdrop: evening, fog: '#987592', sun: '#ffc184', power: 2.16, fill: '#ffe0c3', below: '#935578',
+    span: 0.535, tall: 0.95, drop: 0.025, leaf: '#fd7c2c', paving: ['#cf975c'],
+  },
+  hush: {
+    ...dark, backdrop: () => winterSky(true), fog: '#596c92', sun: '#e5deff', power: 1.39, fill: '#9db9ee',
+    below: '#756896', span: 0.42, tall: 0.97, drop: 0.02, dust: '#d9faff', paving: ['#9694ac'],
+  },
+  alpenglow: {
+    ...dark, backdrop: () => winterSky(false, true), fog: '#a39cc3', near: 13, far: 47,
+    sun: '#ffd6ac', power: 1.88, fill: '#cfcdff', above: '#bedbff', below: '#84669e',
+    span: 0.46, tall: 0.9, drop: 0.05, dust: '#ffffff', paving: ['#a5b8d3'], blown: ['#fffafa', '#ceeafa'],
+  },
+  lamplight: {
+    ...dark, sun: '#e2e6ff', power: 1.16, fill: '#b7bdff', above: '#a3c7ff', below: '#91679b',
+    dust: '#fff2eb', paving: ['#7790b1'], blown: ['#fffafa', '#ceeafa'],
+  },
+  snowlight: {
+    ...dark, backdrop: () => winterSky(false), fog: '#aaaecd', sun: '#ffdfbf', power: 1.8, fill: '#bcc9ff',
+    above: '#bddaff', below: '#7888b0', span: 0.42, tall: 0.97, drop: 0.02, dust: '#ffffff', paving: ['#b0becc'],
+    blown: ['#c8e2f4', '#bbd8ff', '#fffafa'],
   },
   foxShrine: {
     ...dark, sun: '#ffdb9c', power: 2.05, fill: '#f7cfe2', above: '#bfd1ff', below: '#9d6885',

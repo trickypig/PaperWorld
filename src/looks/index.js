@@ -6,6 +6,7 @@ import { boar } from './boar.js'
 import { cap } from './cap.js'
 import { crab } from './crab.js'
 import { fox } from './fox.js'
+import { frostRam } from './frostRam.js'
 import { heron } from './heron.js'
 import { jelly } from './jelly.js'
 import { king } from './king.js'
@@ -16,7 +17,8 @@ import { ram } from './ram.js'
 import { roc } from './roc.js'
 import { shovehog } from './shovehog.js'
 import { slateCrab } from './slateCrab.js'
-import { spider } from './spider.js'
+import { snowquill } from './snowquill.js'
+import { iceSpider, spider } from './spider.js'
 import { stag } from './stag.js'
 import { stone } from './stone.js'
 import { swift } from './swift.js'
@@ -49,7 +51,10 @@ export const looks = {
   bat,
   bellcat,
   spider,
+  iceSpider,
+  snowquill,
   boar,
+  frostRam,
   cap,
   crab,
   swift,

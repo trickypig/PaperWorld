@@ -1,3 +1,4 @@
+import { snowLevels } from '../snowbell.js'
 import { foxShrine } from '../clearings/foxShrine/area.js'
 import { fireflyPath, shrineTrail } from '../passages/shrine/area.js'
 import { exits } from '../clearings/layout.js'
@@ -12,8 +13,9 @@ const mode = params.get('practice')
 export const practice = mode === 'geode-king'
 // The side-scrolling area being practiced, if any. `mill` is the river's older link.
 const side = zones.findIndex(z => z.sideView && z.sideView === (mode === 'mill' ? 'river' : mode))
-export const sidePractice = side >= 0
-export const shrineStarts = { foxShrine, shrineTrail, fireflyPath }
+// The mountain crossings have live exits even in the regional preview.
+export const sidePractice = side >= 0 && !Object.hasOwn(snowLevels, mode)
+export const shrineStarts = { foxShrine, shrineTrail, fireflyPath, ...snowLevels }
 export const shrinePractice = Object.hasOwn(shrineStarts, mode)
 // Standalone visits never write to the campaign save.
 export const floorPractice = mode === 'cuttingFloor'
@@ -100,8 +102,12 @@ export function load() {
   if (shrinePractice) {
     const p = initial(), start = shrineStarts[mode]
     p.difficulty = difficultyOf(params.get('difficulty'))
-    const from = start === shrineTrail ? quarryLevels.highCrane : foxShrine
-    arrive(p, from.id, 0, start.path ?? 'fireflyPath')
+    const departure = {
+      shrineTrail: quarryLevels.highCrane, fireflyPath: foxShrine, mapleAscent: foxShrine,
+      snowbellPass: snowLevels.snowbellHollow, hushwood: snowLevels.longBough, whiteRoad: snowLevels.frostpeak,
+    }
+    const from = departure[mode] ?? start
+    arrive(p, from.id, 0, start.path ?? (start === foxShrine ? 'fireflyPath' : Object.keys(start.entrances)[0]))
     if (start.path) crossPath(p, exits(p.zone).find(o => o.path === start.path))
     return p
   }

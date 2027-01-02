@@ -31,6 +31,8 @@ writeFileSync('dist/GeodeKing.html', '<!doctype html><meta charset="utf-8"><titl
 for (const [file, title, name] of [
   ['MosswaterRiver', 'Mosswater River', 'river'], ['SleepingSentinel', 'The Sleeping Sentinel', 'sentinel'],
   ['QuarryCamp', 'Quarry Camp', 'oldQuarry'], ['CuttingFloor', 'The Cutting Floor', 'cuttingFloor'],
+  ['SnowbellPass', 'Snowbell Pass', 'foxShrine'],
+  ['WhiteRoad', 'The White Road', 'whiteRoad'], ['HighlandVillage', 'Highland Village', 'highlandVillage'],
   ['FoxShrine', 'Fox Shrine', 'foxShrine'],
   ['HighCrane', 'The High Crane', 'highCrane'], ['HogbackLedge', 'Hogback Ledge', 'hogbackLedge'],
   ['SlateSteps', 'Slate Steps', 'slateSteps'], ['BrokenRidge', 'The Broken Ridge', 'brokenRidge'],

@@ -236,6 +236,10 @@ export const itemLooks = {
   withy: { stays: true, marker: 2.58, build: (g, b, o) => villager(g, 'withy', o.x), move: breathe },
   guardian: { build() {} },
   sunLeaf: { build() {} },
+  snowbells: { build() {} },
+  cairn: { build() {} },
+  oona: { marker: 3.45, build() {} },
+  waystar: { marker: 3.84, build() {} },
 }
 
 export function makeItem(parent, o, i) {

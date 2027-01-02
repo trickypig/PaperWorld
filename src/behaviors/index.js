@@ -15,6 +15,7 @@ import { pebblePelt, rumbleRoll } from './quarry.js'
 import { ram } from './ram.js'
 import { roc } from './roc.js'
 import { shovehog } from './shovehog.js'
+import { snowquill } from './snowquill.js'
 import { spider } from './spider.js'
 import { stag } from './stag.js'
 import { swift } from './swift.js'
@@ -48,7 +49,10 @@ export const behaviors = {
   bat,
   bellcat,
   spider,
+  iceSpider: spider,
+  snowquill,
   boar,
+  frostRam: boar,
   cap,
   crab,
   swift,

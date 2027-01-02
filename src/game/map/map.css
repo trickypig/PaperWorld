@@ -167,8 +167,8 @@
 .region {
   display: grid;
   justify-items: center;
-  width: 28%;
-  font: 700 clamp(17px, min(3.1cqw, 5.8cqh), 28px)/1 Alegreya;
+  width: 24%;
+  font: 700 clamp(14px, min(2.7cqw, 5.8cqh), 27px)/1 Alegreya;
 }
 .landmark {
   height: clamp(44px, min(14cqw, 25cqh), 150px);
@@ -177,7 +177,7 @@
 .region strong {
   position: relative;
   margin-top: max(-1.6cqh, -9px);
-  padding: .18em .88em .22em;
+  padding: .18em .7em .22em;
   min-width: 79%;
   white-space: nowrap;
   color: var(--paper);
@@ -466,7 +466,7 @@
   :is([data-region="mill"], [data-region="valley"]) .map-content:has(> .map-link) > .stop span {
     font-size: clamp(12px, 4cqw, 14px);
   }
-  /* With the shrine and all three crossings the valley spans six columns. */
+  /* With the shrine and all four crossings the valley spans six columns. */
   [data-region="valley"] .map-link {
     max-width: 18.25%;
     font-size: clamp(12px, 4cqw, 14px);

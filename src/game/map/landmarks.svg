@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" class="map-symbols" aria-hidden="true">
   <defs>
-    <!-- Folded trees, roofs and crags shared by the seven miniatures. -->
+    <!-- Folded trees, roofs and crags shared by the miniatures. -->
     <g id="pine">
       <path fill="#73422f" d="M-2 0v-17h4V0z"/>
       <path fill="#567052" d="M0-49l-12 24h5l-9 17L0-4l15-4-9-17h5z"/>
@@ -106,6 +106,22 @@
       </g>
     </g>
 
+    <g id="map-frostpeak">
+      <ellipse fill="#6688a2" cx="108" cy="105" rx="91" ry="15"/>
+      <ellipse fill="#e5f4f4" cx="108" cy="102" rx="91" ry="14"/>
+      <path fill="#94bbd2" d="M12 96l58-67 32 47 51-60 59 81z"/>
+      <path fill="#fff9e2" d="M51 51l19-22 16 24-12-6-6 5-4-10zM128 46l25-30 21 29-15-9-6 5-6-11z"/>
+      <path fill="#4e779b" d="M43 97l61-93 64 96z"/>
+      <path fill="#293e69" d="M104 4l64 96-41-5-18-32-15 10z"/>
+      <path fill="#fff6d9" d="M69 57l35-53 34 51-27-18-10 21-6-22z"/>
+      <path fill="#c3d4e4" d="M104 4l34 51-27-18-10 21z"/>
+      <use href="#pine" transform="translate(45 104)"/>
+      <use href="#pine" transform="translate(63 110) scale(.7)"/>
+      <use href="#pine" transform="translate(169 106) scale(1.13)"/>
+      <use href="#pine" transform="translate(188 107) scale(.74)"/>
+      <path fill="#7c3340" d="M104 107V67h3v40z"/>
+      <path fill="#d53d26" d="M107 67l33 10-33 6z"/>
+    </g>
     <g id="map-quarry">
       <use href="#peak" transform="translate(141 104) scale(1.06 1.08)"/>
       <use href="#peak" transform="translate(86 109) scale(1.01 .79)"/>

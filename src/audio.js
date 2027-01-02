@@ -21,6 +21,8 @@ export function fx(kind, freq) {
     hurt: [154, 43, 0.28, 0.11, 'triangle'],
     rumble: [91, 29, 1.32, 0.21, 'triangle'],
     crash: [137, 26, 0.36, 0.15, 'sawtooth'],
+    hoot: [570, 288, 0.49, 0.13, 'sine'],
+    freeze: [3150, 730, 0.27, 0.072, 'triangle'],
     clink: [1850, 1510, 0.38, 0.13, 'triangle'],
     whistle: [980, 1380, 0.54, 0.085, 'sine'],
     tremor: [72, 23, 0.85, 0.34, 'triangle'],

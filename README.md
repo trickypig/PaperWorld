@@ -50,13 +50,38 @@ Badger Village opens as a playable diorama. Meet Bram beside the fountain, cross
 
 Watch for the [**Bellcat**](docs/bellcat.jpg) on both roads. Up close, it spreads its tails and swings both lanterns inward. Back out of the circle or interrupt the swing with your sword. Farther away, it crouches to pounce. Dodge when the bell rings and counter when it lands.
 
-Open **dist/FoxShrine.html** after building or visit `/?practice=foxShrine` on the dev server. Press **Esc** or tap the menu to start at any of the three levels. Practice leaves your saved adventure unchanged.
+Open **dist/FoxShrine.html** after building or visit `/?practice=foxShrine` on the dev server. Press **Esc** or tap the menu to start at the shrine, on either road, or anywhere on the way to Frostpeak. Practice leaves your saved adventure unchanged.
 
 ![The folded fox above the koi pond at Fox Shrine](docs/fox-shrine.jpg)
 
 | [Shrine Trail](docs/shrine-trail.jpg) | [Firefly Path](docs/firefly-path.jpg) |
 | --- | --- |
 | ![The quarry cable over the first red gate](docs/shrine-trail.jpg) | ![Fireflies and paper lamps along the road down to Lantern Wood](docs/firefly-path.jpg) |
+
+**Two ways to Frostpeak.** At Fox Shrine, walk over to the old maple on the east bank. Both routes are open from the start. Climb one and come back by the other.
+
+- **The lantern road.** Walk east through the red gate onto **Maple Ascent**. Ring the bells on the red bridge in **Snowbell Hollow** and look for tracks in the first snow. Take the road north past the cairns and frozen falls of **Snowbell Pass**.
+- **The deep woods.** Turn north at the maple and take the timber walk to **The Long Bough**. Jump between swinging logs, then follow the blue mushrooms through **Hushwood** to **Rimefall**. Run across the cracked ice and hold jump to ride the rising snow.
+
+| [Snowbell Hollow](docs/snowbell-hollow.jpg) | [Rimefall](docs/rimefall.jpg) |
+| --- | --- |
+| ![The bells above the red bridge](docs/snowbell-hollow.jpg) | ![A chest above the frozen falls](docs/rimefall.jpg) |
+
+Watch for two hunters on **Snowbell Pass** and in the snowy reaches of **Hushwood**. The [**Ice Spider**](docs/ice-spider.jpg) spits a snowflake that freezes you for one second. Dodge it before the spider closes in for a bite. When a [**Snowquill**](docs/snowquill.jpg) hoots, step sideways out of the red circle. A quill from each wing will cross where you stood. If you're close enough, a sword hit interrupts the shot.
+
+Both trails meet below **Frostpeak**. Climb the steps to the cairn and look out over the lake. The brass bell is still caught in the ice.
+
+![A frozen lake beneath the mountains at Frostpeak](docs/frostpeak.jpg)
+
+**The White Road and Highland Village.** At the top of the Frostpeak steps, turn east between the striped poles. Watch for Frost Rams above the tree line. When a ram lowers its horns, step out of the red lane and strike while it recovers. Look for two little goats on the crags.
+
+| [The White Road](docs/white-road.jpg) | [Highland Village](docs/highland-village.jpg) |
+| --- | --- |
+| ![The last bend beneath the village bell](docs/white-road.jpg) | ![Cottages above the red bridge at dusk](docs/highland-village.jpg) |
+
+Cross the footbridge and talk to Oona beneath the bell. Light a star on each side of the square to bring the goats home. Ask her about the bell and see what changed on the road down. To start here, open **dist/WhiteRoad.html** or **dist/HighlandVillage.html** after building, or use `/?practice=whiteRoad` or `/?practice=highlandVillage`.
+
+Open **dist/SnowbellPass.html** after building to try both routes from Fox Shrine. To start directly on either trail, use `/?practice=mapleAscent` or `/?practice=longBough`. See the [level and test notes](docs/snowbell-levels.md).
 
 **The Reedlands.** Take the southern steps out of Badger Village, past the two small flames, to **Rushlight Landing**, where the valley's paper is made. Light a rush beside each of the three old drying sheets to see who stood in front of them, and show Sedge what you found. Some of the reeds are Bitterns. They only see what moves, so stand still when a beak comes down. To try it and leave your save untouched, open **dist/RushlightLanding.html** after building.
 
@@ -100,7 +125,7 @@ Walking between these areas preserves hearts and tonics. A golden apple hidden i
 
 Dotted paths appear as you walk them. Mosswater shows each path from the Grinding Floor to Sack Loft, Mill Yard and Gearworks once you’ve visited both ends. Crossings appear on the kingdom map and lead to blue signs on each region’s map. Tap a sign to view the neighboring map without moving the knight. Choose a known place to travel to its entrance.
 
-**Badger Valley** runs east from the village to Lantern Wood. **Mosswater** covers the western fields, mill and waterways. **Old Quarry** covers the northern terraces, ridge and pit. **Reedlands** covers the marsh to the south. Look under **Crown Road** for the original journey from Mosswater Mill to Crown Hall and the three blue-signpost trails. **Crystal Caves** and **Cloud Isles** have their own maps, which show how to unlock them.
+**Badger Valley** runs east from the village to Lantern Wood. **Mosswater** covers the western fields, mill and waterways. **Old Quarry** covers the northern terraces, ridge and pit. **Reedlands** covers the marsh to the south. **Frostpeak** covers the two climbs east of Fox Shrine and the road to Highland Village. Look under **Crown Road** for the original journey from Mosswater Mill to Crown Hall and the three blue-signpost trails. **Crystal Caves** and **Cloud Isles** have their own maps, which show how to unlock them.
 
 Progress saves in the current browser. Opening the standalone file and playing on a web server use separate saves. A fountain restores hearts and tonics and sets a respawn point. Beaten monsters return after five more visits to any levels, even the same few. Roads between levels don’t count, bosses stay beaten and opened gates stay open. Use the map to revisit discovered areas, including the three blue signpost trails. Each trail rewards a different permanent ability.
 

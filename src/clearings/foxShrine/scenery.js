@@ -14,9 +14,9 @@ const paving = ['#cab399', '#b99884', '#daba96', '#ceb692', '#a39991']
 function terrace(parent, r) {
   const m = new Cut()
   m.box(0, -1.17, -19, 54, 2.2, 22, '#526f48')
-  m.box(-8, -0.15, -9.75, 36, 0.2, 3.51, '#856155')
+  m.box(-2, -0.15, -9.75, 48, 0.2, 3.51, '#856155')
   for (let row = 0; row < 5; row++) {
-    for (let x = -21 + (row % 2) * 0.5; x < 10; x += 1.05) {
+    for (let x = -21 + (row % 2) * 0.5; x < 19; x += 1.05) {
       const s = 8.35 + 0.69 * row
       m.box(x, -0.086, -s, 1.02, 0.17 + r() * 0.025, 0.665, choose(r, paving), 0, 0, (r() - 0.5) * 0.06)
     }
@@ -51,14 +51,15 @@ function terrace(parent, r) {
     }
     for (let i = 0; i < 18; i++) {
       const x = d * (5.6 + r() * 9.6), s = (d < 0 ? 12.8 : 14.7) + r() * 4.5
+      if (x > 4.8 && x < 11 && s < 18) continue
       sheet(m, r, torn(r, { x, s, width: 0.55 + r() * 1.45, depth: 0.9 }, 10, 0.22), -0.28, 0.4 + (s - 12) * 0.59, stone, { top: choose(r, moss) })
     }
   }
   for (let i = 0; i < 1400; i++) {
     const x = (r() - 0.5) * 33, s = 7.54 + r() * 7
-    if (s > 11.5 && Math.abs(x) < 5.6) continue
+    if (s > 11.5 && x > -5.6 && x < 9.7) continue
     const a = r() * TAU, size = r() * 0.32 + 0.08
-    if (s >= 8 && s <= 11.5 && x < 10) {
+    if (s >= 8 && s <= 11.5 && x < 18) {
       if (r() < (Math.abs(x) < 3 ? 0.9 : 0.46)) continue
       m.blade([x, 0.028, -s], [x + Math.cos(a) * size, 0.06, -s + Math.sin(a) * size], size * 0.33, choose(r, autumn), undefined, [0, 1, 0])
     } else {
@@ -66,6 +67,20 @@ function terrace(parent, r) {
       if (r() < 0.18) m.sprig(x, 0, -s, 0.37 + r() * 0.48, choose(r, [cream, gold, '#ff7888']))
     }
   }
+  // At the maple the paving runs east, but the timber walk vanishes
+  // into a gap between two trees. Both paths are open before meeting the fox.
+  for (let j = 0; j < 16; j++) {
+    m.box(7.8, -0.08, -11.71 - j * 0.42, 3.85, 0.2, 0.39, j % 3 ? '#9b5b39' : '#c57e4a')
+  }
+  for (const d of [-1, 1]) {
+    for (const s of [12, 14.5, 17]) m.tube(7.8 + 1.9 * d, 0, -s, 0.1, 0.94, timber, 6)
+    m.box(7.8 + 1.9 * d, 0.84, -14.5, 0.1, 0.1, 5, '#e3b16c')
+    const z = -9.7 + d * 2
+    m.tube(13.4, 0, z, 0.17, 3.75, lacquer, 7)
+    lamp(parent, 13.4, 2.4, -9.7 + d * 1.45, 0.8, true)
+  }
+  m.box(13.4, 3.2, -9.7, 0.2, 0.17, 5, lacquer)
+  m.box(13.4, 3.8, -9.7, 0.55, 0.38, 5.6, timber)
   m.mesh(parent)
   pavilion(parent, 0, rise, -19.6)
 }
@@ -90,26 +105,28 @@ function forest(parent, r) {
   for (let row = 0; row < 4; row++) {
     for (let x = -34; x <= 34; x += 1.6 + r() * 1.8) {
       const s = 20 + row * 5 + r() * 3
-      cedar(m, x, -1, -s, 7 + r() * 9 + row * 1.5)
+      const height = 7 + r() * 9 + row * 1.5
+      cedar(m, x, -1, -s - (Math.abs(x) < 7 ? 5 : 0), height)
     }
   }
   for (const side of [-1, 1]) {
     for (let i = 0; i < 23; i++) {
       const x = side * (14 + r() * 15), s = r() * 20
-      if (side < 0 && Math.abs(s - 9.7) < 3) continue
+      if (Math.abs(s - 9.7) < 3) continue
       cedar(m, x, -2, -s, 7 + r() * 9)
     }
     for (let j = 0; j < 10; j++) {
       const s = 16 + r() * 6, x = side * (7.65 + r() * 6.55)
+      if (x > 5 && x < 10.7 && s < 19) continue
       cedar(m, x, 1, -s, r() * 7 + 6)
     }
   }
   m.mesh(parent)
   for (const [x, y, s, size, amber] of [[-9.9, 1.4, 15.3, 1.08], [11.3, 0, 13.6, 1.45], [9.1, 2, 20, 1.08, true],
-    [-13.9, 0.8, 13.1, 1.36, true], [-17.7, -1, 4.9, 1.24], [16.3, -1, 6.1, 1.18]])
+    [-13.9, 0.8, 13.1, 1.36, true], [-17.7, -1, 4.9, 1.24], [19, -1, 4.3, 1.04]])
     oldMaple(parent, x, y, -s, r, size, amber)
   wishes(parent, -14.2, 11.96, 7.8)
-  wishes(parent, 5.6, 13.24, 5.4)
+  wishes(parent, 5.6, 17.84, 5.4)
   beacon(parent, -12.55, -0.05, -8.15)
   beacon(parent, 9.9, -0.04, -8.32)
   shadow(parent, 8.8, -11.2, 9, 4)
