@@ -128,7 +128,7 @@ export function hollowScenery(parent) {
 }
 
 // Separate folds on the sunlit and shadow sides, cut by a ragged snow line.
-function mountain(m, r, x, z, height, width) {
+export function mountain(m, r, x, z, height, width) {
   const tip = [x, height, z], foot = [], caps = []
   for (let j = 0; j < 13; j++) {
     const a = j * TAU / 13, d = width * (0.67 + r() * 0.48)
@@ -199,7 +199,7 @@ function flags(m, a, b) {
 export function peakScenery(parent) {
   const r = random(720), m = new Cut()
   lake(parent, m, r)
-  for (const [x, s, w, depth, y] of [[-6, -1, 5.4, 11, 0], [3, 6.5, 30, 6, 0], [-1, 17.7, 20.5, 5.6, 3.6]]) {
+  for (const [x, s, w, depth, y] of [[-6, -1, 5.4, 11, 0], [3, 6.5, 30, 6, 0], [2.9, 17.7, 28.3, 5.6, 3.6]]) {
     m.box(x, y - 4.26, -s, w, 8, depth, '#515577')
     m.box(x, y - 0.15, -s, w, 0.3, depth, '#d0dcea')
     for (let j = 0; j < w; j++) {
@@ -234,7 +234,7 @@ export function peakScenery(parent) {
   for (const d of [-1, 1]) {
     for (let i = 0; i < 18; i++) {
       const x = d * (12.8 + r() * 9.3), s = r() * 22
-      if (d > 0 && s < 10) continue
+      if (d > 0 && (s < 10 || s > 12)) continue
       const h = 3 + r() * 6.3
       m.rings(x, -8, -s, [[0, 3.6], [8 + h, 1.62]], 6, choose(r, rock), r())
       drift(m, r, x, h, -s, 1.87, 0.74)
@@ -254,6 +254,13 @@ export function peakScenery(parent) {
     m.tube(x, 3.56, -s, 0.107, 4.63, timber, 6)
     lamp(parent, x, 7.64, -s, 0.85, true)
   }
+  // A pair of red snow poles picks up the turn onto the higher road.
+  for (const s of [15.3, 19.7]) {
+    waylamp(parent, m, 13, 3.6, -s, -1)
+    m.tube(14, 3.58, -s, 0.12, 2.4, lacquer, 6)
+    for (const y of [4.9, 5.5]) m.tube(14, y, -s, 0.127, 0.26, '#fff5d3', 6)
+  }
+  for (let j = 0; j < 13; j++) prints(m, 4.8 + j * 0.75, 3.62, -17.5 + (j % 2 ? 0.16 : -0.16), Math.PI / 2)
   flags(m, [-10, 8.1, -19.5], [-3.8, 8.1, -20])
   cairn(m, -1, 3.6, -19.1, 1.28)
   for (let i = 0; i < 15; i++) prints(m, 3.4 - i * 0.78, 3.611, -17 + Math.sin(i) * 0.41, -Math.PI / 2)

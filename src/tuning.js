@@ -103,6 +103,11 @@ const enemies = {
     speed: 2.6, keepDistance: 4.2, gold: 5, wing: 1.42, shotSize: 1.09,
   },
   // `rest` is the opening for a counterattack after a charge. `knockback` is the length of the push.
+  frostRam: {
+    health: 5, range: 1.63, attackRange: 9, damage: 2, windup: 1.05,
+    speed: 2.2, keepDistance: 1.13, steady: true, gold: 7,
+    chargeSpeed: 16, rest: 1.9, knockback: 0.19,
+  },
   boar: {
     health: 8, range: 1.63, attackRange: 8, damage: 2, windup: 0.8,
     chargeSpeed: 13, rest: 1.5, knockback: 0.22,

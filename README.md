@@ -73,6 +73,14 @@ Both trails meet below **Frostpeak**. Climb the steps to the cairn and look out 
 
 ![A frozen lake beneath the mountains at Frostpeak](docs/frostpeak.jpg)
 
+**The White Road and Highland Village.** At the top of the Frostpeak steps, turn east between the striped poles. Watch for Frost Rams above the tree line. When a ram lowers its horns, step out of the red lane and strike while it recovers. Look for two little goats on the crags.
+
+| [The White Road](docs/white-road.jpg) | [Highland Village](docs/highland-village.jpg) |
+| --- | --- |
+| ![The last bend beneath the village bell](docs/white-road.jpg) | ![Cottages above the red bridge at dusk](docs/highland-village.jpg) |
+
+Cross the footbridge and talk to Oona beneath the bell. Light a star on each side of the square to bring the goats home. Ask her about the bell and see what changed on the road down. To start here, open **dist/WhiteRoad.html** or **dist/HighlandVillage.html** after building, or use `/?practice=whiteRoad` or `/?practice=highlandVillage`.
+
 Open **dist/SnowbellPass.html** after building to try both routes from Fox Shrine. To start directly on either trail, use `/?practice=mapleAscent` or `/?practice=longBough`. See the [level and test notes](docs/snowbell-levels.md).
 
 **The Reedlands.** Take the southern steps out of Badger Village, past the two small flames, to **Rushlight Landing**, where the valley's paper is made. Light a rush beside each of the three old drying sheets to see who stood in front of them, and show Sedge what you found. Some of the reeds are Bitterns. They only see what moves, so stand still when a beak comes down. To try it and leave your save untouched, open **dist/RushlightLanding.html** after building.
@@ -113,7 +121,7 @@ Walking between these areas preserves hearts and tonics. A golden apple hidden i
 
 Dotted paths appear as you walk them. Mosswater shows each path from the Grinding Floor to Sack Loft, Mill Yard and Gearworks once you’ve visited both ends. Crossings appear on the kingdom map and lead to blue signs on each region’s map. Tap a sign to view the neighboring map without moving the knight. Choose a known place to travel to its entrance.
 
-**Badger Valley** runs east from the village to Lantern Wood. **Mosswater** covers the western fields, mill and waterways. **Old Quarry** covers the northern terraces, ridge and pit. **Reedlands** covers the marsh to the south. **Frostpeak** covers the two climbs east of Fox Shrine. Look under **Crown Road** for the original journey from Mosswater Mill to Crown Hall and the three blue-signpost trails. **Crystal Caves** and **Cloud Isles** have their own maps, which show how to unlock them.
+**Badger Valley** runs east from the village to Lantern Wood. **Mosswater** covers the western fields, mill and waterways. **Old Quarry** covers the northern terraces, ridge and pit. **Reedlands** covers the marsh to the south. **Frostpeak** covers the two climbs east of Fox Shrine and the road to Highland Village. Look under **Crown Road** for the original journey from Mosswater Mill to Crown Hall and the three blue-signpost trails. **Crystal Caves** and **Cloud Isles** have their own maps, which show how to unlock them.
 
 Progress saves in the current browser. Opening the standalone file and playing on a web server use separate saves. A fountain restores hearts and tonics and sets a respawn point. Beaten monsters return after five more visits to any levels, even the same few. Roads between levels don’t count, bosses stay beaten and opened gates stay open. Use the map to revisit discovered areas, including the three blue signpost trails. Each trail rewards a different permanent ability.
 

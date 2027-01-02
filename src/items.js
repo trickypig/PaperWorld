@@ -233,6 +233,8 @@ export const itemLooks = {
   sunLeaf: { build() {} },
   snowbells: { build() {} },
   cairn: { build() {} },
+  oona: { marker: 3.45, build() {} },
+  waystar: { marker: 3.84, build() {} },
 }
 
 export function makeItem(parent, o, i) {

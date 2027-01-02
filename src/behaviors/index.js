@@ -51,6 +51,7 @@ export const behaviors = {
   iceSpider: spider,
   snowquill,
   boar,
+  frostRam: boar,
   cap,
   crab,
   swift,

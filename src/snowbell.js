@@ -1,3 +1,4 @@
+import { highlandVillage } from './clearings/highland/area.js'
 import { longBough, rimefall } from './side/levels/snowbell/level.js'
 import { snowbellHollow, frostpeak } from './clearings/snowbell/area.js'
 
@@ -45,4 +46,13 @@ export const snowLevels = {
   rimefall: crossing(71, 'Rimefall', 'rimefall', rimefall, 'snowlight', 'hushwood', 'iceSteps',
     'The frozen falls', 'Ride the updrafts to the ice bell'),
   frostpeak,
+  whiteRoad: {
+    ...road, id: 73, path: 'whiteRoad', name: 'The White Road', title: 'Above the clouds',
+    goal: 'Follow the red poles uphill', sky: 'alpenglow', scenery: 'whiteRoad', length: 128, waves: 4,
+    climb: { from: 8, to: 114, height: 21 },
+    foes: [['frostRam', 0.8, 21], ['snowquill', -1.2, 41], ['iceSpider', 1, 63],
+      ['frostRam', -1, 86], ['snowquill', 1.3, 107]],
+    points: [['chest', -3.2, 54]],
+  },
+  highlandVillage,
 }
