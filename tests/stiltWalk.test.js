@@ -313,6 +313,19 @@ test('the mat unrolls from the cord outward, and stays down for a later visit', 
   until(later, () => later.player.x < 97, 8, () => -1)
 })
 
+test('the cord can be cut from the far side too, for a knight who comes back over the High Boards first', () => {
+  const run = startRun(quiet, { check: end, facing: -1, fell: () => assert.fail('fell') }), { player } = run
+  until(run, () => player.x < walk.secondLever.x + 1.5, 4, () => -1)
+  assert.ok(run.nearBell() && player.floor === far && !player.won)
+  run.attack()
+  until(run, () => player.won, 1)
+  until(run, () => player.power > walk.settled, 4)
+  until(run, () => player.x < 97, 6, () => -1)
+  // It's made fast on the boards themselves, out of reach of the chest, the sheet and anybody on the other side.
+  const { x, y } = walk.secondLever
+  assert.ok(y === far.y && x > left(far) + 0.4 && walk.chest.x - x > 1.6 && Math.abs(x - walk.bell.x) > 8)
+})
+
 test('a fall costs one heart and returns to the last end or lantern', () => {
   for (const [ledge, home] of [[landing, 0], [after, after.x]]) {
     let falls = 0

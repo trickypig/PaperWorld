@@ -2,8 +2,8 @@ import { Cut, TAU, clamp, cream, group, ink } from '../paper.js'
 
 const steel = ['#c9d6da', '#8ea5ae', '#6b838f'], edge = '#f7fbf4', grip = '#6d4629'
 
-// Long, silver and sharp along one side, with a handle where its tail should be.
-function pike(parent) {
+// Long, silver and sharp along one side, with a handle where its tail should be. It faces along x.
+export function pike(parent) {
   const g = group(parent), m = new Cut()
   g.name = 'pike'
   const back = [[-0.52, 0.1], [-0.2, 0.17], [0.3, 0.16], [0.62, 0.07], [0.98, -0.02]]
@@ -30,7 +30,7 @@ function pike(parent) {
   return g
 }
 
-function ring(parent) {
+export function ring(parent) {
   const m = new Cut(), at = (j, r) => [r * Math.sin(j * TAU / 20), 0, r * Math.cos(j * TAU / 20)]
   for (let j = 0; j < 20; j++) if (j % 5) m.quad(at(j, 1), at(j + 1, 1), at(j + 1, 0.86), at(j, 0.86), '#f3fbf0')
   const mesh = m.mesh(parent, 0, 0, 0, 'light', false)

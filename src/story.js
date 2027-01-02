@@ -191,7 +191,14 @@ const smithLetters = [
   {
     flag: 'smithFold',
     name: 'The first fold',
+    about: 'This one tells how a blade is folded.',
     text: '“To whoever keeps the forge after me. Steel is only paper that has forgotten how to bend. Lay the sheet flat and fold it once, toward the cold side. Do it slowly. Every blade I ever made remembers that first fold.” The seal is a red anvil.',
+  },
+  {
+    flag: '60sealed',
+    name: 'The slow fire',
+    about: 'This one’s about tempering.',
+    text: '“So you’ve found the second one. Good. Heat makes a blade hard, and a hard blade breaks. Bring it back up by a low flame, no brighter than a rush, until the edge goes the color of straw. Then wait. It will want to be quicker. So will you.” The seal is a red anvil.',
   },
 ]
 export const smithFound = (p) => smithLetters.filter((o) => p.flags[o.flag])

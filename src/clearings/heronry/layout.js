@@ -141,8 +141,8 @@ export const foes = [bird(1.3, -1.1, [0.9, 1.5]), bird(4.82, -0.7, [4.44, 5.06])
 
 export const entrances = {
   nestStair: { x: -17, s: 23, dx: 0, ds: 1, distance: 2.6 },
-  // Neither of these goes anywhere yet.
-  nestPath: { x: 10, s: 1, dx: 1, ds: 0, barred: true },
+  nestPath: { x: 10.1, s: 1, dx: 1, ds: 0, distance: 2.6 },
+  // This doesn't go anywhere yet.
   inkChannel: { x: -9, s: -5.6, dx: 0, ds: -1, barred: true },
 }
 

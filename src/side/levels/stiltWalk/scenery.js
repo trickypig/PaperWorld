@@ -123,8 +123,16 @@ function rollout(parent, r, { player, movers }) {
   for (let j = 0; j < 3; j++) m.beam([post[0] - 0.13, post[1] - 0.06 + j * 0.07, post[2]], [post[0] + 0.13, post[1] - 0.03 + j * 0.07, post[2]], 0.13, '#e6cf8f', 7)
   m.mesh(cord)
   glow(cord, post[0], post[1], 0.3, 1.9)
+  // The rest of it hangs across the water to a second post.
+  const line = group(parent), c = new Cut(), lever = walk.secondLever, [x0, y0] = [mat.from + 1.9, walk.bell.y + 1.9], [x1, y1] = [lever.x, lever.y + 1.16]
+  line.name = 'line'
+  const sag = k => [x0 + (x1 - x0) * k, y0 + (y1 - y0) * k - 4.4 * k * (1 - k) * 0.42, -0.2]
+  for (let j = 0; j < 16; j++) c.beam(sag(j / 16), sag((j + 1) / 16), 0.032, '#f4dfa6', 4)
+  for (let j = 0; j < 3; j++) c.beam([x1 - 0.13, y1 - 0.06 + j * 0.07, -0.2], [x1 + 0.13, y1 - 0.03 + j * 0.07, -0.2], 0.13, '#e6cf8f', 7)
+  c.mesh(line)
+  glow(line, x1, y1, 0.3, 1.9)
   const stake = new Cut()
-  stake.tube(walk.bell.x, walk.bell.y - 0.1, -0.2, 0.11, 1.5, timber, 7, 0.09)
+  for (const { x, y } of [walk.bell, lever]) stake.tube(x, y - 0.1, -0.2, 0.11, 1.5, timber, 7, 0.09)
   stake.mesh(parent)
   const whole = mat.to - mat.from
   return () => {
@@ -139,7 +147,7 @@ function rollout(parent, r, { player, movers }) {
     roll.scale.set(Math.max(0.01, size), Math.max(0.01, size), 1)
     roll.position.set(mat.from + 0.95 * (1 - gone) + whole * gone, walk.bell.y + 1.26 * size, 0)
     roll.rotation.z = -gone * whole / 0.9
-    cord.visible = !player.won
+    cord.visible = line.visible = !player.won
   }
 }
 

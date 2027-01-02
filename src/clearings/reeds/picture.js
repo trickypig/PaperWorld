@@ -13,6 +13,8 @@ const chick = '-.02 .2 .2 .27 .29 .42 .25 .56 .34 .6 .62 .57 .37 .73 .29 .82 .25
 const flying = '-.5 .03 -.3 .1 -.16 .12 -.3 .42 -.12 .5 .1 .17 .24 .15 .38 .2 .7 .16 .4 .1 .28 .04 .06 .02 -.06 -.28 -.22 -.3 -.18 .02'
 const turning = '-.5 .03 -.3 .1 -.16 .12 -.3 .42 -.12 .5 .1 .17 .2 .24 .12 .33 -.06 .24 .14 .42 .28 .36 .32 .2 .26 .05 .06 .02 -.06 -.28 -.22 -.3 -.18 .02'
 const fish = '-.2 0 -.06 .07 .08 .05 .2 .1 .17 0 .2 -.1 .08 -.05 -.06 -.07'
+// Mr. Dace, in his cap, with his arm up.
+const caller = '-.2 0 -.2 .1 -.14 .12 -.16 .34 -.24 .44 -.22 .62 -.14 .74 -.17 .8 -.13 .88 -.16 .92 -.14 .99 .04 1.01 .08 .94 .19 .93 .18 .9 .08 .89 .13 .84 .25 .79 .25 .76 .1 .73 .1 .67 .2 .67 .37 .8 .41 .76 .24 .58 .14 .54 .15 .34 .12 .12 .2 .1 .2 0 .03 0 .01 .2 -.03 .2 -.05 0'
 const outline = text => { const v = text.split(' ').map(Number); return Array.from({ length: v.length / 2 }, (_, j) => [v[j * 2], v[j * 2 + 1]]) }
 
 function cut(m, points, color, place, z = 0) {
@@ -86,6 +88,22 @@ const pictures = {
     }
     for (const [y, a, b] of [[-0.66, -0.9, -0.3], [-0.72, 0.1, 0.8]]) ripple(m, y, a, b, 0.004)
   },
+  // The postman is knocking on nothing, and nothing is standing right in front of him.
+  postman(m) {
+    bird(m, at(0.42, -0.5, 1.12, true), shadow, 0)
+    bird(m, at(0.42, -0.53, 1.12, true, -0.2), shadow, 0)
+    cut(m, outline(caller), him, at(-0.4, -0.52, 0.98), 0.006)
+    cut(m, outline('-.34 .22 -.1 .22 -.08 .46 -.3 .48'), shadow, at(-0.4, -0.52, 0.98), 0.01)
+    for (const [y, a, b] of [[-0.53, -0.02, 1], [-0.62, 0.3, 0.86], [-0.7, -0.3, 0.2]]) ripple(m, y, a, b, 0.004)
+  },
+}
+
+// His shadow on its own, lying on the ground from x, z and pointing along `angle`. It has nothing to cast it.
+export function loneShadow(m, x, y, z, size, angle) {
+  const sin = Math.sin(angle), cos = Math.cos(angle), flat = (u, v) => [x + size * (v * sin + u * cos), y, z + size * (v * cos - u * sin)]
+  const contour = outline(grown).map(([u, v]) => new Vector2(u, v))
+  for (const t of ShapeUtils.triangulateShape(contour, [])) m.triangle(...t.map(j => flat(...outline(grown)[j])), '#ffffff')
+  for (const u of [-0.14, -0.02]) m.quad(flat(u - 0.012, 0), flat(u + 0.032, 0), flat(u + 0.012, 0.31), flat(u - 0.01, 0.31), '#ffffff')
 }
 
 const wash = color => new MeshBasicMaterial({ vertexColors: !color, color: color ?? '#ffffff', transparent: true, opacity: 0, depthWrite: false, side: DoubleSide })

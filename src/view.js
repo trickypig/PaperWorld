@@ -238,7 +238,7 @@ export function makeView(p) {
       const distance = camera.aspect < 1 ? 22 : 21.5
       const tilt = 0.75
       const ahead = z.clearing ? 0.7 : T.MathUtils.clamp(3.9 - camS * 0.32, 0, 3.9)
-      const focus = z.clearing?.focus
+      const at = z.clearing?.focus, focus = typeof at === 'function' ? at(camX, camS) : at
       const pull = 0.46 * Math.min(1, camera.aspect / 1.45)
       const x = focus ? T.MathUtils.lerp(camX, focus.x, pull) : camX
       const s = focus ? T.MathUtils.lerp(camS, focus.s, pull) : camS

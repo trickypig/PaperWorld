@@ -45,8 +45,6 @@ export const soddenMile = {
   ],
   // What's said when a rush catches.
   caught: () => 'The smoke goes up into the nest, and the humming drops an octave',
-  // Said at the far end, where there's a hurdle across the road until Postman's Ford is built.
-  shut: 'The way to the Ford isn’t open yet',
-  routine: o => round(o, soddenMile),
+  routine: o => round(o),
   houses: [], trees: [], lamps: [], fence: [],
 }

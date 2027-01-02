@@ -15,17 +15,17 @@ import { passageRoad } from '../src/passageRoad.js'
 import { center, checkpoint, crossPath, defeat, foes, initial, points, progress, zones } from '../src/story.js'
 import { enemyHealth, tuning } from '../src/tuning.js'
 
-const here = 59, landing = 57, orchard = 22, dt = 1 / 60, names = Object.keys(difficulties)
+const here = 59, landing = 57, orchard = 22, ford = 60, dt = 1 / 60, names = Object.keys(difficulties)
 afterEach(() => setDifficulty('easy'))
 const wasps = area.foes.map(([type], n) => type === 'wasps' ? n : -1).filter(n => n >= 0)
 const over = ([, , s]) => wading(rise(area, s)) === 1
 
-// On the road from the landing, or from the orchard, which turns it round. `s` is measured the way the knight walks.
-function visit(s, { name = 'easy', flags = {}, x = 0, only } = {}) {
+// On the road from the landing, or from the Ford, which turns it round. `s` is measured the way the knight walks.
+function visit(s, { name = 'easy', flags = {}, x = 0, only, origin = landing } = {}) {
   setDifficulty(name)
-  const p = { ...initial(), zone: here, origin: landing, entrance: 'soddenMile', flags: { ...flags } }
+  const p = { ...initial(), zone: here, origin, entrance: 'soddenMile', flags: { ...flags } }
   Object.assign(p, { s, x: center(here, s) + x, check: s })
-  const enemies = foes(here, landing).filter((f, n) => only === undefined || n === only).map(f => {
+  const enemies = foes(here, origin).filter((f, n) => only === undefined || n === only).map(f => {
     const hp = enemyHealth(f.type, zones[here].healthArea)
     return { ...f, hp, max: hp, range: tuning.enemies[f.type].range, walked: 0, cd: 0.4, stun: 0, wind: 0, flash: 0 }
   })
@@ -193,6 +193,22 @@ test('a sword can thin them out, and nobody can reach them at home', () => {
   }
 })
 
+test('the whole road can be walked from the Ford too, by anybody who does what the hints say', () => {
+  // Coming this way, each nest over dry road is met before its rush. So it has to be fair without one.
+  for (const name of names) {
+    const v = visit(0, { name, origin: ford })
+    assert.equal(v.enemies.length, area.foes.length)
+    let wait = false
+    const time = walk(v, area.length - 1, () => {
+      const alarm = Math.max(0, ...v.enemies.map(f => f.alarm ?? 0)), bird = v.enemies.some(f => f.type === 'bittern' && f.wind > 0)
+      wait = wait ? alarm > 0.1 : alarm > 0.55
+      v.tick(wait || bird || v.hero.still > 0 && v.hero.still < 0.5 && v.enemies.some(f => f.type === 'bittern' && f.awake) ? 0 : 1)
+      assert.ok(!v.enemies.some(f => f.type === 'wasps' && f.awake), name + ' at ' + v.p.s.toFixed(1))
+    })
+    assert.ok(v.p.hp === 5 && time < 50, [name, v.p.hp, time].join(' '))
+  }
+})
+
 test('the Bittern in the second dip can be beaten by holding still up to the knees', () => {
   // Beside the bird, the hint is about the bird, though there's a nest not much further on.
   const n = area.foes.findIndex(([type]) => type === 'bittern'), s = area.foes[n][2], near = visit(s - 1)
@@ -209,7 +225,7 @@ test('the Bittern in the second dip can be beaten by holding still up to the kne
   }
 })
 
-test('the landing and the orchard both join the road, and the far end waits for the Ford', () => {
+test('the landing and the orchard both join the road, and the far end comes out at the Ford', () => {
   const p = initial()
   const take = path => {
     const o = exits(p.zone, p.origin).find(o => o.path === path)
@@ -220,10 +236,16 @@ test('the landing and the orchard both join the road, and the far end waits for 
   take('soddenMile')
   assert.deepEqual([p.zone, p.origin], [here, landing])
   assert.ok(!p.paths.soddenMile && zones[here].title !== 'On the road')
-  // Nothing at the far end yet, whichever way the knight came.
-  assert.deepEqual(exits(here, landing).map(o => o.to).sort(), [orchard, landing])
-  assert.ok(exits(here, landing).every(o => o.s < 70))
-  assert.equal(!!area.shut, !!zones[60].planned, 'the hurdle goes when the Ford is built')
+  assert.deepEqual(exits(here, landing).map(o => o.to).sort(), [orchard, landing, ford])
+  // Through to the Ford, and back in by its end of the road.
+  crossPath(p, exits(here, landing).find(o => o.to === ford))
+  assert.deepEqual([p.zone, p.origin, p.entrance], [ford, null, 'soddenMile'])
+  assert.ok(walkable(ford, p.x, p.s) && p.paths.soddenMile)
+  take('soddenMile')
+  assert.deepEqual([p.zone, p.origin], [here, ford])
+  crossPath(p, exits(here, ford).find(o => o.to === landing))
+  take('soddenMile')
+  assert.deepEqual([p.zone, p.origin], [here, landing])
   take('fieldGate')
   assert.deepEqual([p.zone, p.origin, p.entrance], [orchard, null, 'fieldGate'])
   assert.ok(walkable(orchard, p.x, p.s) && p.paths.fieldGate)
@@ -265,7 +287,7 @@ test('the road, the water and the wasps draw, with and without motion', () => {
       if (o.isMesh) meshes++
     })
     assert.ok(meshes > 30)
-    for (const name of ['fieldGate', 'shut', 'flood', 'hive']) assert.ok(scene.getObjectByName(name), name)
+    for (const name of ['fieldGate', 'flood', 'hive']) assert.ok(scene.getObjectByName(name), name)
   }
   // The land falls away to the water on both sides, except along the lane.
   for (let s = 2; s < area.length; s += 3) {

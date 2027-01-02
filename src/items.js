@@ -2,6 +2,7 @@ import { Cut, cream, glow, gold, group, ink, red, shadow, TAU } from './paper.js
 import { questLantern } from './village.js'
 import { wayOut } from './wayOut.js'
 import { questGate } from './arches.js'
+import { postman } from './actors/postman.js'
 import { villager } from './actors/villagers.js'
 import { healingApple } from './clearings/orchard/diorama.js'
 import { heartPiece, moveHeart } from './clearings/pool/diorama.js'
@@ -211,6 +212,23 @@ export const itemLooks = {
   milestone: { stays: true, marker: 1.6, build() {} },
   sedge: { stays: true, marker: 2.58, build: (g, b, o) => villager(g, 'sedge', o.x), move: breathe },
   teasel: { stays: true, marker: 2.1, build: (g, b, o) => villager(g, 'teasel', o.x), move: breathe },
+  // He goes off on his round. See clearings/postmansFord/round.js.
+  dace: {
+    stays: true,
+    marker: 2.75,
+    build(g, b, o) {
+      o.animate = postman(g)
+      shadow(g, 0, 0, 1.35)
+    },
+    move(o, { t, p, reduce }) {
+      o.model.position.set(o.x, 0, -o.s)
+      if (o.dace) o.animate(o.dace, t, reduce, p.flags['60read'])
+    },
+  },
+  // These three are drawn with the Ford.
+  snail: { stays: true, marker: 1.3, build() {} },
+  ledger: { stays: true, marker: 1.9, build() {} },
+  sealed: { build() {} },
   guardian: { build() {} },
   sunLeaf: { build() {} },
 }

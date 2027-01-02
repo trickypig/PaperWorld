@@ -10,7 +10,7 @@ export const heronry = {
   title,
   goal: 'Climb to the nest at the top',
   objective(p) {
-    if (p.flags['61rush'] && p.flags.heronDrafts) return [title, 'Back up to the High Boards', null]
+    if (p.flags['61rush'] && p.flags.heronDrafts) return [title, 'Back up to the High Boards, or east to the Ford', null]
     if (!atop(p.x, p.s)) return [title, this.goal, null]
     return p.flags.heronDrafts ? [title, 'Light the rush beside the sheet', 'rush'] : [title, 'See what his nest is lined with', 'drafts']
   },

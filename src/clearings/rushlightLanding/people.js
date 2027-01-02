@@ -9,6 +9,7 @@ export function sedgeSays(flags) {
     gift: true,
     text: '“That one came every day, the summer I was a pup. He’d stand there till the light went, talking to the water. Then he went north to be somebody.” She ties up a bundle of rushes. “Here. Shadows don’t leave at sundown. They wait for you to light something.”',
   }
+  if (flags.rushBundle && flags['60rush']) return { text: '“So he left it with somebody, in the end. I’d only ever asked him to leave it there.” She picks out another rush and looks it over. “I’ll still send one every week. You get used to it.”' }
   if (flags.rushBundle) return { text: '“Keep those dry. The walk runs south to the herons’ old trees, or it did. Somebody rolled up the far end when the water turned.”' }
   if (n) return { text: '“Oh, those. Reed paper remembers whoever stood in front of it while it dried. Spoils it for writing. I never could throw them out.”' }
   return { text: '“Mind the vat. Everything in the valley that’s ever been written down came out of it. If it’s dark where you’re going, there’s a rush by every sheet.”' }

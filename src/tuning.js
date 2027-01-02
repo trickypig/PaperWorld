@@ -201,6 +201,8 @@ export const tuning = {
     meetBram: { gold: 8 },
     returnCrown: { gold: 50 },
     millRepair: { gold: 25 },
+    // Mr. Dace counts this out in clearings/postmansFord/people.js.
+    relief: { gold: 15 },
   },
 
   shop: {
